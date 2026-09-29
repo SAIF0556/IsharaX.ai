@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// Test double for ffprobe. Masters are described by FAKE_MASTER (JSON); encoded outputs look like
+// a conformant 480p Main-profile clip unless FAKE_OUTPUT_DURATION_S says otherwise.
+import path from 'node:path';
+
+const file = process.argv.at(-1);
+const master = JSON.parse(
+  process.env.FAKE_MASTER ?? '{"width":1920,"height":1080,"fps":"30/1","duration":3}',
+);
+const isMaster = path.basename(file).startsWith('master');
+const v = isMaster
+  ? {
+      width: master.width,
+      height: master.height,
+      fps: master.fps,
+      duration: master.duration,
+      profile: 'High 4:2:2',
+      pix: 'yuv422p10le',
+      codec: 'prores',
+    }
+  : {
+      width: 854,
+      height: 480,
+      fps: '30/1',
+      duration: Number(process.env.FAKE_OUTPUT_DURATION_S ?? 3),
+      profile: 'Main',
+      pix: 'yuv420p',
+      codec: 'h264',
+    };
+process.stdout.write(
+  JSON.stringify({
+    streams: [
+      {
+        codec_type: 'video',
+        codec_name: v.codec,
+        profile: v.profile,
+        pix_fmt: v.pix,
+        width: v.width,
+        height: v.height,
+        avg_frame_rate: v.fps,
+        r_frame_rate: v.fps,
+      },
+    ],
+    format: { format_name: 'mov,mp4', duration: String(v.duration), bit_rate: '550000' },
+  }),
+);

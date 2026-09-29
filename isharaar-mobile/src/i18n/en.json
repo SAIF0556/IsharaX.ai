@@ -1,0 +1,140 @@
+{
+  "common": {
+    "back": "Back",
+    "close": "Close",
+    "next": "Next",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "yes": "Yes",
+    "no": "No",
+    "loading": "Opening…"
+  },
+  "home": {
+    "scan": "Scan",
+    "myWords": "My Words",
+    "browse": "Browse",
+    "switchLearner": "Change learner",
+    "parentArea": "Parent area"
+  },
+  "scanner": {
+    "permissionTitle": "The camera reads words in your book",
+    "permissionAllow": "Allow camera",
+    "permissionSettings": "Open settings",
+    "noCamera": "No camera found on this phone",
+    "hint": "Point at a word. Tap its box.",
+    "torchOn": "Light on",
+    "torchOff": "Light off",
+    "freeze": "Hold picture",
+    "unfreeze": "Live camera",
+    "sleeping": "Camera is resting",
+    "wake": "Tap to wake",
+    "wordBox": "Word {{word}}"
+  },
+  "chain": {
+    "play": "Play",
+    "pause": "Pause",
+    "replay": "Play again",
+    "loop": "Repeat",
+    "mirror": "Mirror",
+    "speed": "Speed {{rate}}",
+    "stepBack": "Back one frame",
+    "stepForward": "Forward one frame",
+    "markDifficult": "Mark as difficult",
+    "unmarkDifficult": "Not difficult",
+    "notFoundTitle": "No sign for this word yet",
+    "askTeacher": "Ask my teacher",
+    "askTeacherDone": "Saved for your teacher",
+    "clipUnavailable": "Clip not available",
+    "showHindi": "Hindi",
+    "showEnglish": "English",
+    "phase": {
+      "sign": "Sign",
+      "fingerspell": "Fingerspelling",
+      "print": "Word",
+      "picture": "Picture",
+      "signReplay": "Sign again"
+    }
+  },
+  "journal": {
+    "empty": "Words you open will appear here.",
+    "all": "All",
+    "scanned": "Scanned",
+    "browsed": "Browsed",
+    "difficult": "Difficult",
+    "thisWeek": "This week"
+  },
+  "browse": {
+    "empty": "No words in this group yet."
+  },
+  "profiles": {
+    "pickTitle": "Who is learning?",
+    "add": "New learner",
+    "limitReached": "This phone already has 4 learners.",
+    "openProfile": "Open learner {{number}}"
+  },
+  "create": {
+    "avatarTitle": "Choose your picture",
+    "avatarTaken": "Picture already used",
+    "ageTitle": "How old are you?",
+    "under18": "Under 18",
+    "adult": "18 or older",
+    "unsure": "Not sure",
+    "adultTitle": "You chose 18 or older",
+    "adultBody": "This means you decide for yourself. A parent does not decide for you.",
+    "inSchoolQuestion": "Are you in school with a class teacher?",
+    "ageHint": "Many students are adults. If you are not sure how old you are, ask your teacher.",
+    "confirmAdult": "Yes, I am 18 or older",
+    "notSureAge": "I am not sure"
+  },
+  "consent": {
+    "parentTitle": "For the parent or guardian",
+    "parentPoint1": "We save the words your child looks at, and their stars.",
+    "parentPoint2": "It stays on this phone. Nothing is sent over the internet.",
+    "parentPoint3": "You can delete it all, any time, with one tap.",
+    "parentAgree": "I am the parent or guardian. I agree.",
+    "selfTitle": "Your choice",
+    "selfPoint1": "We save the words you look at, and your stars.",
+    "selfPoint2": "It stays on this phone. Nothing is sent over the internet.",
+    "selfPoint3": "You can delete it all, any time, with one tap.",
+    "trustedPerson": "You can ask someone you trust to explain. The choice is yours.",
+    "understood": "I have understood",
+    "selfAgree": "I agree",
+    "videoUnavailable": "Consent video not available on this build"
+  },
+  "pin": {
+    "setParentTitle": "Parent: choose a PIN (4–6 numbers)",
+    "setSelfTitle": "Choose your own PIN (optional)",
+    "confirmTitle": "Enter the same PIN again",
+    "mismatch": "The two PINs are different. Try again.",
+    "skip": "No PIN",
+    "enterTitle": "Enter PIN",
+    "wrong": "That PIN is not right. Try again.",
+    "locked": "Too many tries. Wait {{seconds}} seconds.",
+    "backspace": "Remove last number",
+    "submit": "Done",
+    "working": "Checking…",
+    "digit": "Number {{digit}}"
+  },
+  "parent": {
+    "title": "Parent area",
+    "language": "Language",
+    "highContrast": "High contrast",
+    "defaultSpeed": "Sign speed",
+    "videoMode": "Video mode",
+    "tierAuto": "Automatic",
+    "tierVideo": "Video",
+    "tierLight": "Light",
+    "deleteProfile": "Delete this learner",
+    "deleteConfirmTitle": "Delete this learner?",
+    "deleteConfirmBody": "All saved words and stars for this learner will be removed from this phone. This cannot be undone.",
+    "deleted": "Learner deleted"
+  },
+  "boot": {
+    "keyLostTitle": "Saved words cannot be opened",
+    "keyLostBody": "This phone can no longer unlock the saved learner data. This can happen after a phone reset. You can start fresh. All the signs are still here.",
+    "freshStart": "Start fresh",
+    "schemaTooNew": "This app is older than your saved data. Please update the app.",
+    "fatal": "Something went wrong. Please close and open the app again.",
+    "tryAgain": "Try again"
+  }
+}

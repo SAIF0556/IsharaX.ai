@@ -1,0 +1,277 @@
+/**
+ * Camera scanner with live word boxes (Frontend Tech Doc FE-1.9, FE-1.2).
+ *
+ * - Tap a box: press-in resolves the lemma and prefetches the Chain Card; release opens it.
+ * - Tap elsewhere: focus at that point.
+ * - Torch and freeze-frame are large buttons in the lower half. Freeze keeps an in-memory
+ *   preview snapshot and the last boxes so a learner can steady a worn page. The snapshot
+ *   is never written to disk.
+ * - Auto-pause after 60 s without a tap; Android back pauses the camera instead of exiting.
+ * - The camera stops whenever the app is backgrounded or the pane is not visible.
+ */
+import { useFocusEffect, useIsFocused } from '@react-navigation/native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, BackHandler, Linking, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { NitroImage, type Image as NitroImageObject } from 'react-native-nitro-image';
+import { Camera, useCameraPermission, type CameraRef } from 'react-native-vision-camera';
+import { AppText } from '@/design/components/AppText';
+import { IconButton } from '@/design/components/IconButton';
+import { Icon } from '@/design/icons/Icon';
+import { useTheme } from '@/design/theme';
+import { radius, space } from '@/design/tokens';
+import type { ChainTarget } from '@/features/chaincard/loadChainCard';
+import { prefetchChainCard } from '@/features/chaincard/prefetch';
+import { hitTest, type Size } from '@/features/scanner/geometry';
+import { resolveScannedWord } from '@/features/scanner/resolveWord';
+import { useOcrFrameOutput } from '@/features/scanner/useOcrFrameOutput';
+import { WordBoxOverlay } from '@/features/scanner/WordBoxOverlay';
+import { useTranslation } from '@/i18n';
+import { haptic } from '@/lib/haptics';
+import { errorField, log } from '@/lib/logger';
+
+const IDLE_PAUSE_MS = 60_000;
+const IDLE_CHECK_MS = 5_000;
+// 30 fps target; the session falls back (e.g. to 24) when a device cannot reach it.
+const CONSTRAINTS = [{ fps: 30 }];
+
+function useAppIsActive(): boolean {
+  const [active, setActive] = useState(AppState.currentState === 'active');
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', state => setActive(state === 'active'));
+    return () => sub.remove();
+  }, []);
+  return active;
+}
+
+export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { hasPermission, requestPermission, status } = useCameraPermission();
+  const focused = useIsFocused();
+  const appActive = useAppIsActive();
+  const camera = useRef<CameraRef>(null);
+
+  const [awake, setAwake] = useState(true);
+  const [torch, setTorch] = useState(false);
+  const [snapshot, setSnapshot] = useState<NitroImageObject | null>(null);
+  const [viewSize, setViewSize] = useState<Size | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const pendingTarget = useRef<Promise<ChainTarget> | null>(null);
+  const lastInteraction = useRef(Date.now());
+
+  const frozen = snapshot !== null;
+  const cameraActive = hasPermission && focused && appActive && awake && !frozen;
+  const { frameOutput, boxes, clear } = useOcrFrameOutput(viewSize, cameraActive, camera);
+  // Stable identity: the scanner re-renders ~5×/s as boxes update.
+  const outputs = useMemo(() => [frameOutput], [frameOutput]);
+
+  const noteInteraction = () => {
+    lastInteraction.current = Date.now();
+  };
+
+  useEffect(() => {
+    if (!cameraActive) {
+      return;
+    }
+    lastInteraction.current = Date.now();
+    const timer = setInterval(() => {
+      if (Date.now() - lastInteraction.current >= IDLE_PAUSE_MS) {
+        setAwake(false);
+        setTorch(false);
+        clear();
+      }
+    }, IDLE_CHECK_MS);
+    return () => clearInterval(timer);
+  }, [cameraActive, clear]);
+
+  useEffect(() => () => snapshot?.dispose(), [snapshot]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (awake && !frozen) {
+          setAwake(false);
+          setTorch(false);
+          clear();
+          return true;
+        }
+        return false;
+      });
+      return () => sub.remove();
+    }, [awake, frozen, clear]),
+  );
+
+  const wake = () => {
+    noteInteraction();
+    setAwake(true);
+  };
+
+  const toggleFreeze = async () => {
+    noteInteraction();
+    if (frozen) {
+      setSnapshot(null);
+      clear();
+      return;
+    }
+    try {
+      const image = await camera.current?.takeSnapshot();
+      if (image) {
+        setSnapshot(image);
+      }
+    } catch (error) {
+      log.warn('scanner.snapshot_failed', { error: errorField(error) });
+    }
+  };
+
+  const onPressIn = (event: GestureResponderEvent) => {
+    noteInteraction();
+    const point = { x: event.nativeEvent.locationX, y: event.nativeEvent.locationY };
+    const hit = hitTest(boxes, point);
+    if (!hit) {
+      pendingTarget.current = null;
+      setSelectedId(null);
+      if (cameraActive) {
+        camera.current?.focusTo(point).catch(() => {});
+      }
+      return;
+    }
+    haptic('tapConfirm');
+    setSelectedId(hit.id);
+    pendingTarget.current = resolveScannedWord(hit.text).then(target => {
+      prefetchChainCard(target);
+      return target;
+    });
+  };
+
+  const onPress = () => {
+    const pending = pendingTarget.current;
+    pendingTarget.current = null;
+    pending?.then(onOpenWord).catch(error => log.error('scanner.resolve_failed', { error: errorField(error) }));
+  };
+
+  if (!hasPermission) {
+    return (
+      <View style={styles.centered}>
+        <Icon name="camera" color={colors.primary} size={72} />
+        <AppText variant="title" center>
+          {t('scanner.permissionTitle')}
+        </AppText>
+        {status === 'denied' || status === 'restricted' ? (
+          <IconButton
+            icon="settings"
+            layout="row"
+            variant="primary"
+            size="lg"
+            label={t('scanner.permissionSettings')}
+            accessibilityLabel={t('scanner.permissionSettings')}
+            onPress={() => Linking.openSettings()}
+          />
+        ) : (
+          <IconButton
+            testID="scanner-allow"
+            icon="camera"
+            layout="row"
+            variant="primary"
+            size="lg"
+            label={t('scanner.permissionAllow')}
+            accessibilityLabel={t('scanner.permissionAllow')}
+            onPress={() => requestPermission()}
+          />
+        )}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.root}>
+      <View
+        style={[styles.preview, { backgroundColor: colors.videoBackdrop }]}
+        onLayout={e => setViewSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
+        <Camera
+          ref={camera}
+          style={StyleSheet.absoluteFill}
+          device="back"
+          isActive={cameraActive}
+          outputs={outputs}
+          constraints={CONSTRAINTS}
+          torchMode={torch && cameraActive ? 'on' : 'off'}
+          resizeMode="cover"
+          onError={error => log.error('scanner.camera_error', { error: errorField(error) })}
+        />
+        {snapshot ? <NitroImage image={snapshot} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+        {awake ? <WordBoxOverlay boxes={boxes} selectedId={selectedId} /> : null}
+        {awake ? (
+          <Pressable
+            testID="scanner-surface"
+            accessibilityRole="none"
+            style={StyleSheet.absoluteFill}
+            onPressIn={onPressIn}
+            onPress={onPress}
+          />
+        ) : null}
+        {awake ? (
+          <View pointerEvents="none" style={[styles.hint, { backgroundColor: colors.scrim }]}>
+            <AppText color="#FFFFFF" center>
+              {t('scanner.hint')}
+            </AppText>
+          </View>
+        ) : (
+          <Pressable
+            testID="scanner-wake"
+            accessibilityRole="button"
+            accessibilityLabel={t('scanner.wake')}
+            onPress={wake}
+            style={[styles.sleeping, { backgroundColor: colors.scrim }]}>
+            <Icon name="wake" color="#FFFFFF" size={72} />
+            <AppText variant="title" color="#FFFFFF" center>
+              {t('scanner.sleeping')}
+            </AppText>
+            <AppText color="#FFFFFF" center>
+              {t('scanner.wake')}
+            </AppText>
+          </Pressable>
+        )}
+      </View>
+
+      <View style={styles.controls}>
+        <IconButton
+          testID="scanner-torch"
+          icon="torch"
+          size="lg"
+          layout="row"
+          selected={torch}
+          disabled={!cameraActive}
+          label={torch ? t('scanner.torchOff') : t('scanner.torchOn')}
+          accessibilityLabel={torch ? t('scanner.torchOff') : t('scanner.torchOn')}
+          onPress={() => {
+            noteInteraction();
+            setTorch(on => !on);
+          }}
+          style={styles.control}
+        />
+        <IconButton
+          testID="scanner-freeze"
+          icon="freeze"
+          size="lg"
+          layout="row"
+          selected={frozen}
+          disabled={!awake}
+          label={frozen ? t('scanner.unfreeze') : t('scanner.freeze')}
+          accessibilityLabel={frozen ? t('scanner.unfreeze') : t('scanner.freeze')}
+          onPress={toggleFreeze}
+          style={styles.control}
+        />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, gap: space(1.5) },
+  preview: { flex: 1, borderRadius: radius.md, overflow: 'hidden' },
+  hint: { position: 'absolute', top: space(1), left: space(1), right: space(1), padding: space(1), borderRadius: radius.sm },
+  sleeping: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: space(1.5) },
+  controls: { flexDirection: 'row', gap: space(1.5) },
+  control: { flex: 1 },
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space(3), padding: space(2) },
+});

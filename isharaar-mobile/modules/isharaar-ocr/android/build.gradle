@@ -1,0 +1,104 @@
+// Local Nitro module: ML Kit text recognition as a VisionCamera v5 frame-processor plugin.
+// Layout mirrors react-native-vision-camera-barcode-scanner, the upstream ML Kit reference plugin.
+
+buildscript {
+  repositories {
+    google()
+    mavenCentral()
+  }
+}
+
+def reactNativeArchitectures() {
+  def value = rootProject.getProperties().get("reactNativeArchitectures")
+  return value ? value.split(",") : ["armeabi-v7a", "arm64-v8a"]
+}
+
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+apply from: "../nitrogen/generated/android/IsharaOcr+autolinking.gradle"
+apply from: "./fix-prefab.gradle"
+apply plugin: "com.facebook.react"
+
+def getExtOrDefault(name) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : project.properties["IsharaOcr_" + name]
+}
+
+def getExtOrIntegerDefault(name) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : (project.properties["IsharaOcr_" + name]).toInteger()
+}
+
+android {
+  namespace "com.margelo.nitro.isharaar.ocr"
+  ndkVersion getExtOrDefault("ndkVersion")
+  compileSdkVersion getExtOrIntegerDefault("compileSdkVersion")
+
+  defaultConfig {
+    minSdkVersion getExtOrIntegerDefault("minSdkVersion")
+    targetSdkVersion getExtOrIntegerDefault("targetSdkVersion")
+
+    externalNativeBuild {
+      cmake {
+        cppFlags "-frtti -fexceptions -Wall -Wextra -fstack-protector-all"
+        // 16 KB page alignment for every .so (Play requirement from 1 Feb 2027).
+        arguments "-DANDROID_STL=c++_shared", "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+        abiFilters(*reactNativeArchitectures())
+        buildTypes {
+          debug { cppFlags "-O1 -g" }
+          release { cppFlags "-O2" }
+        }
+      }
+    }
+  }
+
+  externalNativeBuild {
+    cmake { path "CMakeLists.txt" }
+  }
+
+  packagingOptions {
+    excludes = [
+      "META-INF",
+      "META-INF/**",
+      "**/libc++_shared.so",
+      "**/libNitroModules.so",
+      "**/libfbjni.so",
+      "**/libjsi.so",
+      "**/libfolly_json.so",
+      "**/libfolly_runtime.so",
+      "**/libglog.so",
+      "**/libhermes.so",
+      "**/libhermes-executor-debug.so",
+      "**/libhermes_executor.so",
+      "**/libreactnative.so",
+      "**/libreactnativejni.so",
+      "**/libturbomodulejsijni.so",
+      "**/libreact_nativemodule_core.so",
+      "**/libjscexecutor.so",
+    ]
+  }
+
+  buildFeatures {
+    buildConfig true
+    prefab true
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+}
+
+repositories {
+  mavenCentral()
+  google()
+}
+
+dependencies {
+  implementation "com.facebook.react:react-android"
+  // Same CameraX line as VisionCamera 5.2.3; only ImageProxy/ExperimentalGetImage are used.
+  implementation "androidx.camera:camera-core:1.7.0-alpha03"
+  // Bundled (statically linked) Latin model: ~4 MB, works offline on first launch (FE-1.9).
+  // Never the unbundled play-services-mlkit-text-recognition in Phase 1.
+  implementation "com.google.mlkit:text-recognition:16.0.1"
+  implementation project(":react-native-nitro-modules")
+  implementation project(":react-native-vision-camera")
+}

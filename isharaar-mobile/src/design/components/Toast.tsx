@@ -1,0 +1,89 @@
+/**
+ * Centre-screen visual confirmation plus haptic, never sound (FE-1.3). Feedback appears in
+ * the centre because deaf learners' peripheral attention makes edge alerts distracting.
+ */
+import React, { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { create } from 'zustand';
+import { AppText } from '@/design/components/AppText';
+import { useSignPlaying } from '@/design/components/CalmScreen';
+import { Icon, type IconName } from '@/design/icons/Icon';
+import { useTheme } from '@/design/theme';
+import { radius, space } from '@/design/tokens';
+import { haptic, type HapticName } from '@/lib/haptics';
+
+interface ToastMessage {
+  id: number;
+  icon: IconName;
+  message: string;
+}
+
+interface ToastStore {
+  current: ToastMessage | null;
+  show(icon: IconName, message: string, pattern?: HapticName): void;
+  hide(id: number): void;
+}
+
+let nextId = 1;
+
+export const useToast = create<ToastStore>(set => ({
+  current: null,
+  show(icon, message, pattern = 'correct') {
+    haptic(pattern);
+    set({ current: { id: nextId++, icon, message } });
+  },
+  hide(id) {
+    set(state => (state.current?.id === id ? { current: null } : state));
+  },
+}));
+
+const VISIBLE_MS = 2000;
+
+export function ToastHost() {
+  const { colors } = useTheme();
+  const current = useToast(s => s.current);
+  const hide = useToast(s => s.hide);
+  const calm = useSignPlaying();
+
+  useEffect(() => {
+    if (!current) {
+      return;
+    }
+    const timer = setTimeout(() => hide(current.id), VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [current, hide]);
+
+  if (!current) {
+    return null;
+  }
+
+  return (
+    <View pointerEvents="none" style={styles.layer}>
+      <Animated.View
+        key={current.id}
+        entering={calm ? undefined : FadeIn.duration(150)}
+        exiting={calm ? undefined : FadeOut.duration(150)}
+        accessibilityLiveRegion="polite"
+        accessibilityRole="alert"
+        style={[styles.toast, { backgroundColor: colors.surface, borderColor: colors.primary }]}>
+        <Icon name={current.icon} color={colors.primary} size={40} />
+        <AppText variant="title" center>
+          {current.message}
+        </AppText>
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  toast: {
+    maxWidth: '80%',
+    alignItems: 'center',
+    gap: space(1),
+    padding: space(3),
+    borderRadius: radius.lg,
+    borderWidth: 3,
+  },
+});

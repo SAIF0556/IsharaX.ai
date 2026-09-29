@@ -1,0 +1,88 @@
+/// <reference types="node" />
+/**
+ * Project guardrails that should fail CI loudly rather than be caught in review.
+ */
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { ESLint } from 'eslint';
+import { APP_VERSION } from '@/app/version';
+import en from '@/i18n/en.json';
+import hi from '@/i18n/hi.json';
+
+const root = join(__dirname, '..', '..');
+
+function keys(obj: object, prefix = ''): string[] {
+  return Object.entries(obj).flatMap(([k, v]) =>
+    typeof v === 'object' && v !== null ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`],
+  );
+}
+
+describe('i18n (FE-1.4)', () => {
+  it('Hindi and English have exactly the same keys', () => {
+    expect(keys(hi).sort()).toEqual(keys(en).sort());
+  });
+
+  it('never uses "hearing impaired" or "deaf and mute" in user-facing text', () => {
+    const all = JSON.stringify([en, hi]).toLowerCase();
+    expect(all).not.toMatch(/hearing[- ]impaired|deaf[- ](and[- ])?mute|मूक[- ]बधिर/);
+  });
+
+  it('has no empty strings', () => {
+    for (const bundle of [en, hi]) {
+      const values = JSON.stringify(bundle).match(/"[^"]*":""/g);
+      expect(values).toBeNull();
+    }
+  });
+});
+
+describe('network ban for offline features (Frontend Tech Doc §4)', () => {
+  const eslint = new ESLint({ cwd: root });
+
+  async function errorsFor(filePath: string, code: string): Promise<string[]> {
+    const [result] = await eslint.lintText(code, { filePath: join(root, filePath) });
+    return (result?.messages ?? []).filter(m => m.severity === 2).map(m => m.ruleId ?? '');
+  }
+
+  it('rejects fetch in an offline feature', async () => {
+    expect(await errorsFor('src/features/scanner/leak.ts', 'export const x = fetch("https://example.com");\n')).toContain(
+      'no-restricted-globals',
+    );
+  });
+
+  it('rejects network client imports in an offline feature', async () => {
+    const code = "import { createClient } from '@supabase/supabase-js';\nexport const c = createClient;\n";
+    expect(await errorsFor('src/features/journal/leak.ts', code)).toContain('no-restricted-imports');
+  });
+
+  it('allows the network inside features/online', async () => {
+    expect(await errorsFor('src/features/online/api.ts', 'export const x = fetch("https://example.com");\n')).toEqual([]);
+  });
+});
+
+describe('release config', () => {
+  it('APP_VERSION matches package.json and the Android versionName', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    const gradle = readFileSync(join(root, 'android/app/build.gradle'), 'utf8');
+    expect(pkg.version).toBe(APP_VERSION);
+    expect(gradle).toContain(`versionName "${APP_VERSION}"`);
+  });
+
+  it('targets API 36 with minSdk 26 and NDK r28+ (Play requirements)', () => {
+    const gradle = readFileSync(join(root, 'android/build.gradle'), 'utf8');
+    expect(gradle).toMatch(/targetSdkVersion = 36/);
+    expect(gradle).toMatch(/minSdkVersion = 26/);
+    const ndkMajor = Number(/ndkVersion = "(\d+)\./.exec(gradle)?.[1]);
+    expect(ndkMajor).toBeGreaterThanOrEqual(28);
+  });
+
+  it('the release manifest does not request INTERNET in Phase 1', () => {
+    const manifest = readFileSync(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+    expect(manifest).not.toContain('android.permission.INTERNET');
+  });
+
+  it('pins every dependency exactly', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    const floating = Object.entries<string>(pkg.dependencies).filter(([, v]) => /^[\^~]/.test(v));
+    expect(floating).toEqual([]);
+  });
+});

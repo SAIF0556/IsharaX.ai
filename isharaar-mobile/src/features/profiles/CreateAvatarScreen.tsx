@@ -1,0 +1,47 @@
+import React from 'react';
+import { FlatList, StyleSheet } from 'react-native';
+import type { ScreenProps } from '@/app/navigation/types';
+import { repos } from '@/data/repositories';
+import { Screen } from '@/design/components/Screen';
+import { Tile } from '@/design/components/Tile';
+import { AVATAR_IDS, Avatar } from '@/design/icons/avatars';
+import { space } from '@/design/tokens';
+import { useProfileDraft } from '@/features/profiles/draft';
+import { useTranslation } from '@/i18n';
+import { useLocalQuery } from '@/lib/useLocalQuery';
+
+/** Step 1 of 4: choose one of 12 avatars. Avatars already used on this phone are disabled. */
+export function CreateAvatarScreen({ navigation }: ScreenProps<'CreateAvatar'>) {
+  const { t } = useTranslation();
+  const update = useProfileDraft(s => s.update);
+  const { data: profiles = [] } = useLocalQuery(() => repos().profiles.list(), []);
+  const taken = new Set(profiles.map(p => p.avatar));
+
+  return (
+    <Screen title={t('create.avatarTitle')} back>
+      <FlatList
+        data={AVATAR_IDS}
+        numColumns={3}
+        keyExtractor={id => id}
+        contentContainerStyle={styles.grid}
+        renderItem={({ item: id, index }) => (
+          <Tile
+            columns={3}
+            testID={`avatar-${id}`}
+            accessibilityLabel={taken.has(id) ? t('create.avatarTaken') : `${index + 1}`}
+            art={<Avatar id={id} size={72} />}
+            disabled={taken.has(id)}
+            onPress={() => {
+              update({ avatar: id });
+              navigation.navigate('CreateAge');
+            }}
+          />
+        )}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  grid: { paddingBottom: space(4) },
+});

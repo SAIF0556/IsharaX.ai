@@ -1,0 +1,79 @@
+{
+  "name": "isharaar-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "android": "react-native run-android --mode devDebug --appId org.isharaar.app.dev",
+    "start": "react-native start",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning jest",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "specs:ocr": "cd modules/isharaar-ocr && nitrogen",
+    "bundle:release": "cd android && ./gradlew bundleProdRelease"
+  },
+  "dependencies": {
+    "@isharaar/ocr": "file:./modules/isharaar-ocr",
+    "@op-engineering/op-sqlite": "18.2.5",
+    "@react-navigation/native": "7.4.1",
+    "@react-navigation/native-stack": "7.19.2",
+    "@shopify/flash-list": "2.0.2",
+    "expo": "57.0.25",
+    "expo-image": "57.0.5",
+    "i18next": "26.4.2",
+    "react": "19.2.3",
+    "react-i18next": "17.0.15",
+    "react-native": "0.86.3",
+    "react-native-haptic-feedback": "3.0.0",
+    "react-native-mmkv": "4.3.2",
+    "react-native-nitro-image": "0.15.2",
+    "react-native-nitro-modules": "0.37.1",
+    "react-native-reanimated": "4.5.1",
+    "react-native-safe-area-context": "5.7.0",
+    "react-native-screens": "4.26.0",
+    "react-native-svg": "15.15.4",
+    "react-native-video": "6.19.3",
+    "react-native-vision-camera": "5.2.3",
+    "react-native-vision-camera-worklets": "5.2.3",
+    "react-native-worklets": "0.10.1",
+    "zustand": "5.0.15"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@babel/preset-env": "^7.25.3",
+    "@babel/runtime": "^7.25.0",
+    "@react-native-community/cli": "20.1.0",
+    "@react-native-community/cli-platform-android": "20.1.0",
+    "@react-native-community/cli-platform-ios": "20.1.0",
+    "@react-native/babel-preset": "0.86.3",
+    "@react-native/eslint-config": "0.86.3",
+    "@react-native/jest-preset": "0.86.3",
+    "@react-native/metro-config": "0.86.3",
+    "@react-native/typescript-config": "0.86.3",
+    "@testing-library/react-native": "14.0.1",
+    "@types/eslint": "8.56.12",
+    "@types/jest": "^29.5.13",
+    "@types/react": "^19.2.0",
+    "@types/react-test-renderer": "^19.1.0",
+    "babel-plugin-module-resolver": "5.0.3",
+    "eslint": "^8.19.0",
+    "eslint-plugin-react-native-a11y": "3.5.1",
+    "jest": "^29.6.3",
+    "nitrogen": "0.37.1",
+    "prettier": "2.8.8",
+    "react-test-renderer": "19.2.3",
+    "typescript": "^5.8.3"
+  },
+  "op-sqlite": {
+    "sqlcipher": true,
+    "fts5": true
+  },
+  "codegenConfig": {
+    "name": "IsharaNativeSpec",
+    "type": "modules",
+    "jsSrcsDir": "src/native"
+  },
+  "engines": {
+    "node": ">= 22.11.0"
+  }
+}

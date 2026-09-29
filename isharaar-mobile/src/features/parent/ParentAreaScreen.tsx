@@ -1,0 +1,154 @@
+/**
+ * Parent area (PIN-gated): language, high contrast, default sign speed, video mode
+ * (device-tier override, FE-1.11), and one-tap "delete this learner" (FE-1.5 step 5).
+ */
+import { CommonActions } from '@react-navigation/native';
+import React from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useCurrentProfile, useSession } from '@/app/session';
+import type { ScreenProps } from '@/app/navigation/types';
+import type { VideoSpeed } from '@/data/kv/settings';
+import { repos } from '@/data/repositories';
+import { AppText } from '@/design/components/AppText';
+import { IconButton } from '@/design/components/IconButton';
+import { Screen } from '@/design/components/Screen';
+import { useToast } from '@/design/components/Toast';
+import { useTheme } from '@/design/theme';
+import { radius, space } from '@/design/tokens';
+import { useTranslation } from '@/i18n';
+import type { DeviceTier } from '@/lib/deviceTier';
+import { errorField, log } from '@/lib/logger';
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.section, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <AppText variant="label" accessibilityRole="header">
+        {title}
+      </AppText>
+      <View style={styles.options}>{children}</View>
+    </View>
+  );
+}
+
+export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
+  const { t } = useTranslation();
+  const profile = useCurrentProfile();
+  const showToast = useToast(s => s.show);
+  const { language, setLanguage, highContrast, setHighContrast, videoSpeed, setVideoSpeed, tierOverride, setTierOverride, setProfile } =
+    useSession();
+
+  const confirmDelete = () => {
+    Alert.alert(t('parent.deleteConfirmTitle'), t('parent.deleteConfirmBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await repos().profiles.deleteProfileData(profile.id);
+            log.info('profile.deleted');
+            setProfile(null);
+            showToast('trash', t('parent.deleted'));
+            navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'ProfilePicker' }] }));
+            // Reclaim pages in the background so deleted rows cannot be recovered from the file.
+            repos()
+              .profiles.compact()
+              .catch(error => log.warn('db.vacuum_failed', { error: errorField(error) }));
+          } catch (error) {
+            log.error('profile.delete_failed', { error: errorField(error) });
+          }
+        },
+      },
+    ]);
+  };
+
+  const speeds: readonly VideoSpeed[] = [0.5, 0.75, 1];
+  const tiers: ReadonlyArray<{ value: DeviceTier | undefined; label: string }> = [
+    { value: undefined, label: t('parent.tierAuto') },
+    { value: 'B', label: t('parent.tierVideo') },
+    { value: 'C', label: t('parent.tierLight') },
+  ];
+
+  return (
+    <Screen title={t('parent.title')} back>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Section title={t('parent.language')}>
+          <IconButton
+            icon="language"
+            layout="row"
+            label="हिन्दी"
+            accessibilityLabel="हिन्दी"
+            selected={language === 'hi'}
+            onPress={() => setLanguage('hi')}
+          />
+          <IconButton
+            icon="language"
+            layout="row"
+            label="English"
+            accessibilityLabel="English"
+            selected={language === 'en'}
+            onPress={() => setLanguage('en')}
+          />
+        </Section>
+
+        <Section title={t('parent.highContrast')}>
+          <IconButton
+            testID="parent-contrast"
+            icon="contrast"
+            layout="row"
+            label={highContrast ? t('common.yes') : t('common.no')}
+            accessibilityLabel={t('parent.highContrast')}
+            selected={highContrast}
+            onPress={() => setHighContrast(!highContrast)}
+          />
+        </Section>
+
+        <Section title={t('parent.defaultSpeed')}>
+          {speeds.map(speed => (
+            <IconButton
+              key={speed}
+              icon="speed"
+              layout="row"
+              label={`${speed}×`}
+              accessibilityLabel={t('chain.speed', { rate: `${speed}×` })}
+              selected={videoSpeed === speed}
+              onPress={() => setVideoSpeed(speed)}
+            />
+          ))}
+        </Section>
+
+        <Section title={t('parent.videoMode')}>
+          {tiers.map(tier => (
+            <IconButton
+              key={tier.label}
+              icon={tier.value === 'C' ? 'picture' : 'hand'}
+              layout="row"
+              label={tier.label}
+              accessibilityLabel={tier.label}
+              selected={tierOverride === tier.value}
+              onPress={() => setTierOverride(tier.value)}
+            />
+          ))}
+        </Section>
+
+        <IconButton
+          testID="parent-delete-profile"
+          icon="trash"
+          layout="row"
+          label={t('parent.deleteProfile')}
+          accessibilityLabel={t('parent.deleteProfile')}
+          onPress={confirmDelete}
+          style={styles.delete}
+        />
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { gap: space(2), paddingBottom: space(4) },
+  section: { gap: space(1.5), padding: space(2), borderRadius: radius.md, borderWidth: 1 },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
+  delete: { marginTop: space(2) },
+});

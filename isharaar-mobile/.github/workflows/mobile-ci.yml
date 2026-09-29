@@ -1,0 +1,66 @@
+# Frontend Tech Doc §5: lint → typecheck → unit tests → release AAB → size gate →
+# 16 KB alignment gate → Maestro smoke on a low-end device → internal track (manual).
+name: mobile-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: mobile-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --ci
+
+  android:
+    needs: js
+    runs-on: ubuntu-latest
+    env:
+      ISHARA_UPLOAD_STORE_FILE: ${{ secrets.ISHARA_UPLOAD_STORE_FILE }}
+      ISHARA_UPLOAD_STORE_PASSWORD: ${{ secrets.ISHARA_UPLOAD_STORE_PASSWORD }}
+      ISHARA_UPLOAD_KEY_ALIAS: ${{ secrets.ISHARA_UPLOAD_KEY_ALIAS }}
+      ISHARA_UPLOAD_KEY_PASSWORD: ${{ secrets.ISHARA_UPLOAD_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "ndk;28.2.13676358" "build-tools;36.0.0" "platforms;android-36"
+      - run: npm ci
+      - name: Release AAB + APK
+        working-directory: android
+        run: ./gradlew bundleProdRelease assembleProdRelease --no-daemon
+      - name: Size gate (≤ 80 MB)
+        run: |
+          curl -sSL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          BUNDLETOOL="java -jar $PWD/bundletool.jar" scripts/check-size-budget.sh android/app/build/outputs/bundle/prodRelease/app-prod-release.aab 80
+      - name: 16 KB alignment gate
+        run: scripts/check-16kb-alignment.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prod-release
+          path: |
+            android/app/build/outputs/bundle/prodRelease/*.aab
+            android/app/build/outputs/apk/prod/release/*.apk
+
+  # Maestro smoke on a Firebase Test Lab low-end device runs from the release pipeline once
+  # the FTL service account is provisioned (flows live in e2e/).

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["isharaar", "ocr"],
+  "ios": {
+    "iosModuleName": "IsharaOcr"
+  },
+  "android": {
+    "androidNamespace": ["isharaar", "ocr"],
+    "androidCxxLibName": "IsharaOcr"
+  },
+  "autolinking": {
+    "TextRecognizerFactory": {
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridTextRecognizerFactory"
+      }
+    }
+  },
+  "ignorePaths": ["**/node_modules"]
+}

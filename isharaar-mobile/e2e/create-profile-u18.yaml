@@ -1,0 +1,17 @@
+# FE-1.5: under-18 profile — parent consent + required parent PIN. Target: < 60 s.
+appId: org.isharaar.app.dev
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: profile-add
+- tapOn:
+    id: avatar-sun
+- tapOn:
+    id: age-u18
+- tapOn:
+    id: consent-parent-agree
+- runFlow: _enter-pin-2468.yaml # choose
+- runFlow: _enter-pin-2468.yaml # confirm
+- assertVisible:
+    id: tab-scan

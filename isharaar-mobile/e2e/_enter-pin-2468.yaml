@@ -1,0 +1,8 @@
+# Enters PIN 2468 on the PinPad and submits. Digits are addressed by their spoken labels.
+appId: org.isharaar.app.dev
+---
+- tapOn: "Number 2|अंक 2"
+- tapOn: "Number 4|अंक 4"
+- tapOn: "Number 6|अंक 6"
+- tapOn: "Number 8|अंक 8"
+- tapOn: "Done|हो गया"

@@ -1,0 +1,44 @@
+#!/usr/bin/env node
+// Test double for ffmpeg: writes a structurally valid, tiny output for the requested rendition.
+// Output bytes depend on the input bytes, so different masters give different content hashes.
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const args = process.argv.slice(2);
+const out = args.at(-1);
+const input = args[args.indexOf('-i') + 1];
+const salt = createHash('sha256')
+  .update(readFileSync(input))
+  .update(args.filter((a) => !a.startsWith('/')).join(' '))
+  .digest('hex')
+  .slice(0, 16);
+const box = (type, payload) => {
+  const h = Buffer.alloc(8);
+  h.writeUInt32BE(8 + payload.length, 0);
+  h.write(type, 4, 'latin1');
+  return Buffer.concat([h, payload]);
+};
+const webp = (w, h, animated) => {
+  const vp8x = Buffer.alloc(18);
+  vp8x.write('VP8X', 0, 'latin1');
+  vp8x.writeUInt32LE(10, 4);
+  vp8x.writeUInt8(animated ? 0x02 : 0, 8);
+  vp8x.writeUIntLE(w - 1, 12, 3);
+  vp8x.writeUIntLE(h - 1, 15, 3);
+  const body = Buffer.concat([Buffer.from('WEBP', 'latin1'), vp8x, Buffer.from(salt)]);
+  const riff = Buffer.alloc(8);
+  riff.write('RIFF', 0, 'latin1');
+  riff.writeUInt32LE(body.length, 4);
+  return Buffer.concat([riff, body]);
+};
+
+if (out.endsWith('.mp4')) {
+  const order =
+    process.env.FAKE_FFMPEG_SLOW_START === '1' ? ['ftyp', 'mdat', 'moov'] : ['ftyp', 'moov', 'mdat'];
+  writeFileSync(out, Buffer.concat(order.map((t) => box(t, Buffer.from(`${t}-${salt}`)))));
+} else if (args.includes('libwebp_anim')) {
+  writeFileSync(out, webp(854, 360, true));
+} else {
+  const vf = args[args.indexOf('-vf') + 1] ?? '';
+  writeFileSync(out, vf.includes('w=240') ? webp(240, 135, false) : webp(320, 320, false));
+}

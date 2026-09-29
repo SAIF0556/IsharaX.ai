@@ -1,0 +1,32 @@
+# FE-1.5: 18+ profile — the learner consents for herself after the ISL video (or ≥ 20 s),
+# PIN optional. A parent can never consent on an adult's behalf.
+appId: org.isharaar.app.dev
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: profile-add
+- tapOn:
+    id: avatar-moon
+- tapOn:
+    id: age-18plus
+- tapOn: "Yes|हाँ"
+- tapOn:
+    id: adult-confirm
+# "I agree" stays disabled until the video ends or 20 s pass.
+- assertVisible:
+    id: consent-self-agree
+    enabled: false
+- extendedWaitUntil:
+    visible:
+      id: consent-self-understood
+      enabled: true
+    timeout: 25000
+- tapOn:
+    id: consent-self-understood
+- tapOn:
+    id: consent-self-agree
+- tapOn:
+    id: pin-skip
+- assertVisible:
+    id: tab-scan

@@ -1,0 +1,19 @@
+{
+  "name": "@isharaar/ocr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "On-device ML Kit text recognition as a VisionCamera v5 frame-processor plugin (Nitro).",
+  "main": "src/index",
+  "types": "src/index.ts",
+  "react-native": "src/index",
+  "source": "src/index",
+  "files": ["src", "android", "nitrogen", "nitro.json", "react-native.config.js"],
+  "scripts": {
+    "specs": "nitrogen"
+  },
+  "peerDependencies": {
+    "react-native": "*",
+    "react-native-nitro-modules": "*",
+    "react-native-vision-camera": "*"
+  }
+}

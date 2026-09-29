@@ -1,0 +1,23 @@
+# Local OpenTofu/Terraform working data
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+
+# Variable files can hold identifiers or secrets; pass values via TF_VAR_* instead.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# CLI overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Do NOT ignore .terraform.lock.hcl; commit it for every root.

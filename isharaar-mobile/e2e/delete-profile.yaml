@@ -1,0 +1,17 @@
+# FE-1.5: one-tap delete (behind the parent PIN for under-18s) returns to the picker.
+appId: org.isharaar.app.dev
+---
+- runFlow: create-profile-u18.yaml
+- tapOn:
+    id: home-parent
+- runFlow: _enter-pin-2468.yaml
+- scrollUntilVisible:
+    element:
+      id: parent-delete-profile
+- tapOn:
+    id: parent-delete-profile
+- tapOn: "Delete|मिटाएँ"
+- assertVisible:
+    id: profile-add
+- assertNotVisible:
+    id: profile-0

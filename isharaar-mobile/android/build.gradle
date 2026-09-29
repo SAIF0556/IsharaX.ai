@@ -1,0 +1,32 @@
+// Top-level build file. SDK levels are fixed by Frontend Tech Doc FE-1.1:
+// minSdk 26 (Android 8.0), targetSdk 36 (Play requirement from 31 Aug 2026),
+// NDK r28+ so every .so is 16 KB page-aligned by default (Play requirement from 1 Feb 2027).
+buildscript {
+    ext {
+        buildToolsVersion = "36.0.0"
+        minSdkVersion = 26
+        compileSdkVersion = 36
+        targetSdkVersion = 36
+        ndkVersion = "28.2.13676358"
+        kotlinVersion = "2.1.20"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: "expo-root-project"
+apply plugin: "com.facebook.react.rootproject"

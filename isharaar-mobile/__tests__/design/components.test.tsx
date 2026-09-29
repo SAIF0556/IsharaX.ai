@@ -1,0 +1,88 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { textStyles } from '@/design/components/AppText';
+import { IconButton } from '@/design/components/IconButton';
+import { PinPad } from '@/design/components/PinPad';
+import { SignVideoFrame } from '@/design/components/SignVideoFrame';
+import { SIGN_VIDEO_MIN_WIDTH_RATIO, touch } from '@/design/tokens';
+import { initI18n } from '@/i18n';
+
+beforeAll(() => {
+  initI18n('en');
+});
+
+describe('IconButton', () => {
+  it('exposes role, spoken label and selected state; meets the 56 dp target', async () => {
+    const onPress = jest.fn();
+    await render(<IconButton icon="torch" label="Light" accessibilityLabel="Light on" selected onPress={onPress} />);
+    const button = screen.getByRole('button', { name: 'Light on' });
+    expect(button).toBeSelected();
+    const style = StyleSheet.flatten(button.props.style);
+    expect(style.minWidth).toBeGreaterThanOrEqual(touch.min);
+    expect(style.minHeight).toBeGreaterThanOrEqual(touch.min);
+    await fireEvent.press(button);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('PinPad', () => {
+  function Harness({ onSubmit }: { onSubmit: (pin: string) => void }) {
+    const [pin, setPin] = useState('');
+    return <PinPad value={pin} onChange={setPin} onSubmit={() => onSubmit(pin)} />;
+  }
+
+  it('only submits once at least 4 digits are entered, and never shows the digits', async () => {
+    const onSubmit = jest.fn();
+    await render(<Harness onSubmit={onSubmit} />);
+    const done = screen.getByRole('button', { name: 'Done' });
+
+    for (const d of ['1', '2', '3']) {
+      await fireEvent.press(screen.getByRole('button', { name: `Number ${d}` }));
+    }
+    expect(done).toBeDisabled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Number 4' }));
+    expect(done).toBeEnabled();
+    expect(screen.queryByText('1234')).toBeNull();
+
+    await fireEvent.press(done);
+    expect(onSubmit).toHaveBeenCalledWith('1234');
+  });
+
+  it('caps input at 6 digits and supports backspace', async () => {
+    const onSubmit = jest.fn();
+    await render(<Harness onSubmit={onSubmit} />);
+    for (let i = 0; i < 8; i++) {
+      await fireEvent.press(screen.getByRole('button', { name: 'Number 9' }));
+    }
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove last number' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(onSubmit).toHaveBeenCalledWith('99999');
+  });
+});
+
+describe('SignVideoFrame', () => {
+  it('is always at least 60% of the screen width and has no overlay slot', async () => {
+    let screenWidth = 0;
+    function Probe() {
+      screenWidth = useWindowDimensions().width;
+      return (
+        <SignVideoFrame playing={false} accessibilityLabel="Sign">
+          <Text>video</Text>
+        </SignVideoFrame>
+      );
+    }
+    await render(<Probe />);
+    const frame = screen.getByLabelText('Sign');
+    const width = StyleSheet.flatten(frame.props.style).width as number;
+    expect(width).toBeGreaterThanOrEqual(screenWidth * SIGN_VIDEO_MIN_WIDTH_RATIO);
+  });
+});
+
+describe('AppText', () => {
+  it('never sets lineHeight (Android drops the last Devanagari word when it is set)', () => {
+    for (const style of Object.values(textStyles)) {
+      expect(style).not.toHaveProperty('lineHeight');
+    }
+  });
+});

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Builds a standalone, shareable test APK: dev flavour + release build type.
+#   - JavaScript is bundled into the APK (no Metro, no laptop needed).
+#   - Runs on placeholder content until the real starter pack lands (dev flavour only).
+#   - arm64-v8a + armeabi-v7a, so it installs on 32- and 64-bit phones.
+#   - Signed with the internal-testing key (NOT the Play upload key). Keep using the same
+#     key, or testers must uninstall before installing a newer APK.
+# Usage: scripts/build-test-apk.sh
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SIGNING_ENV="${ISHARA_SIGNING_ENV:-$HOME/.isharaar/internal-test-signing.env}"
+[[ -f "$SIGNING_ENV" ]] || { echo "Missing signing config: $SIGNING_ENV" >&2; exit 1; }
+set -a
+# shellcheck disable=SC1090
+source "$SIGNING_ENV"
+set +a
+
+# React Native needs JDK 17–21; prefer Android Studio's bundled JDK over a newer system JDK.
+export JAVA_HOME="${ISHARA_JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+
+(cd "$ROOT/android" && ./gradlew assembleDevRelease --console=plain)
+
+VERSION="$(node -p "require('$ROOT/package.json').version")"
+OUT="$ROOT/dist/IsharaAR-test-v$VERSION.apk"
+mkdir -p "$ROOT/dist"
+cp "$ROOT/android/app/build/outputs/apk/dev/release/app-dev-release.apk" "$OUT"
+
+"$ROOT/scripts/check-16kb-alignment.sh" "$OUT"
+APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+"$APKSIGNER" verify --print-certs "$OUT" | grep -E "Signer #1 certificate DN|SHA-256"
+
+echo
+echo "Shareable APK: $OUT ($(du -h "$OUT" | cut -f1))"

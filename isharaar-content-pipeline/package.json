@@ -1,0 +1,43 @@
+{
+  "name": "@isharaar/content-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IsharaAR content plane: content DB, review rules, media ingest/transcode, lemma maps and signed pack builds. Never touches learner data.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "isharaar-content": "./src/cli/main.ts"
+  },
+  "scripts": {
+    "cli": "node --env-file-if-exists=.env src/cli/main.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "test:all": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1141.0",
+    "better-sqlite3": "13.0.3",
+    "pg": "8.23.0",
+    "pg-boss": "12.34.0",
+    "pino": "10.3.1",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "22.20.4",
+    "@types/pg": "8.23.1",
+    "eslint": "10.11.0",
+    "prettier": "3.9.9",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.70.1",
+    "vitest": "5.0.2"
+  }
+}

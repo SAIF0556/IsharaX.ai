@@ -1,0 +1,203 @@
+name: infra
+
+# Checks run on every PR and push to main. Plan/apply run only by hand
+# (workflow_dispatch), one root at a time, inside that root's GitHub
+# Environment. Each Environment holds only its own plane's secrets, and
+# content-prod requires reviewers. See README.md, "CI and environments".
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      root:
+        description: "Root to plan/apply (terraform/envs/<root>)"
+        required: true
+        type: choice
+        # Learner roots are deliberately absent: Phase 2, do not apply until
+        # BE-OP.1 is approved. Add learner-staging / learner-prod here only
+        # with their own Environments, secrets and reviewers (incl. Privacy Lead).
+        options:
+          - content-dev
+          - content-staging
+          - content-prod
+      action:
+        description: "plan, or plan + apply"
+        required: true
+        type: choice
+        default: plan
+        options:
+          - plan
+          - apply
+
+permissions:
+  contents: read
+
+env:
+  TOFU_VERSION: "1.12.6"
+  TFLINT_VERSION: "v0.64.0"
+  GITLEAKS_VERSION: "8.30.1"
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  fmt:
+    name: tofu fmt
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - run: tofu fmt -check -recursive -diff terraform
+
+  validate:
+    name: tofu validate (${{ matrix.root }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # All roots, both planes. Validation needs no credentials or state.
+        root:
+          - content-dev
+          - content-staging
+          - content-prod
+          - learner-staging
+          - learner-prod
+    steps:
+      - uses: actions/checkout@v7
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - name: init (no backend)
+        run: tofu -chdir="terraform/envs/${{ matrix.root }}" init -backend=false -input=false
+      - name: validate
+        run: tofu -chdir="terraform/envs/${{ matrix.root }}" validate
+
+  tflint:
+    name: tflint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: terraform-linters/setup-tflint@v6
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+      - name: tflint (all roots and modules)
+        working-directory: terraform
+        run: |
+          tflint --init --config "${GITHUB_WORKSPACE}/.tflint.hcl"
+          tflint --recursive --config "${GITHUB_WORKSPACE}/.tflint.hcl" --format compact
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # The CLI is used directly: gitleaks-action needs a licence key for
+      # organisation repos.
+      - name: Install gitleaks (checksum-verified)
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "${base}/${tarball}"
+          curl -sSfLO "${base}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " ${tarball}\$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "${tarball}" gitleaks
+      - name: Scan full git history
+        run: |
+          "${RUNNER_TEMP}/gitleaks" git --redact --verbose --exit-code 1 .
+
+  isolation:
+    name: plane isolation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/check-plane-isolation.sh
+
+  plan:
+    name: plan (${{ inputs.root }})
+    if: github.event_name == 'workflow_dispatch'
+    needs: [fmt, validate, tflint, gitleaks, isolation]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ inputs.root }}
+    concurrency:
+      group: infra-${{ inputs.root }}
+      cancel-in-progress: false
+    env:
+      ROOT_DIR: terraform/envs/${{ inputs.root }}
+      # Content-plane values, scoped to this GitHub Environment.
+      TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_cloudflare_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      TF_VAR_packs_zone_id: ${{ vars.PACKS_ZONE_ID }}
+      TF_VAR_packs_domain: ${{ vars.PACKS_DOMAIN }}
+      TF_VAR_supabase_content_access_token: ${{ secrets.SUPABASE_CONTENT_ACCESS_TOKEN }}
+      TF_VAR_supabase_content_organization_id: ${{ vars.SUPABASE_CONTENT_ORGANIZATION_ID }}
+      TF_VAR_content_db_password: ${{ secrets.CONTENT_DB_PASSWORD }}
+      # TODO(state): remote-backend credentials, once the backend is chosen.
+    steps:
+      - uses: actions/checkout@v7
+      - name: Refuse to run without a remote backend
+        run: |
+          if ! grep -Eq '^[[:space:]]*backend[[:space:]]+"' "${ROOT_DIR}/versions.tf"; then
+            echo "::error::No remote backend configured in ${ROOT_DIR}/versions.tf (TODO(state)). Refusing to plan against local state."
+            exit 1
+          fi
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      - run: tofu -chdir="${ROOT_DIR}" init -input=false
+      - run: tofu -chdir="${ROOT_DIR}" plan -input=false -lock-timeout=5m
+
+  apply:
+    name: apply (${{ inputs.root }})
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'apply' && github.ref == 'refs/heads/main'
+    needs: [plan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # content-prod: configure required reviewers and "main only" deployment
+    # branches on this Environment in GitHub settings. Reviewers read the plan
+    # job log before approving.
+    environment: ${{ inputs.root }}
+    concurrency:
+      group: infra-${{ inputs.root }}
+      cancel-in-progress: false
+    env:
+      ROOT_DIR: terraform/envs/${{ inputs.root }}
+      TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_cloudflare_account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      TF_VAR_packs_zone_id: ${{ vars.PACKS_ZONE_ID }}
+      TF_VAR_packs_domain: ${{ vars.PACKS_DOMAIN }}
+      TF_VAR_supabase_content_access_token: ${{ secrets.SUPABASE_CONTENT_ACCESS_TOKEN }}
+      TF_VAR_supabase_content_organization_id: ${{ vars.SUPABASE_CONTENT_ORGANIZATION_ID }}
+      TF_VAR_content_db_password: ${{ secrets.CONTENT_DB_PASSWORD }}
+      # TODO(state): remote-backend credentials, once the backend is chosen.
+    steps:
+      - uses: actions/checkout@v7
+      - name: Refuse to run without a remote backend
+        run: |
+          if ! grep -Eq '^[[:space:]]*backend[[:space:]]+"' "${ROOT_DIR}/versions.tf"; then
+            echo "::error::No remote backend configured in ${ROOT_DIR}/versions.tf (TODO(state)). Refusing to apply against local state."
+            exit 1
+          fi
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: ${{ env.TOFU_VERSION }}
+          tofu_wrapper: false
+      # Plan and apply in one job, so the saved plan file (which holds
+      # sensitive values) never leaves the runner as an artifact.
+      - run: tofu -chdir="${ROOT_DIR}" init -input=false
+      - run: tofu -chdir="${ROOT_DIR}" plan -input=false -lock-timeout=5m -out=tfplan
+      - run: tofu -chdir="${ROOT_DIR}" apply -input=false -lock-timeout=5m tfplan

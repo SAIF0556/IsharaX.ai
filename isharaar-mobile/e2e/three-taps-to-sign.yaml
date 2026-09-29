@@ -1,0 +1,15 @@
+# PRD principle 5 / FE-1.2 DoD: a sign is at most 3 taps from Home.
+# CI has no textbook in front of the camera, so this measures the Browse path
+# (tab → category → word). The Scan path (avatar → word box → Chain Card) is verified on the
+# device matrix with the 50-page worn-textbook set.
+appId: org.isharaar.app.dev
+---
+- runFlow: create-profile-u18.yaml
+- tapOn:
+    id: tab-browse # tap 1
+- tapOn:
+    id: category-school # tap 2
+- tapOn:
+    id: word-w_book # tap 3
+- assertVisible:
+    id: chain-play

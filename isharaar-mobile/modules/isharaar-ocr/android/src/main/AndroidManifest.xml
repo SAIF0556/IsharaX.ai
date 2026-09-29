@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Bundled Latin model: no Play Services model download is ever requested. -->
+    </application>
+</manifest>

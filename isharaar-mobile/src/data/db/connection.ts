@@ -1,0 +1,108 @@
+/**
+ * Database lifecycle (Frontend Tech Doc FE-1.6).
+ *
+ * Exactly ONE connection per database for the life of the process:
+ * - learner.db: SQLCipher-encrypted, key from the Android Keystore vault, migrated on open.
+ * - starter.db: read-only content, copied from assets on install/update. Signed via the APK.
+ */
+import { moveAssetsDatabase, open, type DB } from '@op-engineering/op-sqlite';
+import { seedDevContent } from '@/data/content/devSeed';
+import { migrate, type MigrationReport } from '@/data/db/migrate';
+import { learnerMigrations } from '@/data/db/migrations/learner';
+import type { SqlDb } from '@/data/db/types';
+import { settings } from '@/data/kv/settings';
+import { log } from '@/lib/logger';
+import { getBuildEnv, getLearnerDbKey, KeyLostError, resetLearnerDbKey } from '@/lib/secure';
+
+const LEARNER_DB = 'learner.db';
+const STARTER_DB = 'starter.db';
+const DEV_CONTENT_DB = 'content-dev.db';
+
+let learner: DB | undefined;
+let content: DB | undefined;
+
+export function learnerDb(): SqlDb {
+  if (!learner) {
+    throw new Error('learner.db is not open. Call openDatabases() during boot.');
+  }
+  return learner;
+}
+
+export function contentDb(): SqlDb {
+  if (!content) {
+    throw new Error('content DB is not open. Call openDatabases() during boot.');
+  }
+  return content;
+}
+
+function isNotADatabaseError(error: unknown): boolean {
+  return error instanceof Error && /file is not a database|SQLITE_NOTADB/i.test(error.message);
+}
+
+async function openLearnerDb(): Promise<{ db: DB; report: MigrationReport }> {
+  const encryptionKey = await getLearnerDbKey();
+  const db = open({ name: LEARNER_DB, encryptionKey });
+  try {
+    // SQLCipher only notices a wrong key on first read.
+    await db.execute('SELECT count(*) FROM sqlite_master');
+  } catch (error) {
+    db.close();
+    if (isNotADatabaseError(error)) {
+      throw new KeyLostError();
+    }
+    throw error;
+  }
+  await db.execute('PRAGMA foreign_keys = ON');
+  const report = await migrate(db, learnerMigrations);
+  return { db, report };
+}
+
+async function openContentDb(appVersion: string): Promise<DB> {
+  const installedFor = settings.getStarterInstalledFor();
+  try {
+    await moveAssetsDatabase({ filename: STARTER_DB, path: 'starter', overwrite: installedFor !== appVersion });
+    settings.setStarterInstalledFor(appVersion);
+    return open({ name: STARTER_DB, readOnly: true });
+  } catch (error) {
+    // Only the dev flavour (including its standalone test APK) may run on placeholder
+    // content. Pilot and prod must never start without the real, reviewed starter pack.
+    if (!__DEV__ && getBuildEnv() !== 'dev') {
+      throw error;
+    }
+    log.info('content.starter_missing_using_dev_seed');
+    const db = open({ name: DEV_CONTENT_DB });
+    const { rows } = await db.execute("SELECT count(*) AS n FROM sqlite_master WHERE name = 'words'");
+    if (rows[0]?.n === 0) {
+      await seedDevContent(db);
+    }
+    return db;
+  }
+}
+
+export interface OpenResult {
+  migration: MigrationReport;
+}
+
+/** Opens both databases. Throws {@link KeyLostError} if learner.db can no longer be decrypted. */
+export async function openDatabases(appVersion: string): Promise<OpenResult> {
+  const started = Date.now();
+  content ??= await openContentDb(appVersion);
+  const { db, report } = await openLearnerDb();
+  learner = db;
+  log.info('db.opened', { ms: Date.now() - started, from: report.from, to: report.to });
+  return { migration: report };
+}
+
+/**
+ * "Fresh start" after Keystore loss (factory-reset-like OEM bugs). The old learner.db is
+ * unreadable by anyone, so it is deleted together with its key and a new one is created.
+ */
+export async function freshStartLearnerDb(): Promise<void> {
+  learner?.close();
+  learner = undefined;
+  const stale = open({ name: LEARNER_DB });
+  stale.delete();
+  await resetLearnerDbKey();
+  settings.clearCurrentProfile();
+  log.warn('db.fresh_start');
+}

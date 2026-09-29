@@ -1,0 +1,42 @@
+/**
+ * Cold-start sequence. Kept small: the budget is < 3 s on the 2 GB device (FE-Q.2), and an
+ * empty shell should be < 1.2 s (FE-1.1). Nothing here touches the network.
+ */
+import { useSession } from '@/app/session';
+import { APP_VERSION } from '@/app/version';
+import { freshStartLearnerDb, openDatabases } from '@/data/db/connection';
+import { SchemaTooNewError } from '@/data/db/migrate';
+import { resetRepos } from '@/data/repositories';
+import { classifyDeviceTier } from '@/lib/deviceTier';
+import { errorField, log } from '@/lib/logger';
+import { getDeviceProfile, KeyLostError } from '@/lib/secure';
+
+export type BootResult = { kind: 'ready' } | { kind: 'keyLost' } | { kind: 'schemaTooNew' } | { kind: 'fatal' };
+
+export async function boot(): Promise<BootResult> {
+  const started = Date.now();
+  try {
+    useSession.getState().hydrate(classifyDeviceTier({ profile: getDeviceProfile() }));
+    await openDatabases(APP_VERSION);
+    resetRepos();
+    log.info('boot.ready', { ms: Date.now() - started, tier: useSession.getState().tier });
+    return { kind: 'ready' };
+  } catch (error) {
+    if (error instanceof KeyLostError) {
+      log.warn('boot.key_lost');
+      return { kind: 'keyLost' };
+    }
+    if (error instanceof SchemaTooNewError) {
+      log.error('boot.schema_too_new', { found: error.found, supported: error.supported });
+      return { kind: 'schemaTooNew' };
+    }
+    log.error('boot.failed', { error: errorField(error) });
+    return { kind: 'fatal' };
+  }
+}
+
+/** After Keystore loss: delete the unreadable learner.db and its key, then boot again. */
+export async function freshStartAndBoot(): Promise<BootResult> {
+  await freshStartLearnerDb();
+  return boot();
+}
