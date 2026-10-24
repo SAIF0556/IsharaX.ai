@@ -8,6 +8,7 @@ export interface LicenceRow {
   attribution: string | null;
   redistribution_offline: boolean;
   evidence_uri: string | null;
+  status: 'dev_only' | 'cleared' | 'refused';
 }
 
 /**
@@ -21,6 +22,14 @@ export function licenceProblems(l: LicenceRow): string[] {
   if (l.kind === 'OTHER' && (!l.spdx || !l.evidence_uri))
     problems.push('unknown licence: OTHER needs an SPDX id and evidence');
   return problems;
+}
+
+/**
+ * Extra rules for a public release (Phase 5): only `cleared` licences may ship, so any `dev_only`
+ * or `refused` licence blocks the build.
+ */
+export function releaseLicenceProblems(l: LicenceRow): string[] {
+  return l.status === 'cleared' ? [] : [`licence status is ${l.status}, release needs cleared`];
 }
 
 export interface LicenceCompleteness {

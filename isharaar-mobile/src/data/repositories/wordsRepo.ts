@@ -82,6 +82,12 @@ export function createWordsRepo(db: SqlDb) {
       return ids.flatMap(id => byId.get(id) ?? []);
     },
 
+    /** Every word in the installed packs, for building distractor pools. */
+    async listAll(): Promise<Word[]> {
+      const { rows } = await db.execute(`SELECT ${WORD_COLUMNS} FROM words ORDER BY id`);
+      return rows.map(toWord);
+    },
+
     async listCategories(): Promise<Category[]> {
       const { rows } = await db.execute('SELECT id, label_en, label_hi, picture FROM categories ORDER BY sort');
       return rows.map(row => ({
@@ -98,6 +104,25 @@ export function createWordsRepo(db: SqlDb) {
         [categoryId],
       );
       return rows.map(toWord);
+    },
+
+    /**
+     * Regional alternatives for a word (FE-3.7). The `variants` table arrives with chapter
+     * packs; the starter pack may not have it, which simply means "no alternatives".
+     */
+    async listVariants(wordId: string): Promise<Array<{ variantWordId: string; region: string }>> {
+      try {
+        const { rows } = await db.execute(
+          'SELECT variant_word_id, region FROM variants WHERE word_id = ? ORDER BY region, variant_word_id',
+          [wordId],
+        );
+        return rows.map(row => ({ variantWordId: String(row.variant_word_id), region: String(row.region) }));
+      } catch (error) {
+        if (/no such table/i.test(String((error as { message?: unknown } | null)?.message ?? error))) {
+          return [];
+        }
+        throw error;
+      }
     },
 
     async getFingerspellClips(symbols: readonly string[]): Promise<Map<string, FingerspellClip>> {

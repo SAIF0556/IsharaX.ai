@@ -1,0 +1,16 @@
+{
+  "id": "pythagoras-intro",
+  "subject": "maths",
+  "classLevel": 9,
+  "topic": "Pythagoras' theorem",
+  "sources": ["NCERT Mathematics Class 10, ch. 6 (triangles)"],
+  "scenes": [
+    { "kind": "pythagoras", "caption": "A right triangle with sides 3 and 4.", "a": 3, "b": 4 },
+    {
+      "kind": "pythagoras",
+      "caption": "Squares on the two short sides add up to the square on the long side.",
+      "a": 5,
+      "b": 12
+    }
+  ]
+}

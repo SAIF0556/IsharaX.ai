@@ -54,6 +54,13 @@ describe('network ban for offline features (Frontend Tech Doc §4)', () => {
     expect(await errorsFor('src/features/journal/leak.ts', code)).toContain('no-restricted-imports');
   });
 
+  it('allows the network only in the pack host client outside features/online', async () => {
+    const code = 'export const x = fetch("https://example.com");\n';
+    expect(await errorsFor('src/data/packs/httpPackSource.ts', code)).toEqual([]);
+    expect(await errorsFor('src/data/packs/installer.ts', code)).toContain('no-restricted-globals');
+    expect(await errorsFor('src/features/packs/PacksScreen.tsx', code)).toContain('no-restricted-globals');
+  });
+
   it('allows the network inside features/online', async () => {
     expect(await errorsFor('src/features/online/api.ts', 'export const x = fetch("https://example.com");\n')).toEqual([]);
   });
@@ -77,7 +84,15 @@ describe('release config', () => {
 
   it('the release manifest does not request INTERNET in Phase 1', () => {
     const manifest = readFileSync(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
-    expect(manifest).not.toContain('android.permission.INTERNET');
+    // A library may ask for INTERNET; the app manifest must strip it (tools:node="remove").
+    const requests = manifest.match(/<uses-permission[^>]*android\.permission\.INTERNET[^>]*>/g) ?? [];
+    expect(requests.every(tag => tag.includes('tools:node="remove"'))).toBe(true);
+  });
+
+  it('does not request exact alarms; reminders are inexact (FE-2.6)', () => {
+    const manifest = readFileSync(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+    const requests = manifest.match(/<uses-permission[^>]*SCHEDULE_EXACT_ALARM[^>]*>/g) ?? [];
+    expect(requests.every(tag => tag.includes('tools:node="remove"'))).toBe(true);
   });
 
   it('pins every dependency exactly', () => {

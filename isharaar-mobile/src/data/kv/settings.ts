@@ -19,10 +19,22 @@ const KEYS = {
   wifiOnly: 'wifiOnly',
   autoFreeLimitMB: 'autoFreeLimitMB',
   fsrsParamsVersion: 'fsrsParamsVersion',
+  fsrsParams: 'fsrsParams',
+  lastRetentionDay: 'lastRetentionDay',
+  reminder: 'reminder',
+  shareEnabled: 'shareEnabled',
   tierOverride: 'tierOverride',
   highContrast: 'highContrast',
   starterInstalledFor: 'starterInstalledFor',
 } as const;
+
+export interface ReminderSetting {
+  enabled: boolean;
+  hour: number;
+  minute: number;
+}
+
+const DEFAULT_REMINDER_SETTING: ReminderSetting = { enabled: false, hour: 17, minute: 0 };
 
 const SPEEDS: readonly VideoSpeed[] = [0.5, 0.75, 1];
 const TIERS: readonly DeviceTier[] = ['A', 'B', 'C'];
@@ -56,6 +68,32 @@ export function createSettings(store: MMKV) {
 
     getFsrsParamsVersion: (): string | undefined => store.getString(KEYS.fsrsParamsVersion),
     setFsrsParamsVersion: (version: string): void => store.set(KEYS.fsrsParamsVersion, version),
+
+    /** FSRS parameters as JSON, written next to their version (FE-2.1). */
+    getFsrsParamsJson: (): string | undefined => store.getString(KEYS.fsrsParams),
+    setFsrsParamsJson: (json: string): void => store.set(KEYS.fsrsParams, json),
+
+    /** Local calendar day the quiz_history retention job last ran (at most once a day). */
+    getLastRetentionDay: (): number | undefined => store.getNumber(KEYS.lastRetentionDay),
+    setLastRetentionDay: (day: number): void => store.set(KEYS.lastRetentionDay, day),
+
+    /** Daily reminder chosen by the parent (FE-2.6). Off until a parent turns it on. */
+    getReminder: (): ReminderSetting => {
+      try {
+        const raw = store.getString(KEYS.reminder);
+        const v = raw ? (JSON.parse(raw) as Partial<ReminderSetting>) : {};
+        const hour = Number.isInteger(v.hour) ? Math.min(23, Math.max(0, v.hour as number)) : DEFAULT_REMINDER_SETTING.hour;
+        const minute = Number.isInteger(v.minute) ? Math.min(59, Math.max(0, v.minute as number)) : DEFAULT_REMINDER_SETTING.minute;
+        return { enabled: v.enabled === true, hour, minute };
+      } catch {
+        return DEFAULT_REMINDER_SETTING;
+      }
+    },
+    setReminder: (value: ReminderSetting): void => store.set(KEYS.reminder, JSON.stringify(value)),
+
+    /** Sharing a sign's MP4 through the share sheet: off by default, parent-only (FE-2.7). */
+    getShareEnabled: (): boolean => store.getBoolean(KEYS.shareEnabled) ?? false,
+    setShareEnabled: (on: boolean): void => store.set(KEYS.shareEnabled, on),
 
     getTierOverride: (): DeviceTier | undefined => {
       const v = store.getString(KEYS.tierOverride);

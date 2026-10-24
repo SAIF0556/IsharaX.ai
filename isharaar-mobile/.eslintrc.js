@@ -43,6 +43,12 @@ module.exports = {
       rules: { 'no-restricted-imports': 'off', 'no-restricted-globals': 'off' },
     },
     {
+      // Chapter pack downloads (Phase 3): the ONE non-online file allowed to use the network.
+      // It fetches signed, content-only packs; the installer verifies everything it returns.
+      files: ['src/data/packs/httpPackSource.ts'],
+      rules: { 'no-restricted-globals': 'off' },
+    },
+    {
       files: ['**/__tests__/**', '**/*.test.ts', '**/*.test.tsx', 'jest.setup.ts'],
       env: { jest: true },
     },

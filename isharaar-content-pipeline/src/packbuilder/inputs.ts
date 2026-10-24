@@ -6,7 +6,7 @@ import type { Db } from '../db/pool.ts';
 import type { PackKind } from '../pack-format/budgets.ts';
 import { PACK_ID } from '../pack-format/manifest.ts';
 import { normaliseToken } from '../pack-format/normalise.ts';
-import { licenceProblems, type LicenceRow } from './licences.ts';
+import { licenceProblems, releaseLicenceProblems, type LicenceRow } from './licences.ts';
 
 export interface PackSpec {
   packId: string;
@@ -20,6 +20,8 @@ export interface PackSpec {
   fingerspelling: boolean;
   /** Ship animated WebP renditions for tier C devices (FE-1.11). Costs budget; off by default. */
   webp: boolean;
+  /** Public-release build (Phase 5): refuse any asset whose licence isn't `cleared`. */
+  release?: boolean;
 }
 
 export interface MediaInput {
@@ -289,7 +291,8 @@ export async function resolvePackInputs(db: Db, spec: PackSpec): Promise<PackInp
     [licenceIds],
   );
   for (const l of licenceRows) {
-    for (const p of licenceProblems(l)) problems.push(`licence ${l.id} (${l.kind}): ${p}`);
+    const found = spec.release ? [...licenceProblems(l), ...releaseLicenceProblems(l)] : licenceProblems(l);
+    for (const p of found) problems.push(`licence ${l.id} (${l.kind}): ${p}`);
   }
 
   // Signer credit only with consent (BE-2.3); without it the clip ships uncredited.

@@ -8,6 +8,7 @@ import com.facebook.react.ReactHost
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ExpoReactHostFactory
+import org.isharaar.books.IsharaBooksPackage
 import org.isharaar.keystore.IsharaSecurePackage
 
 class MainApplication : Application(), ReactApplication {
@@ -19,6 +20,8 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           // App-local TurboModule (Keystore key vault, PIN hashing, device probe).
           add(IsharaSecurePackage())
+          // App-local TurboModule for the Books reader (document picker, PDF render, page OCR).
+          add(IsharaBooksPackage())
         },
     )
   }

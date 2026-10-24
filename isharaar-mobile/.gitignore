@@ -76,3 +76,10 @@ yarn-error.log
 
 # Built test APKs (scripts/build-test-apk.sh)
 /dist/
+
+# Dev-only fingerspelling clips and build workspace (see scripts/fingerspelling/README.md)
+android/app/src/dev/assets/starter/fs/
+.fs-build/
+
+# Dev-only PLACEHOLDER media (not real signs) used to exercise the Phase 2 games
+android/app/src/dev/assets/starter/wp/

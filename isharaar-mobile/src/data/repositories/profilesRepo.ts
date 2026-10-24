@@ -164,6 +164,13 @@ export function createProfilesRepo(db: SqlDb) {
       await db.transaction(async tx => {
         await tx.execute('DELETE FROM journal WHERE profile_id = ?', [id]);
         await tx.execute('DELETE FROM flags WHERE profile_id = ?', [id]);
+        for (const table of ['review_state', 'quiz_history', 'quiz_agg', 'rewards']) {
+          await tx.execute(`DELETE FROM ${table} WHERE profile_id = ?`, [id]);
+        }
+        await tx.execute('DELETE FROM assignments WHERE profile_id = ?', [id]);
+        await tx.execute('DELETE FROM teacher_profile WHERE profile_id = ?', [id]);
+        await tx.execute('DELETE FROM family_marks WHERE child_profile_id = ?', [id]);
+        await tx.execute('DELETE FROM family_links WHERE child_profile_id = ? OR parent_profile_id = ?', [id, id]);
         await tx.execute('DELETE FROM profiles WHERE id = ?', [id]);
       });
     },

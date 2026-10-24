@@ -14,7 +14,9 @@
     "myWords": "My Words",
     "browse": "Browse",
     "switchLearner": "Change learner",
-    "parentArea": "Parent area"
+    "parentArea": "Parent area",
+    "books": "Books",
+    "play": "Play"
   },
   "scanner": {
     "permissionTitle": "The camera reads words in your book",
@@ -53,7 +55,8 @@
       "print": "Word",
       "picture": "Picture",
       "signReplay": "Sign again"
-    }
+    },
+    "otherSigns": "Other signs"
   },
   "journal": {
     "empty": "Words you open will appear here.",
@@ -127,7 +130,9 @@
     "deleteProfile": "Delete this learner",
     "deleteConfirmTitle": "Delete this learner?",
     "deleteConfirmBody": "All saved words and stars for this learner will be removed from this phone. This cannot be undone.",
-    "deleted": "Learner deleted"
+    "deleted": "Learner deleted",
+    "teacherMode": "Teacher mode",
+    "packs": "Chapters and storage"
   },
   "boot": {
     "keyLostTitle": "Saved words cannot be opened",
@@ -136,5 +141,182 @@
     "schemaTooNew": "This app is older than your saved data. Please update the app.",
     "fatal": "Something went wrong. Please close and open the app again.",
     "tryAgain": "Try again"
+  },
+  "books": {
+    "empty": "Add a PDF book to read it here.",
+    "add": "Add book",
+    "importing": "Adding your book…",
+    "removeAsk": "Remove this book?",
+    "pageOf": "Page {{page}} of {{total}}",
+    "readerHint": "Tap a word.",
+    "englishOnly": "Tapping a word works in English books for now.",
+    "pageFailed": "This page could not be shown.",
+    "errorNotPdf": "This file cannot be opened.",
+    "errorPassword": "This PDF has a password.",
+    "errorSpace": "There is not enough space on this phone.",
+    "errorImport": "The book could not be added.",
+    "removed": "Book removed",
+    "zoom": "Zoom"
+  },
+  "play": {
+    "title": "Play",
+    "signBack": "Sign Back",
+    "signBackSub": "Today's words",
+    "nothingToday": "All done for today. Open new words to play more!",
+    "needWords": "Open a few words first, then come and play.",
+    "start": "Start",
+    "games": "Games",
+    "garden": "My garden",
+    "teachMummy": "Teach Mummy",
+    "hint": "Hint",
+    "next": "Next",
+    "done": "Done",
+    "playAgain": "Play more",
+    "notEnough": "Not enough words for this game yet.",
+    "good": "Yes!",
+    "tryAgain": "Try another",
+    "wellDone": "Well done!",
+    "stars": "{{count}} stars",
+    "newFlowers": "{{count}} new flowers grew",
+    "newBadge": "New badge",
+    "skip": "Skip",
+    "loading": "Getting ready…",
+    "mode": {
+      "sign_picture": "Sign to picture",
+      "print_sign": "Word to sign",
+      "fingerspell_catch": "Fingerspell catch",
+      "odd_one_out": "Odd one out",
+      "memory_pairs": "Memory pairs"
+    },
+    "ask": {
+      "sign_picture": "Which picture matches this sign?",
+      "print_sign": "Which sign matches this word?",
+      "fingerspell_catch": "Which word was spelled?",
+      "odd_one_out": "Which sign does not belong?",
+      "memory_pairs": "Match each sign with its picture."
+    },
+    "card": {
+      "faceDown": "Hidden card",
+      "matched": "Matched: {{word}}"
+    },
+    "signOption": "Sign {{number}}",
+    "pictureOption": "Picture {{number}}",
+    "replay": "Watch again",
+    "fromTeacher": "Words from my teacher",
+    "streak": "{{count}} in a row!",
+    "bestStreak": "Best run: {{count}} in a row"
+  },
+  "rewards": {
+    "garden": "Sign garden",
+    "gardenEmpty": "Words you know well grow into flowers here.",
+    "streakActive": "{{count}} days of practice",
+    "streakPaused": "Welcome back! {{count}} days so far",
+    "plant": {
+      "tulip": "Tulip",
+      "sunflower": "Sunflower",
+      "daisy": "Daisy",
+      "lotus": "Lotus",
+      "marigold": "Marigold"
+    },
+    "badge": {
+      "first_word": "First known word",
+      "words_10": "10 words known",
+      "words_25": "25 words known",
+      "words_50": "50 words known",
+      "words_100": "100 words known",
+      "days_3": "3 days of practice",
+      "days_7": "7 days of practice",
+      "days_14": "14 days of practice",
+      "days_30": "30 days of practice"
+    }
+  },
+  "family": {
+    "title": "Family",
+    "weekTitle": "Words this week",
+    "weekEmpty": "No new words this week yet.",
+    "practiceWeek": "Practise this week's words",
+    "learned": "I learned it",
+    "learnedDone": "Learned",
+    "linkParent": "Link a parent profile",
+    "linkedChildren": "Children linked to you",
+    "noAdults": "Add an adult profile on this phone first.",
+    "unlink": "Remove link",
+    "openChild": "Open learner {{number}}",
+    "hiddenByLearner": "This learner keeps their words private.",
+    "allowTitle": "Let family see my words?",
+    "allowBody": "This is your choice. A linked family member can see the words you opened this week. You can turn it off any time.",
+    "allowYes": "Yes, let them see",
+    "allowOn": "Family can see my words",
+    "allowOff": "Family cannot see my words",
+    "teachTitle": "Teach Mummy",
+    "teachPick": "Pick a word to teach",
+    "teachPrompt": "Show this sign to your parent. Did they sign it back?",
+    "thumbUp": "Yes, well done",
+    "thumbDown": "Not yet",
+    "teachThanks": "Thank you for teaching!"
+  },
+  "reminder": {
+    "title": "Daily reminder",
+    "on": "Remind me",
+    "off": "No reminder",
+    "time": "Time {{time}}",
+    "earlier": "Earlier",
+    "later": "Later",
+    "denied": "Notifications are turned off for this app. Turn them on in phone settings.",
+    "notifTitle": "IsharaAR",
+    "notifBody": "Your words are ready to play.",
+    "failed": "The reminder could not be set. Please try again."
+  },
+  "teacher": {
+    "title": "Teacher mode",
+    "setupIntro": "Make a teacher PIN to share word lists with your class.",
+    "classLabel": "Class",
+    "classOption": "Class {{grade}}",
+    "create": "Start teacher mode",
+    "enterPin": "Teacher PIN",
+    "pickPack": "Choose a chapter",
+    "noPacks": "No chapters are installed on this phone yet.",
+    "chapterName": "{{subject}} chapter {{chapter}}",
+    "pickWords": "Choose words to share",
+    "selectAll": "All words",
+    "makeCode": "Make QR code",
+    "codeOf": "Code {{part}} of {{total}}",
+    "codeHint": "Students scan this code. It holds word numbers only.",
+    "next": "Next code",
+    "region": "School sign style",
+    "regionStandard": "Delhi (standard)",
+    "noRegions": "Other regional styles appear when chapters include them.",
+    "leave": "Leave teacher mode"
+  },
+  "assignment": {
+    "title": "Words from my teacher",
+    "scanHint": "Point the camera at your teacher's code.",
+    "allowCamera": "Allow camera",
+    "partProgress": "Got {{have}} of {{total}} codes",
+    "received": "{{count}} new words from your teacher",
+    "again": "You already have these words.",
+    "invalid": "This is not a word code from a teacher.",
+    "open": "Open My Words"
+  },
+  "packs": {
+    "title": "Chapters on this phone",
+    "empty": "No chapters installed.",
+    "storage": "Storage used",
+    "mb": "{{used}} MB of {{limit}} MB",
+    "wifiOnly": "Download on Wi-Fi only",
+    "limit": "Free up space above {{mb}} MB",
+    "smaller": "Smaller limit",
+    "larger": "Larger limit",
+    "delete": "Delete this chapter",
+    "kept": "Kept for your teacher's words",
+    "deleted": "Chapter deleted",
+    "size": "{{mb}} MB"
+  },
+  "sentence": {
+    "label": "Word help",
+    "notTranslation": "These are the main words, not a full translation.",
+    "past": "Before (past)",
+    "future": "Later (future)",
+    "noSign": "No sign yet: spell it"
   }
 }

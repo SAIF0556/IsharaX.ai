@@ -1,0 +1,14 @@
+{
+  "id": "water-cycle",
+  "subject": "biology",
+  "classLevel": 6,
+  "topic": "The water cycle",
+  "sources": ["NCERT Science Class 6, ch. 14 (water)"],
+  "scenes": [
+    {
+      "kind": "processLoop",
+      "caption": "Water moves around in a cycle.",
+      "steps": ["Evaporation", "Clouds form", "Rain falls", "Rivers flow"]
+    }
+  ]
+}

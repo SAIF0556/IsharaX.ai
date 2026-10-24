@@ -16,10 +16,23 @@ export interface SignVideoFrameProps {
  * The sign is the hero (PRD principle 2). This frame is always ≥ 60% of the screen width
  * and has no overlay slot by design: nothing can be drawn over the signer's hands or face.
  */
-export function SignVideoFrame({ children, playing, aspectRatio = 4 / 3, accessibilityLabel }: SignVideoFrameProps) {
+/** Width of the sign frame on a screen this wide: at least 60% of it (PRD section 10). */
+export function signFrameWidth(screenWidth: number): number {
+  return Math.max(
+    screenWidth * SIGN_VIDEO_MIN_WIDTH_RATIO,
+    screenWidth - space(4),
+  );
+}
+
+export function SignVideoFrame({
+  children,
+  playing,
+  aspectRatio = 4 / 3,
+  accessibilityLabel,
+}: SignVideoFrameProps) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const frameWidth = Math.max(width * SIGN_VIDEO_MIN_WIDTH_RATIO, width - space(4));
+  const frameWidth = signFrameWidth(width);
   useReportSignPlaying(playing);
 
   return (
@@ -27,7 +40,15 @@ export function SignVideoFrame({ children, playing, aspectRatio = 4 / 3, accessi
       accessible={Boolean(accessibilityLabel)}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="image"
-      style={[styles.frame, { width: frameWidth, aspectRatio, backgroundColor: colors.videoBackdrop }]}>
+      style={[
+        styles.frame,
+        {
+          width: frameWidth,
+          aspectRatio,
+          backgroundColor: colors.videoBackdrop,
+        },
+      ]}
+    >
       {children}
     </View>
   );

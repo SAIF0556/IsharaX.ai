@@ -8,6 +8,7 @@
  * Phase 3 adds compromise (lazy) for English and the Hindi suffix Trie on the fallback path.
  */
 import { normaliseToken } from '@/lib/lemmatiser/normalise';
+import { IRREGULAR_EN } from '@/lib/lemmatiser/englishIrregular';
 import { englishSuffixCandidates } from '@/lib/lemmatiser/suffixRules';
 
 export type Lang = 'en' | 'hi';
@@ -32,7 +33,9 @@ export async function lemmatise(raw: string, lang: Lang, lookup: LemmaLookup): P
   }
 
   if (lang === 'en') {
-    for (const candidate of englishSuffixCandidates(normalised)) {
+    const irregular = IRREGULAR_EN[normalised];
+    const candidates = irregular ? [irregular, ...englishSuffixCandidates(normalised)] : englishSuffixCandidates(normalised);
+    for (const candidate of candidates) {
       const ids = await lookup(lang, candidate);
       if (ids[0] !== undefined) {
         return { kind: 'hit', wordId: ids[0], normalised, matchedForm: candidate, via: 'suffix' };

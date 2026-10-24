@@ -1,0 +1,23 @@
+{
+  "id": "first-equation-of-motion",
+  "subject": "physics",
+  "classLevel": 9,
+  "topic": "First equation of motion",
+  "sources": ["NCERT Science Class 9, ch. 7 (motion)"],
+  "scenes": [
+    {
+      "kind": "physicsLaw",
+      "caption": "A car speeds up steadily. How fast after 5 seconds?",
+      "law": "v=u+at",
+      "solveFor": "v",
+      "given": { "u": 10, "a": 2, "t": 5 }
+    },
+    {
+      "kind": "physicsLaw",
+      "caption": "Force makes mass speed up.",
+      "law": "F=ma",
+      "solveFor": "F",
+      "given": { "m": 4, "a": 3 }
+    }
+  ]
+}

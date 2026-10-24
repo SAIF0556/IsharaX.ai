@@ -6,7 +6,10 @@ import { useSession } from '@/app/session';
 import { APP_VERSION } from '@/app/version';
 import { freshStartLearnerDb, openDatabases } from '@/data/db/connection';
 import { SchemaTooNewError } from '@/data/db/migrate';
-import { resetRepos } from '@/data/repositories';
+import { settings } from '@/data/kv/settings';
+import { repos, resetRepos } from '@/data/repositories';
+import { runRetentionIfDue } from '@/features/play/maintenance';
+import { reminders } from '@/features/reminders';
 import { classifyDeviceTier } from '@/lib/deviceTier';
 import { errorField, log } from '@/lib/logger';
 import { getDeviceProfile, KeyLostError } from '@/lib/secure';
@@ -19,6 +22,7 @@ export async function boot(): Promise<BootResult> {
     useSession.getState().hydrate(classifyDeviceTier({ profile: getDeviceProfile() }));
     await openDatabases(APP_VERSION);
     resetRepos();
+    runHousekeeping();
     log.info('boot.ready', { ms: Date.now() - started, tier: useSession.getState().tier });
     return { kind: 'ready' };
   } catch (error) {
@@ -33,6 +37,17 @@ export async function boot(): Promise<BootResult> {
     log.error('boot.failed', { error: errorField(error) });
     return { kind: 'fatal' };
   }
+}
+
+/** Phase 2 background chores. Never blocks or fails boot. */
+function runHousekeeping(): void {
+  runRetentionIfDue(repos().review, settings, Date.now()).then(
+    removed => removed !== null && log.info('quiz.retention', { removed }),
+    error => log.warn('quiz.retention_failed', { error: errorField(error) }),
+  );
+  reminders()
+    .sync()
+    .catch(error => log.warn('reminder.sync_failed', { error: errorField(error) }));
 }
 
 /** After Keystore loss: delete the unreadable learner.db and its key, then boot again. */

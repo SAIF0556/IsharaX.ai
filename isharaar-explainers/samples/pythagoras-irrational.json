@@ -1,0 +1,15 @@
+{
+  "id": "pythagoras-root-two",
+  "subject": "maths",
+  "classLevel": 9,
+  "topic": "Hypotenuse that is not a whole number",
+  "sources": ["NCERT Mathematics Class 10, ch. 6 (triangles)"],
+  "scenes": [
+    {
+      "kind": "pythagoras",
+      "caption": "Two equal short sides give a long side that is not a whole number.",
+      "a": 1,
+      "b": 1
+    }
+  ]
+}

@@ -36,6 +36,13 @@ Last reviewed: 26 Sep 2026.
 | zustand | 5.0.15 | MIT | 2026-08-13 | — | UI state only. |
 | i18next | 26.4.2 | MIT | 2026-09-03 | — | |
 | react-i18next | 17.0.15 | MIT | 2026-09-21 | — | |
+| ts-fsrs | 5.4.2 | MIT | 2026-09 | — (pure TS) | FE-2.1 scheduler (FSRS-6). Pinned exactly; parameters + `fsrsParamsVersion` live in MMKV. Upgrading requires re-deriving `review_state` from `quiz_history`. |
+| react-native-notify-kit | 10.8.0 | Apache-2.0 | 2026-09 | Yes | FE-2.6 daily reminder. Replaces archived Notifee. Its manifest requests INTERNET and SCHEDULE_EXACT_ALARM; the app manifest strips both (`tools:node="remove"`, guarded by `guardrails.test.ts`). |
+| @noble/curves | 2.4.0 | MIT | 2026-09 | — (pure JS) | FE-3.1 Ed25519 verification of pack manifests. Hermes has no WebCrypto. ESM-only; Jest transforms it (`jest.config.js`). |
+| @noble/hashes | 2.4.0 | MIT | 2026-09 | — (pure JS) | FE-3.1 streaming SHA-256 of every downloaded pack file. |
+| react-native-qrcode-svg | 6.3.26 | MIT | 2026-09 | Yes (uses react-native-svg) | FE-3.6 teacher assignment QR codes. |
+| expo-file-system | 57.0.7 | MIT | 2026-09 | Yes | FE-3.1/3.2 pack files under the private document directory. Interim downloader only (restarts a file after interruption); `PACK_BASE_URL` is empty, so downloads are off. |
+| IsharaBooks (app-local TurboModule) | local | Apache-2.0 (app) | — | Yes (codegen TurboModule) | `android/app/.../books`: document picker, Android `PdfRenderer` page renders, ML Kit OCR on rendered pages. No new third-party library. |
 | @isharaar/ocr | local | Apache-2.0 (app) | — | Yes (Nitro) | `modules/isharaar-ocr`: ML Kit text recognition as a VisionCamera v5 plugin. |
 
 ## Native (Gradle)
@@ -49,9 +56,8 @@ Last reviewed: 26 Sep 2026.
 
 | Package | Phase | Reason it is not in the tree yet |
 |---|---|---|
-| ts-fsrs 5.x (exact pin) | 2 | FE-2.1. |
-| react-native-notify-kit | 2 | FE-2.6. Replaces Notifee, archived 7 Apr 2026. |
-| lottie-react-native | 2 | FE-2.4 rewards garden (strict size budget). |
+| compromise | 3 (deferred) | FE-3.4 English fallback. An irregular-form table plus suffix rules cover the common cases today; add `compromise` lazily only if the Class 6 hit-rate benchmark needs it. |
+| lottie-react-native | 2 (deferred) | FE-2.4 garden. The garden is drawn with react-native-svg until an illustrator supplies Lottie segments (< 60 KB each); swap `GardenView` then. |
 | compromise | 3 | FE-3.4, lazy-loaded on the fallback path only. |
 | com.google.mlkit:text-recognition-devanagari | 3 | FE-3.3. |
 | @powersync/*, @supabase/*, @livekit/* | Online Plus | Only under `src/features/online/**` (ESLint network ban). |

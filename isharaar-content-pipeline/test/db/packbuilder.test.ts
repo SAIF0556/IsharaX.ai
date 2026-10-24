@@ -121,6 +121,39 @@ describe('release gates', () => {
     await expect(resolvePackInputs(pipelineDb, spec())).resolves.toBeDefined();
   });
 
+  it('release builds refuse dev_only and refused licences; cleared ones pass (Phase 5)', async () => {
+    const releaseSpec = spec({ release: true });
+    // Fixture licences start as dev_only: fine for a dev build, blocked for release.
+    await expect(resolvePackInputs(pipelineDb, spec())).resolves.toBeDefined();
+    await expect(resolvePackInputs(pipelineDb, releaseSpec)).rejects.toThrow(
+      /licence status is dev_only, release needs cleared/,
+    );
+    await t.db.query('update public.licences set status = $2 where id = $1', [seed.licenceId, 'refused']);
+    await expect(resolvePackInputs(pipelineDb, releaseSpec)).rejects.toThrow(
+      /licence status is refused, release needs cleared/,
+    );
+    await t.db.query(
+      `update public.licences set status = 'cleared', cleared_at = now() where id = $1`,
+      [seed.licenceId],
+    );
+    try {
+      await expect(resolvePackInputs(pipelineDb, releaseSpec)).resolves.toBeDefined();
+    } finally {
+      await t.db.query(`update public.licences set status = 'dev_only', cleared_at = null where id = $1`, [
+        seed.licenceId,
+      ]);
+    }
+  });
+
+  it('cannot mark a licence cleared without evidence', async () => {
+    await expect(
+      t.db.query(
+        `insert into public.licences (kind, attribution, redistribution_offline, status, cleared_at)
+         values ('OTHER', 'x', true, 'cleared', now())`,
+      ),
+    ).rejects.toThrow(/licences_cleared_evidence/);
+  });
+
   it('fails the whole build on a licence that cannot ship offline (BE-2.5)', async () => {
     await t.db.query('update public.licences set redistribution_offline = false where id = $1', [
       seed.licenceId,

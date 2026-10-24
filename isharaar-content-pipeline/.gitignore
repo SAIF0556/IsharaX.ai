@@ -4,3 +4,6 @@ coverage/
 .env
 *.pem
 .local/
+
+# Text extracted from copyrighted textbooks for lemma:gap. Never commit.
+book-text/

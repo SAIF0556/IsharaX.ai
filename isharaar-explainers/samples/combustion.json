@@ -1,0 +1,21 @@
+{
+  "id": "methane-burns",
+  "subject": "chemistry",
+  "classLevel": 9,
+  "topic": "Balancing a chemical equation",
+  "sources": ["NCERT Science Class 10, ch. 1 (chemical reactions)"],
+  "scenes": [
+    {
+      "kind": "chemEquation",
+      "caption": "Methane burns in oxygen. Count the atoms on both sides.",
+      "reactants": ["CH4", "O2"],
+      "products": ["CO2", "H2O"]
+    },
+    {
+      "kind": "chemEquation",
+      "caption": "Iron rusts when it meets oxygen.",
+      "reactants": ["Fe", "O2"],
+      "products": ["Fe2O3"]
+    }
+  ]
+}

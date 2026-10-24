@@ -1,0 +1,74 @@
+/**
+ * Codegen spec for the app-local TurboModule implemented in
+ * android/app/src/main/java/org/isharaar/books/IsharaBooksModule.kt.
+ *
+ * Do not import this file from features. Use `@/features/books/booksNative` instead, which adds
+ * typed errors and keeps the native surface in one place.
+ *
+ * All paths are RELATIVE to the app's private files directory (for example `books/<id>.pdf`).
+ * The module refuses any path that resolves outside `books/`.
+ */
+import type { TurboModule } from 'react-native';
+import { TurboModuleRegistry } from 'react-native';
+
+export type ImportedPdf = {
+  /** `books/<uuid>.pdf`, relative to the private files directory. */
+  path: string;
+  pageCount: number;
+  sizeBytes: number;
+  /** The picked file's display name, without its folder. */
+  displayName: string;
+};
+
+export type RenderedPage = {
+  /** Absolute path of the rendered image in the app's private cache. */
+  imagePath: string;
+  width: number;
+  height: number;
+};
+
+/** One recognised word in the pixel space of the rendered image. */
+export type RecognisedWord = {
+  text: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type ImportProgress = {
+  copiedBytes: number;
+  /** 0 when the picked file did not report its size. */
+  totalBytes: number;
+};
+
+export interface Spec extends TurboModule {
+  /**
+   * Opens Android's document picker (no storage permission needed), copies the chosen PDF into
+   * app-private storage and validates it.
+   * Rejects: `E_CANCELLED` (picker dismissed), `E_NOT_PDF`, `E_PASSWORD` (protected PDF),
+   * `E_NO_SPACE` (not enough free storage), `E_IMPORT` (anything else).
+   */
+  pickAndImportPdf(): Promise<ImportedPdf>;
+  /** Bytes copied so far by the import in flight. Cheap: poll it a few times a second. */
+  getImportProgress(): ImportProgress;
+  /** Stops the import in flight and deletes the partly copied file; it rejects `E_CANCELLED`. */
+  cancelImport(): void;
+  /**
+   * Renders one page, fit to `widthPx`, on a white background. Results are cached on disk, so
+   * a repeat call with the same arguments is cheap. Rejects `E_RENDER`.
+   */
+  renderPage(
+    path: string,
+    pageIndex: number,
+    widthPx: number,
+  ): Promise<RenderedPage>;
+  /** Latin-script OCR on a rendered page image. Rejects `E_OCR`. */
+  recognizeWords(imagePath: string): Promise<ReadonlyArray<RecognisedWord>>;
+  /** Deletes the PDF and every cached render of it. Resolves even if the file is already gone. */
+  deleteBook(path: string): Promise<void>;
+  /** Free bytes in the private files directory. */
+  getFreeBytes(): number;
+}
+
+export default TurboModuleRegistry.getEnforcing<Spec>('IsharaBooks');

@@ -26,6 +26,13 @@ allprojects {
         google()
         mavenCentral()
     }
+    // react-native-notify-kit hardcodes compileSdk 35; build it with our pinned level instead of
+    // requiring a second platform (and the compileSdk bump does not change its runtime behaviour).
+    afterEvaluate { p ->
+        if (p.name == 'react-native-notify-kit' && p.hasProperty('android')) {
+            p.android.compileSdk = rootProject.ext.compileSdkVersion
+        }
+    }
 }
 
 apply plugin: "expo-root-project"

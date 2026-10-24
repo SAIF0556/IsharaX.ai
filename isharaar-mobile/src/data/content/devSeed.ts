@@ -2,8 +2,9 @@
  * Development seed for the `dev` flavour only (Frontend Tech Doc §5: "dev → Seed DB").
  *
  * Until the pack builder delivers starter.db (BE-2.6), this gives engineers a content DB with
- * the real schema and a handful of words. It has no media, so the Chain Card shows its
- * "clip unavailable" frame. It is never used in pilot or prod builds.
+ * the real schema and a handful of words. Words have no media, so the Chain Card shows its
+ * "clip unavailable" frame, but letters and digits play the dev-flavour fingerspelling clips
+ * (scripts/fingerspelling). It is never used in pilot or prod builds.
  */
 import { CONTENT_SCHEMA_SQL, CONTENT_SCHEMA_VERSION } from '@/data/content/schema';
 import type { SqlDb } from '@/data/db/types';
@@ -30,6 +31,10 @@ const WORDS: ReadonlyArray<[id: string, en: string, hi: string, category: string
   ['w_study', 'study', 'पढ़ाई', 'school', ['study', 'studies', 'studied', 'studying']],
 ];
 
+/** Matches the clips built by scripts/fingerspelling (dev-only, derived from ISLRTC posters). */
+const FS_CLIP_MS = 1200;
+/** Length of the dev placeholder sign clips in android/app/src/dev/assets/starter/wp. */
+const PLACEHOLDER_CLIP_MS = 1500;
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 const DIGITS = '0123456789'.split('');
 
@@ -48,9 +53,11 @@ export async function seedDevContent(db: SqlDb): Promise<void> {
       await tx.execute('INSERT INTO categories(id, label_en, label_hi, sort) VALUES (?, ?, ?, ?)', [id, en, hi, sort]);
     }
     for (const [id, en, hi, category, forms] of WORDS) {
+      // PLACEHOLDER media (gitignored, dev flavour only, not real signs) so Phase 2 games can run.
       await tx.execute(
-        'INSERT INTO words(id, lemma_en, lemma_hi, category_id, pack_id, version) VALUES (?, ?, ?, ?, ?, 1)',
-        [id, en, hi, category, 'starter-dev'],
+        `INSERT INTO words(id, lemma_en, lemma_hi, category_id, pack_id, sign_video, sign_duration_ms, picture, version)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+        [id, en, hi, category, 'starter-dev', `wp/${id}.mp4`, PLACEHOLDER_CLIP_MS, `wp/${id}.webp`],
       );
       for (const form of forms) {
         await tx.execute('INSERT INTO lemma_map(surface_form, lang, word_id) VALUES (?, ?, ?)', [form, 'en', id]);
@@ -58,19 +65,21 @@ export async function seedDevContent(db: SqlDb): Promise<void> {
       await tx.execute('INSERT INTO lemma_map(surface_form, lang, word_id) VALUES (?, ?, ?)', [hi, 'hi', id]);
     }
     for (const symbol of LETTERS) {
-      await tx.execute('INSERT INTO fs_clips(symbol, kind, video, duration_ms) VALUES (?, ?, ?, ?)', [
+      await tx.execute('INSERT INTO fs_clips(symbol, kind, video, webp, duration_ms) VALUES (?, ?, ?, ?, ?)', [
         symbol,
         'letter',
         `fs/${symbol}.mp4`,
-        600,
+        `fs/${symbol}.webp`,
+        FS_CLIP_MS,
       ]);
     }
     for (const symbol of DIGITS) {
-      await tx.execute('INSERT INTO fs_clips(symbol, kind, video, duration_ms) VALUES (?, ?, ?, ?)', [
+      await tx.execute('INSERT INTO fs_clips(symbol, kind, video, webp, duration_ms) VALUES (?, ?, ?, ?, ?)', [
         symbol,
         'digit',
         `fs/${symbol}.mp4`,
-        600,
+        `fs/${symbol}.webp`,
+        FS_CLIP_MS,
       ]);
     }
   });

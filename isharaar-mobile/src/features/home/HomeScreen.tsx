@@ -1,6 +1,6 @@
 /**
- * Home shell (FE-1.2): Scan | My Words | Browse, with Scan first and default.
- * Three large labelled icons at the bottom; no drawer, no hamburger, no hidden menus.
+ * Home shell (FE-1.2): Scan | My Words | Browse | Books | Play, with Scan first and default.
+ * Large labelled icons at the bottom; no drawer, no hamburger, no hidden menus.
  * The parent area is behind a PIN; switching learner returns to the avatar picker.
  */
 import { CommonActions, useFocusEffect } from '@react-navigation/native';
@@ -14,13 +14,15 @@ import { IconButton } from '@/design/components/IconButton';
 import { Avatar } from '@/design/icons/avatars';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
+import { BooksPane } from '@/features/books/BooksPane';
 import { BrowsePane } from '@/features/browse/BrowsePane';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { MyWordsPane } from '@/features/journal/MyWordsPane';
+import { PlayPane } from '@/features/play/PlayPane';
 import { ScanPane } from '@/features/scanner/ScanPane';
 import { useTranslation } from '@/i18n';
 
-type Pane = 'scan' | 'words' | 'browse';
+type Pane = 'scan' | 'words' | 'browse' | 'books' | 'play';
 
 export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const { t } = useTranslation();
@@ -61,10 +63,12 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
     }
   };
 
-  const tabs: ReadonlyArray<{ id: Pane; icon: 'scan' | 'words' | 'browse'; label: string }> = [
+  const tabs: ReadonlyArray<{ id: Pane; icon: 'scan' | 'words' | 'browse' | 'books' | 'games'; label: string }> = [
     { id: 'scan', icon: 'scan', label: t('home.scan') },
     { id: 'words', icon: 'words', label: t('home.myWords') },
     { id: 'browse', icon: 'browse', label: t('home.browse') },
+    { id: 'books', icon: 'books', label: t('home.books') },
+    { id: 'play', icon: 'games', label: t('home.play') },
   ];
 
   return (
@@ -94,6 +98,18 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
         {pane === 'scan' ? <ScanPane onOpenWord={target => openWord(target, 'scan')} /> : null}
         {pane === 'words' ? <MyWordsPane onOpenWord={target => openWord(target, 'browse')} /> : null}
         {pane === 'browse' ? <BrowsePane /> : null}
+        {pane === 'play' ? (
+          <PlayPane
+            onSignBack={() => navigation.navigate('SignBack')}
+            onGame={mode => navigation.navigate('SignBack', { mode })}
+            onGarden={() => navigation.navigate('Garden')}
+            onTeachMummy={() => navigation.navigate('TeachMummy')}
+            onTeacherWords={() => navigation.navigate('ScanAssignment')}
+          />
+        ) : null}
+        {pane === 'books' ? (
+          <BooksPane onOpenBook={book => navigation.navigate('BookReader', { bookId: book.id })} />
+        ) : null}
       </View>
 
       <View style={[styles.tabBar, { borderTopColor: colors.border }]} accessibilityRole="tablist">

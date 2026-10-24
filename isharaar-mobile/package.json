@@ -14,11 +14,14 @@
   },
   "dependencies": {
     "@isharaar/ocr": "file:./modules/isharaar-ocr",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
     "@op-engineering/op-sqlite": "18.2.5",
     "@react-navigation/native": "7.4.1",
     "@react-navigation/native-stack": "7.19.2",
     "@shopify/flash-list": "2.0.2",
     "expo": "57.0.25",
+    "expo-file-system": "57.0.7",
     "expo-image": "57.0.5",
     "i18next": "26.4.2",
     "react": "19.2.3",
@@ -28,6 +31,8 @@
     "react-native-mmkv": "4.3.2",
     "react-native-nitro-image": "0.15.2",
     "react-native-nitro-modules": "0.37.1",
+    "react-native-notify-kit": "10.8.0",
+    "react-native-qrcode-svg": "6.3.26",
     "react-native-reanimated": "4.5.1",
     "react-native-safe-area-context": "5.7.0",
     "react-native-screens": "4.26.0",
@@ -36,6 +41,7 @@
     "react-native-vision-camera": "5.2.3",
     "react-native-vision-camera-worklets": "5.2.3",
     "react-native-worklets": "0.10.1",
+    "ts-fsrs": "5.4.2",
     "zustand": "5.0.15"
   },
   "devDependencies": {

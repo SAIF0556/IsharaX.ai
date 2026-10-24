@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ParseArgsConfig } from 'node:util';
 import { isNonProduction, loadEnv, requireSetting, type Env } from '../config/env.ts';
@@ -8,6 +8,7 @@ import { migrate } from '../db/migrate.ts';
 import { createPool, type Db } from '../db/pool.ts';
 import { enqueueTranscode, runTranscodeWorker, startBoss } from '../ingest/queue.ts';
 import { processTranscodeJob, TranscodeJobData, type TranscodeDeps } from '../ingest/transcode.ts';
+import { buildGapReport, missingToCsv } from '../lemma/gap-report.ts';
 import { measureHitRate } from '../lemma/hit-rate.ts';
 import { syncEnglishLemmaMap } from '../lemma/sync.ts';
 import { createLogger } from '../log/logger.ts';
@@ -134,6 +135,28 @@ export const COMMANDS: Record<string, Command> = {
     },
   },
 
+  'lemma:gap': {
+    summary: 'Vocabulary gap report: content words in a folder of .txt chapters that the pack cannot resolve',
+    options: {
+      pack: { type: 'string' },
+      dir: { type: 'string' },
+      csv: { type: 'string' },
+      top: { type: 'string', default: '30' },
+    },
+    async run(values) {
+      const dir = str(values, 'dir');
+      const names = (await readdir(dir)).filter((f) => f.endsWith('.txt')).sort();
+      if (names.length === 0) throw new Error(`no .txt files in ${dir}`);
+      const docs = await Promise.all(
+        names.map(async (name) => ({ name: name.replace(/\.txt$/, ''), text: await readFile(path.join(dir, name), 'utf8') })),
+      );
+      const report = buildGapReport(path.join(str(values, 'pack'), 'pack.db'), docs);
+      if (typeof values.csv === 'string') await writeFile(values.csv, missingToCsv(report.missing));
+      print({ ...report, missing: report.missing.slice(0, int(values, 'top')) });
+      return 0;
+    },
+  },
+
   'licences:report': {
     summary: 'Licence completeness over all attached assets (BE-2.1 DoD: 100%)',
     async run() {
@@ -234,6 +257,7 @@ export const COMMANDS: Record<string, Command> = {
       webp: { type: 'boolean', default: false },
       'no-fingerspelling': { type: 'boolean', default: false },
       record: { type: 'boolean', default: false },
+      release: { type: 'boolean', default: false },
     },
     async run(values) {
       const env = loadEnv();
@@ -249,6 +273,7 @@ export const COMMANDS: Record<string, Command> = {
         tag: optStr(values, 'tag') ?? packId,
         fingerspelling: kind === 'starter' && values['no-fingerspelling'] !== true,
         webp: values.webp === true,
+        release: values.release === true,
       };
       const signer = await signerFromEnv(env);
       const stores = storesFromEnv(env);

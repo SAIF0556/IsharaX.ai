@@ -15,6 +15,8 @@ import { Screen } from '@/design/components/Screen';
 import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
+import { FamilySection } from '@/features/family/FamilySection';
+import { ReminderSection } from '@/features/parent/ReminderSection';
 import { useTranslation } from '@/i18n';
 import type { DeviceTier } from '@/lib/deviceTier';
 import { errorField, log } from '@/lib/logger';
@@ -130,6 +132,38 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
               onPress={() => setTierOverride(tier.value)}
             />
           ))}
+        </Section>
+
+        <Section title={t('family.title')}>
+          <FamilySection />
+        </Section>
+
+        <Section title={t('parent.packs')}>
+          <IconButton
+            testID="parent-packs"
+            icon="books"
+            layout="row"
+            label={t('parent.packs')}
+            accessibilityLabel={t('parent.packs')}
+            onPress={() => navigation.navigate('Packs')}
+          />
+        </Section>
+
+        {profile.ageBand === '18plus' ? (
+          <Section title={t('parent.teacherMode')}>
+            <IconButton
+              testID="parent-teacher"
+              icon="askTeacher"
+              layout="row"
+              label={t('parent.teacherMode')}
+              accessibilityLabel={t('parent.teacherMode')}
+              onPress={() => navigation.navigate('Teacher')}
+            />
+          </Section>
+        ) : null}
+
+        <Section title={t('reminder.title')}>
+          <ReminderSection />
         </Section>
 
         <IconButton

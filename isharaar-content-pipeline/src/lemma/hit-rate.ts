@@ -15,22 +15,27 @@ export interface HitRateReport {
   topMisses: { token: string; count: number }[];
 }
 
+/** Cached "does the pack's lemma_map know this English surface form?" check. */
+export function makeLemmaLookup(db: Database.Database): (token: string) => boolean {
+  const lookup = db.prepare<[string], { hit: number }>(
+    "select 1 as hit from lemma_map where lang = 'en' and surface_form = ? limit 1",
+  );
+  const cache = new Map<string, boolean>();
+  return (t) => {
+    let v = cache.get(t);
+    if (v === undefined) {
+      v = lookup.get(t) !== undefined;
+      cache.set(t, v);
+    }
+    return v;
+  };
+}
+
 /** Measure how much of a corpus the pack's lemma_map resolves (BE-2.9 DoD: report per pack). */
 export function measureHitRate(packDbPath: string, corpus: string, topN = 50): HitRateReport {
   const db = new Database(packDbPath, { readonly: true, fileMustExist: true });
   try {
-    const lookup = db.prepare<[string], { hit: number }>(
-      "select 1 as hit from lemma_map where lang = 'en' and surface_form = ? limit 1",
-    );
-    const cache = new Map<string, boolean>();
-    const known = (t: string): boolean => {
-      let v = cache.get(t);
-      if (v === undefined) {
-        v = lookup.get(t) !== undefined;
-        cache.set(t, v);
-      }
-      return v;
-    };
+    const known = makeLemmaLookup(db);
 
     let tokens = 0;
     let lookupable = 0;
