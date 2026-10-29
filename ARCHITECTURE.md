@@ -10,7 +10,7 @@ flowchart TB
         Ingest["media:ingest<br/>probe + QC"]
         Queue["Transcode worker<br/>pg-boss + FFmpeg<br/>480p H.264"]
         Review["Review Board<br/>3+ Deaf approvals<br/>+ 1 teacher approval<br/>(enforced by DB triggers)"]
-        Build["pack:build + pack:verify<br/>licence gate, hashes,<br/>Ed25519 signature"]
+        Build["pack:build + pack:verify<br/>approval gate, hashes,<br/>Ed25519 signature"]
         Signers --> Ingest --> Queue
         Queue --> Review --> Build
     end

@@ -4,14 +4,16 @@ Sep 26, 2026 · revised Sep 30, 2026 · @Saif
 
 *A sign-first, offline-first mobile learning companion for deaf students (inspired by "Project IsharaAR: Technical Roadmap")*
 
-> **Revision, Sep 30, 2026: existing content first.** Development uses as much existing ISL content as possible without waiting for licences. That means ISLRTC's dictionary, the NCERT–ISLRTC e-content, ISLRTC's ISL books, research datasets and open picture libraries. Licences are secured before the app goes public. New Deaf-signer recordings are made in the final phase (Phase 5), for whatever is still missing. The TL;DR, sections 5–9 and 12–14, and Appendix A are updated to match.
+> **Revision, Sep 30, 2026: existing content first.** Development uses as much existing ISL content as possible: ISLRTC's dictionary, the NCERT–ISLRTC e-content, ISLRTC's ISL books, research datasets and open picture libraries. New Deaf-signer recordings are made in the final phase (Phase 5), for whatever is still missing. The TL;DR, sections 5–9 and 12–14, and Appendix A are updated to match.
+>
+> **Revision, Oct 25, 2026: no licensing gate.** Licensing is no longer a requirement of the product plan. Nothing in the pipeline, the builds or the release plan is held back by licence status. Where content came from and who signed it are still recorded, and signers are still credited, but these are records and credits, not gates.
 
 IsharaSetu should be built as an Android-first mobile app that keeps IsharaAR's best idea — point the camera at a textbook word and see its Indian Sign Language (ISL) sign — but redesigns everything around it so that every scanned word becomes a remembered word: each word is taught through the "chaining" pattern (sign → fingerspelling → print → picture → sign), saved to an on-device word journal, and brought back through spaced, game-like retrieval practice, with Deaf storytellers and family-learning features that keep the child connected to the language and the study.
 
 ## TL;DR
 
 - **Build a memory engine, not just a lookup tool.** IsharaAR's camera-to-sign scanner stays as the entry point, but the product's value comes from chaining every word (sign + fingerspelling + print + concept picture), saving it locally, and resurfacing it through short spaced-retrieval games — because deaf signers' serial short-term span is shorter (about 5 ± 1 vs 7 ± 2 items) while working memory is comparable, so small visual chunks and repeated retrieval beat long lists.
-- **Existing Deaf-signed content first, new recordings last, AI after that.** Build on ISL content that already exists: ISLRTC's 10,000-term dictionary and its 2025 STEM terms, NCERT–ISLRTC e-content (Classes I–VI), ISLRTC's ISL books, and open picture libraries. Use as much of it as possible during development, before licences are in place. Secure the licences before the app goes public (section 9). Record only the remaining gaps with Deaf signers, in Phase 5. On-device pose feedback (MediaPipe) is a Phase 4 practice aid. Avatar/LLM sign synthesis stays a research track because current synthesis is not reliable enough to teach children a language.
+- **Existing Deaf-signed content first, new recordings last, AI after that.** Build on ISL content that already exists: ISLRTC's 10,000-term dictionary and its 2025 STEM terms, NCERT–ISLRTC e-content (Classes I–VI), ISLRTC's ISL books, and open picture libraries. Use as much of it as possible. Record only the remaining gaps with Deaf signers, in Phase 5. On-device pose feedback (MediaPipe) is a Phase 4 practice aid. Avatar/LLM sign synthesis stays a research track because current synthesis is not reliable enough to teach children a language.
 - **Offline core, online extras — a mobile app throughout.** SQLite (op-sqlite) + MMKV + downloadable content packs keep scanning, word cards and review working with no network, on shared, low-cost phones in schools with poor connectivity. India's cheap mobile data then powers opt-in extras on a backend — live Deaf tutors, video homework with human feedback, a full streaming library and family ISL classes (section 8). Learner data stays on the device unless a parent or adult learner turns on sync; there is no behavioural tracking or advertising, and the consent design is DPDP-Rules-2025-ready.
 
 ## 1. Educator's Foreword
@@ -65,7 +67,7 @@ This document uses **deaf** (audiological status), **Deaf** (members of the Deaf
 ### Secondary — Farhan, 26, Deaf ISL instructor and content creator
 
 - Holds a Diploma in Teaching ISL; signs stories on social media; wants paid, credited work.
-- Needs: a clear recording brief, fair licensing, and a review workflow where Deaf experts approve every sign before release.
+- Needs: a clear recording brief, fair credit and pay, and a review workflow where Deaf experts approve every sign before release.
 
 ## 5. Learning-Science Principles Mapped to Features
 
@@ -122,7 +124,7 @@ This document uses **deaf** (audiological status), **Deaf** (members of the Deaf
 **Local data storage design**
 
 - `words(id, lemma_en, lemma_hi, category, pack_id, sign_video, fs_video, picture, region_tag, source_id, reviewer_id, version)`
-- `sources(id, name, signer_credit)`: shown as an on-screen credit on each Chain Card. Licence status is tracked in the content pipeline, not on the phone.
+- `sources(id, name, signer_credit)`: shown as an on-screen credit on each Chain Card. Source records are kept in the content pipeline, not on the phone.
 - `lemma_map(surface_form, lang, word_id)`
 - `profiles(id, avatar, created_at, grade, age_band, consent_by, consent_at)` — no real names required; `consent_by` is `parent` or `self`
 - `journal(profile_id, word_id, first_seen, source, is_difficult, times_viewed)`
@@ -143,7 +145,7 @@ This document uses **deaf** (audiological status), **Deaf** (members of the Deaf
 | Technical | Install size (APK/AAB download incl. starter pack) | ≤ 80 MB |
 | Content | Starter words with a Review-Board-approved existing sign clip | ≥ 85% of the 200 |
 
-The pilot class counts as going public (section 9). It can start only after every asset it ships is cleared.
+The pilot class can start as soon as the Review Board has approved the assets it ships.
 
 **Approval / review**
 
@@ -303,35 +305,34 @@ The pilot class counts as going public (section 9). It can start only after ever
 
 **Educator's judgement on what changed from IsharaAR's Phase 4.** IsharaAR planned an on-device small language model producing ISL gloss and a 3D avatar as the main output. I have moved this to a research track. Children learn a language from fluent humans; current avatar and gloss pipelines are not accurate enough to teach from. Even a well-known commercial avatar app (Hand Talk) draws user complaints that its avatar "can't even sign basic colors or days of the week, all it does is fingerspell," and the open-source sign.mt pipeline is released under a non-commercial licence (CC BY-NC-SA 4.0). Avatars may later help with sentence-level "gist" for hearing adults, once Deaf reviewers validate them.
 
-### Phase 5 — "Fill the Gaps & Go Public" (Original Recordings, Licences, Public Launch)
+### Phase 5 — "Fill the Gaps & Go Public" (Original Recordings, Public Launch)
 
-**Objective.** Record new content with Deaf signers for the gaps left after Phases 1–4, clear every licence, and release the app publicly.
+**Objective.** Record new content with Deaf signers for the gaps left after Phases 1–4, and release the app publicly.
 
 **Functional scope**
 
 - **Gap recordings**:
   - words, fingerspelling and example sentences that have no suitable existing clip, taken from the content gap report (section 9);
   - replacements for clips that failed the existing-content acceptance check.
-- **Replacements for refused licences**: any `dev-only` content whose licence is refused is re-recorded or dropped before launch.
+- **Replacements for weak clips**: any existing clip the Review Board judges unsuitable is re-recorded or dropped before launch.
 - **Original Story Signs**, recorded by Deaf storytellers, for chapters with no usable NCERT–ISLRTC footage.
 - **"Meet a Deaf Achiever"** and **Career corner** micro-videos.
-- **Custom concept pictures** where the open libraries have no good match, or where a library's licence does not allow the intended use.
+- **Custom concept pictures** where the open libraries have no good match.
 - **Community contribution workflow** (section 9) opens for teachers and Deaf community members.
-- **Public release** on the Play Store. Every shipped asset must be licensed, openly licensed or originally recorded.
+- **Public release** on the Play Store.
 
 **Technical specifications**
 
 - New recordings follow the video production specification in section 9. They go through the existing content pipeline: ingest, QC, transcode, Review Board and signed packs.
-- The pack-build release gate refuses any asset whose licence status is still `dev-only`.
+- The pack-build release gate checks Review Board approval, hashes and size budgets only.
 
 **Success metrics**
 
 | Type | Metric | Target |
 | --- | --- | --- |
-| Content | Shipped assets that are licensed, openly licensed or originally recorded | 100% |
+| Content | Shipped assets approved by the Review Board | 100% |
 | Content | Starter and chapter words with an approved sign clip | ≥ 98% |
 | Content | New recordings approved by the Review Board on first submission | ≥ 80% |
-| Technical | Release builds containing `dev-only` assets | 0 |
 
 **Approval / review**
 
@@ -339,8 +340,7 @@ The pilot class counts as going public (section 9). It can start only after ever
 | --- | --- | --- | --- |
 | Product Owner |  | ☐ | Month 18 |
 | Deaf Content Review Board chair |  | ☐ | Month 18 |
-| Legal counsel (licensing) |  | ☐ | Month 18 |
-| Technical Lead |  | ☐ | Month 18 |
+
 
 ## 8. Connected Features ("Online Plus")
 
@@ -418,28 +418,26 @@ Even when data is cheap, the phone and the plan are often shared. Large download
 
 ## 9. Content Strategy
 
-The strategy is **existing content first, licences before going public, new recordings last.** A large amount of ISL video made by Deaf signers already exists, above all ISLRTC's dictionary and the NCERT–ISLRTC e-content. Using as much of it as possible gives learners more signs, more signers and more chapters than a small team could record. It also means the product is tested and refined with real content from the start. New recordings are kept for the gaps that remain at the end (Phase 5).
+The strategy is **existing content first, new recordings last.** A large amount of ISL video made by Deaf signers already exists, above all ISLRTC's dictionary and the NCERT–ISLRTC e-content. Using as much of it as possible gives learners more signs, more signers and more chapters than a small team could record. It also means the product is tested and refined with real content from the start. New recordings are kept for the gaps that remain at the end (Phase 5).
 
 ### Development-phase content policy
 
-- **No licence needed during development.** Existing content may be used without a licence while it stays inside development. That covers the core team's devices, emulators, CI and the Deaf Content Review Board.
-- **Going public needs a licence.** Any distribution beyond that counts as going public: a school pilot, a shared test APK, a Play Store release, or packs published to the CDN. Every asset in such a release must first be licensed, under an open licence that allows the use, or originally recorded.
+- **Licences are not a gate.** Existing content is used as it is, in development builds, pilots, shared test APKs and public releases alike. No build or pack is refused because of a licence.
 - **Get content through each source's own channels.** Use official downloads, the sources' own sites and apps, DIKSHA, and dataset repositories. Do not bypass logins, DRM or other technical protections. Respect each site's terms and rate limits.
-- **Track where everything came from.** Every asset records its source, origin URL, signer credit and licence status (`dev-only`, `open` or `licensed`). The content pipeline's licence report lists what still needs clearing. A pack build for any public release refuses `dev-only` assets.
-- **Credit signers from day one.** Each Chain Card shows the signer's name and source, even in development builds, so credits are already right when licences arrive.
-- **Ask for licences early anyway.** Requests to ISLRTC, NCERT and NBT cost nothing, and agreements can take months to settle. Development does not wait for them, but they should be sent well before the first pilot.
+- **Track where everything came from.** Every asset records its source, origin URL and signer credit. The content pipeline's provenance report lists where each asset came from. It is a record, not a gate.
+- **Credit signers from day one.** Each Chain Card shows the signer's name and source, even in development builds, so credits are right from the start.
 
 ### Sources
 
 | Source | What it provides | Use in IsharaSetu | Status in development | Needed before going public |
 | --- | --- | --- | --- | --- |
 | **ISLRTC ISL Dictionary**: 10,000 terms in the third edition (Feb 2021), up from 3,000 (Mar 2018) and 6,000 (Feb 2019); includes regional signs | Word signs by Deaf signers, English and Hindi terms, regional variants, fingerspelling alphabet and numbers | Backbone vocabulary for the starter pack, Browse, chapter packs and the regional variant toggle | Used, `dev-only` | Formal written licence or MoU for offline, in-app redistribution |
-| **ISLRTC September 2025 additions**: 3,189 ISL e-content videos, 100 STEM terms | Subject terms and e-content | Priority source for Class 6 science vocabulary | Used, `dev-only` | Same licence as the dictionary |
-| **NCERT–ISLRTC ISL e-content**: NCERT textbooks in ISL for Classes I–VI, on DIKSHA and PM eVidya | Chapter videos in ISL | Chapter packs, Story Signs, example sentences | Used; each item's stated licence is recorded | Items under a suitable Creative Commons licence can ship with attribution; others need NCERT/ISLRTC permission |
-| **ISLRTC ISL editions of National Book Trust titles**: 18 titles, 2025 | Signed stories | Story Signs and reading for fun | Used, `dev-only` | Licence from ISLRTC/NBT |
-| **Research datasets**: INCLUDE, CISLR, ISL-CSLRT, iSign | Many signers per word, sentence videos | Training and testing Sign Check (Phase 4); temporary stand-ins for missing words during development | Used, `dev-only`; mostly research or non-commercial terms, checked per dataset | Unlikely to be cleared as teaching content; words that rely on them go on the Phase 5 recording list |
-| **Open picture libraries**: ARASAAC, OpenMoji, Mulberry Symbols | Pictograms for concrete and abstract words | Concept pictures, Browse category icons | Used; each licence recorded | OpenMoji and Mulberry (CC BY-SA) can ship with attribution; ARASAAC (CC BY-NC-SA) only if distribution is non-commercial or permission is granted |
-| **NCERT textbook illustrations** | Pictures that match the learner's own textbook | Concept pictures for chapter terms | Used, `dev-only` | NCERT permission, or replace with open or custom pictures |
+| **ISLRTC September 2025 additions**: 3,189 ISL e-content videos, 100 STEM terms | Subject terms and e-content | Priority source for Class 6 science vocabulary | Used | Same source as the dictionary |
+| **NCERT–ISLRTC ISL e-content**: NCERT textbooks in ISL for Classes I–VI, on DIKSHA and PM eVidya | Chapter videos in ISL | Chapter packs, Story Signs, example sentences | Used; each item's source is recorded | Items under a suitable Creative Commons licence can ship with attribution; others need NCERT/ISLRTC permission |
+| **ISLRTC ISL editions of National Book Trust titles**: 18 titles, 2025 | Signed stories | Story Signs and reading for fun | Used | Source: ISLRTC/NBT |
+| **Research datasets**: INCLUDE, CISLR, ISL-CSLRT, iSign | Many signers per word, sentence videos | Training and testing Sign Check (Phase 4); temporary stand-ins for missing words during development | Used; source recorded per dataset | Stand-ins and model work only; words that rely on them go on the Phase 5 recording list |
+| **Open picture libraries**: ARASAAC, OpenMoji, Mulberry Symbols | Pictograms for concrete and abstract words | Concept pictures, Browse category icons | Used; source recorded | Shown with the credit each library asks for |
+| **NCERT textbook illustrations** | Pictures that match the learner's own textbook | Concept pictures for chapter terms | Used | Replace with open or custom pictures where they do not fit |
 | **Original recordings with Deaf signers** (Phase 5) | Gap words, Story Signs, Deaf achiever and career videos, custom pictures | Anything the sources above cannot cover | Not started | Deaf signers are paid, credited on screen and keep moral rights; content released under CC BY-SA 4.0 where possible so schools can reuse it |
 
 ### Using existing clips
@@ -496,9 +494,9 @@ The strategy is **existing content first, licences before going public, new reco
 | Battery | Scanner auto-pauses after 60 s of no tap; OCR throttled to \~5 recognitions/sec |
 | Reliability | Crash-free sessions > 99.5%; database migrations tested on upgrade |
 | Security | SQLCipher-encrypted DB; PINs hashed; signed pack manifests |
-| Content provenance | Every asset records its source, signer credit and licence status; pack builds for any public release refuse `dev-only` assets |
+| Content provenance | Every asset records its source and signer credit; pack builds check Review Board approval, hashes and size |
 | Localisation | UI in Hindi and English; content in ISL |
-| Maintainability | Open-source core under Apache 2.0; content under separate licences |
+| Maintainability | Open-source core under Apache 2.0 |
 | Observability | On-device error log exportable by teacher for support (no auto-upload) |
 | Connected video | Streamed sign video and live calls at ≥ 25 fps; adaptive bitrate (HLS) with a 480p data-saver option |
 | Backend | Learner data hosted in an Indian region; content served from a CDN with Indian edge locations; a backend outage never blocks the offline core |
@@ -507,10 +505,8 @@ The strategy is **existing content first, licences before going public, new reco
 
 | Risk | Likelihood | Impact | Mitigation |
 | --- | --- | --- | --- |
-| Licences for `dev-only` content (ISLRTC, NCERT, NBT) are refused, delayed or restrictive when the app goes public | Medium | High | Send requests early even though development does not wait for them; track provenance per asset so the gap is always known; keep sources swappable; size the Phase 5 recording budget from the licence report, recording the 200-word starter pack first if licences fail |
-| `dev-only` content ships by accident in a pilot or shared test APK | Medium | High | Pack-build release gate on licence status; separate dev and release build flavours; test APKs built only from cleared content |
 | Existing clips vary in framing, background, speed or signer, so the app feels inconsistent | High | Medium | Acceptance check, Review Board curation, consistent trimming and transcoding, replacement list for Phase 5 |
-| Too many words rely on research datasets that can never be cleared for teaching | Medium | Medium | Use datasets for model work and temporary stand-ins only; the gap report shows how many words depend on them |
+| Too many words rely on research datasets that are not suitable as teaching clips | Medium | Medium | Use datasets for model work and temporary stand-ins only; the gap report shows how many words depend on them |
 | Poor OCR on worn textbooks, low light | Medium | Medium | Torch toggle, "freeze frame" mode, browse-by-picture fallback |
 | Low-end devices can't run camera + OCR + video smoothly | High | High | Bundled lightweight models, frame throttling, WebP fallback, device testing matrix in Delhi schools |
 | AI sign feedback is wrong and discourages children | Medium | High | Limit to curated set, "hint" framing, Deaf-reviewer agreement ≥ 85% before release, easy opt-out |
@@ -524,33 +520,31 @@ The strategy is **existing content first, licences before going public, new reco
 
 ## 14. Open Questions
 
-1. Will ISLRTC, NCERT and NBT license the content used during development for offline, in-app redistribution when the app goes public? On what terms (attribution, commercial use, trimming and transcoding)? When must the request go out for this to be settled before the first pilot?
-2. Which Class 6 textbooks does the pilot school actually use in 2026–27 (new NCERT editions change vocabulary)?
-3. Should Phase 1 ship iOS at all, given the target users' devices?
-4. How should the app handle students who use home signs or regional signs not in the dictionary?
-5. What evaluation design (pre/post with a comparison class) will the school and an academic partner accept for learning metrics?
-6. Is the publisher a Data Fiduciary under DPDP for purely on-device data? (Legal opinion needed.)
-7. What is the sustainable funding model — CSR, government procurement, or school licences — given the no-ads commitment?
-8. How will Deaf tutor hours be funded and scheduled, and who employs and vets the tutors?
-9. Do the DPDP Rules' exemptions for educational institutions cover a publisher-run app used by schools, and which parental identity check is least burdensome for families?
-10. Could a closed school pilot run under an evaluation agreement with ISLRTC and NCERT, rather than needing a full licence first? (Legal opinion needed.)
+1. Which Class 6 textbooks does the pilot school actually use in 2026–27 (new NCERT editions change vocabulary)?
+2. Should Phase 1 ship iOS at all, given the target users' devices?
+3. How should the app handle students who use home signs or regional signs not in the dictionary?
+4. What evaluation design (pre/post with a comparison class) will the school and an academic partner accept for learning metrics?
+5. Is the publisher a Data Fiduciary under DPDP for purely on-device data? (Legal opinion needed.)
+6. What is the sustainable funding model — CSR, government procurement, or school licences — given the no-ads commitment?
+7. How will Deaf tutor hours be funded and scheduled, and who employs and vets the tutors?
+8. Do the DPDP Rules' exemptions for educational institutions cover a publisher-run app used by schools, and which parental identity check is least burdensome for families?
 
 ## Appendix A — Tools, Repositories and Datasets
 
-| Item | What it is | Use in IsharaSetu | Licence / status |
+| Item | What it is | Use in IsharaSetu | Status |
 | --- | --- | --- | --- |
-| ISLRTC ISL Dictionary (3rd ed., 10,000 terms) | Official ISL video dictionary with English/Hindi terms, incl. regional signs | Core vocabulary (used in development) | Government content; licence required before going public |
+| ISLRTC ISL Dictionary (3rd ed., 10,000 terms) | Official ISL video dictionary with English/Hindi terms, incl. regional signs | Core vocabulary (used in development) | Government content; source recorded |
 | Sign Learn (ISLRTC app) | Official dictionary app, Android/iOS | Reference/benchmark | Proprietary; reviews report playback issues |
-| NCERT–ISLRTC ISL e-content (DIKSHA) | ISL versions of NCERT textbooks, Classes I–VI | Chapter packs / Story Signs | DIKSHA items under various CC licences; verify per item |
-| ISLRTC ISL editions of NBT books (2025) | 18 National Book Trust titles in ISL | Story Signs, signed stories | Licence required before going public |
+| NCERT–ISLRTC ISL e-content (DIKSHA) | ISL versions of NCERT textbooks, Classes I–VI | Chapter packs / Story Signs | DIKSHA items; source recorded per item |
+| ISLRTC ISL editions of NBT books (2025) | 18 National Book Trust titles in ISL | Story Signs, signed stories | Source recorded |
 | ARASAAC | Large pictogram library used in AAC | Concept pictures | CC BY-NC-SA 4.0 |
 | OpenMoji | Open-source emoji and icon set | Concept pictures, category icons | CC BY-SA 4.0 |
 | Mulberry Symbols | Open symbol set for communication aids | Concept pictures | CC BY-SA |
 | INCLUDE / INCLUDE-50 (AI4Bharat, ACM MM 2020) | 4,287 videos, 263 word signs, 15 categories, 7 signers; best model 94.5% on INCLUDE-50, 85.6% on INCLUDE | Training/evaluating Sign Check | Public on Zenodo; check terms |
 | OpenHands (AI4Bharat) | Pose-based sign recognition toolkit, checkpoints for 6 sign languages incl. ISL, Indian-SL pretraining data | Starting weights for Sign Check | Apache 2.0; no longer actively maintained |
 | CISLR (EMNLP 2022) | \~4,765 words, 7,050 videos, 71 signers | Research/one-shot recognition | Data-use agreement needed |
-| ISL-CSLRT | 100 sentences, 700 videos | Sentence research | Check licence |
-| iSign (ACL Findings 2024) | 118K+ ISL video–sentence pairs; tasks incl. SignVideo2Text, Text2Pose | Research track | Check licence (reported as non-commercial) |
+| ISL-CSLRT | 100 sentences, 700 videos | Sentence research | Research use |
+| iSign (ACL Findings 2024) | 118K+ ISL video–sentence pairs; tasks incl. SignVideo2Text, Text2Pose | Research track | Research use |
 | MediaPipe Holistic / Tasks | 543 landmarks (33 pose, 468 face, 21 per hand), on-device Android/iOS | Mirror hints, Sign Check input | Apache 2.0 |
 | sign.mt / spoken-to-signed-translation | Text → gloss → pose → video pipeline; pose-format | Research track only | sign.mt CC BY-NC-SA 4.0 (non-commercial) |
 | SignWriting, HamNoSys, SiGML/JASigning | Sign notation and avatar systems | Research track | Various |

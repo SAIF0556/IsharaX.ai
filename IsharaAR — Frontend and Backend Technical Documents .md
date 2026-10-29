@@ -551,7 +551,7 @@ Internal track → closed track (pilot school, 20 phones) for 2 weeks → staged
 
 ### FE-WEB.3 Community contributor portal
 - **Phase:** 3 · **Owner:** Web Engineer · **Depends on:** BE-2.10 · **Estimate:** M
-- **How to achieve:** Adults only (18+ declaration plus identity by email or phone). Upload with a recording brief checklist (framing, background, fps). Licence choice defaults to CC BY-SA 4.0, with credit name and moral-rights notice.
+- **How to achieve:** Adults only (18+ declaration plus identity by email or phone). Upload with a recording brief checklist (framing, background, fps). Credit choice defaults to CC BY-SA 4.0 attribution, with credit name and moral-rights notice.
 - **Do NOT:** Link it from the child app.
 - **DoD:** Submission appears in the review queue.
 
@@ -633,7 +633,7 @@ The main rule: **the content plane never sees learner data, and a backend outage
 flowchart LR
   subgraph ContentPlane["Content plane (no learner data)"]
     Studio["Recording studio\n30 fps masters"] --> Ingest["Ingest + transcode workers\n(FFmpeg)"]
-    Ingest --> CMS[("Content DB (Postgres)\nwords, lemma_map, signers,\nreviewers, versions, licences")]
+    Ingest --> CMS[("Content DB (Postgres)\nwords, lemma_map, signers,\nreviewers, versions, sources")]
     Review["Review Board portal"] --> CMS
     Contrib["Contributor portal (adults)"] --> Ingest
     CMS --> Builder["Pack builder\nSQLite + media, SHA-256,\nEd25519-signed manifest"]
@@ -698,7 +698,7 @@ isharaar-infra/          terraform/{cloudflare,supabase,livekit,observability}, 
 - **Do NOT:** Put content and learner tables in one database "for now". That shortcut lasts forever.
 - **DoD:** An architecture decision record (ADR) signed by the Tech Lead and Privacy Lead.
 
-### BE-2.1 Content database schema with provenance and licences
+### BE-2.1 Content database schema with provenance
 - **Phase:** 1 · **Owner:** Backend Engineer · **Depends on:** BE-1.1 · **Estimate:** M
 - **How to achieve:**
 ```sql
@@ -717,9 +717,9 @@ create table lemma_map(surface_form text, lang text check (lang in ('en','hi')),
 create table variants(word_id text references words, variant_word_id text references words, region text, board_decision_uri text);
 create table word_versions(word_id text, version int, snapshot jsonb, approved_at timestamptz, primary key(word_id, version));
 ```
-- **Take care of:** Every asset has a non-null licence. The pack builder refuses assets whose licence has `redistribution_offline = false`.
-- **Do NOT:** Scrape the ISLRTC dictionary or DIKSHA videos, or store an asset without a licence.
-- **DoD:** A licence completeness report shows 100%.
+- **Take care of:** Every asset records its source (kind, origin URL, credit text). The record is provenance and credit only: the pack builder never refuses an asset because of it.
+- **Do NOT:** Store an asset without a source record.
+- **DoD:** A provenance report lists the source of every attached asset.
 
 ### BE-2.2 Media ingestion and transcoding
 - **Phase:** 1 · **Owner:** Media Engineer · **Depends on:** BE-2.1 · **Estimate:** L
@@ -757,11 +757,11 @@ A trigger blocks `status='approved'` unless `can_publish` is true. The approving
 - **Do NOT:** Provide admin override paths, or allow approvals from the same person under two accounts (identity is verified at reviewer onboarding).
 - **DoD:** pgTAP tests cover every rule, and the Board chair has reviewed the workflow.
 
-### BE-2.5 Licence tracking (ISLRTC MoU, DIKSHA CC, originals)
-- **Phase:** 1 · **Owner:** Content Ops + Legal · **Estimate:** S
-- **How to achieve:** Each DIKSHA item stores its own CC licence and URL (confirmed item by item). ISLRTC items reference the MoU clause. Originals use CC BY-SA 4.0. Attribution strings flow into the pack's `credits` table, which is shown in the app.
-- **Do NOT:** Assume a blanket CC licence for DIKSHA.
-- **DoD:** The pack builder fails the build on any unknown licence.
+### BE-2.5 Source and credit tracking (ISLRTC, DIKSHA, originals)
+- **Phase:** 1 · **Owner:** Content Ops · **Estimate:** S
+- **How to achieve:** Each DIKSHA item stores its own source URL. ISLRTC items note where they came from. Originals are credited under CC BY-SA 4.0. Attribution strings flow into the pack's `credits` table, which is shown in the app.
+- **Do NOT:** Drop the credit text: attribution strings still flow into the pack's `credits` table.
+- **DoD:** The pack builder carries every source record and credit into the pack. A build is never blocked by licence status.
 
 ### BE-2.6 Starter pack build
 - **Phase:** 1 · **Owner:** Media Engineer · **Depends on:** BE-2.2, BE-2.4 · **Estimate:** S
@@ -964,7 +964,7 @@ Keep a server-side webhook that kicks everyone out of the room if the supervisor
 
 | Milestone | Backend tasks | Exit criteria |
 |---|---|---|
-| M3 | BE-1.1, BE-2.1–2.6, BE-2.9 (EN) | Starter pack ≤45 MB content, 100% Board-approved, licences complete |
+| M3 | BE-1.1, BE-2.1–2.6, BE-2.9 (EN) | Starter pack ≤45 MB content, 100% Board-approved |
 | M6 | BE-2.11, BE-OP.1–OP.5, OP.7, OP.9, OP.14, BE-SEC.1–3, BE-OPS.1–2 | RLS suite green, consent ledger audited, India residency verified |
 | M10 | BE-2.7, 2.8, 2.9 (HI), 2.10, BE-OP.6, OP.8, OP.10–OP.12, BE-OPS.3 | Signed packs ≤40 MB, safeguarding red-team passed |
 | M15 | BE-OP.13, BE-OPS.4 | No media retention audit, blackout drill passed |
@@ -974,7 +974,7 @@ Keep a server-side webhook that kicks everyone out of the room if the supervisor
 
 | Risk | L/I | Mitigation |
 |---|---|---|
-| ISLRTC/NCERT licence delay | M/H | Original Deaf-signer recordings for the starter pack; licence gate in the builder |
+| Existing clips turn out unsuitable for teaching | M/H | Original Deaf-signer recordings for the starter pack; Review Board approval gate in the builder |
 | DigiLocker integration access/cost | M/H | Start the application in Month 2; adults-only Online Plus first |
 | Adult–minor harm via live video | L/Very high | Token-level enforcement, vetting expiry, recordings, POCSO workflow |
 | PowerSync licence/vendor change | L/M | FSL converts to Apache-2.0 after 2 years; sync tables are plain Postgres |
