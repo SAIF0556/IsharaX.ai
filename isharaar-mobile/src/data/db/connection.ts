@@ -17,9 +17,11 @@ import { getBuildEnv, getLearnerDbKey, KeyLostError, resetLearnerDbKey } from '@
 const LEARNER_DB = 'learner.db';
 const STARTER_DB = 'starter.db';
 const DEV_CONTENT_DB = 'content-dev.db';
+const LIBRARY_DB = 'library.db';
 
 let learner: DB | undefined;
 let content: DB | undefined;
+let library: DB | null | undefined;
 
 export function learnerDb(): SqlDb {
   if (!learner) {
@@ -33,6 +35,11 @@ export function contentDb(): SqlDb {
     throw new Error('content DB is not open. Call openDatabases() during boot.');
   }
   return content;
+}
+
+/** The Signs Library (titles and Drive ids only). Null when this build does not bundle one. */
+export function libraryDbOrNull(): SqlDb | null {
+  return library ?? null;
 }
 
 function isNotADatabaseError(error: unknown): boolean {
@@ -79,6 +86,21 @@ async function openContentDb(appVersion: string): Promise<DB> {
   }
 }
 
+/**
+ * Read-only index of the signs library. It is replaced from the APK on every start: it is a
+ * couple of megabytes, and a stale copy would point at videos that have since changed.
+ * A build without one still runs; the Library entry is simply hidden.
+ */
+async function openLibraryDb(): Promise<DB | null> {
+  try {
+    await moveAssetsDatabase({ filename: LIBRARY_DB, path: 'starter', overwrite: true });
+    return open({ name: LIBRARY_DB, readOnly: true });
+  } catch {
+    log.info('library.not_bundled');
+    return null;
+  }
+}
+
 export interface OpenResult {
   migration: MigrationReport;
 }
@@ -87,6 +109,7 @@ export interface OpenResult {
 export async function openDatabases(appVersion: string): Promise<OpenResult> {
   const started = Date.now();
   content ??= await openContentDb(appVersion);
+  library ??= await openLibraryDb();
   const { db, report } = await openLearnerDb();
   learner = db;
   log.info('db.opened', { ms: Date.now() - started, from: report.from, to: report.to });

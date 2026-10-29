@@ -103,4 +103,5 @@ dependencies {
     implementation("com.facebook.react:hermes-android")
     // Same bundled Latin model as modules/isharaar-ocr; Gradle resolves one copy. Used by the Books reader.
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
 }

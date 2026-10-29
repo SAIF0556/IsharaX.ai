@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { AppText } from '@/design/components/AppText';
 import { Icon, type IconName } from '@/design/icons/Icon';
+import { elevation } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space, touch } from '@/design/tokens';
 import { haptic } from '@/lib/haptics';
@@ -15,7 +16,7 @@ export interface ChoiceCardProps {
 
 /** A large picture-plus-words choice for question screens (age band, confirmations). */
 export function ChoiceCard({ icon, label, onPress, testID }: ChoiceCardProps) {
-  const { colors } = useTheme();
+  const { colors, highContrast } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -27,7 +28,8 @@ export function ChoiceCard({ icon, label, onPress, testID }: ChoiceCardProps) {
       }}
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.75 : 1 },
+        { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: highContrast ? 2 : 1, opacity: pressed ? 0.85 : 1 },
+        elevation(1, highContrast),
       ]}>
       <Icon name={icon} color={colors.primary} size={44} />
       <AppText variant="title" style={styles.label}>
@@ -45,7 +47,7 @@ const styles = StyleSheet.create({
     minHeight: touch.large + space(2),
     padding: space(2),
     borderRadius: radius.lg,
-    borderWidth: 2,
+    borderWidth: 1,
   },
   label: { flex: 1 },
 });

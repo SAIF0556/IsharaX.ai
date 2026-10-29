@@ -121,3 +121,25 @@ describe('helpers', () => {
     expect(titleFromFileName('.pdf')).toBe('Book');
   });
 });
+
+describe('importBook: Hindi books', () => {
+  const HINDI =
+    'राम राजा का बेटा था और वह जंगल में अपने भाई के साथ रहता था और सब लोग उसे बहुत प्यार करते थे'.split(' ');
+
+  it('marks a book Hindi when the Devanagari recogniser reads Devanagari words', async () => {
+    const { deps, repo, native } = await setup(ENGLISH);
+    // The Latin recogniser sees nothing useful on a Hindi page; the Devanagari one reads it.
+    native.recognizeWords.mockImplementation(async (_path: string, script?: 'latin' | 'devanagari') =>
+      (script === 'devanagari' ? HINDI : ['x']).map((text, i) => ({ text, x: i, y: 0, width: 5, height: 5 })),
+    );
+    const book = await importBook('p', deps);
+    expect(book.lang).toBe('hi');
+    // Latin readings cached while probing are dropped, so the reader recognises pages again.
+    expect(await repo.getPageWords('id1', 1)).toBeNull();
+  });
+
+  it('leaves a book that neither recogniser can read as other', async () => {
+    const { deps } = await setup(['x']);
+    expect((await importBook('p', deps)).lang).toBe('other');
+  });
+});

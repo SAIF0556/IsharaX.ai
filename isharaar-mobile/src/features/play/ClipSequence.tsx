@@ -29,9 +29,11 @@ export interface ClipSequenceProps {
   loop?: boolean;
   paused?: boolean;
   onSequenceEnd?: () => void;
+  /** Which clip of the sequence is playing now (0-based), so a caller can mark whose sign it is. */
+  onIndexChange?: (index: number) => void;
 }
 
-export function ClipSequence({ clips, tier, restartToken = 0, rate = 1, loop = true, paused = false, onSequenceEnd }: ClipSequenceProps) {
+export function ClipSequence({ clips, tier, restartToken = 0, rate = 1, loop = true, paused = false, onSequenceEnd, onIndexChange }: ClipSequenceProps) {
   const [index, setIndex] = useState(0);
   const [round, setRound] = useState(0);
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
@@ -46,6 +48,10 @@ export function ClipSequence({ clips, tier, restartToken = 0, rate = 1, loop = t
     setIndex(0);
     setRound(r => r + 1);
   }, [clipsKey, restartToken]);
+
+  useEffect(() => {
+    onIndexChange?.(index);
+  }, [index, round, onIndexChange]);
 
   const advance = useCallback(() => {
     if (index + 1 < clips.length) {

@@ -1,6 +1,7 @@
 /** "+2" star that pops in and floats up when an answer earns stars. Visual only. */
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
+import { useSession } from '@/app/session';
 import { AppText } from '@/design/components/AppText';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
@@ -9,7 +10,13 @@ import { space } from '@/design/tokens';
 export function StarPop({ stars, label }: { stars: number; label?: string }) {
   const { colors } = useTheme();
   const anim = useRef(new Animated.Value(0)).current;
+  const calm = useSession(s => s.reducedMotion);
   useEffect(() => {
+    if (calm) {
+      // No pop: the star simply appears.
+      anim.setValue(1);
+      return undefined;
+    }
     const run = Animated.spring(anim, {
       toValue: 1,
       friction: 5,
@@ -18,7 +25,7 @@ export function StarPop({ stars, label }: { stars: number; label?: string }) {
     });
     run.start();
     return () => run.stop();
-  }, [anim]);
+  }, [anim, calm]);
   return (
     <Animated.View
       accessible

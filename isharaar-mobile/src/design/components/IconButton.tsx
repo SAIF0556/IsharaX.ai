@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AppText } from '@/design/components/AppText';
 import { Icon, type IconName } from '@/design/icons/Icon';
+import { elevation } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space, touch } from '@/design/tokens';
 import { haptic } from '@/lib/haptics';
@@ -41,7 +42,7 @@ export function IconButton({
   style,
   testID,
 }: IconButtonProps) {
-  const { colors } = useTheme();
+  const { colors, highContrast } = useTheme();
   const filled = variant === 'primary' || selected;
   const background = filled ? colors.primary : variant === 'ghost' ? 'transparent' : colors.surface;
   const foreground = filled ? colors.onPrimary : colors.text;
@@ -67,9 +68,12 @@ export function IconButton({
           minWidth: minSize,
           minHeight: minSize,
           backgroundColor: background,
-          borderColor: variant === 'ghost' ? 'transparent' : colors.border,
-          opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
+          // Filled buttons need no outline; plain ones keep a hairline (and a full one in high contrast).
+          borderColor: variant === 'ghost' || (filled && !highContrast) ? 'transparent' : colors.border,
+          opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
+          transform: [{ scale: pressed ? 0.97 : 1 }],
         },
+        variant !== 'ghost' && !disabled ? elevation(filled ? 2 : 1, highContrast) : null,
         style,
       ]}>
       <Icon name={icon} color={foreground} size={size === 'lg' ? 32 : 26} />
@@ -86,7 +90,7 @@ export function IconButton({
 const styles = StyleSheet.create({
   base: {
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space(1.5),

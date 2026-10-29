@@ -55,6 +55,7 @@ namespace margelo::nitro::isharaar::ocr {
   public:
     // Methods
     std::shared_ptr<HybridTextRecognizerSpec> createLatinRecognizer() override;
+    std::shared_ptr<HybridTextRecognizerSpec> createDevanagariRecognizer() override;
 
   private:
     jni::global_ref<JHybridTextRecognizerFactorySpec::JavaPart> _javaPart;

@@ -60,3 +60,13 @@ export function getBuildEnv(): BuildEnv {
   const env = NativeIsharaSecure.getBuildEnv();
   return env === 'dev' || env === 'pilot' ? env : 'prod';
 }
+
+/** True when the phone reports a working internet connection. Sends no traffic. */
+export function isOnline(): boolean {
+  return NativeIsharaSecure.isOnline();
+}
+
+/** Allows landscape (true) or locks the screen back to portrait (false). Full-screen signs only. */
+export function setLandscapeAllowed(allowed: boolean): void {
+  NativeIsharaSecure.setLandscapeAllowed(allowed);
+}

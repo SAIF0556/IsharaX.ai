@@ -12,6 +12,8 @@ import { repos } from '@/data/repositories';
 import { MAX_PROFILES, type Profile } from '@/data/repositories/profilesRepo';
 import { AppText } from '@/design/components/AppText';
 import { Screen } from '@/design/components/Screen';
+import { IconButton } from '@/design/components/IconButton';
+import { Logo } from '@/design/components/Logo';
 import { Tile } from '@/design/components/Tile';
 import { Avatar } from '@/design/icons/avatars';
 import { Icon } from '@/design/icons/Icon';
@@ -27,6 +29,8 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
   const { t } = useTranslation();
   const { colors } = useTheme();
   const setProfile = useSession(s => s.setProfile);
+  const language = useSession(s => s.language);
+  const setLanguage = useSession(s => s.setLanguage);
   const resetDraft = useProfileDraft(s => s.reset);
   const { data: profiles = [] } = useLocalQuery(() => repos().profiles.list(), []);
 
@@ -46,12 +50,29 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
   }
 
   return (
-    <Screen title={t('profiles.pickTitle')}>
+    <Screen
+      title={t('profiles.pickTitle')}
+      headerRight={
+        <IconButton
+          testID="language-toggle"
+          icon="language"
+          layout="row"
+          variant="ghost"
+          label={language === 'hi' ? 'English' : 'हिन्दी'}
+          accessibilityLabel={language === 'hi' ? 'English' : 'हिन्दी'}
+          onPress={() => setLanguage(language === 'hi' ? 'en' : 'hi')}
+        />
+      }>
       <FlatList
         data={items}
         numColumns={2}
         keyExtractor={item => (item.kind === 'add' ? 'add' : item.profile.id)}
         contentContainerStyle={styles.grid}
+        ListHeaderComponent={
+          <View style={styles.logo}>
+            <Logo size={112} />
+          </View>
+        }
         renderItem={({ item }) =>
           item.kind === 'add' ? (
             <Tile
@@ -97,6 +118,7 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
 }
 
 const styles = StyleSheet.create({
+  logo: { alignItems: 'center', paddingBottom: space(1.5) },
   grid: { paddingBottom: space(4) },
   footer: { marginTop: space(2) },
   lock: { position: 'absolute', right: 0, bottom: 0, borderRadius: 16, borderWidth: 1.5, padding: 4 },

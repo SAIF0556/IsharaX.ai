@@ -1,0 +1,94 @@
+/**
+ * Google sign-in with a login that lasts (Frontend Tech Doc FE-OP.1, Online Plus; off by default).
+ *
+ * The app stores only the account's opaque id and email, so it can show "signed in" at once and
+ * offline. Tokens never touch app storage: Google's SDK keeps them and refreshes them, and
+ * `restore()` asks it for a silent sign-in at launch. The learner stays signed in until they
+ * sign out or revoke access. Failing to restore (offline, revoked) never blocks the offline core.
+ *
+ * The native provider is injected, so this logic runs unchanged in tests. The real provider
+ * needs the Google OAuth web client ID, which is not configured yet.
+ */
+import { settings, type GoogleAccount } from '@/data/kv/settings';
+
+export type { GoogleAccount };
+
+export type SignInOutcome = 'signed-in' | 'cancelled' | 'failed';
+
+export interface GoogleProvider {
+  /** Interactive Google account picker. Returns null if the learner dismisses it. */
+  signIn(): Promise<GoogleAccount | null>;
+  /** Silent sign-in using Google's own stored grant. Returns null if there is none. */
+  signInSilently(): Promise<GoogleAccount | null>;
+  signOut(): Promise<void>;
+}
+
+type Listener = (account: GoogleAccount | null) => void;
+
+export function createGoogleAuth(provider: GoogleProvider, store: Pick<typeof settings, 'getGoogleAccount' | 'setGoogleAccount' | 'clearGoogleAccount'>) {
+  let account: GoogleAccount | null = store.getGoogleAccount() ?? null;
+  const listeners = new Set<Listener>();
+  const set = (next: GoogleAccount | null) => {
+    account = next;
+    if (next) {
+      store.setGoogleAccount(next);
+    } else {
+      store.clearGoogleAccount();
+    }
+    listeners.forEach(l => l(next));
+  };
+
+  return {
+    /** Signed in as far as this device knows; true immediately at launch, even offline. */
+    current: (): GoogleAccount | null => account,
+
+    async signIn(): Promise<SignInOutcome> {
+      try {
+        const next = await provider.signIn();
+        if (!next) {
+          return 'cancelled';
+        }
+        set(next);
+        return 'signed-in';
+      } catch {
+        return 'failed';
+      }
+    },
+
+    /**
+     * Confirms the saved login with Google at launch. Only a definite "no grant any more"
+     * (null) signs the learner out; a thrown error (no network) keeps them signed in.
+     */
+    async restore(): Promise<void> {
+      if (!account) {
+        return;
+      }
+      try {
+        const refreshed = await provider.signInSilently();
+        if (refreshed === null) {
+          set(null);
+        } else if (refreshed.id !== account.id || refreshed.email !== account.email) {
+          set(refreshed);
+        }
+      } catch {
+        // Offline or Google unreachable: keep the saved login.
+      }
+    },
+
+    async signOut(): Promise<void> {
+      set(null);
+      try {
+        await provider.signOut();
+      } catch {
+        // The local login is already gone; Google's grant is cleared on the next sign-in.
+      }
+    },
+
+    subscribe(listener: Listener): () => void {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+export type GoogleAuth = ReturnType<typeof createGoogleAuth>;

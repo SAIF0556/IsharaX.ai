@@ -4,6 +4,11 @@ import type { RootStackParamList } from '@/app/navigation/types';
 import { BookReaderScreen } from '@/features/books/BookReaderScreen';
 import { CategoryWordsScreen } from '@/features/browse/CategoryWordsScreen';
 import { ChainCardScreen } from '@/features/chaincard/ChainCardScreen';
+import { LibraryScreen } from '@/features/library/LibraryScreen';
+import { LibraryVideoScreen } from '@/features/library/LibraryVideoScreen';
+import { MirrorScreen } from '@/features/mirror/MirrorScreen';
+import { HuntScreen } from '@/features/play/HuntScreen';
+import { SentenceScreen } from '@/features/sentence/SentenceScreen';
 import { ConsentParentScreen } from '@/features/consent/ConsentParentScreen';
 import { ConsentSelfScreen } from '@/features/consent/ConsentSelfScreen';
 import { PacksScreen } from '@/features/packs/PacksScreen';
@@ -50,6 +55,11 @@ export function RootNavigator() {
       <Stack.Screen name="SignBack" component={SignBackScreen} />
       <Stack.Screen name="Garden" component={GardenScreen} />
       <Stack.Screen name="TeachMummy" component={TeachMummyScreen} />
+      <Stack.Screen name="Mirror" component={MirrorScreen} />
+      <Stack.Screen name="Hunt" component={HuntScreen} />
+      <Stack.Screen name="Sentence" component={SentenceScreen} />
+      <Stack.Screen name="Library" component={LibraryScreen} />
+      <Stack.Screen name="LibraryVideo" component={LibraryVideoScreen} />
       <Stack.Screen name="FamilyWeek" component={FamilyWeekScreen} />
       <Stack.Screen name="Teacher" component={TeacherScreen} />
       <Stack.Screen name="ScanAssignment" component={ReceiveAssignmentScreen} />

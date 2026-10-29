@@ -3,11 +3,11 @@
  * (device-tier override, FE-1.11), and one-tap "delete this learner" (FE-1.5 step 5).
  */
 import { CommonActions } from '@react-navigation/native';
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useCurrentProfile, useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
-import type { VideoSpeed } from '@/data/kv/settings';
+import { settings, type VideoSpeed } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
@@ -37,8 +37,10 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
   const { t } = useTranslation();
   const profile = useCurrentProfile();
   const showToast = useToast(s => s.show);
-  const { language, setLanguage, highContrast, setHighContrast, videoSpeed, setVideoSpeed, tierOverride, setTierOverride, setProfile } =
+  const { language, setLanguage, highContrast, setHighContrast, reducedMotion, setReducedMotion, videoSpeed, setVideoSpeed, tierOverride, setTierOverride, setProfile } =
     useSession();
+
+  const [shareEnabled, setShareEnabled] = useState(settings.getShareEnabled());
 
   const confirmDelete = () => {
     Alert.alert(t('parent.deleteConfirmTitle'), t('parent.deleteConfirmBody'), [
@@ -106,6 +108,18 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
           />
         </Section>
 
+        <Section title={t('parent.calmMotion')}>
+          <IconButton
+            testID="parent-calm-motion"
+            icon="pause"
+            layout="row"
+            label={reducedMotion ? t('common.yes') : t('common.no')}
+            accessibilityLabel={t('parent.calmMotion')}
+            selected={reducedMotion}
+            onPress={() => setReducedMotion(!reducedMotion)}
+          />
+        </Section>
+
         <Section title={t('parent.defaultSpeed')}>
           {speeds.map(speed => (
             <IconButton
@@ -132,6 +146,24 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
               onPress={() => setTierOverride(tier.value)}
             />
           ))}
+        </Section>
+
+        <Section title={t('parent.sharing')}>
+          <AppText variant="label" muted>
+            {t('parent.sharingHint')}
+          </AppText>
+          <IconButton
+            testID="parent-share"
+            icon="share"
+            layout="row"
+            label={shareEnabled ? t('common.yes') : t('common.no')}
+            accessibilityLabel={t('parent.sharing')}
+            selected={shareEnabled}
+            onPress={() => {
+              settings.setShareEnabled(!shareEnabled);
+              setShareEnabled(settings.getShareEnabled());
+            }}
+          />
         </Section>
 
         <Section title={t('family.title')}>

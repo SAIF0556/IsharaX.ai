@@ -41,6 +41,14 @@ export const expoPackFs: PackFs = {
     }
   },
 
+  async copy(from, to) {
+    const target = new File(uriOf(to));
+    if (target.exists) {
+      target.delete();
+    }
+    new File(uriOf(from)).copy(target);
+  },
+
   async remove(path) {
     const kind = kindOf(path);
     if (kind === 'directory') {

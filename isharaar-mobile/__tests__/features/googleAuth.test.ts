@@ -1,0 +1,60 @@
+import { createMMKV } from 'react-native-mmkv';
+import { createSettings } from '@/data/kv/settings';
+import { createGoogleAuth, type GoogleProvider } from '@/features/auth/googleAuth';
+
+const ACCOUNT = { id: 'g-1', email: 'meera@example.com' };
+
+function setup(overrides: Partial<GoogleProvider> = {}, id = `auth-${Math.random()}`) {
+  const store = createSettings(createMMKV({ id }));
+  const provider: GoogleProvider = {
+    signIn: async () => ACCOUNT,
+    signInSilently: async () => ACCOUNT,
+    signOut: async () => {},
+    ...overrides,
+  };
+  return { store, provider, auth: createGoogleAuth(provider, store) };
+}
+
+describe('google sign-in', () => {
+  it('stays signed in across restarts, even offline', async () => {
+    const { store, provider, auth } = setup();
+    expect(await auth.signIn()).toBe('signed-in');
+    const relaunched = createGoogleAuth({ ...provider, signInSilently: async () => { throw new Error('offline'); } }, store);
+    expect(relaunched.current()).toEqual(ACCOUNT);
+    await relaunched.restore();
+    expect(relaunched.current()).toEqual(ACCOUNT);
+  });
+
+  it('does not sign in when the learner dismisses the picker or Google fails', async () => {
+    expect(await setup({ signIn: async () => null }).auth.signIn()).toBe('cancelled');
+    const failing = setup({ signIn: async () => { throw new Error('boom'); } });
+    expect(await failing.auth.signIn()).toBe('failed');
+    expect(failing.auth.current()).toBeNull();
+  });
+
+  it('signs out when Google says the grant is gone', async () => {
+    const { store, provider, auth } = setup();
+    await auth.signIn();
+    const relaunched = createGoogleAuth({ ...provider, signInSilently: async () => null }, store);
+    await relaunched.restore();
+    expect(relaunched.current()).toBeNull();
+    expect(store.getGoogleAccount()).toBeUndefined();
+  });
+
+  it('signs out locally even if Google cannot be reached', async () => {
+    const { store, auth } = setup({ signOut: async () => { throw new Error('offline'); } });
+    await auth.signIn();
+    await auth.signOut();
+    expect(auth.current()).toBeNull();
+    expect(store.getGoogleAccount()).toBeUndefined();
+  });
+
+  it('notifies subscribers', async () => {
+    const { auth } = setup();
+    const seen: unknown[] = [];
+    auth.subscribe(a => seen.push(a));
+    await auth.signIn();
+    await auth.signOut();
+    expect(seen).toEqual([ACCOUNT, null]);
+  });
+});

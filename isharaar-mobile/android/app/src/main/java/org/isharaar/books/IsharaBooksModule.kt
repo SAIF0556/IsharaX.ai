@@ -19,6 +19,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
+import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.File
 import java.io.IOException
@@ -52,9 +53,17 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
 
   @Volatile private var recognizerClient: TextRecognizer? = null
 
+  @Volatile private var devanagariClient: TextRecognizer? = null
+
   private fun recognizer(): TextRecognizer =
     recognizerClient ?: synchronized(this) {
       recognizerClient ?: TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).also { recognizerClient = it }
+    }
+
+  private fun devanagariRecognizer(): TextRecognizer =
+    devanagariClient ?: synchronized(this) {
+      devanagariClient
+        ?: TextRecognition.getClient(DevanagariTextRecognizerOptions.Builder().build()).also { devanagariClient = it }
     }
 
   private var pickerPromise: Promise? = null
@@ -229,13 +238,14 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     }
   }
 
-  override fun recognizeWords(imagePath: String, promise: Promise) {
+  override fun recognizeWords(imagePath: String, script: String, promise: Promise) {
     renderWorker.execute {
       try {
         val image = File(imagePath)
         // Only images this module rendered may be recognised.
         require(image.canonicalPath.startsWith(renderDir.canonicalPath + File.separator)) { "Not a rendered page" }
-        val text = Tasks.await(recognizer().process(InputImage.fromFilePath(reactApplicationContext, Uri.fromFile(image))))
+        val client = if (script == "devanagari") devanagariRecognizer() else recognizer()
+        val text = Tasks.await(client.process(InputImage.fromFilePath(reactApplicationContext, Uri.fromFile(image))))
         val out: WritableArray = Arguments.createArray()
         var count = 0
         loop@ for (block in text.textBlocks) for (line in block.lines) for (element in line.elements) {

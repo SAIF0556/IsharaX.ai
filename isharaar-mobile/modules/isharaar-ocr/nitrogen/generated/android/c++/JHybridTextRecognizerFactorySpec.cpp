@@ -52,5 +52,10 @@ namespace margelo::nitro::isharaar::ocr {
     auto __result = method(_javaPart);
     return __result->getJHybridTextRecognizerSpec();
   }
+  std::shared_ptr<HybridTextRecognizerSpec> JHybridTextRecognizerFactorySpec::createDevanagariRecognizer() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JHybridTextRecognizerSpec::JavaPart>()>("createDevanagariRecognizer");
+    auto __result = method(_javaPart);
+    return __result->getJHybridTextRecognizerSpec();
+  }
 
 } // namespace margelo::nitro::isharaar::ocr

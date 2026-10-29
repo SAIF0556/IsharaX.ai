@@ -15,8 +15,9 @@ nvm use 22                      # Node ≥ 22.11
 npm ci
 npm run check                   # lint (0 warnings) + typecheck + unit tests
 
-# Device build (dev flavour, one ABI for speed). Use Android Studio's JDK 21.
-export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+# Device build (dev flavour, one ABI for speed). Use JDK 17 or 21 (Android Studio's bundled JDK is
+# now 25, which breaks the native build): brew install openjdk@21
+export JAVA_HOME="/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
 npm start                       # Metro
 npm run android                 # installs org.isharaar.app.dev
 ```
@@ -111,6 +112,14 @@ Key decisions:
 | FE-1.14 Browse | Done |
 | FE-Q.1 Local log | In-memory ring buffer only; the file persistence and PIN-gated export are still to build |
 
+## Hindi words with no Hindi sign
+
+Highlighted Hindi words try their own title, then their dictionary form, then the sign of their
+English meaning (labelled in the pop-up). The meanings are in `lib_hi_en` in `library.db`
+(Wiktionary and model-generated, 98.8% of the English titles reached). **Every pair is unreviewed,
+and the Wiktionary data needs a credit line in the app.** Full design, data sources, how to rebuild
+the table and open items: [docs/hindi-sign-fallback.md](docs/hindi-sign-fallback.md).
+
 ## Testing
 
 `npm test` runs 148 tests. Repositories and migrations run against **real SQLite** (Node's
@@ -119,7 +128,7 @@ built-in `node:sqlite`, see `test/sqlite.ts`), not mocks. Guardrail tests fail C
 - hi/en keys drift apart, or banned terms appear;
 - the network ban stops working;
 - a dependency version floats;
-- the release manifest gains `INTERNET`;
+- the main manifest drops `INTERNET` (the Signs Library needs it) or allows plain-HTTP traffic in release;
 - target/min SDK or NDK regress.
 
 E2E flows for Maestro are in `e2e/`. The scan path needs a real page, so it is verified on

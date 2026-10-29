@@ -3,8 +3,8 @@
  * the Wi-Fi-only switch and the auto-free limit. Behind the parent PIN. Downloading new
  * chapters joins this screen when the native download engine ships (see DEPENDENCIES.md).
  */
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
@@ -27,7 +27,15 @@ export function PacksScreen(_props: ScreenProps<'Packs'>) {
   const showToast = useToast(s => s.show);
   const [wifiOnly, setWifiOnly] = useState(settings.getWifiOnly());
   const [limitMB, setLimitMB] = useState(settings.getAutoFreeLimitMB());
-  const { data: packs = [], reload } = useLocalQuery(() => repos().packs.list(), []);
+  const { data: packs = [], reload, loading } = useLocalQuery(() => repos().packs.list(), []);
+  const [pulled, setPulled] = useState(false);
+
+  // Pull down to reread the installed chapters and the storage used.
+  useEffect(() => {
+    if (pulled && !loading) {
+      setPulled(false);
+    }
+  }, [pulled, loading]);
 
   const chapters = packs.filter(p => p.kind === 'chapter');
   const meter = storageMeter({
@@ -46,7 +54,18 @@ export function PacksScreen(_props: ScreenProps<'Packs'>) {
 
   return (
     <Screen title={t('packs.title')} back>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl
+            refreshing={pulled}
+            colors={[colors.primary]}
+            onRefresh={() => {
+              setPulled(true);
+              reload();
+            }}
+          />
+        }>
         <AppText variant="label" muted>
           {t('packs.storage')}
         </AppText>

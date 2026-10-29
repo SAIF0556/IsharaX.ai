@@ -8,12 +8,16 @@ import React, { useCallback, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCurrentProfile, useSession } from '@/app/session';
+import { repos } from '@/data/repositories';
 import type { ScreenProps } from '@/app/navigation/types';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Avatar } from '@/design/icons/avatars';
 import { useTheme } from '@/design/theme';
-import { space } from '@/design/tokens';
+import { radius, space, touch } from '@/design/tokens';
+import { elevation } from '@/design/elevation';
+import { Icon } from '@/design/icons/Icon';
+import { haptic } from '@/lib/haptics';
 import { BooksPane } from '@/features/books/BooksPane';
 import { BrowsePane } from '@/features/browse/BrowsePane';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
@@ -26,7 +30,7 @@ type Pane = 'scan' | 'words' | 'browse' | 'books' | 'play';
 
 export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, highContrast } = useTheme();
   const profile = useCurrentProfile();
   const setProfile = useSession(s => s.setProfile);
   const [pane, setPane] = useState<Pane>('scan');
@@ -96,13 +100,24 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
 
       <View style={styles.body}>
         {pane === 'scan' ? <ScanPane onOpenWord={target => openWord(target, 'scan')} /> : null}
-        {pane === 'words' ? <MyWordsPane onOpenWord={target => openWord(target, 'browse')} /> : null}
+        {pane === 'words' ? (
+          <MyWordsPane
+            onOpenWord={target => openWord(target, 'browse')}
+            onOpenSign={async driveId => {
+              const sign = (await repos().library?.byDriveIds([driveId]))?.[0];
+              if (sign) {
+                navigation.navigate('LibraryVideo', { videoId: sign.id });
+              }
+            }}
+          />
+        ) : null}
         {pane === 'browse' ? <BrowsePane /> : null}
         {pane === 'play' ? (
           <PlayPane
             onSignBack={() => navigation.navigate('SignBack')}
             onGame={mode => navigation.navigate('SignBack', { mode })}
             onGarden={() => navigation.navigate('Garden')}
+            onHunt={() => navigation.navigate('Hunt')}
             onTeachMummy={() => navigation.navigate('TeachMummy')}
             onTeacherWords={() => navigation.navigate('ScanAssignment')}
           />
@@ -112,20 +127,39 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
         ) : null}
       </View>
 
-      <View style={[styles.tabBar, { borderTopColor: colors.border }]} accessibilityRole="tablist">
-        {tabs.map(tab => (
-          <IconButton
-            key={tab.id}
-            testID={`tab-${tab.id}`}
-            icon={tab.icon}
-            label={tab.label}
-            accessibilityLabel={tab.label}
-            selected={pane === tab.id}
-            variant="ghost"
-            onPress={() => setPane(tab.id)}
-            style={styles.tab}
-          />
-        ))}
+      <View
+        style={[
+          styles.tabBar,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+          elevation(3, highContrast),
+        ]}
+        accessibilityRole="tablist">
+        {tabs.map(tab => {
+          const active = pane === tab.id;
+          const dotColor = active ? colors.primary : 'transparent';
+          return (
+            <Pressable
+              key={tab.id}
+              testID={`tab-${tab.id}`}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: active }}
+              onPress={() => {
+                haptic('tapConfirm');
+                setPane(tab.id);
+              }}
+              style={styles.tab}>
+              {/* The active tab is a filled pill with a dot, so it never relies on colour alone. */}
+              <View style={[styles.tabPill, active && { backgroundColor: colors.primary }]}>
+                <Icon name={tab.icon} color={active ? colors.onPrimary : colors.textMuted} size={26} />
+              </View>
+              <AppText variant="label" color={active ? colors.primary : colors.textMuted} numberOfLines={2} center style={styles.tabLabel}>
+                {tab.label}
+              </AppText>
+              <View style={[styles.dot, { backgroundColor: dotColor }]} />
+            </Pressable>
+          );
+        })}
       </View>
     </SafeAreaView>
   );
@@ -136,6 +170,19 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingHorizontal: space(2), paddingVertical: space(1) },
   title: { flex: 1 },
   body: { flex: 1, paddingHorizontal: space(2) },
-  tabBar: { flexDirection: 'row', gap: space(1), paddingHorizontal: space(2), paddingTop: space(1), borderTopWidth: 1 },
-  tab: { flex: 1 },
+  tabBar: {
+    flexDirection: 'row',
+    gap: space(0.5),
+    marginHorizontal: space(1),
+    marginBottom: space(0.5),
+    paddingHorizontal: space(1),
+    paddingTop: space(1),
+    paddingBottom: space(0.5),
+    borderRadius: radius.lg,
+    borderWidth: 1,
+  },
+  tab: { flex: 1, alignItems: 'center', gap: space(0.25), minHeight: touch.min },
+  tabPill: { width: 56, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  tabLabel: { fontSize: 13 },
+  dot: { width: 5, height: 5, borderRadius: 3 },
 });

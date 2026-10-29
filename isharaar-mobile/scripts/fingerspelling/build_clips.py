@@ -21,8 +21,8 @@ from PIL import Image
 
 W, H, FPS = 640, 480, 30  # 4:3, matches SignVideoFrame's default aspect ratio
 MARGIN = 36
-DURATION_MS = 1200
-ANIM_MS = 700  # the rest is a hold so the learner can study the handshape
+DURATION_MS = 2800
+ANIM_MS = 200  # quick reveal, then a long hold (2.6 s) so the learner can study the handshape
 BACKGROUND = np.array([249, 250, 236], np.float32)  # same cream as the ISLRTC poster
 INK = np.array([24, 24, 30], np.float32)
 WEBP_FPS = 15

@@ -14,3 +14,8 @@ function getFactory(): TextRecognizerFactory {
 export function createLatinRecognizer(): TextRecognizer {
   return getFactory().createLatinRecognizer();
 }
+
+/** Recogniser for Devanagari (Hindi) print. Use one script's recogniser at a time on low-end phones. */
+export function createDevanagariRecognizer(): TextRecognizer {
+  return getFactory().createDevanagariRecognizer();
+}

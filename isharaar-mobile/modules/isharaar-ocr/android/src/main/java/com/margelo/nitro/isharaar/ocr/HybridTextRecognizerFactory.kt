@@ -8,5 +8,9 @@ import com.facebook.proguard.annotations.DoNotStrip
 class HybridTextRecognizerFactory : HybridTextRecognizerFactorySpec() {
   @DoNotStrip
   @Keep
-  override fun createLatinRecognizer(): HybridTextRecognizerSpec = HybridTextRecognizer()
+  override fun createLatinRecognizer(): HybridTextRecognizerSpec = HybridTextRecognizer(devanagari = false)
+
+  @DoNotStrip
+  @Keep
+  override fun createDevanagariRecognizer(): HybridTextRecognizerSpec = HybridTextRecognizer(devanagari = true)
 }

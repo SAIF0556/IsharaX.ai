@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { useCurrentProfile, useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
 import { settings } from '@/data/kv/settings';
@@ -27,8 +28,12 @@ import { ChainPlayer, type ChainPlayerHandle } from '@/features/chaincard/ChainP
 import type { ChainCardData } from '@/features/chaincard/loadChainCard';
 import { prefetchChainCard } from '@/features/chaincard/prefetch';
 import { PrintRow } from '@/features/chaincard/PrintRow';
+import { LetterTiles } from '@/features/library/LetterTiles';
+import { LibrarySignAction } from '@/features/library/LibrarySignAction';
 import { useTranslation } from '@/i18n';
+import { hasDevanagari } from '@/lib/lemmatiser/script';
 import { errorField, log } from '@/lib/logger';
+import { canShare, shareText } from '@/lib/share';
 
 export function ChainCardScreen({ route }: ScreenProps<'ChainCard'>) {
   const { target, source } = route.params;
@@ -64,8 +69,10 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
   const videoSpeed = useSession(s => s.videoSpeed);
   const language = useSession(s => s.language);
   const showToast = useToast(s => s.show);
+  const navigation = useNavigation();
   const player = useRef<ChainPlayerHandle>(null);
-  const [hindiFirst, setHindiFirst] = useState(language === 'hi');
+  const printedInHindi = hasDevanagari(data.printEn);
+  const [hindiFirst, setHindiFirst] = useState(language === 'hi' || printedInHindi);
   const [difficult, setDifficult] = useState(false);
   const [state, dispatch] = useReducer(
     chainReducer,
@@ -97,7 +104,7 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
   };
 
   const askTeacher = async () => {
-    await repos().flags.add(profile.id, data.printEn, 'en', Date.now());
+    await repos().flags.add(profile.id, data.printEn, printedInHindi ? 'hi' : 'en', Date.now());
     showToast('askTeacher', t('chain.askTeacherDone'));
   };
 
@@ -110,17 +117,32 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
       title={data.found ? undefined : t('chain.notFoundTitle')}
       headerRight={
         data.found ? (
-          <IconButton
-            testID="chain-star"
-            icon={difficult ? 'starFilled' : 'star'}
-            selected={difficult}
-            accessibilityLabel={difficult ? t('chain.unmarkDifficult') : t('chain.markDifficult')}
-            onPress={toggleDifficult}
-          />
+          <View style={styles.headerButtons}>
+            {canShare() ? (
+              <IconButton
+                testID="chain-share"
+                icon="share"
+                variant="ghost"
+                accessibilityLabel={t('share.word')}
+                onPress={() => shareText(t('share.message', { word: data.printEn }))}
+              />
+            ) : null}
+            <IconButton
+              testID="chain-star"
+              icon={difficult ? 'starFilled' : 'star'}
+              selected={difficult}
+              accessibilityLabel={difficult ? t('chain.unmarkDifficult') : t('chain.markDifficult')}
+              onPress={toggleDifficult}
+            />
+          </View>
         ) : null
       }>
       <ScrollView contentContainerStyle={styles.content} bounces={false}>
-        <SignVideoFrame playing={state.status === 'playing'} accessibilityLabel={phase ? t(`chain.phase.${phase}`) : undefined}>
+        <SignVideoFrame
+          playing={state.status === 'playing'}
+          accessibilityLabel={phase ? t(`chain.phase.${phase}`) : undefined}
+          zoomable
+          zoomResetKey={state.index}>
           <ChainPlayer
             ref={player}
             state={state}
@@ -147,6 +169,17 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
           onToggleLanguage={() => setHindiFirst(h => !h)}
         />
 
+        {data.found && wordId ? (
+          <IconButton
+            testID="chain-mirror"
+            icon="mirror"
+            layout="row"
+            label={t('mirror.open')}
+            accessibilityLabel={t('mirror.open')}
+            onPress={() => navigation.navigate('Mirror', { wordId })}
+          />
+        ) : null}
+
         {!data.found ? (
           <IconButton
             testID="chain-ask-teacher"
@@ -160,6 +193,9 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
       </ScrollView>
 
       <View style={styles.controls}>
+        {/* A word with no pack sign is fingerspelled; the library may still have its real sign. */}
+        {!data.found && printedInHindi ? <LetterTiles word={data.printEn} /> : null}
+        {!data.found ? <LibrarySignAction text={data.printEn} /> : null}
         <ChainControls
           state={state}
           dispatch={dispatch}
@@ -175,5 +211,6 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
 
 const styles = StyleSheet.create({
   content: { gap: space(1.5), paddingBottom: space(2) },
+  headerButtons: { flexDirection: 'row', alignItems: 'center' },
   controls: { paddingBottom: space(2) },
 });

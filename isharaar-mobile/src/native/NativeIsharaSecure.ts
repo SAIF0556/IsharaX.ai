@@ -32,6 +32,13 @@ export interface Spec extends TurboModule {
   getThermalStatus(): number;
   /** Build flavour from BuildConfig.ISHARA_ENV: 'dev' | 'pilot' | 'prod'. */
   getBuildEnv(): string;
+  /** True when the phone has a working internet connection right now. Sends no traffic. */
+  isOnline(): boolean;
+  /**
+   * Lets the screen turn to landscape (true) or locks it back to portrait (false). The manifest
+   * keeps the app in portrait; only full-screen sign playback asks for landscape.
+   */
+  setLandscapeAllowed(allowed: boolean): void;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('IsharaSecure');

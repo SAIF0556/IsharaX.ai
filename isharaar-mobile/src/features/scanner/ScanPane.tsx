@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, BackHandler, Linking, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { NitroImage, type Image as NitroImageObject } from 'react-native-nitro-image';
 import { Camera, useCameraPermission, type CameraRef } from 'react-native-vision-camera';
+import { settings } from '@/data/kv/settings';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Icon } from '@/design/icons/Icon';
@@ -27,6 +28,7 @@ import { useOcrFrameOutput } from '@/features/scanner/useOcrFrameOutput';
 import { WordBoxOverlay } from '@/features/scanner/WordBoxOverlay';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
+import type { ScanScript } from '@/lib/lemmatiser/script';
 import { errorField, log } from '@/lib/logger';
 
 const IDLE_PAUSE_MS = 60_000;
@@ -61,7 +63,8 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
 
   const frozen = snapshot !== null;
   const cameraActive = hasPermission && focused && appActive && awake && !frozen;
-  const { frameOutput, boxes, clear } = useOcrFrameOutput(viewSize, cameraActive, camera);
+  const [script, setScript] = useState<ScanScript>(() => settings.getScanScript());
+  const { frameOutput, boxes, clear } = useOcrFrameOutput(viewSize, cameraActive, camera, script);
   // Stable identity: the scanner re-renders ~5×/s as boxes update.
   const outputs = useMemo(() => [frameOutput], [frameOutput]);
 
@@ -104,6 +107,15 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
   const wake = () => {
     noteInteraction();
     setAwake(true);
+  };
+
+  const toggleScript = () => {
+    noteInteraction();
+    const next: ScanScript = script === 'latin' ? 'devanagari' : 'latin';
+    settings.setScanScript(next);
+    setScript(next);
+    setSelectedId(null);
+    clear();
   };
 
   const toggleFreeze = async () => {
@@ -247,6 +259,17 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
             noteInteraction();
             setTorch(on => !on);
           }}
+          style={styles.control}
+        />
+        <IconButton
+          testID="scanner-script"
+          icon="language"
+          size="lg"
+          layout="row"
+          disabled={!cameraActive}
+          label={script === 'latin' ? t('scanner.readHindi') : t('scanner.readEnglish')}
+          accessibilityLabel={script === 'latin' ? t('scanner.readHindi') : t('scanner.readEnglish')}
+          onPress={toggleScript}
           style={styles.control}
         />
         <IconButton

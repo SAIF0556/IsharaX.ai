@@ -17,11 +17,11 @@ export interface FakePack {
   manifest: PackManifest;
 }
 
-export function buildPack(packId: string, version: number, opts: { clips?: number; revoked?: boolean; extra?: Partial<PackManifest> } = {}): FakePack {
+export function buildPack(packId: string, version: number, opts: { clips?: number; stableClips?: boolean; revoked?: boolean; extra?: Partial<PackManifest> } = {}): FakePack {
   const files = new Map<string, Uint8Array>();
   files.set('pack.db', enc.encode(`db of ${packId} v${version}`));
   for (let i = 0; i < (opts.clips ?? 2); i += 1) {
-    const bytes = enc.encode(`clip ${packId} ${version} ${i}`.padEnd(40, '.'));
+    const bytes = enc.encode(`clip ${packId} ${opts.stableClips ? 0 : version} ${i}`.padEnd(40, '.'));
     files.set(`m/${toHex(sha256(bytes))}.mp4`, bytes);
   }
   const listed = opts.revoked
@@ -70,6 +70,9 @@ export class FakePhone implements PackFs, PackSource {
         this.disk.delete(key);
       }
     }
+  }
+  async copy(from: string, to: string) {
+    this.disk.set(to, new Uint8Array(this.disk.get(from) as Uint8Array));
   }
   async remove(path: string) {
     for (const key of [...this.disk.keys()]) {

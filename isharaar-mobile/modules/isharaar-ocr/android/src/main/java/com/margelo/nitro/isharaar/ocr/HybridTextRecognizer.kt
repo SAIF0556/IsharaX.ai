@@ -10,6 +10,7 @@ import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.devanagari.DevanagariTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import com.margelo.nitro.camera.HybridFrameSpec
 import com.margelo.nitro.camera.public.NativeFrame
@@ -30,9 +31,11 @@ import java.util.concurrent.CancellationException
  * `latencyMs`, and the JS throttle drops the OCR rate when p95 exceeds 150 ms (step 6).
  * `dropFramesWhileBusy` keeps the preview smooth while a recognition is in flight.
  */
-class HybridTextRecognizer : HybridTextRecognizerSpec() {
+class HybridTextRecognizer(devanagari: Boolean = false) : HybridTextRecognizerSpec() {
 
-  private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+  private val recognizer =
+    if (devanagari) TextRecognition.getClient(DevanagariTextRecognizerOptions.Builder().build())
+    else TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
 
   // Set by dispose(). The scanner can unmount while a frame is still being recognised on the
   // frame thread; after that, recognition quietly returns no words instead of throwing.

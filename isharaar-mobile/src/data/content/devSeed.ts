@@ -32,7 +32,7 @@ const WORDS: ReadonlyArray<[id: string, en: string, hi: string, category: string
 ];
 
 /** Matches the clips built by scripts/fingerspelling (dev-only, derived from ISLRTC posters). */
-const FS_CLIP_MS = 1200;
+const FS_CLIP_MS = 2800;
 /** Length of the dev placeholder sign clips in android/app/src/dev/assets/starter/wp. */
 const PLACEHOLDER_CLIP_MS = 1500;
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');

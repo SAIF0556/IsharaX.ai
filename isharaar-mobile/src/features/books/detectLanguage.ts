@@ -39,3 +39,30 @@ export function detectBookLanguage(
     ? 'en'
     : 'other';
 }
+
+/** Share of tokens that are Devanagari words, below which a book is not treated as Hindi. */
+export const MIN_DEVANAGARI_SHARE = 0.4;
+
+const DEVANAGARI_LETTER = /[\u0900-\u0963]/;
+
+/**
+ * Is this book Hindi? Judged from Devanagari-recogniser output over the first few pages: a
+ * Hindi page is mostly Devanagari tokens, while an English page read by that recogniser yields
+ * Latin tokens (or nothing).
+ */
+export function detectHindiBook(pages: readonly (readonly string[])[]): boolean {
+  let tokens = 0;
+  let devanagari = 0;
+  for (const page of pages) {
+    for (const raw of page) {
+      if (raw.replace(/[^\p{L}\p{M}]/gu, '').length < 2) {
+        continue;
+      }
+      tokens++;
+      if (DEVANAGARI_LETTER.test(raw)) {
+        devanagari++;
+      }
+    }
+  }
+  return tokens >= MIN_TOKENS && devanagari / tokens >= MIN_DEVANAGARI_SHARE;
+}

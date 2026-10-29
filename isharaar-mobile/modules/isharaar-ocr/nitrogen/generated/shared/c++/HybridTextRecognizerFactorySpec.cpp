@@ -15,6 +15,7 @@ namespace margelo::nitro::isharaar::ocr {
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridMethod("createLatinRecognizer", &HybridTextRecognizerFactorySpec::createLatinRecognizer);
+      prototype.registerHybridMethod("createDevanagariRecognizer", &HybridTextRecognizerFactorySpec::createDevanagariRecognizer);
     });
   }
 

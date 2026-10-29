@@ -127,9 +127,25 @@ describe('booksRepo', () => {
     expect((await books.get('p1', 'b1'))?.pageRatio).toBe(1.25);
   });
 
-  it('rejects an invalid language and an empty book', async () => {
+  it('rejects an empty book', async () => {
     const { books } = await setup();
-    await expect(books.create(book({ lang: 'hi' as never }))).rejects.toThrow();
     await expect(books.create(book({ pageCount: 0 }))).rejects.toThrow();
+  });
+
+  it('keeps a Hindi book as Hindi and switches it back to English', async () => {
+    const { books } = await setup();
+    await books.create(book({ lang: 'other' }));
+    await books.setLang('p1', 'b1', 'hi');
+    expect((await books.get('p1', 'b1'))?.lang).toBe('hi');
+    await books.setLang('p1', 'b1', 'en');
+    expect((await books.get('p1', 'b1'))?.lang).toBe('en');
+  });
+
+  it('forgets cached page words on request', async () => {
+    const { books } = await setup();
+    await books.create(book());
+    await books.savePageWords('b1', 2, { width: 10, height: 10, words: [] });
+    await books.clearPageWords('b1');
+    expect(await books.getPageWords('b1', 2)).toBeNull();
   });
 });

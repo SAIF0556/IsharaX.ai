@@ -99,6 +99,8 @@ dependencies {
   // Bundled (statically linked) Latin model: ~4 MB, works offline on first launch (FE-1.9).
   // Never the unbundled play-services-mlkit-text-recognition in Phase 1.
   implementation "com.google.mlkit:text-recognition:16.0.1"
+  // Bundled Devanagari model for Hindi textbooks (PRD Phase 3); also works offline.
+  implementation "com.google.mlkit:text-recognition-devanagari:16.0.1"
   implementation project(":react-native-nitro-modules")
   implementation project(":react-native-vision-camera")
 }

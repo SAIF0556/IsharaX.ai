@@ -7,10 +7,18 @@ const fresh = () => createSettings(createMMKV({ id: `test-${Math.random()}` }));
 const GB = 1024 ** 3;
 
 describe('settings service (MMKV v4)', () => {
+  it('remembers that a language was chosen', () => {
+    const s = fresh();
+    s.setLanguage('hi');
+    expect(s.getLanguage()).toBe('hi');
+    expect(s.getLanguageChosen()).toBe(true);
+  });
+
   it('has safe defaults', () => {
     const s = fresh();
     expect(s.getCurrentProfileId()).toBeUndefined();
-    expect(s.getLanguage()).toBe('hi');
+    expect(s.getLanguage()).toBe('en');
+    expect(s.getLanguageChosen()).toBe(false);
     expect(s.getVideoSpeed()).toBe(1);
     expect(s.getMirror()).toBe(false);
     expect(s.getWifiOnly()).toBe(true);

@@ -39,6 +39,8 @@ export interface PackFs {
   rename(from: string, to: string): Promise<void>;
   /** Removes a file or directory tree; a missing path is fine. */
   remove(path: string): Promise<void>;
+  /** Copies a file; the destination is replaced if it exists. */
+  copy(from: string, to: string): Promise<void>;
   /** Streams the file in chunks so large clips are never held in memory. */
   readChunks(path: string): AsyncIterable<Uint8Array>;
   freeBytes(): Promise<number>;
@@ -197,7 +199,10 @@ async function downloadAndVerify(manifest: PackManifest, staging: string, deps: 
     const dest = join(staging, file.path);
     // A file left by an interrupted install is reused only if it verifies completely.
     const reusable = (await fs.exists(dest)) && (await hashFile(fs, dest, entry));
-    if (!reusable) {
+    // Clips are content-addressed, so a clip the installed version already holds is copied from
+    // disk (after hashing it again) instead of downloaded: an update fetches only what changed.
+    const local = reusable ? false : await copyFromInstalled(manifest.pack_id, file.path, dest, entry, deps);
+    if (!reusable && !local) {
       await fs.remove(dest);
       await source.downloadFile(manifest.pack_id, manifest.version, file, dest);
       if (!(await hashFile(fs, dest, entry))) {
@@ -208,6 +213,29 @@ async function downloadAndVerify(manifest: PackManifest, staging: string, deps: 
     done += 1;
     deps.onProgress?.(done, manifest.files.length);
   }
+}
+
+async function copyFromInstalled(
+  packId: string,
+  path: string,
+  dest: string,
+  entry: { path: string; sha256: string; bytes: number },
+  deps: InstallDeps,
+): Promise<boolean> {
+  if (!path.startsWith('m/')) {
+    return false;
+  }
+  const installed = join(PACKS_DIR, packId, path);
+  const { fs } = deps;
+  if (!(await fs.exists(installed))) {
+    return false;
+  }
+  await fs.copy(installed, dest);
+  if (await hashFile(fs, dest, entry)) {
+    return true;
+  }
+  await fs.remove(dest);
+  return false;
 }
 
 /** Removes a pack the learner no longer wants. Protected packs cannot be deleted this way. */

@@ -12,6 +12,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import { useSession } from '@/app/session';
 import {
   CONFETTI_COLORS,
   levelForStreak,
@@ -41,11 +42,14 @@ export function Confetti({
   const progress = useRef(new Animated.Value(0)).current;
   const reduceMotion = useRef(false);
 
+  // Calm mode (set by a parent) or the system's reduced-motion setting turns confetti off.
+  const calmMode = useSession(s => s.reducedMotion);
   useEffect(() => {
+    reduceMotion.current = calmMode;
     AccessibilityInfo.isReduceMotionEnabled().then(v => {
-      reduceMotion.current = v;
+      reduceMotion.current = v || calmMode;
     });
-  }, []);
+  }, [calmMode]);
 
   const pieces = useMemo(
     () => (burst > 0 ? makePieces(PIECE_COUNT[level], Math.random) : []),

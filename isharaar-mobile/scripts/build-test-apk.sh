@@ -17,7 +17,11 @@ source "$SIGNING_ENV"
 set +a
 
 # React Native needs JDK 17–21; prefer Android Studio's bundled JDK over a newer system JDK.
-export JAVA_HOME="${ISHARA_JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"
+# Android Studio now bundles JDK 25, which fails the worklets CMake step; use JDK 21 (brew install
+# openjdk@21) when it is there, then Android Studio's JDK.
+BREW_JDK21=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+if [[ -x "$BREW_JDK21/bin/java" ]]; then DEFAULT_JDK="$BREW_JDK21"; else DEFAULT_JDK="/Applications/Android Studio.app/Contents/jbr/Contents/Home"; fi
+export JAVA_HOME="${ISHARA_JAVA_HOME:-$DEFAULT_JDK}"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 
 (cd "$ROOT/android" && ./gradlew assembleDevRelease --console=plain)

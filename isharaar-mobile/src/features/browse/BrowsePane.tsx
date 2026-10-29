@@ -9,19 +9,44 @@ import { StyleSheet, View } from 'react-native';
 import { useSession } from '@/app/session';
 import { mediaUri } from '@/data/content/media';
 import { repos } from '@/data/repositories';
+import { IconButton } from '@/design/components/IconButton';
 import { Tile } from '@/design/components/Tile';
+import { usePinchColumns } from '@/design/usePinchColumns';
+import { space } from '@/design/tokens';
+import { useTranslation } from '@/i18n';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 export function BrowsePane() {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   const language = useSession(s => s.language);
+  const hasLibrary = Boolean(repos().library);
   const { data: categories = [] } = useLocalQuery(() => repos().words.listCategories(), []);
+  // Pinch out for bigger pictures, in for more of them.
+  const { columns, panHandlers } = usePinchColumns(2, 1, 3);
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} {...panHandlers}>
       <FlashList
+        key={`columns-${columns}`}
         data={categories}
-        numColumns={2}
+        numColumns={columns}
+        ListHeaderComponent={
+          hasLibrary ? (
+            <View style={styles.library}>
+              <IconButton
+                testID="browse-library"
+                icon="hand"
+                size="lg"
+                layout="row"
+                variant="primary"
+                label={t('library.title')}
+                accessibilityLabel={t('library.openLibrary')}
+                onPress={() => navigation.navigate('Library')}
+              />
+            </View>
+          ) : null
+        }
         keyExtractor={c => c.id}
         renderItem={({ item }) => {
           const label = language === 'hi' ? item.labelHi : item.labelEn;
@@ -42,4 +67,5 @@ export function BrowsePane() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  library: { paddingBottom: space(1.5) },
 });

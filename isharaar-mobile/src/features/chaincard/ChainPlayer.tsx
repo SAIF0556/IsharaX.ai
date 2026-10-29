@@ -50,7 +50,7 @@ export const ChainPlayer = forwardRef<ChainPlayerHandle, ChainPlayerProps>(funct
   const { t } = useTranslation();
   const step = currentStep(state);
   const playing = state.status === 'playing';
-  const plan = useMemo(() => planSlots(state.steps, state.index, state.loop), [state.steps, state.index, state.loop]);
+  const plan = useMemo(() => planSlots(state.steps, state.index, state.loop, 1), [state.steps, state.index, state.loop]);
 
   // A slot keeps its last source while unassigned, so it is not torn down between clips.
   const lastSource = useRef<[string | null, string | null]>([null, null]);
@@ -79,13 +79,19 @@ export const ChainPlayer = forwardRef<ChainPlayerHandle, ChainPlayerProps>(funct
   // player is already at 0, so the seek is a no-op; a player that played before (sign replay,
   // "Play again", loop) is rewound.
   const hasActivated = useRef(false);
+  const lastIndex = useRef(-1);
   useEffect(() => {
     if (plan.active === null) {
       return;
     }
-    if (hasActivated.current) {
+    // Rewind only when the learner went back (replay, jump, loop). On the normal step to the next
+    // clip the waiting player is already at frame 0, and seeking it anyway flushes the decoder,
+    // which showed as a blank moment at the start of every letter.
+    const movedForward = state.index === lastIndex.current + 1;
+    if (hasActivated.current && !movedForward) {
       players[plan.active].current?.seek(0);
     }
+    lastIndex.current = state.index;
     hasActivated.current = true;
     // players are stable refs
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -16,9 +16,9 @@ export const touch = {
 } as const;
 
 export const radius = {
-  sm: 8,
-  md: 16,
-  lg: 24,
+  sm: 10,
+  md: 18,
+  lg: 28,
   pill: 999,
 } as const;
 
@@ -54,22 +54,24 @@ export interface Palette {
   scanBoxBorder: string;
 }
 
+// Brand colours from the logo: a deep indigo-violet with a warm amber accent, on a cool, airy page.
+// text on background 15:1, muted text 7:1, white on primary 6.4:1 (all above WCAG AA).
 export const calmPalette: Palette = {
-  background: '#F7F4EE',
+  background: '#F4F5FB',
   surface: '#FFFFFF',
-  surfaceAlt: '#ECE6DA',
-  text: '#1B1B1F',
-  textMuted: '#4A4A55',
-  primary: '#1D4ED8',
+  surfaceAlt: '#E8EAF6',
+  text: '#14142B',
+  textMuted: '#4B4E6D',
+  primary: '#4F46E5',
   onPrimary: '#FFFFFF',
-  accent: '#B45309',
+  accent: '#C2410C',
   onAccent: '#FFFFFF',
-  border: '#CFC7B8',
+  border: '#D6D9EC',
   letterHighlight: '#FDE68A',
-  onLetterHighlight: '#1B1B1F',
-  videoBackdrop: '#15151A',
-  scrim: 'rgba(0,0,0,0.6)',
-  scanBox: 'rgba(29,78,216,0.22)',
+  onLetterHighlight: '#14142B',
+  videoBackdrop: '#12121C',
+  scrim: 'rgba(20,20,43,0.6)',
+  scanBox: 'rgba(79,70,229,0.22)',
   scanBoxBorder: '#FFFFFF',
 };
 

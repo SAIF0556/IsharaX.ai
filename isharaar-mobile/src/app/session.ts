@@ -13,6 +13,7 @@ interface SessionState {
   profile: Profile | null;
   language: AppLanguage;
   highContrast: boolean;
+  reducedMotion: boolean;
   /** Effective tier: the parent's override if set, otherwise the probed tier. */
   tier: DeviceTier;
   probedTier: DeviceTier;
@@ -23,6 +24,7 @@ interface SessionState {
   setProfile(profile: Profile | null): void;
   setLanguage(language: AppLanguage): void;
   setHighContrast(on: boolean): void;
+  setReducedMotion(on: boolean): void;
   setTierOverride(tier: DeviceTier | undefined): void;
   setVideoSpeed(speed: VideoSpeed): void;
 }
@@ -31,6 +33,7 @@ export const useSession = create<SessionState>((set, get) => ({
   profile: null,
   language: 'hi',
   highContrast: false,
+  reducedMotion: false,
   tier: 'B',
   probedTier: 'B',
   tierOverride: undefined,
@@ -41,6 +44,7 @@ export const useSession = create<SessionState>((set, get) => ({
     set({
       language: settings.getLanguage(),
       highContrast: settings.getHighContrast(),
+      reducedMotion: settings.getReducedMotion(),
       videoSpeed: settings.getVideoSpeed(),
       probedTier,
       tierOverride,
@@ -64,6 +68,11 @@ export const useSession = create<SessionState>((set, get) => ({
   setHighContrast(on) {
     settings.setHighContrast(on);
     set({ highContrast: on });
+  },
+
+  setReducedMotion(on) {
+    settings.setReducedMotion(on);
+    set({ reducedMotion: on });
   },
 
   setTierOverride(tierOverride) {

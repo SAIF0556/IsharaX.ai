@@ -74,3 +74,11 @@ describe('loadPage', () => {
     await expect(loadPage(book, 0, d)).rejects.toThrow('boom');
   });
 });
+
+describe('loadPage for Hindi books', () => {
+  it('recognises with the Devanagari recogniser', async () => {
+    const d = setup();
+    await loadPage({ id: 'b', filePath: 'books/b.pdf', lang: 'hi' }, 0, d);
+    expect(d.native.recognizeWords).toHaveBeenCalledWith(expect.any(String), 'devanagari');
+  });
+});

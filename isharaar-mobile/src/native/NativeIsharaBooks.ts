@@ -63,8 +63,8 @@ export interface Spec extends TurboModule {
     pageIndex: number,
     widthPx: number,
   ): Promise<RenderedPage>;
-  /** Latin-script OCR on a rendered page image. Rejects `E_OCR`. */
-  recognizeWords(imagePath: string): Promise<ReadonlyArray<RecognisedWord>>;
+  /** OCR on a rendered page image with the Latin or Devanagari recogniser. Rejects `E_OCR`. */
+  recognizeWords(imagePath: string, script: string): Promise<ReadonlyArray<RecognisedWord>>;
   /** Deletes the PDF and every cached render of it. Resolves even if the file is already gone. */
   deleteBook(path: string): Promise<void>;
   /** Free bytes in the private files directory. */

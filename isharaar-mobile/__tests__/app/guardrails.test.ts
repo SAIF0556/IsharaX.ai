@@ -82,11 +82,23 @@ describe('release config', () => {
     expect(ndkMajor).toBeGreaterThanOrEqual(28);
   });
 
-  it('the release manifest does not request INTERNET in Phase 1', () => {
+  it('requests INTERNET (for the Signs Library streaming) but never allows plain-HTTP traffic in release', () => {
     const manifest = readFileSync(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
-    // A library may ask for INTERNET; the app manifest must strip it (tools:node="remove").
     const requests = manifest.match(/<uses-permission[^>]*android\.permission\.INTERNET[^>]*>/g) ?? [];
-    expect(requests.every(tag => tag.includes('tools:node="remove"'))).toBe(true);
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).not.toContain('tools:node="remove"');
+    // The debug manifest may allow cleartext for Metro; the main manifest takes it from the
+    // build type placeholder, so a release build is HTTPS only.
+    expect(manifest).toContain('android:usesCleartextTraffic="${usesCleartextTraffic}"');
+    expect(manifest).not.toMatch(/usesCleartextTraffic="true"/);
+  });
+
+  it('can tell whether there is internet, keeps the portrait lock and opts in to predictive back', () => {
+    const manifest = readFileSync(join(root, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+    expect(manifest).toMatch(/<uses-permission[^>]*android\.permission\.ACCESS_NETWORK_STATE[^>]*\/>/);
+    // Landscape is only switched on at run time, for a full-screen sign (useLandscapeWhile).
+    expect(manifest).toContain('android:screenOrientation="portrait"');
+    expect(manifest).toContain('android:enableOnBackInvokedCallback="true"');
   });
 
   it('does not request exact alarms; reminders are inexact (FE-2.6)', () => {

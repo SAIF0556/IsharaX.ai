@@ -17,7 +17,7 @@ export interface BooksNativeApi {
     pageIndex: number,
     widthPx: number,
   ): Promise<RenderedPage>;
-  recognizeWords(imagePath: string): Promise<
+  recognizeWords(imagePath: string, script?: 'latin' | 'devanagari'): Promise<
     ReadonlyArray<{
       text: string;
       x: number;
@@ -32,12 +32,12 @@ export interface LoadedPage {
   imagePath: string;
   width: number;
   height: number;
-  /** Empty when the book is not English (no OCR is run) or the page has no text. */
+  /** Empty when the book's language is unsupported (no OCR is run) or the page has no text. */
   words: PageWords['words'];
 }
 
 export async function loadPage(
-  book: { id: string; filePath: string; lang: 'en' | 'other' },
+  book: { id: string; filePath: string; lang: 'en' | 'hi' | 'other' },
   pageIndex: number,
   deps: {
     native: BooksNativeApi;
@@ -49,7 +49,7 @@ export async function loadPage(
     pageIndex,
     PAGE_RENDER_WIDTH,
   );
-  if (book.lang !== 'en') {
+  if (book.lang === 'other') {
     return {
       imagePath: rendered.imagePath,
       width: rendered.width,
@@ -71,7 +71,10 @@ export async function loadPage(
       words: cached.words,
     };
   }
-  const words = (await deps.native.recognizeWords(rendered.imagePath)).map(
+  const words = (await deps.native.recognizeWords(
+    rendered.imagePath,
+    book.lang === 'hi' ? 'devanagari' : 'latin',
+  )).map(
     w => ({
       text: w.text,
       x: w.x,

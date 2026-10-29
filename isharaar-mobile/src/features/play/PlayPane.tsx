@@ -3,10 +3,12 @@
  * Shows what the child has (stars, flowers), never what is owed: no "overdue" or streak-loss
  * wording anywhere.
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useCurrentProfile } from '@/app/session';
+import { settings, type SessionLengthSetting } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
+import { IconButton } from '@/design/components/IconButton';
 import { GAME_MODES, type GameMode } from '@/data/repositories/reviewRepo';
 import { AppText } from '@/design/components/AppText';
 import { ChoiceCard } from '@/design/components/ChoiceCard';
@@ -23,25 +25,46 @@ const MODE_ICON: Record<GameMode, IconName> = {
   fingerspell_catch: 'hand',
   odd_one_out: 'question',
   memory_pairs: 'browse',
+  build_word: 'words',
 };
 
 export interface PlayPaneProps {
   onSignBack: () => void;
   onGame: (mode: GameMode) => void;
   onGarden: () => void;
+  onHunt: () => void;
   onTeachMummy: () => void;
   onTeacherWords: () => void;
 }
 
-export function PlayPane({ onSignBack, onGame, onGarden, onTeachMummy, onTeacherWords }: PlayPaneProps) {
+export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, onTeacherWords }: PlayPaneProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
   const { data } = useLocalQuery(() => repos().rewards.get(profile.id), [profile.id]);
+  const [length, setLength] = useState<SessionLengthSetting>(settings.getSessionLength());
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <ChoiceCard testID="play-sign-back" icon="hand" label={`${t('play.signBack')} · ${t('play.signBackSub')}`} onPress={onSignBack} />
+
+      <View style={styles.lengths} accessibilityRole="radiogroup" accessibilityLabel={t('play.lengthTitle')}>
+        {(['short', 'normal', 'long'] as const).map(option => (
+          <IconButton
+            key={option}
+            testID={`play-length-${option}`}
+            icon="replay"
+            layout="row"
+            label={t(`play.length.${option}`)}
+            accessibilityLabel={`${t('play.lengthTitle')} ${t(`play.length.${option}`)}`}
+            selected={length === option}
+            onPress={() => {
+              settings.setSessionLength(option);
+              setLength(option);
+            }}
+          />
+        ))}
+      </View>
 
       <View style={[styles.stats, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.stat}>
@@ -70,6 +93,7 @@ export function PlayPane({ onSignBack, onGame, onGarden, onTeachMummy, onTeacher
         <ChoiceCard key={mode} testID={`play-${mode}`} icon={MODE_ICON[mode]} label={t(`play.mode.${mode}`)} onPress={() => onGame(mode)} />
       ))}
 
+      <ChoiceCard testID="play-hunt" icon="scan" label={t('play.hunt')} onPress={onHunt} />
       <ChoiceCard testID="play-teacher-words" icon="askTeacher" label={t('play.fromTeacher')} onPress={onTeacherWords} />
       <ChoiceCard testID="play-teach" icon="parent" label={t('play.teachMummy')} onPress={onTeachMummy} />
     </ScrollView>
@@ -79,6 +103,7 @@ export function PlayPane({ onSignBack, onGame, onGarden, onTeachMummy, onTeacher
 const styles = StyleSheet.create({
   content: { gap: space(1.5), paddingBottom: space(3) },
   stats: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(1.5), borderRadius: radius.md, borderWidth: 1 },
+  lengths: { flexDirection: 'row', gap: space(1), flexWrap: 'wrap' },
   stat: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   streak: { flex: 1, textAlign: 'right' },
 });

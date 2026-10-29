@@ -9,6 +9,9 @@ import { useCurrentProfile, useSession } from '@/app/session';
 import { mediaUri } from '@/data/content/media';
 import { repos } from '@/data/repositories';
 import type { JournalFilter } from '@/data/repositories/journalRepo';
+import type { LibraryWordFilter } from '@/data/repositories/libraryWordsRepo';
+import { Icon } from '@/design/icons/Icon';
+import { useTheme } from '@/design/theme';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Tile } from '@/design/components/Tile';
@@ -17,6 +20,7 @@ import { space } from '@/design/tokens';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { prefetchChainCard } from '@/features/chaincard/prefetch';
 import { useTranslation } from '@/i18n';
+import type { Word } from '@/data/repositories/wordsRepo';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 type FilterId = 'all' | 'scanned' | 'browsed' | 'difficult' | 'thisWeek';
@@ -46,18 +50,61 @@ function toFilter(id: FilterId): JournalFilter {
   }
 }
 
-export function MyWordsPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => void }) {
+function toLibraryFilter(id: FilterId): LibraryWordFilter | null {
+  // Library signs are neither scanned nor browsed by category, so those filters leave them out.
+  switch (id) {
+    case 'all':
+      return {};
+    case 'difficult':
+      return { difficultOnly: true };
+    case 'thisWeek':
+      return { since: Date.now() - WEEK_MS };
+    default:
+      return null;
+  }
+}
+
+type Item =
+  | { kind: 'word'; key: string; firstSeen: number; label: string; word: Word; isDifficult: boolean }
+  | { kind: 'sign'; key: string; firstSeen: number; label: string; driveId: string; isDifficult: boolean };
+
+export function MyWordsPane({
+  onOpenWord,
+  onOpenSign,
+}: {
+  onOpenWord: (target: ChainTarget) => void;
+  onOpenSign: (driveId: string) => void;
+}) {
   const { t } = useTranslation();
   const profile = useCurrentProfile();
   const language = useSession(s => s.language);
+  const { colors } = useTheme();
   const [filter, setFilter] = useState<FilterId>('all');
 
   const { data: items = [], loading } = useLocalQuery(async () => {
     const entries = await repos().journal.list(profile.id, toFilter(filter));
     const words = await repos().words.getMany(entries.map(e => e.wordId));
-    const starred = new Map(entries.map(e => [e.wordId, e.isDifficult]));
-    return words.map(word => ({ word, isDifficult: starred.get(word.id) ?? false }));
-  }, [profile.id, filter]);
+    const byId = new Map(entries.map(e => [e.wordId, e]));
+    const fromWords: Item[] = words.map(word => ({
+      kind: 'word',
+      key: word.id,
+      firstSeen: byId.get(word.id)?.firstSeen ?? 0,
+      label: language === 'hi' && word.lemmaHi ? word.lemmaHi : word.lemmaEn,
+      word,
+      isDifficult: byId.get(word.id)?.isDifficult ?? false,
+    }));
+    const libraryFilter = toLibraryFilter(filter);
+    const signs = libraryFilter ? await repos().libraryWords.list(profile.id, libraryFilter) : [];
+    const fromSigns: Item[] = signs.map(s => ({
+      kind: 'sign',
+      key: `lib:${s.driveId}`,
+      firstSeen: s.firstSeen,
+      label: s.title,
+      driveId: s.driveId,
+      isDifficult: s.isDifficult,
+    }));
+    return [...fromWords, ...fromSigns].sort((a, b) => b.firstSeen - a.firstSeen);
+  }, [profile.id, filter, language]);
 
   return (
     <View style={styles.root}>
@@ -87,14 +134,24 @@ export function MyWordsPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) 
         <FlashList
           data={items}
           numColumns={3}
-          keyExtractor={item => item.word.id}
+          keyExtractor={item => item.key}
           renderItem={({ item }) => {
-            const label = language === 'hi' && item.word.lemmaHi ? item.word.lemmaHi : item.word.lemmaEn;
+            if (item.kind === 'sign') {
+              return (
+                <Tile
+                  label={item.label}
+                  accessibilityLabel={item.label}
+                  art={<Icon name="hand" color={colors.primary} size={48} />}
+                  starred={item.isDifficult}
+                  onPress={() => onOpenSign(item.driveId)}
+                />
+              );
+            }
             const target: ChainTarget = { kind: 'word', wordId: item.word.id };
             return (
               <Tile
-                label={label}
-                accessibilityLabel={label}
+                label={item.label}
+                accessibilityLabel={item.label}
                 pictureUri={mediaUri(item.word.picture)}
                 starred={item.isDifficult}
                 onPressIn={() => prefetchChainCard(target)}

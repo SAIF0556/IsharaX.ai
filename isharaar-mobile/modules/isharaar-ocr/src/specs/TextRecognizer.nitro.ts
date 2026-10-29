@@ -44,4 +44,6 @@ export interface TextRecognizer extends HybridObject<{ android: 'kotlin' }> {
 export interface TextRecognizerFactory extends HybridObject<{ android: 'kotlin' }> {
   /** Bundled Latin model (`com.google.mlkit:text-recognition`), works offline on day one. */
   createLatinRecognizer(): TextRecognizer;
+  /** Bundled Devanagari model (`com.google.mlkit:text-recognition-devanagari`), reads Hindi offline. It also reads embedded Latin text. */
+  createDevanagariRecognizer(): TextRecognizer;
 }

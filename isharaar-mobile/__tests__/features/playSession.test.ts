@@ -1,12 +1,13 @@
 import { migrate } from '@/data/db/migrate';
 import { learnerMigrations } from '@/data/db/migrations/learner';
 import { createJournalRepo } from '@/data/repositories/journalRepo';
+import { createLibraryWordsRepo } from '@/data/repositories/libraryWordsRepo';
 import { createProfilesRepo } from '@/data/repositories/profilesRepo';
 import { createReviewRepo } from '@/data/repositories/reviewRepo';
 import { createRewardsRepo } from '@/data/repositories/rewardsRepo';
 import type { Word } from '@/data/repositories/wordsRepo';
 import { memoryOutcomes, type Outcome } from '@/features/play/gameEngine';
-import { finishSession, loadSession, recordOutcome, type SessionRepos } from '@/features/play/playSession';
+import { finishSession, loadSession, recordOutcome, SESSION_WORDS, type SessionRepos } from '@/features/play/playSession';
 import { seededRng } from '@/features/play/rng';
 import { applyReview, createScheduler, DAY_MS, defaultParams } from '@/lib/fsrs/scheduler';
 import { openTestDb } from '../../test/sqlite';
@@ -50,16 +51,25 @@ async function setup() {
   const journal = createJournalRepo(db);
   const review = createReviewRepo(db);
   const rewards = createRewardsRepo(db);
+  const libraryWords = createLibraryWordsRepo(db);
   const repos: SessionRepos = {
     journal,
     review,
     rewards,
+    libraryWords,
+    library: {
+      byDriveIds: async ids =>
+        ids.map((driveId, i) => ({
+          id: i + 1, title: `Sign ${driveId}`, lang: 'en' as const, variant: 1, driveId, bytes: 1,
+          inBooks: false, gloss: '',
+        })),
+    },
     words: {
       getMany: async ids => ids.flatMap(id => WORDS.find(w => w.id === id) ?? []),
       listAll: async () => WORDS,
     },
   };
-  return { db, journal, review, repos };
+  return { db, journal, review, repos, libraryWords };
 }
 
 async function playAll(
@@ -75,7 +85,9 @@ async function playAll(
     const outcomes: Outcome[] =
       q.mode === 'memory_pairs'
         ? memoryOutcomes(q, {}, 4000)
-        : [{ wordId: q.target.id, correct, hinted: false, responseMs: 1200 }];
+        : q.mode === 'library_card'
+          ? [{ wordId: q.wordId, correct, hinted: false, responseMs: 1200 }]
+          : [{ wordId: q.target.id, correct, hinted: false, responseMs: 1200 }];
     for (const outcome of outcomes) {
       stars += await recordOutcome(repos, scheduler, session, 'kid', q.mode, outcome, now);
     }
@@ -164,5 +176,100 @@ describe('Sign Back session end to end (FE-2.2)', () => {
     const start = Date.now();
     await loadSession(repos, 'kid', null, NOW, seededRng(8));
     expect(Date.now() - start).toBeLessThan(1000);
+  });
+});
+
+describe('Library signs in the daily review', () => {
+  it('adds a "do you remember this sign?" card for a library sign and schedules it', async () => {
+    const { journal, libraryWords, review, repos, db } = await setup();
+    for (const w of WORDS.slice(0, 5)) {
+      await journal.recordView('kid', w.id, 'scan', NOW - DAY_MS);
+    }
+    await libraryWords.recordView('kid', { driveId: 'drv1', title: 'Tamarind', gloss: '' }, NOW - 1000);
+
+    const session = await loadSession(repos, 'kid', null, NOW, seededRng(5));
+    const cards = session.items.flatMap(i => (i.question.mode === 'library_card' ? [i.question] : []));
+    expect(cards).toEqual([expect.objectContaining({ wordId: 'lib:drv1', driveId: 'drv1', title: 'Sign drv1' })]);
+
+    await playAll(repos, session);
+    const state = (await review.listStates('kid')).find(s => s.wordId === 'lib:drv1');
+    expect(state?.state.lastResult).toBe('good');
+    expect(await db.count('library_reviews')).toBe(1);
+  });
+
+  it('a starred library sign comes before newer plain ones, and not-yet-known means "again"', async () => {
+    const { libraryWords, review, repos } = await setup();
+    await libraryWords.recordView('kid', { driveId: 'plain', title: 'Plain', gloss: '' }, NOW);
+    await libraryWords.recordView('kid', { driveId: 'star', title: 'Star', gloss: '' }, NOW - DAY_MS);
+    await libraryWords.setDifficult('kid', 'star', true);
+    const session = await loadSession(repos, 'kid', null, NOW, seededRng(1));
+    const order = session.items.flatMap(i => (i.question.mode === 'library_card' ? [i.question.driveId] : []));
+    expect(order).toEqual(['star', 'plain']);
+    await playAll(repos, session, undefined, NOW, false);
+    expect((await review.listStates('kid')).every(s => s.state.lastResult === 'again')).toBe(true);
+  });
+
+  it('keeps library signs out of free-play games, which need pictures', async () => {
+    const { libraryWords, journal, repos } = await setup();
+    for (const w of WORDS.slice(0, 6)) {
+      await journal.recordView('kid', w.id, 'scan', NOW - DAY_MS);
+    }
+    await libraryWords.recordView('kid', { driveId: 'drv1', title: 'Tamarind', gloss: '' }, NOW);
+    const session = await loadSession(repos, 'kid', 'sign_picture', NOW, seededRng(2));
+    expect(session.items.every(i => i.question.mode === 'sign_picture')).toBe(true);
+  });
+});
+
+describe('Session length, difficulty and chapter quests', () => {
+  async function journalOf(count: number) {
+    const ctx = await setup();
+    for (const w of WORDS.slice(0, count)) {
+      await ctx.journal.recordView('kid', w.id, 'scan', NOW - DAY_MS);
+    }
+    return ctx;
+  }
+
+  it('a short session plans fewer words than a long one', async () => {
+    const { repos } = await journalOf(18);
+    const short = await loadSession(repos, 'kid', null, NOW, seededRng(1), { length: 'short' });
+    const long = await loadSession(repos, 'kid', null, NOW, seededRng(1), { length: 'long' });
+    expect(short.newCount).toBeLessThan(long.newCount);
+    expect(short.newCount + short.dueCount).toBeLessThanOrEqual(SESSION_WORDS.short);
+  });
+
+  it('gives new words fewer answer choices than words the learner knows well', async () => {
+    const { journal, review, repos } = await setup();
+    const scheduler = createScheduler(defaultParams({ enable_fuzz: false }));
+    await journal.recordView('kid', 'w_cat', 'scan', NOW - 30 * DAY_MS);
+    // A well-known word: reviewed "good" many times, so its stability is long.
+    let state = applyReview(scheduler, null, 'good', NOW - 60 * DAY_MS);
+    for (let i = 1; i <= 6; i += 1) {
+      state = applyReview(scheduler, state, 'good', state.dueAt);
+    }
+    await review.recordAnswer({ profileId: 'kid', wordId: 'w_cat', mode: 'sign_picture', correct: true, hinted: false, responseMs: 1, ts: NOW - 40 * DAY_MS }, { ...state, dueAt: NOW - 1000 });
+    await journal.recordView('kid', 'w_dog', 'scan', NOW - DAY_MS);
+    const session = await loadSession(repos, 'kid', null, NOW, seededRng(4));
+    const sizes = new Map(
+      session.items.flatMap(i => (i.question.mode === 'sign_picture' ? [[i.question.target.id, i.question.options.length] as const] : [])),
+    );
+    // Whatever modes the session picks, a sign-picture question for the new word has 3 choices
+    // and one for the well-known word has 4.
+    for (const [id, count] of sizes) {
+      expect(count).toBe(id === 'w_dog' ? 3 : 4);
+    }
+    const modes = session.items.map(i => i.question.mode);
+    expect(modes.length).toBeGreaterThan(0);
+  });
+
+  it('a chapter quest plays exactly the given words and never moves the schedule', async () => {
+    const { review, repos } = await journalOf(0);
+    const ids = ['w_cat', 'w_dog', 'w_cow', 'w_hen'];
+    const session = await loadSession(repos, 'kid', null, NOW, seededRng(2), { onlyIds: ids });
+    expect(session.items.length).toBeGreaterThan(0);
+    expect(session.schedulable.size).toBe(0);
+    const covered = new Set(session.items.flatMap(i => i.wordIds));
+    expect([...covered].every(id => ids.includes(id))).toBe(true);
+    await playAll(repos, session, undefined, NOW, true);
+    expect(await review.listStates('kid')).toEqual([]);
   });
 });

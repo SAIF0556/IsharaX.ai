@@ -1,0 +1,143 @@
+/**
+ * Scan hunt: "Find these words in your book." The learner points the camera at their own
+ * textbook and taps each word. It rewards using the real book, not just the phone.
+ */
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useCurrentProfile, useSession } from '@/app/session';
+import type { ScreenProps } from '@/app/navigation/types';
+import { repos } from '@/data/repositories';
+import type { Word } from '@/data/repositories/wordsRepo';
+import { AppText } from '@/design/components/AppText';
+import { IconButton } from '@/design/components/IconButton';
+import { Screen } from '@/design/components/Screen';
+import { Icon } from '@/design/icons/Icon';
+import { useTheme } from '@/design/theme';
+import { radius, space } from '@/design/tokens';
+import { wordLabel } from '@/features/play/clips';
+import { Confetti } from '@/features/play/Confetti';
+import { chooseHuntWords, isComplete, markFound, type HuntState } from '@/features/play/hunt';
+import { ScanPane } from '@/features/scanner/ScanPane';
+import { useTranslation } from '@/i18n';
+import { haptic } from '@/lib/haptics';
+
+export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const profile = useCurrentProfile();
+  const language = useSession(s => s.language);
+  const [state, setState] = useState<HuntState>({ targets: [], found: [] });
+  const [words, setWords] = useState<ReadonlyMap<string, Word>>(new Map());
+  const [round, setRound] = useState(0);
+  const [burst, setBurst] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const ids =
+        route.params?.wordIds && round === 0
+          ? route.params.wordIds
+          : chooseHuntWords(
+              (await repos().journal.list(profile.id)).map(e => e.wordId),
+              (await repos().words.listAll()).filter(w => w.signVideo || w.signWebp).map(w => w.id),
+              Math.random,
+            );
+      const found = await repos().words.getMany(ids);
+      if (!cancelled) {
+        setWords(new Map(found.map(w => [w.id, w])));
+        setState({ targets: found.map(w => w.id), found: [] });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.id, round, route.params?.wordIds]);
+
+  const done = isComplete(state);
+
+  const onScanned = (wordId: string | null) => {
+    if (!wordId) {
+      return;
+    }
+    const next = markFound(state, wordId);
+    if (next === state) {
+      return;
+    }
+    haptic(isComplete(next) ? 'correct' : 'tapConfirm');
+    setState(next);
+    if (isComplete(next)) {
+      setBurst(b => b + 1);
+    }
+  };
+
+  return (
+    <Screen title={t('hunt.title')} back>
+      <View style={styles.root}>
+        <AppText variant="label" muted>
+          {t('hunt.find')}
+        </AppText>
+        <View style={styles.targets}>
+          {state.targets.map(id => {
+            const word = words.get(id);
+            const found = state.found.includes(id);
+            return (
+              <View
+                key={id}
+                testID={`hunt-target-${id}`}
+                accessible
+                accessibilityLabel={`${word ? wordLabel(word, language) : ''}${found ? `, ${t('hunt.found')}` : ''}`}
+                style={[
+                  styles.target,
+                  { backgroundColor: found ? colors.primary : colors.surface, borderColor: found ? colors.primary : colors.border },
+                ]}>
+                {found ? <Icon name="check" color={colors.onPrimary} size={22} strokeWidth={3} /> : null}
+                <AppText variant="label" color={found ? colors.onPrimary : colors.text}>
+                  {word ? wordLabel(word, language) : ''}
+                </AppText>
+              </View>
+            );
+          })}
+        </View>
+
+        {done ? (
+          <View style={styles.done}>
+            <AppText variant="title" center accessibilityLiveRegion="polite">
+              {t('hunt.done')}
+            </AppText>
+            <IconButton
+              testID="hunt-again"
+              icon="replay"
+              layout="row"
+              variant="primary"
+              label={t('play.playAgain')}
+              accessibilityLabel={t('play.playAgain')}
+              onPress={() => setRound(r => r + 1)}
+            />
+          </View>
+        ) : (
+          <View style={styles.scan}>
+            <ScanPane onOpenWord={target => onScanned(target.kind === 'word' ? target.wordId : null)} />
+          </View>
+        )}
+      </View>
+      <Confetti burst={burst} level="big" />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, gap: space(1.5) },
+  targets: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
+  target: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space(0.75),
+    paddingHorizontal: space(1.5),
+    paddingVertical: space(1),
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    minHeight: 44,
+  },
+  scan: { flex: 1 },
+  done: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space(2) },
+});

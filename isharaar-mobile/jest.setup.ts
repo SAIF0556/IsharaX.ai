@@ -20,6 +20,8 @@ jest.mock('@/native/NativeIsharaSecure', () => {
       })),
       getThermalStatus: jest.fn(() => 0),
       getBuildEnv: jest.fn(() => 'dev'),
+      isOnline: jest.fn(() => true),
+      setLandscapeAllowed: jest.fn(),
     },
   };
 });

@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { useSession } from '@/app/session';
 import { mediaUri } from '@/data/content/media';
+import { settings, type VideoSpeed } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
 import type { Word } from '@/data/repositories/wordsRepo';
 import { AppText } from '@/design/components/AppText';
@@ -54,6 +55,11 @@ const COMPACT_SIGN = 56;
 const COMPACT_WORD = MIN_WORD;
 const WORD_HEIGHT = 72;
 const HINT_RATE = 0.5;
+const SPEEDS: readonly VideoSpeed[] = [0.5, 0.75, 1];
+
+function nextSpeed(current: VideoSpeed): VideoSpeed {
+  return SPEEDS[(SPEEDS.indexOf(current) + 1) % SPEEDS.length] as VideoSpeed;
+}
 
 export interface ChoiceQuestionViewProps {
   question: ChoiceQuestion;
@@ -71,6 +77,8 @@ export function ChoiceQuestionView({
   const { colors } = useTheme();
   const tier = useSession(s => s.tier);
   const language = useSession(s => s.language);
+  const videoSpeed = useSession(s => s.videoSpeed);
+  const [mirror, setMirror] = useState(settings.getMirror());
   const startedAt = useRef(Date.now());
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [wrong, setWrong] = useState<ReadonlySet<string>>(() => new Set());
@@ -129,6 +137,8 @@ export function ChoiceQuestionView({
     }
     haptic('tryAgain');
     setWrong(prev => new Set(prev).add(id));
+    // A miss is a second look: the sign plays again, slowly.
+    setRestart(n => n + 1);
   };
 
   const hint = () => {
@@ -186,7 +196,9 @@ export function ChoiceQuestionView({
     );
   };
 
-  const rate = hinted ? HINT_RATE : 1;
+  // After a hint or a miss the sign slows down; otherwise it plays at the learner's own speed.
+  const missed = wrong.size > 0;
+  const rate = hinted || missed ? HINT_RATE : videoSpeed;
   const stimulus: ClipRef[] | null = useMemo(
     () =>
       mode === 'sign_picture'
@@ -214,14 +226,24 @@ export function ChoiceQuestionView({
           aspectRatio={plan.aspect}
           accessibilityLabel={t('play.replay')}
         >
-          <ClipSequence
-            clips={stimulus}
-            tier={tier}
-            rate={rate}
-            restartToken={restart}
-            loop
-          />
+          <View style={[StyleSheet.absoluteFill, mirror && styles.mirrored]}>
+            <ClipSequence
+              clips={stimulus}
+              tier={tier}
+              rate={rate}
+              restartToken={restart}
+              loop
+            />
+          </View>
         </SignVideoFrame>
+      ) : null}
+
+      {missed && !solved ? (
+        <AppText variant="label" center accessibilityLiveRegion="polite">
+          {mode === 'sign_picture'
+            ? t('play.itWas', { word: wordLabel(target, language) })
+            : t('play.lookAgain')}
+        </AppText>
       ) : null}
 
       {mode === 'print_sign' ? (
@@ -312,6 +334,27 @@ export function ChoiceQuestionView({
             label={t('play.replay')}
             accessibilityLabel={t('play.replay')}
             onPress={() => setRestart(n => n + 1)}
+          />
+        ) : null}
+        {stimulus ? (
+          <IconButton
+            testID="game-speed"
+            icon="speed"
+            label={`${videoSpeed}×`}
+            accessibilityLabel={t('chain.speed', { rate: `${videoSpeed}×` })}
+            onPress={() => useSession.getState().setVideoSpeed(nextSpeed(videoSpeed))}
+          />
+        ) : null}
+        {stimulus ? (
+          <IconButton
+            testID="game-mirror"
+            icon="mirror"
+            accessibilityLabel={t('chain.mirror')}
+            selected={mirror}
+            onPress={() => {
+              settings.setMirror(!mirror);
+              setMirror(m => !m);
+            }}
           />
         ) : null}
         <IconButton
@@ -457,6 +500,7 @@ function WordOption({
 }
 
 const styles = StyleSheet.create({
+  mirrored: { transform: [{ scaleX: -1 }] },
   outer: { flex: 1 },
   root: { flex: 1, gap: space(1.5) },
   scrollContent: { flexGrow: 1, gap: space(1.5), paddingBottom: space(2) },

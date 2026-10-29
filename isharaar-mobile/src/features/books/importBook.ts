@@ -1,13 +1,13 @@
 /**
- * Add a book: pick a PDF, keep a private copy, record it, and work out whether it is English.
+ * Add a book: pick a PDF, keep a private copy, record it, and work out whether it is English or Hindi.
  *
  * Language comes from OCR on a few early pages (see detectBookLanguage). If that step fails the
  * book is still added, as 'other': readable, just without word taps. The pages recognised on
  * the way are cached, so the first pages open instantly.
  */
 import type { Book, BooksRepo } from '@/data/repositories/booksRepo';
-import { detectBookLanguage } from '@/features/books/detectLanguage';
-import { loadPage, type BooksNativeApi } from '@/features/books/pageWords';
+import { detectBookLanguage, detectHindiBook } from '@/features/books/detectLanguage';
+import { loadPage, PAGE_RENDER_WIDTH, type BooksNativeApi } from '@/features/books/pageWords';
 import type { ImportedPdf } from '@/features/books/booksNative';
 
 export interface ImportDeps {
@@ -76,7 +76,22 @@ export async function importBook(
         ratioSaved = true;
       }
     }
-    await deps.repo.setLang(profileId, id, detectBookLanguage(texts));
+    let lang = detectBookLanguage(texts);
+    if (lang === 'other') {
+      // Not English: see whether the Devanagari recogniser reads it as Hindi. These probes skip
+      // the page cache, which now holds Latin readings of the same pages.
+      const hindiTexts: string[][] = [];
+      for (const index of samplePageIndexes(imported.pageCount)) {
+        const rendered = await deps.native.renderPage(imported.path, index, PAGE_RENDER_WIDTH);
+        const words = await deps.native.recognizeWords(rendered.imagePath, 'devanagari');
+        hindiTexts.push(words.map(w => w.text));
+      }
+      if (detectHindiBook(hindiTexts)) {
+        await deps.repo.clearPageWords(id);
+        lang = 'hi';
+      }
+    }
+    await deps.repo.setLang(profileId, id, lang);
   } catch {
     deps.onWarning?.('books.language_detection_failed');
   }

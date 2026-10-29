@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useCurrentProfile } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
+import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
 import type { SessionRewardResult } from '@/data/repositories/rewardsRepo';
 import { AppText } from '@/design/components/AppText';
@@ -17,6 +18,9 @@ import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { countUpValue, streakAfter } from '@/features/play/celebration';
+import { LibraryCardView } from '@/features/library/LibraryCardView';
+import { PraiseSign } from '@/features/library/PraiseSign';
+import { BuildWordView } from '@/features/play/BuildWordView';
 import { ChoiceQuestionView } from '@/features/play/ChoiceQuestionView';
 import { Confetti } from '@/features/play/Confetti';
 import type { Outcome } from '@/features/play/gameEngine';
@@ -67,7 +71,10 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
     streak.current = 0;
     bestStreak.current = 0;
     setStreakNow(0);
-    loadSession(repos(), profile.id, mode, Date.now(), Math.random).then(
+    loadSession(repos(), profile.id, mode, Date.now(), Math.random, {
+      length: settings.getSessionLength(),
+      onlyIds: route.params?.wordIds,
+    }).then(
       loaded => {
         if (cancelled) {
           return;
@@ -90,7 +97,7 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
     return () => {
       cancelled = true;
     };
-  }, [profile.id, mode, round]);
+  }, [profile.id, mode, round, route.params?.wordIds]);
 
   const complete = useCallback(
     async (outcomes: Outcome[]) => {
@@ -150,7 +157,9 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
     phase.kind === 'playing' ? session.current?.items[index] : undefined;
 
   return (
-    <Screen title={mode ? t(`play.mode.${mode}`) : t('play.signBack')} back>
+    <Screen
+      title={mode ? t(`play.mode.${mode}`) : route.params?.wordIds ? t('play.chapterQuest') : t('play.signBack')}
+      back>
       {phase.kind === 'loading' ? (
         <AppText muted center style={styles.message}>
           {t('play.loading')}
@@ -180,6 +189,18 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
               key={index}
               board={item.question}
               onComplete={complete}
+            />
+          ) : item.question.mode === 'build_word' ? (
+            <BuildWordView
+              key={index}
+              question={item.question}
+              onComplete={outcome => complete([outcome])}
+            />
+          ) : item.question.mode === 'library_card' ? (
+            <LibraryCardView
+              key={index}
+              card={item.question}
+              onComplete={outcome => complete([outcome])}
             />
           ) : (
             <ChoiceQuestionView
@@ -262,6 +283,7 @@ function Summary({
         <AppText variant="display" center accessibilityRole="header">
           {t('play.wellDone')}
         </AppText>
+        <PraiseSign />
         <View style={styles.row}>
           <Icon name="starFilled" color={colors.accent} size={48} />
           <AppText variant="display" accessibilityLabel={String(stars)}>

@@ -10,9 +10,11 @@ import type { JournalEntry } from '@/data/repositories/journalRepo';
 import type { GameMode } from '@/data/repositories/reviewRepo';
 import type { Word } from '@/data/repositories/wordsRepo';
 import {
-  buildChoiceQuestion,
   buildMemoryBoard,
+  buildQuestion,
   canAsk,
+  interleaveByCategory,
+  optionCountFor,
   type ChoiceQuestion,
   type Question,
 } from '@/features/play/gameEngine';
@@ -23,12 +25,16 @@ export const MAX_NEW_WORDS = 4;
 /** About five minutes at roughly 20 seconds a question. */
 export const MAX_SESSION_WORDS = 12;
 
-const CHOICE_MODES: ReadonlyArray<ChoiceQuestion['mode']> = [
+const CHOICE_MODES: ReadonlyArray<ChoiceQuestion['mode'] | 'build_word'> = [
   'sign_picture',
   'print_sign',
   'fingerspell_catch',
   'odd_one_out',
+  'build_word',
 ];
+
+/** A word the learner has not reviewed yet, or one FSRS expects them to forget within days. */
+export const SHAKY_STABILITY_DAYS = 3;
 
 export interface SessionPlan {
   /** Word IDs, due first. */
@@ -69,8 +75,16 @@ export interface SessionItem {
  * Turns the planned words into questions. Words with no askable mode are dropped (they stay
  * in the journal and are offered again once their media exist).
  */
-export function buildSession(wordIds: readonly string[], words: ReadonlyMap<string, Word>, pool: readonly Word[], rng: Rng): SessionItem[] {
-  const ordered = wordIds.flatMap(id => words.get(id) ?? []);
+export function buildSession(
+  wordIds: readonly string[],
+  words: ReadonlyMap<string, Word>,
+  pool: readonly Word[],
+  rng: Rng,
+  /** Words that get fewer answer choices (new or shaky ones). */
+  easy: ReadonlySet<string> = new Set(),
+): SessionItem[] {
+  // Mix topics through the session so neighbouring questions are about different things.
+  const ordered = interleaveByCategory(wordIds.flatMap(id => words.get(id) ?? []));
   const chunks: Word[][] = [];
   for (let i = 0; i < ordered.length; i += CHUNK_SIZE) {
     chunks.push(ordered.slice(i, i + CHUNK_SIZE));
@@ -98,7 +112,13 @@ export function buildSession(wordIds: readonly string[], words: ReadonlyMap<stri
         (a, b) => Number(a === last) - Number(b === last) || (used.get(a) ?? 0) - (used.get(b) ?? 0),
       );
       for (const mode of modes) {
-        const question = buildChoiceQuestion(mode, word, pool, rng);
+        const question = buildQuestion(
+          mode,
+          word,
+          pool,
+          rng,
+          mode === 'build_word' ? undefined : optionCountFor(mode, easy.has(word.id)),
+        );
         if (question) {
           items.push({ question, wordIds: [word.id] });
           used.set(mode, (used.get(mode) ?? 0) + 1);

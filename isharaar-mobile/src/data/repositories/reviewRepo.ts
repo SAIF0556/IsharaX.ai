@@ -2,7 +2,13 @@
 import type { SqlDb, SqlRow } from '@/data/db/types';
 import { DAY_MS, type CardState, type ReviewResult } from '@/lib/fsrs/scheduler';
 
-export type GameMode = 'sign_picture' | 'print_sign' | 'fingerspell_catch' | 'odd_one_out' | 'memory_pairs';
+export type GameMode =
+  | 'sign_picture'
+  | 'print_sign'
+  | 'fingerspell_catch'
+  | 'odd_one_out'
+  | 'memory_pairs'
+  | 'build_word';
 
 export const GAME_MODES: readonly GameMode[] = [
   'sign_picture',
@@ -10,12 +16,13 @@ export const GAME_MODES: readonly GameMode[] = [
   'fingerspell_catch',
   'odd_one_out',
   'memory_pairs',
+  'build_word',
 ];
 
 export interface AnswerRecord {
   profileId: string;
   wordId: string;
-  mode: GameMode;
+  mode: GameMode | 'library_card';
   correct: boolean;
   hinted: boolean;
   responseMs: number;
@@ -48,6 +55,27 @@ function toCardState(row: SqlRow): CardState {
     scheduledDays: Number(row.scheduled_days),
     lastReviewAt: Number(row.last_review_at),
   };
+}
+
+/** Quiz answers go to quiz_history; "do you remember this sign?" answers to library_reviews. */
+async function logTo(db: Pick<SqlDb, 'execute'>, answer: AnswerRecord): Promise<void> {
+  const correct = answer.correct ? 1 : 0;
+  const hinted = answer.hinted ? 1 : 0;
+  const responseMs = Math.max(0, Math.round(answer.responseMs));
+  if (answer.mode === 'library_card') {
+    await db.execute(
+      'INSERT INTO library_reviews(profile_id, word_id, correct, hinted, response_ms, ts) VALUES (?, ?, ?, ?, ?, ?)',
+      [answer.profileId, answer.wordId, correct, hinted, responseMs, answer.ts],
+    );
+    return;
+  }
+  // quiz_history's mode list is a CHECK constraint that released migrations cannot change.
+  // "Build the word" is a fingerspelling exercise, so it is logged as one.
+  const mode = answer.mode === 'build_word' ? 'fingerspell_catch' : answer.mode;
+  await db.execute(
+    'INSERT INTO quiz_history(profile_id, word_id, mode, correct, hinted, response_ms, ts) VALUES (?, ?, ?, ?, ?, ?, ?)',
+    [answer.profileId, answer.wordId, mode, correct, hinted, responseMs, answer.ts],
+  );
 }
 
 export function createReviewRepo(db: SqlDb) {
@@ -93,37 +121,13 @@ export function createReviewRepo(db: SqlDb) {
 
     /** Logs an answer that does not move the schedule (practice on a word that is not due). */
     async logAnswer(answer: AnswerRecord): Promise<void> {
-      await db.execute(
-        `INSERT INTO quiz_history(profile_id, word_id, mode, correct, hinted, response_ms, ts)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          answer.profileId,
-          answer.wordId,
-          answer.mode,
-          answer.correct ? 1 : 0,
-          answer.hinted ? 1 : 0,
-          Math.max(0, Math.round(answer.responseMs)),
-          answer.ts,
-        ],
-      );
+      await logTo(db, answer);
     },
 
     /** Logs the answer and stores the next card state atomically. */
     async recordAnswer(answer: AnswerRecord, next: CardState): Promise<void> {
       await db.transaction(async tx => {
-        await tx.execute(
-          `INSERT INTO quiz_history(profile_id, word_id, mode, correct, hinted, response_ms, ts)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`,
-          [
-            answer.profileId,
-            answer.wordId,
-            answer.mode,
-            answer.correct ? 1 : 0,
-            answer.hinted ? 1 : 0,
-            Math.max(0, Math.round(answer.responseMs)),
-            answer.ts,
-          ],
-        );
+        await logTo(tx, answer);
         await tx.execute(
           `INSERT INTO review_state(profile_id, word_id, stability, difficulty, due_at, last_result, reps, lapses,
                                     state, learning_steps, scheduled_days, last_review_at)
@@ -198,6 +202,18 @@ export function createReviewRepo(db: SqlDb) {
         );
         const result = await tx.execute('DELETE FROM quiz_history WHERE ts < ?', [cutoff]);
         removed = result.rowsAffected;
+        await tx.execute(
+          `INSERT INTO quiz_agg(profile_id, word_id, attempts, correct, last_ts)
+           SELECT profile_id, word_id, COUNT(*), SUM(correct), MAX(ts)
+           FROM library_reviews WHERE ts < ? GROUP BY profile_id, word_id
+           ON CONFLICT(profile_id, word_id) DO UPDATE SET
+             attempts = attempts + excluded.attempts,
+             correct = correct + excluded.correct,
+             last_ts = MAX(last_ts, excluded.last_ts)`,
+          [cutoff],
+        );
+        const library = await tx.execute('DELETE FROM library_reviews WHERE ts < ?', [cutoff]);
+        removed += library.rowsAffected;
       });
       return removed;
     },

@@ -32,6 +32,10 @@ abstract class HybridTextRecognizerFactorySpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun createLatinRecognizer(): HybridTextRecognizerSpec
+  
+  @DoNotStrip
+  @Keep
+  abstract fun createDevanagariRecognizer(): HybridTextRecognizerSpec
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

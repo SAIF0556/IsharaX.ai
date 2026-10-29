@@ -26,14 +26,20 @@ function mp4Of(step: ChainStep | undefined): string | null {
   return step?.kind === 'video' ? step.clip.mp4 : null;
 }
 
-export function planSlots(steps: readonly ChainStep[], index: number, loop: boolean): SlotPlan {
+/**
+ * `players` is how many video players take turns: 2 keeps the next clip buffered in the other
+ * player; 1 uses a single player whose source changes per clip. The Chain Card uses 1 because a
+ * waiting TextureView hidden at opacity 0 never gets a surface, so every second clip (alternate
+ * letters when fingerspelling) played to nothing and showed blank.
+ */
+export function planSlots(steps: readonly ChainStep[], index: number, loop: boolean, players: 1 | 2 = 2): SlotPlan {
   const playable: number[] = [];
   steps.forEach((step, i) => {
     if (mp4Of(step) !== null) {
       playable.push(i);
     }
   });
-  const slotOf = (stepIndex: number): SlotId => (playable.indexOf(stepIndex) % 2) as SlotId;
+  const slotOf = (stepIndex: number): SlotId => (players === 1 ? 0 : ((playable.indexOf(stepIndex) % 2) as SlotId));
 
   const slots: SlotPlan['slots'] = [null, null];
   let active: SlotId | null = null;

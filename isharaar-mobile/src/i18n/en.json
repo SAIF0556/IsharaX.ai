@@ -30,7 +30,9 @@
     "unfreeze": "Live camera",
     "sleeping": "Camera is resting",
     "wake": "Tap to wake",
-    "wordBox": "Word {{word}}"
+    "wordBox": "Word {{word}}",
+    "readHindi": "Read Hindi",
+    "readEnglish": "Read English"
   },
   "chain": {
     "play": "Play",
@@ -132,7 +134,10 @@
     "deleteConfirmBody": "All saved words and stars for this learner will be removed from this phone. This cannot be undone.",
     "deleted": "Learner deleted",
     "teacherMode": "Teacher mode",
-    "packs": "Chapters and storage"
+    "packs": "Chapters and storage",
+    "calmMotion": "Calm motion (no confetti)",
+    "sharing": "Sharing",
+    "sharingHint": "Show a Share button on words and signs. Only the word is shared, never anyone's name or progress."
   },
   "boot": {
     "keyLostTitle": "Saved words cannot be opened",
@@ -149,14 +154,21 @@
     "removeAsk": "Remove this book?",
     "pageOf": "Page {{page}} of {{total}}",
     "readerHint": "Tap a word.",
-    "englishOnly": "Tapping a word works in English books for now.",
+    "englishOnly": "Tapping a word works in English and Hindi books for now.",
     "pageFailed": "This page could not be shown.",
     "errorNotPdf": "This file cannot be opened.",
     "errorPassword": "This PDF has a password.",
     "errorSpace": "There is not enough space on this phone.",
     "errorImport": "The book could not be added.",
     "removed": "Book removed",
-    "zoom": "Zoom"
+    "zoom": "Zoom",
+    "quest": "Play",
+    "questHint": "Play the words on this page",
+    "questTooFew": "Not enough signs for the words on this page yet.",
+    "wordCard": "Word card",
+    "signHint": "Highlighted words have signs. Tap one.",
+    "wordSaved": "Saved to My Words",
+    "wordNotSaved": "This word has no sign yet, so it was not saved."
   },
   "play": {
     "title": "Play",
@@ -186,14 +198,16 @@
       "print_sign": "Word to sign",
       "fingerspell_catch": "Fingerspell catch",
       "odd_one_out": "Odd one out",
-      "memory_pairs": "Memory pairs"
+      "memory_pairs": "Memory pairs",
+      "build_word": "Build the word"
     },
     "ask": {
       "sign_picture": "Which picture matches this sign?",
       "print_sign": "Which sign matches this word?",
       "fingerspell_catch": "Which word was spelled?",
       "odd_one_out": "Which sign does not belong?",
-      "memory_pairs": "Match each sign with its picture."
+      "memory_pairs": "Match each sign with its picture.",
+      "build_word": "Watch, then tap the letters in order"
     },
     "card": {
       "faceDown": "Hidden card",
@@ -204,7 +218,17 @@
     "replay": "Watch again",
     "fromTeacher": "Words from my teacher",
     "streak": "{{count}} in a row!",
-    "bestStreak": "Best run: {{count}} in a row"
+    "bestStreak": "Best run: {{count}} in a row",
+    "lookAgain": "Look again, slowly",
+    "itWas": "The word is {{word}}",
+    "lengthTitle": "How long today?",
+    "length": {
+      "short": "2 min",
+      "normal": "5 min",
+      "long": "10 min"
+    },
+    "chapterQuest": "Page words",
+    "hunt": "Scan hunt"
   },
   "rewards": {
     "garden": "Sign garden",
@@ -313,10 +337,94 @@
     "size": "{{mb}} MB"
   },
   "sentence": {
-    "label": "Word help",
-    "notTranslation": "These are the main words, not a full translation.",
-    "past": "Before (past)",
-    "future": "Later (future)",
-    "noSign": "No sign yet: spell it"
+    "title": "Word help",
+    "mode": "Sentence",
+    "modeHint": "Tap a sentence instead of a word",
+    "readerHint": "Tap a sentence.",
+    "notTranslation": "These are signs for the key words. It is word help, not a translation of the sentence.",
+    "markerPast": "Time sign: before (past)",
+    "markerFuture": "Time sign: later (future)",
+    "noWords": "No key words found in this sentence.",
+    "noSign": "{{word}}: no sign yet"
+  },
+  "mirror": {
+    "open": "Practise with the mirror",
+    "cameraWhy": "The camera shows you, like a mirror. Nothing is recorded or shared.",
+    "looksRight": "Looks right",
+    "tryAgain": "Try again",
+    "savedGood": "Nice! Saved.",
+    "savedRetry": "Keep practising. Saved.",
+    "privacy": "Your camera stays on this phone. Nothing is recorded."
+  },
+  "library": {
+    "title": "Signs library",
+    "openLibrary": "Open the signs library",
+    "notBundled": "The signs library is not in this app yet.",
+    "searchPlaceholder": "Search a sign",
+    "clearSearch": "Clear search",
+    "topics": "Topics",
+    "allSigns": "All signs A to Z",
+    "signCount": "{{count}} signs",
+    "inBooks": "In your books",
+    "empty": "No signs here.",
+    "playFailed": "This sign could not play. Check the internet and try again.",
+    "retry": "Try again",
+    "saveOffline": "Save offline",
+    "saved": "Saved",
+    "removeSaved": "Remove the saved copy",
+    "saveOneBody": "Save for offline. About {{mb}} MB.",
+    "savedOne": "Saved on this phone",
+    "saveFailed": "Could not save. Try again with internet.",
+    "saveTopicTitle": "Save this topic on the phone?",
+    "saveTopicBody": "{{count}} signs, about {{mb}} MB. Use Wi-Fi if you can.",
+    "saving": "Saving {{done}} of {{total}}",
+    "savedAll": "All saved on this phone",
+    "savedSome": "Saved. {{failed}} could not be saved.",
+    "otherSign": "Other sign {{n}}",
+    "englishTitle": "Sign names are in English.",
+    "rememberPrompt": "Do you remember this sign?",
+    "showWord": "Show the word",
+    "knewIt": "I knew it",
+    "showAgain": "Show me again",
+    "loading": "Getting the sign…",
+    "loadingSlow": "Still loading. The internet may be slow.",
+    "seek": "Move through the sign",
+    "fullscreen": "Full screen",
+    "chooseTitle": "Which class are you in?",
+    "chooseClass": "Class",
+    "chooseMedium": "Medium of study",
+    "classN": "Class {{n}}",
+    "medium": {
+      "hi": "Hindi medium",
+      "en": "English medium"
+    },
+    "showMyBooks": "Show my books",
+    "myBooks": "Class {{n}} · {{medium}}",
+    "changeClass": "Change class or medium",
+    "signN": "Sign {{n}}",
+    "watchSign": "Watch the sign",
+    "viewVideo": "Sign video",
+    "viewSpelling": "Fingerspelling",
+    "viewLetters": "Letters",
+    "viaEnglish": "Sign for the English word “{{word}}”",
+    "showSignBelow": "Show the sign below",
+    "watchSignFor": "Watch the sign for {{word}}",
+    "needsInternet": "This sign needs the internet. Connect and try again, or save signs on the phone when you can.",
+    "offlineBanner": "No internet. Signs saved on this phone still play.",
+    "needsInternetToSave": "Connect to the internet to save signs.",
+    "addedToWords": "Added to My Words"
+  },
+  "splash": {
+    "skip": "Skip"
+  },
+  "hunt": {
+    "title": "Scan hunt",
+    "find": "Find these words in your book. Point the camera and tap each word.",
+    "found": "found",
+    "done": "You found them all!"
+  },
+  "share": {
+    "word": "Share this word",
+    "message": "Learn the sign for \"{{word}}\" in Indian Sign Language with IsharaAR."
   }
 }

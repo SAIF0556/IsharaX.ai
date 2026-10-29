@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/design/components/AppText';
 import { WordImage } from '@/design/components/WordImage';
 import { Icon } from '@/design/icons/Icon';
+import { elevation } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { haptic } from '@/lib/haptics';
@@ -40,7 +41,7 @@ export function Tile({
   testID,
   columns,
 }: TileProps) {
-  const { colors } = useTheme();
+  const { colors, highContrast } = useTheme();
   return (
     <View style={columns ? { width: `${100 / columns}%` } : styles.fill}>
       <Pressable
@@ -59,8 +60,11 @@ export function Tile({
           {
             backgroundColor: colors.surface,
             borderColor: colors.border,
-            opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
+            borderWidth: highContrast ? 2 : 1,
+            opacity: disabled ? 0.4 : pressed ? 0.85 : 1,
+            transform: [{ scale: pressed ? 0.98 : 1 }],
           },
+          elevation(1, highContrast),
         ]}
       >
         <View style={styles.art}>
@@ -88,7 +92,7 @@ const styles = StyleSheet.create({
     margin: space(0.75),
     padding: space(1),
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignItems: 'center',
     gap: space(1),
   },

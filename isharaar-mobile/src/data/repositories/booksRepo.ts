@@ -1,7 +1,8 @@
 /** Imported textbooks and their cached OCR word boxes (Books reader). */
 import type { SqlDb, SqlRow } from '@/data/db/types';
 
-export type BookLang = 'en' | 'other';
+/** 'hi' is stored as lang 'other' + script 'devanagari' (see migration 007). */
+export type BookLang = 'en' | 'hi' | 'other';
 
 export interface Book {
   id: string;
@@ -54,7 +55,7 @@ function toBook(row: SqlRow): Book {
     filePath: String(row.file_path),
     pageCount: Number(row.page_count),
     sizeBytes: Number(row.size_bytes),
-    lang: row.lang === 'en' ? 'en' : 'other',
+    lang: row.lang === 'en' ? 'en' : row.script === 'devanagari' ? 'hi' : 'other',
     addedAt: Number(row.added_at),
     lastPage: Number(row.last_page),
     pageRatio: Number(row.page_ratio),
@@ -74,7 +75,7 @@ export function createBooksRepo(db: SqlDb) {
           book.filePath,
           book.pageCount,
           book.sizeBytes,
-          book.lang,
+          book.lang === 'en' ? 'en' : 'other',
           book.now,
         ],
       );
@@ -129,8 +130,8 @@ export function createBooksRepo(db: SqlDb) {
       lang: BookLang,
     ): Promise<void> {
       await db.execute(
-        'UPDATE books SET lang = ? WHERE profile_id = ? AND id = ?',
-        [lang, profileId, bookId],
+        'UPDATE books SET lang = ?, script = ? WHERE profile_id = ? AND id = ?',
+        [lang === 'en' ? 'en' : 'other', lang === 'hi' ? 'devanagari' : 'latin', profileId, bookId],
       );
     },
 
@@ -166,6 +167,11 @@ export function createBooksRepo(db: SqlDb) {
         // A corrupt cache entry is not worth failing the page for: recognise it again.
         return null;
       }
+    },
+
+    /** Forgets recognised words, e.g. after a book turns out to need another script's recogniser. */
+    async clearPageWords(bookId: string): Promise<void> {
+      await db.execute('DELETE FROM book_pages WHERE book_id = ?', [bookId]);
     },
 
     async savePageWords(

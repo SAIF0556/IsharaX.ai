@@ -60,8 +60,8 @@ export const booksNative = {
     call('render', () =>
       NativeIsharaBooks.renderPage(path, pageIndex, widthPx),
     ),
-  recognizeWords: (imagePath: string) =>
-    call('ocr', () => NativeIsharaBooks.recognizeWords(imagePath)),
+  recognizeWords: (imagePath: string, script: 'latin' | 'devanagari' = 'latin') =>
+    call('ocr', () => NativeIsharaBooks.recognizeWords(imagePath, script)),
   deleteBook: (path: string) =>
     call('import', () => NativeIsharaBooks.deleteBook(path)),
   getFreeBytes: () => NativeIsharaBooks.getFreeBytes(),

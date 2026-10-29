@@ -10,13 +10,14 @@
  * smooths them with the IoU tracker, derives the OCR region of interest from what is
  * visible, and adapts the OCR interval from measured latency and thermal status.
  */
-import { createLatinRecognizer, type OcrRect, type OcrResult } from '@isharaar/ocr';
+import { createDevanagariRecognizer, createLatinRecognizer, type OcrRect, type OcrResult } from '@isharaar/ocr';
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useFrameOutput, type CameraRef, type Frame } from 'react-native-vision-camera';
 import { createSynchronizable, scheduleOnRN } from 'react-native-worklets';
 import { createBoxTracker, type TrackedBox } from '@/features/scanner/boxTracker';
 import { affineFromPoints, invertAffine, mapRect, type Affine, type Size } from '@/features/scanner/geometry';
 import { chooseOcrInterval, OCR_INTERVAL_MS, pushLatency } from '@/features/scanner/ocrRate';
+import type { ScanScript } from '@/lib/lemmatiser/script';
 import { log } from '@/lib/logger';
 import { getThermalStatus } from '@/lib/secure';
 
@@ -57,8 +58,17 @@ function sensorToView(camera: CameraRef, view: Size): Affine | null {
   }
 }
 
-export function useOcrFrameOutput(viewSize: Size | null, enabled: boolean, camera: RefObject<CameraRef | null>) {
-  const recognizer = useMemo(() => createLatinRecognizer(), []);
+export function useOcrFrameOutput(
+  viewSize: Size | null,
+  enabled: boolean,
+  camera: RefObject<CameraRef | null>,
+  script: ScanScript = 'latin',
+) {
+  // One recogniser at a time: Latin and Devanagari alternate, never run together (low-end phones).
+  const recognizer = useMemo(
+    () => (script === 'devanagari' ? createDevanagariRecognizer() : createLatinRecognizer()),
+    [script],
+  );
   useEffect(() => () => recognizer.dispose(), [recognizer]);
 
   // Cross-thread state read by the frame worklet.

@@ -2,7 +2,7 @@ import type { PageWord } from '@/data/repositories/booksRepo';
 import { detectBookLanguage } from '@/features/books/detectLanguage';
 import { hitTestWord } from '@/features/books/hitTest';
 import { importPercent } from '@/features/books/importProgress';
-import { nextZoom, ZOOM_LEVELS, zoomedPageWidth, zoomLabel } from '@/features/books/zoom';
+import { clampZoom, MAX_ZOOM, MIN_ZOOM, pinchZoom, touchDistance, zoomedPageWidth } from '@/features/books/zoom';
 
 const w = (
   text: string,
@@ -79,23 +79,24 @@ describe('detectBookLanguage', () => {
 });
 
 describe('zoom', () => {
-  it('cycles through every level and wraps back to 1×', () => {
-    expect(ZOOM_LEVELS).toEqual([1, 1.6, 2.2]);
-    expect(nextZoom(1)).toBe(1.6);
-    expect(nextZoom(1.6)).toBe(2.2);
-    expect(nextZoom(2.2)).toBe(1);
+  it('scales with the distance between two fingers', () => {
+    expect(pinchZoom(1, 100, 200)).toBe(2);
+    expect(pinchZoom(2, 200, 100)).toBe(1);
+    expect(touchDistance({ pageX: 0, pageY: 0 }, { pageX: 3, pageY: 4 })).toBe(5);
   });
 
-  it('restarts from 1× for a value it does not know', () => {
-    expect(nextZoom(3)).toBe(1);
-    expect(nextZoom(Number.NaN)).toBe(1);
+  it('never goes below 1× or above the maximum', () => {
+    expect(pinchZoom(1, 200, 50)).toBe(MIN_ZOOM);
+    expect(pinchZoom(2, 100, 1000)).toBe(MAX_ZOOM);
+    expect(clampZoom(Number.NaN)).toBe(MIN_ZOOM);
+    expect(pinchZoom(1.5, 0, 80)).toBe(1.5);
   });
 
-  it('gives whole-pixel page widths and readable labels', () => {
+  it('settles on 5% steps and whole-pixel page widths', () => {
+    expect(clampZoom(1.62)).toBe(1.6);
     expect(zoomedPageWidth(360, 1)).toBe(360);
     expect(zoomedPageWidth(360, 1.6)).toBe(576);
     expect(zoomedPageWidth(411, 2.2)).toBe(904);
-    expect(zoomLabel(1.6)).toBe('1.6×');
   });
 });
 

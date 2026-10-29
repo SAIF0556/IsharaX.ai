@@ -105,6 +105,16 @@ describe('installPack (FE-3.1)', () => {
     expect([...phone.disk.keys()].some(k => k.includes('.old-'))).toBe(false);
   });
 
+  it('an update copies unchanged clips from disk and downloads only what changed', async () => {
+    const { phone, deps } = await setup();
+    phone.server.set('sci-6-ch1', buildPack('sci-6-ch1', 1, { clips: 3, stableClips: true }));
+    await installPack('sci-6-ch1', deps);
+    phone.downloads = [];
+    phone.server.set('sci-6-ch1', buildPack('sci-6-ch1', 2, { clips: 3, stableClips: true }));
+    await installPack('sci-6-ch1', deps);
+    expect(phone.downloads).toEqual(['pack.db']);
+  });
+
   it('restores the previous version when registering fails', async () => {
     const { phone, repo, deps } = await setup();
     phone.server.set('sci-6-ch1', buildPack('sci-6-ch1', 1));

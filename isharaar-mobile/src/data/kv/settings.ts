@@ -11,11 +11,19 @@ import type { DeviceTier } from '@/lib/deviceTier';
 export type AppLanguage = 'hi' | 'en';
 export type VideoSpeed = 0.5 | 0.75 | 1;
 
+export type SessionLengthSetting = 'short' | 'normal' | 'long';
+
 const KEYS = {
   currentProfileId: 'currentProfileId',
   lang: 'lang',
   videoSpeed: 'videoSpeed',
   mirror: 'mirror',
+  scanScript: 'scanScript',
+  introSeen: 'introSeen',
+  studyClass: 'studyClass',
+  studyMedium: 'studyMedium',
+  sessionLength: 'sessionLength',
+  reducedMotion: 'reducedMotion',
   wifiOnly: 'wifiOnly',
   autoFreeLimitMB: 'autoFreeLimitMB',
   fsrsParamsVersion: 'fsrsParamsVersion',
@@ -26,7 +34,13 @@ const KEYS = {
   tierOverride: 'tierOverride',
   highContrast: 'highContrast',
   starterInstalledFor: 'starterInstalledFor',
+  googleAccount: 'googleAccount',
 } as const;
+
+export interface GoogleAccount {
+  id: string;
+  email: string;
+}
 
 export interface ReminderSetting {
   enabled: boolean;
@@ -47,7 +61,10 @@ export function createSettings(store: MMKV) {
       store.remove(KEYS.currentProfileId);
     },
 
-    getLanguage: (): AppLanguage => (store.getString(KEYS.lang) === 'en' ? 'en' : 'hi'),
+    /** English until the learner chooses otherwise (the first-launch language screen asks). */
+    getLanguage: (): AppLanguage => (store.getString(KEYS.lang) === 'hi' ? 'hi' : 'en'),
+    /** True once a language was picked, on the first-launch screen or in the parent area. */
+    getLanguageChosen: (): boolean => store.contains(KEYS.lang),
     setLanguage: (lang: AppLanguage): void => store.set(KEYS.lang, lang),
 
     getVideoSpeed: (): VideoSpeed => {
@@ -55,6 +72,14 @@ export function createSettings(store: MMKV) {
       return SPEEDS.find(s => s === v) ?? 1;
     },
     setVideoSpeed: (speed: VideoSpeed): void => store.set(KEYS.videoSpeed, speed),
+
+    /** Which script the scanner reads. Hindi textbooks need the Devanagari recogniser. */
+    getScanScript: (): 'latin' | 'devanagari' => (store.getString(KEYS.scanScript) === 'devanagari' ? 'devanagari' : 'latin'),
+    setScanScript: (script: 'latin' | 'devanagari'): void => store.set(KEYS.scanScript, script),
+
+    /** The opening animation has played in full once; later launches cut it short. */
+    getIntroSeen: (): boolean => store.getBoolean(KEYS.introSeen) ?? false,
+    setIntroSeen: (seen: boolean): void => store.set(KEYS.introSeen, seen),
 
     getMirror: (): boolean => store.getBoolean(KEYS.mirror) ?? false,
     setMirror: (on: boolean): void => store.set(KEYS.mirror, on),
@@ -107,11 +132,64 @@ export function createSettings(store: MMKV) {
       }
     },
 
+    /** How long the daily Sign Back session is: about 2, 5 or 10 minutes. */
+    getSessionLength: (): SessionLengthSetting => {
+      const v = store.getString(KEYS.sessionLength);
+      return v === 'short' || v === 'long' ? v : 'normal';
+    },
+    setSessionLength: (length: SessionLengthSetting): void => store.set(KEYS.sessionLength, length),
+
+    /** Calmer games: no confetti or pop animations, on top of the system's own setting. */
+    getReducedMotion: (): boolean => store.getBoolean(KEYS.reducedMotion) ?? false,
+    setReducedMotion: (on: boolean): void => store.set(KEYS.reducedMotion, on),
+
+    /** The class and medium of study the learner picked for the library's textbooks. */
+    getStudyClass: (): number | null => {
+      const n = store.getNumber(KEYS.studyClass);
+      return n === undefined ? null : n;
+    },
+    setStudyClass: (klass: number | null): void => {
+      if (klass === null) {
+        store.remove(KEYS.studyClass);
+      } else {
+        store.set(KEYS.studyClass, klass);
+      }
+    },
+    getStudyMedium: (): 'hi' | 'en' | null => {
+      const v = store.getString(KEYS.studyMedium);
+      return v === 'hi' || v === 'en' ? v : null;
+    },
+    setStudyMedium: (medium: 'hi' | 'en' | null): void => {
+      if (medium === null) {
+        store.remove(KEYS.studyMedium);
+      } else {
+        store.set(KEYS.studyMedium, medium);
+      }
+    },
+
     getHighContrast: (): boolean => store.getBoolean(KEYS.highContrast) ?? false,
     setHighContrast: (on: boolean): void => store.set(KEYS.highContrast, on),
 
     getStarterInstalledFor: (): string | undefined => store.getString(KEYS.starterInstalledFor),
     setStarterInstalledFor: (appVersion: string): void => store.set(KEYS.starterInstalledFor, appVersion),
+
+    /** The signed-in Google account (opaque id + display email). Never a token: Google's SDK keeps those. */
+    getGoogleAccount: (): GoogleAccount | undefined => {
+      const raw = store.getString(KEYS.googleAccount);
+      if (!raw) {
+        return undefined;
+      }
+      try {
+        const value = JSON.parse(raw) as Partial<GoogleAccount>;
+        return typeof value.id === 'string' && typeof value.email === 'string' ? { id: value.id, email: value.email } : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    setGoogleAccount: (account: GoogleAccount): void => store.set(KEYS.googleAccount, JSON.stringify(account)),
+    clearGoogleAccount: (): void => {
+      store.remove(KEYS.googleAccount);
+    },
   };
 }
 

@@ -2,6 +2,9 @@ package org.isharaar.keystore
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.pm.ActivityInfo
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.media.MediaCodecList
 import android.os.Build
 import android.os.PowerManager
@@ -18,7 +21,8 @@ import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
 /**
- * App-local TurboModule: learner.db key vault, PIN hashing and the device-tier probe.
+ * App-local TurboModule: learner.db key vault, PIN hashing, the device-tier probe, the
+ * "is there internet" check and the landscape switch for full-screen signs.
  * Spec: src/native/NativeIsharaSecure.ts.
  *
  * Nothing here logs key material, PINs or hashes.
@@ -103,6 +107,25 @@ class IsharaSecureModule(reactContext: ReactApplicationContext) :
   }
 
   override fun getBuildEnv(): String = BuildConfig.ISHARA_ENV
+
+  // Reads the system's own view of the connection; no packet leaves the phone.
+  override fun isOnline(): Boolean {
+    val manager =
+      reactApplicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+    val capabilities = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+    return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+      capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+  }
+
+  // The manifest pins portrait; this overrides it at run time, only while a sign is full screen.
+  override fun setLandscapeAllowed(allowed: Boolean) {
+    val activity = reactApplicationContext.currentActivity ?: return
+    activity.runOnUiThread {
+      activity.requestedOrientation =
+        if (allowed) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+  }
 
   override fun invalidate() {
     worker.shutdown()
