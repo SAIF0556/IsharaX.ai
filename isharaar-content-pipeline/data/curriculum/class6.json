@@ -1,0 +1,77 @@
+{
+  "class": 6,
+  "note": "NCERT Class 6 (2024 books). English titles are the NCERT chapter names. Hindi titles marked official=true were read from the Hindi-medium PDFs; the others are plain translations written for navigation.",
+  "subjects": [
+    {
+      "id": "science", "en": "Science", "hi": "विज्ञान", "book_en": "Curiosity", "book_hi": "जिज्ञासा",
+      "chapters": [
+        { "n": 1, "en": "The Wonderful World of Science", "hi": "विज्ञान की अद्भुत दुनिया" },
+        { "n": 2, "en": "Diversity in the Living World", "hi": "सजीव जगत में विविधता", "official": true },
+        { "n": 3, "en": "Mindful Eating: A Path to a Healthy Body", "hi": "उचित आहार — स्वस्थ शरीर का आधार", "official": true },
+        { "n": 4, "en": "Exploring Magnets", "hi": "चुंबकों की खोज" },
+        { "n": 5, "en": "Measurement of Length and Motion", "hi": "लंबाई एवं गति का मापन" },
+        { "n": 6, "en": "Materials Around Us", "hi": "हमारे आस-पास के पदार्थ" },
+        { "n": 7, "en": "Temperature and its Measurement", "hi": "ताप एवं उसका मापन", "official": true },
+        { "n": 8, "en": "A Journey through States of Water", "hi": "जल की अवस्थाओं की यात्रा" },
+        { "n": 9, "en": "Methods of Separation in Everyday Life", "hi": "दैनिक जीवन में पृथक्करण की विधियाँ" },
+        { "n": 10, "en": "Living Creatures: Exploring their Characteristics", "hi": "सजीव प्राणी: उनकी विशेषताओं की खोज" },
+        { "n": 11, "en": "Nature's Treasures", "hi": "प्रकृति के खज़ाने" },
+        { "n": 12, "en": "Beyond Earth", "hi": "पृथ्वी से परे" }
+      ]
+    },
+    {
+      "id": "social", "en": "Social Science", "hi": "सामाजिक विज्ञान", "book_en": "Exploring Society: India and Beyond", "book_hi": "समाज का अध्ययन: भारत और उसके आगे",
+      "chapters": [
+        { "n": 1, "en": "Locating Places on the Earth", "hi": "पृथ्वी पर स्थानों की स्थिति" },
+        { "n": 2, "en": "Oceans and Continents", "hi": "महासागर एवं महाद्वीप", "official": true },
+        { "n": 3, "en": "Landforms and Life", "hi": "स्थलरूप एवं जीवन", "official": true },
+        { "n": 4, "en": "Timeline and Sources of History", "hi": "इतिहास की समय-रेखा एवं उसके स्रोत", "official": true },
+        { "n": 5, "en": "India, That Is Bharat", "hi": "भारत, अर्थात इंडिया", "official": true },
+        { "n": 6, "en": "The Beginnings of Indian Civilisation", "hi": "भारतीय सभ्यता का प्रारंभ", "official": true },
+        { "n": 7, "en": "India's Cultural Roots", "hi": "भारत की सांस्कृतिक जड़ें", "official": true },
+        { "n": 8, "en": "Unity in Diversity, or 'Many in the One'", "hi": "विविधता में एकता या ‘एक में अनेक’", "official": true },
+        { "n": 9, "en": "Family and Community", "hi": "परिवार और समुदाय", "official": true },
+        { "n": 10, "en": "Grassroots Democracy – Part 1: Governance", "hi": "आधारभूत लोकतंत्र — भाग 1: शासन", "official": true },
+        { "n": 11, "en": "Grassroots Democracy – Part 2: Local Government in Rural Areas", "hi": "आधारभूत लोकतंत्र — भाग 2: ग्रामीण क्षेत्रों में स्थानीय सरकार", "official": true },
+        { "n": 12, "en": "Grassroots Democracy – Part 3: Local Government in Urban Areas", "hi": "आधारभूत लोकतंत्र — भाग 3: नगरीय क्षेत्रों में स्थानीय सरकार", "official": true },
+        { "n": 13, "en": "The Value of Work", "hi": "कार्य का महत्व", "official": true },
+        { "n": 14, "en": "Economic Activities Around Us", "hi": "हमारे आस-पास की आर्थिक गतिविधियाँ", "official": true }
+      ]
+    },
+    {
+      "id": "maths", "en": "Mathematics", "hi": "गणित", "book_en": "Ganita Prakash", "book_hi": "गणित प्रकाश",
+      "chapters": [
+        { "n": 1, "en": "Patterns in Mathematics", "hi": "गणित में पैटर्न" },
+        { "n": 2, "en": "Lines and Angles", "hi": "रेखाएँ और कोण", "official": true },
+        { "n": 3, "en": "Number Play", "hi": "संख्या क्रीड़ा" },
+        { "n": 4, "en": "Data Handling and Presentation", "hi": "आँकड़ों का प्रबंधन और प्रस्तुति" },
+        { "n": 5, "en": "Prime Time", "hi": "अभाज्य समय" },
+        { "n": 6, "en": "Perimeter and Area", "hi": "परिमाप और क्षेत्रफल" },
+        { "n": 7, "en": "Fractions", "hi": "भिन्न" },
+        { "n": 8, "en": "Playing with Constructions", "hi": "रचनाओं के साथ खेलना", "official": true },
+        { "n": 9, "en": "Symmetry", "hi": "सममिति", "official": true },
+        { "n": 10, "en": "The Other Side of Zero", "hi": "शून्य के उस पार" }
+      ]
+    },
+    {
+      "id": "english", "en": "English", "hi": "अंग्रेज़ी", "book_en": "Poorvi", "book_hi": "पूर्वी",
+      "chapters": [
+        { "n": 1, "en": "A Bottle of Dew", "hi": "A Bottle of Dew", "official": true },
+        { "n": 2, "en": "The Unlikely Best Friends", "hi": "The Unlikely Best Friends", "official": true },
+        { "n": 3, "en": "Neem Baba", "hi": "Neem Baba", "official": true },
+        { "n": 4, "en": "Change of Heart", "hi": "Change of Heart", "official": true },
+        { "n": 5, "en": "Culture and Tradition", "hi": "Culture and Tradition", "official": true }
+      ]
+    },
+    {
+      "id": "physical", "en": "Physical Education", "hi": "शारीरिक शिक्षा", "book_en": "Khel Yatra", "book_hi": "खेल यात्रा",
+      "chapters": [
+        { "n": 1, "en": "Play and Togetherness", "hi": "खेल और मिलजुल कर रहना" },
+        { "n": 2, "en": "Motor Skills", "hi": "गामक दक्षता", "official": true },
+        { "n": 3, "en": "Basic Skills of Kho-Kho", "hi": "खो-खो के आधारभूत कौशल", "official": true },
+        { "n": 4, "en": "Basic Skills of Handball", "hi": "हैंडबॉल के आधारभूत कौशल", "official": true },
+        { "n": 5, "en": "Yoga for Wellbeing", "hi": "समग्र स्वास्थ्य के लिए योग" }
+      ]
+    }
+  ]
+}

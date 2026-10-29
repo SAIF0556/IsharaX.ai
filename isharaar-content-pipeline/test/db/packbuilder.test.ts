@@ -5,8 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { seedDev, type SeedResult } from '../../src/dev/seed.ts';
 import { syncEnglishLemmaMap } from '../../src/lemma/sync.ts';
 import { buildPack } from '../../src/packbuilder/build.ts';
-import { PackInputError, resolvePackInputs, type PackSpec } from '../../src/packbuilder/inputs.ts';
-import { licenceCompleteness } from '../../src/packbuilder/licences.ts';
+import { resolvePackInputs, type PackSpec } from '../../src/packbuilder/inputs.ts';
+import { provenanceReport } from '../../src/packbuilder/licences.ts';
 import { PackVersionConflictError, recordBuild } from '../../src/packbuilder/record.ts';
 import { verifyPackDir } from '../../src/packbuilder/verify.ts';
 import { LocalObjectStore } from '../../src/storage/object-store.ts';
@@ -98,7 +98,7 @@ describe('starter pack from approved content (BE-2.6)', () => {
   });
 });
 
-describe('release gates', () => {
+describe('build gates', () => {
   it('fails when a tagged word has never been approved', async () => {
     const { rows } = await t.db.query<{ id: string }>(
       `insert into public.words (lemma_en, category) values ('unreviewed', 'science') returning id`,
@@ -121,56 +121,30 @@ describe('release gates', () => {
     await expect(resolvePackInputs(pipelineDb, spec())).resolves.toBeDefined();
   });
 
-  it('release builds refuse dev_only and refused licences; cleared ones pass (Phase 5)', async () => {
-    const releaseSpec = spec({ release: true });
-    // Fixture licences start as dev_only: fine for a dev build, blocked for release.
-    await expect(resolvePackInputs(pipelineDb, spec())).resolves.toBeDefined();
-    await expect(resolvePackInputs(pipelineDb, releaseSpec)).rejects.toThrow(
-      /licence status is dev_only, release needs cleared/,
-    );
-    await t.db.query('update public.licences set status = $2 where id = $1', [seed.licenceId, 'refused']);
-    await expect(resolvePackInputs(pipelineDb, releaseSpec)).rejects.toThrow(
-      /licence status is refused, release needs cleared/,
-    );
-    await t.db.query(
-      `update public.licences set status = 'cleared', cleared_at = now() where id = $1`,
-      [seed.licenceId],
-    );
+  it('builds from dev_only, refused and unattributed licences: licences never block a build', async () => {
     try {
-      await expect(resolvePackInputs(pipelineDb, releaseSpec)).resolves.toBeDefined();
+      await t.db.query(
+        `update public.licences set status = 'refused', redistribution_offline = false, attribution = null where id = $1`,
+        [seed.licenceId],
+      );
+      await expect(resolvePackInputs(pipelineDb, spec())).resolves.toBeDefined();
+      const report = await provenanceReport(pipelineDb);
+      expect(report.byLicence.find((l) => l.licence_id === seed.licenceId)).toMatchObject({ status: 'refused' });
     } finally {
-      await t.db.query(`update public.licences set status = 'dev_only', cleared_at = null where id = $1`, [
-        seed.licenceId,
-      ]);
+      await t.db.query(
+        `update public.licences set status = 'dev_only', redistribution_offline = true, attribution = 'Test attribution' where id = $1`,
+        [seed.licenceId],
+      );
     }
   });
 
-  it('cannot mark a licence cleared without evidence', async () => {
+  it('lets a licence be marked cleared without evidence', async () => {
     await expect(
       t.db.query(
         `insert into public.licences (kind, attribution, redistribution_offline, status, cleared_at)
          values ('OTHER', 'x', true, 'cleared', now())`,
       ),
-    ).rejects.toThrow(/licences_cleared_evidence/);
-  });
-
-  it('fails the whole build on a licence that cannot ship offline (BE-2.5)', async () => {
-    await t.db.query('update public.licences set redistribution_offline = false where id = $1', [
-      seed.licenceId,
-    ]);
-    try {
-      const error = await resolvePackInputs(pipelineDb, spec()).catch((e: unknown) => e);
-      expect(error).toBeInstanceOf(PackInputError);
-      expect((error as PackInputError).problems).toContain(
-        `licence ${seed.licenceId} (CC_BY_SA_4): not licensed for offline redistribution`,
-      );
-      const report = await licenceCompleteness(pipelineDb);
-      expect(report.percent).toBe(0);
-    } finally {
-      await t.db.query('update public.licences set redistribution_offline = true where id = $1', [
-        seed.licenceId,
-      ]);
-    }
+    ).resolves.toBeDefined();
   });
 });
 

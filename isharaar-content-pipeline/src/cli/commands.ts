@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ParseArgsConfig } from 'node:util';
 import { isNonProduction, loadEnv, requireSetting, type Env } from '../config/env.ts';
@@ -9,13 +9,30 @@ import { createPool, type Db } from '../db/pool.ts';
 import { enqueueTranscode, runTranscodeWorker, startBoss } from '../ingest/queue.ts';
 import { processTranscodeJob, TranscodeJobData, type TranscodeDeps } from '../ingest/transcode.ts';
 import { buildGapReport, missingToCsv } from '../lemma/gap-report.ts';
+import {
+  englishTitles,
+  extractWiktionaryEnglish,
+  extractWiktionaryHindi,
+  mergePairs,
+  parseGenerated,
+  readLines,
+  uncoveredTitles,
+  writeHiEn,
+  type HiEnPair,
+} from '../lemma/hi-en.ts';
 import { measureHitRate } from '../lemma/hit-rate.ts';
-import { syncEnglishLemmaMap } from '../lemma/sync.ts';
+import { syncEnglishLemmaMap, syncHindiLemmaMap } from '../lemma/sync.ts';
 import { createLogger } from '../log/logger.ts';
 import { framingChecker } from '../media/framing.ts';
+import { exportAppDb } from '../packbuilder/app-db.ts';
 import { buildPack } from '../packbuilder/build.ts';
+import { publishPack } from '../packbuilder/publish.ts';
 import { resolvePackInputs, type PackSpec } from '../packbuilder/inputs.ts';
-import { licenceCompleteness } from '../packbuilder/licences.ts';
+import { provenanceReport } from '../packbuilder/licences.ts';
+import { buildTopicDb, exportAppLibrary, loadAiLabels, loadChapterSigns, loadCurriculum, loadInventory, loadTextbooks } from '../topics/build.ts';
+import { flattenTaxonomy } from '../topics/classify.ts';
+import { makeThumbnails, writeFailures } from '../topics/thumbnails.ts';
+import Database from 'better-sqlite3';
 import { recordBuild } from '../packbuilder/record.ts';
 import { verifyPackDir } from '../packbuilder/verify.ts';
 import { generateDevKey, publicKeyFromRaw, signerFromEnv } from '../signing/signer.ts';
@@ -109,18 +126,24 @@ export const COMMANDS: Record<string, Command> = {
   },
 
   'lemma:generate': {
-    summary: 'Regenerate English lemma_map rows and report notes/collisions (BE-2.9)',
+    summary: 'Regenerate English and Hindi lemma_map rows and report notes/collisions (BE-2.9)',
     async run() {
       const env = loadEnv();
-      const result = await withDb(env, 'isharaar-lemma', (db) => syncEnglishLemmaMap(db));
-      print({
-        words: result.words,
-        rows: result.rows.length,
-        upserted: result.upserted,
-        pruned: result.pruned,
-        notes: result.notes,
-        collisions: result.collisions,
-      });
+      const [en, hi] = await withDb(env, 'isharaar-lemma', async (db) => [
+        await syncEnglishLemmaMap(db),
+        await syncHindiLemmaMap(db),
+      ]);
+      for (const [lang, result] of [['en', en], ['hi', hi]] as const) {
+        print({
+          lang,
+          words: result.words,
+          rows: result.rows.length,
+          upserted: result.upserted,
+          pruned: result.pruned,
+          notes: result.notes,
+          collisions: result.collisions,
+        });
+      }
       return 0;
     },
   },
@@ -131,6 +154,42 @@ export const COMMANDS: Record<string, Command> = {
     async run(values) {
       const corpus = await readFile(str(values, 'corpus'), 'utf8');
       print(measureHitRate(path.join(str(values, 'pack'), 'pack.db'), corpus, int(values, 'top')));
+      return 0;
+    },
+  },
+
+  'lemma:hi-en': {
+    summary:
+      'Import Hindi→English meanings into library.db as lib_hi_en (Wiktionary via kaikki.org, CC BY-SA 4.0, plus generated *.tsv)',
+    options: {
+      library: { type: 'string' },
+      'wiktionary-hi': { type: 'string' },
+      'wiktionary-en': { type: 'string' },
+      generated: { type: 'string' },
+      'todo-out': { type: 'string' },
+    },
+    async run(values) {
+      const library = str(values, 'library');
+      const titles = englishTitles(library);
+      const hi = await extractWiktionaryHindi(readLines(str(values, 'wiktionary-hi')), titles);
+      const en = typeof values['wiktionary-en'] === 'string' ? await extractWiktionaryEnglish(readLines(values['wiktionary-en']), titles) : [];
+      const generated: HiEnPair[] = [];
+      if (typeof values.generated === 'string') {
+        for (const name of (await readdir(values.generated)).filter((f) => f.endsWith('.tsv')).sort()) {
+          generated.push(...parseGenerated(await readFile(path.join(values.generated, name), 'utf8'), titles));
+        }
+      }
+      const pairs = mergePairs(hi.strict, en, hi.wide, generated);
+      writeHiEn(library, pairs, 'Wiktionary (CC BY-SA 4.0) via kaikki.org; some pairs generated and unreviewed');
+      const todo = uncoveredTitles(titles, pairs);
+      if (typeof values['todo-out'] === 'string') await writeFile(values['todo-out'], todo.join('\n') + '\n');
+      print({
+        hindiEntries: hi.entries,
+        pairs: pairs.length,
+        titles: titles.size,
+        titlesCovered: titles.size - todo.length,
+        titlesUncovered: todo.length,
+      });
       return 0;
     },
   },
@@ -158,11 +217,10 @@ export const COMMANDS: Record<string, Command> = {
   },
 
   'licences:report': {
-    summary: 'Licence completeness over all attached assets (BE-2.1 DoD: 100%)',
+    summary: 'Where every attached asset came from (source and credit per licence)',
     async run() {
-      const report = await withDb(loadEnv(), 'isharaar-licences', (db) => licenceCompleteness(db));
-      print(report);
-      return report.percent === 100 ? 0 : 2;
+      print(await withDb(loadEnv(), 'isharaar-licences', (db) => provenanceReport(db)));
+      return 0;
     },
   },
 
@@ -257,7 +315,6 @@ export const COMMANDS: Record<string, Command> = {
       webp: { type: 'boolean', default: false },
       'no-fingerspelling': { type: 'boolean', default: false },
       record: { type: 'boolean', default: false },
-      release: { type: 'boolean', default: false },
     },
     async run(values) {
       const env = loadEnv();
@@ -273,7 +330,6 @@ export const COMMANDS: Record<string, Command> = {
         tag: optStr(values, 'tag') ?? packId,
         fingerspelling: kind === 'starter' && values['no-fingerspelling'] !== true,
         webp: values.webp === true,
-        release: values.release === true,
       };
       const signer = await signerFromEnv(env);
       const stores = storesFromEnv(env);
@@ -296,6 +352,91 @@ export const COMMANDS: Record<string, Command> = {
     },
   },
 
+  'topics:build': {
+    summary: 'Sort the ISL video inventory into topics and write a topic database (SQLite) plus review CSVs',
+    options: { inventory: { type: 'string' }, textbooks: { type: 'string' }, out: { type: 'string' }, labels: { type: 'string' }, curriculum: { type: 'string' }, 'chapter-signs': { type: 'string' } },
+    async run(values) {
+      const textbooksDir = optStr(values, 'textbooks');
+      const stats = await buildTopicDb({
+        inventory: await loadInventory(str(values, 'inventory')),
+        textbooks: textbooksDir ? await loadTextbooks(textbooksDir) : null,
+        outDir: str(values, 'out'),
+        curriculum: optStr(values, 'curriculum') ? await loadCurriculum(str(values, 'curriculum')) : undefined,
+        chapterSigns: optStr(values, 'chapter-signs') ? await loadChapterSigns(str(values, 'chapter-signs')) : undefined,
+        labels: optStr(values, 'labels')
+          ? await loadAiLabels(str(values, 'labels'), new Set(flattenTaxonomy().map((t) => t.id)))
+          : undefined,
+      });
+      print({ ...stats, byTopic: stats.byTopic.filter((t) => t.videos > 0).slice(0, 80) });
+      return 0;
+    },
+  },
+
+  'topics:thumbnails': {
+    summary: 'Cut one preview picture per video straight from Google Drive (needs ffmpeg); safe to re-run',
+    options: {
+      db: { type: 'string' },
+      out: { type: 'string' },
+      scope: { type: 'string', default: 'books' },
+      concurrency: { type: 'string', default: '4' },
+      limit: { type: 'string' },
+    },
+    async run(values) {
+      const scope = str(values, 'scope');
+      if (scope !== 'books' && scope !== 'all') throw new Error('--scope must be books or all');
+      const db = new Database(str(values, 'db'), { readonly: true });
+      let jobs: { driveId: string; title: string }[];
+      try {
+        jobs = (
+          db
+            .prepare(
+              `SELECT drive_id AS driveId, title FROM videos WHERE drive_id <> ''
+               ${scope === 'books' ? 'AND in_books = 1' : ''} ORDER BY in_books DESC, id`,
+            )
+            .all() as { driveId: string; title: string }[]
+        ).filter((j, i, all) => all.findIndex((o) => o.driveId === j.driveId) === i);
+      } finally {
+        db.close();
+      }
+      if (optStr(values, 'limit')) jobs = jobs.slice(0, int(values, 'limit'));
+      const total = jobs.length;
+      const result = await makeThumbnails(jobs, {
+        dir: str(values, 'out'),
+        concurrency: int(values, 'concurrency'),
+        onProgress: (done) => {
+          if (done % 100 === 0) console.log(`${done} / ${total}`);
+        },
+      });
+      await writeFailures(path.join(str(values, 'out'), 'failures.csv'), result.failed);
+      print({ total, made: result.made, skipped: result.skipped, failed: result.failed.length });
+      return 0;
+    },
+  },
+
+  'topics:export-app': {
+    summary: 'Write the small library.db the Android app bundles (topics, titles and Drive ids; no video)',
+    options: { db: { type: 'string' }, out: { type: 'string' } },
+    async run(values) {
+      const result = exportAppLibrary(str(values, 'db'), str(values, 'out'));
+      const { size } = await stat(str(values, 'out'));
+      print({ ...result, bytes: size });
+      return 0;
+    },
+  },
+
+  'pack:publish': {
+    summary: 'Upload a built pack to the packs bucket and update the signed catalog (BE-2.8)',
+    options: { dir: { type: 'string' } },
+    async run(values) {
+      const env = loadEnv();
+      const signer = await signerFromEnv(env);
+      const store = storesFromEnv(env).packs;
+      const result = await publishPack(str(values, 'dir'), store, signer);
+      print({ store: store.description, ...result });
+      return 0;
+    },
+  },
+
   'pack:verify': {
     summary: 'Verify a pack directory like the app does (signature, hashes, no extra files)',
     options: { dir: { type: 'string' }, key: { type: 'string', multiple: true } },
@@ -312,6 +453,16 @@ export const COMMANDS: Record<string, Command> = {
       console.log(
         `OK: ${manifest.pack_id} v${manifest.version}, ${manifest.files.length} files, ${manifest.total_bytes} bytes`,
       );
+      return 0;
+    },
+  },
+
+  'pack:export-app-db': {
+    summary: 'Convert a verified starter pack into the starter.db + media tree the Android app bundles',
+    options: { dir: { type: 'string' }, out: { type: 'string' } },
+    async run(values) {
+      const result = await exportAppDb(str(values, 'dir'), str(values, 'out'));
+      console.log(`Wrote ${result.outDb}: ${result.words} words, ${result.fsClips} fingerspelling clips`);
       return 0;
     },
   },
