@@ -145,7 +145,8 @@ jobs:
       TF_VAR_supabase_content_access_token: ${{ secrets.SUPABASE_CONTENT_ACCESS_TOKEN }}
       TF_VAR_supabase_content_organization_id: ${{ vars.SUPABASE_CONTENT_ORGANIZATION_ID }}
       TF_VAR_content_db_password: ${{ secrets.CONTENT_DB_PASSWORD }}
-      # TODO(state): remote-backend credentials, once the backend is chosen.
+      AWS_ACCESS_KEY_ID: ${{ secrets.TF_STATE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.TF_STATE_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v7
       - name: Refuse to run without a remote backend
@@ -158,7 +159,10 @@ jobs:
         with:
           tofu_version: ${{ env.TOFU_VERSION }}
           tofu_wrapper: false
-      - run: tofu -chdir="${ROOT_DIR}" init -input=false
+      - run: >
+          tofu -chdir="${ROOT_DIR}" init -input=false
+          -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          -backend-config="endpoints={s3=\"https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com\"}"
       - run: tofu -chdir="${ROOT_DIR}" plan -input=false -lock-timeout=5m
 
   apply:
@@ -183,7 +187,8 @@ jobs:
       TF_VAR_supabase_content_access_token: ${{ secrets.SUPABASE_CONTENT_ACCESS_TOKEN }}
       TF_VAR_supabase_content_organization_id: ${{ vars.SUPABASE_CONTENT_ORGANIZATION_ID }}
       TF_VAR_content_db_password: ${{ secrets.CONTENT_DB_PASSWORD }}
-      # TODO(state): remote-backend credentials, once the backend is chosen.
+      AWS_ACCESS_KEY_ID: ${{ secrets.TF_STATE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.TF_STATE_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v7
       - name: Refuse to run without a remote backend
@@ -198,6 +203,9 @@ jobs:
           tofu_wrapper: false
       # Plan and apply in one job, so the saved plan file (which holds
       # sensitive values) never leaves the runner as an artifact.
-      - run: tofu -chdir="${ROOT_DIR}" init -input=false
+      - run: >
+          tofu -chdir="${ROOT_DIR}" init -input=false
+          -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          -backend-config="endpoints={s3=\"https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com\"}"
       - run: tofu -chdir="${ROOT_DIR}" plan -input=false -lock-timeout=5m -out=tfplan
       - run: tofu -chdir="${ROOT_DIR}" apply -input=false -lock-timeout=5m tfplan

@@ -37,15 +37,21 @@ resource "cloudflare_r2_bucket" "this" {
 # are private; packs are served only through the custom domain below, which is
 # where the cache rules, TLS policy and (later) edge rate limiting apply.
 # Cloudflare documents r2.dev as rate-limited and for non-production use.
+#
+# Free mode (use_custom_domain = false): no domain or zone is needed, so the
+# packs bucket alone is served through r2.dev. Cloudflare rate-limits r2.dev
+# and has no cache rules there, so use this for dev only.
 resource "cloudflare_r2_managed_domain" "this" {
   for_each = local.buckets
 
   account_id  = var.account_id
   bucket_name = cloudflare_r2_bucket.this[each.key].name
-  enabled     = false
+  enabled     = !var.use_custom_domain && each.key == "packs"
 }
 
 resource "cloudflare_r2_custom_domain" "packs" {
+  count = var.use_custom_domain ? 1 : 0
+
   account_id  = var.account_id
   bucket_name = cloudflare_r2_bucket.this["packs"].name
   domain      = var.packs_domain
@@ -97,7 +103,7 @@ resource "cloudflare_r2_bucket_lock" "packs" {
 # string" as all-plans. Confirm which API field maps to the all-plans option
 # before adding it. The app must not send query strings to this host (BE-2.8).
 resource "cloudflare_ruleset" "packs_cache" {
-  count = var.manage_cache_rules ? 1 : 0
+  count = var.use_custom_domain && var.manage_cache_rules ? 1 : 0
 
   zone_id     = var.packs_zone_id
   name        = "isharaar-packs-${var.env}-cache"

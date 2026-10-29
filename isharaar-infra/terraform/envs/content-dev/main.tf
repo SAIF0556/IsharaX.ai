@@ -16,10 +16,11 @@ provider "supabase" {
 module "content_storage" {
   source = "../../modules/content-storage"
 
-  env           = local.env
-  account_id    = var.cloudflare_account_id
-  packs_zone_id = var.packs_zone_id
-  packs_domain  = var.packs_domain
+  env               = local.env
+  account_id        = var.cloudflare_account_id
+  use_custom_domain = var.use_custom_domain
+  packs_zone_id     = var.packs_zone_id
+  packs_domain      = var.packs_domain
 
   # Dev packs stay locked for 1 day, so test uploads still cannot be
   # overwritten but can be cleaned up.

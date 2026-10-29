@@ -1,0 +1,6 @@
+# Free-tier dev setup: packs served from r2.dev, no domain or zone needed.
+# Secrets (tokens, db password) go in TF_VAR_* env vars, never in this file.
+use_custom_domain = false
+
+# TODO(verify): the Supabase free plan's compute size; "micro" may be a paid add-on.
+# content_db_instance_size = "nano"

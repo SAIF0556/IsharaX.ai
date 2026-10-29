@@ -17,10 +17,11 @@ provider "supabase" {
 module "content_storage" {
   source = "../../modules/content-storage"
 
-  env           = local.env
-  account_id    = var.cloudflare_account_id
-  packs_zone_id = var.packs_zone_id
-  packs_domain  = var.packs_domain
+  env               = local.env
+  account_id        = var.cloudflare_account_id
+  use_custom_domain = var.use_custom_domain
+  packs_zone_id     = var.packs_zone_id
+  packs_domain      = var.packs_domain
 
   # Published prod pack versions are locked indefinitely (BE-2.7: never
   # overwrite a published version path). Pruning old versions later means

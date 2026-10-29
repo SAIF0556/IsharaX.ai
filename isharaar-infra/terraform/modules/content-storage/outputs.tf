@@ -5,7 +5,7 @@ output "bucket_names" {
 
 output "packs_base_url" {
   description = "Public HTTPS base URL for packs and the catalog. Nothing learner-specific may ever be appended to it."
-  value       = "https://${cloudflare_r2_custom_domain.packs.domain}"
+  value       = var.use_custom_domain ? "https://${cloudflare_r2_custom_domain.packs[0].domain}" : "https://${cloudflare_r2_managed_domain.this["packs"].domain}"
 }
 
 output "packs_lock_mode" {

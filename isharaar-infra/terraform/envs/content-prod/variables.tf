@@ -13,14 +13,22 @@ variable "cloudflare_account_id" {
   type        = string
 }
 
+variable "use_custom_domain" {
+  description = "Serve packs from packs_domain. false uses r2.dev and needs no domain or zone (free, dev only)."
+  type        = bool
+  default     = true
+}
+
 variable "packs_zone_id" {
-  description = "Cloudflare zone ID that contains packs_domain (must be in the same account as the buckets)."
+  description = "Cloudflare zone ID that contains packs_domain (must be in the same account as the buckets). Required when use_custom_domain is true."
   type        = string
+  default     = null
 }
 
 variable "packs_domain" {
-  description = "Public hostname for packs and the catalog in this environment."
+  description = "Public hostname for packs and the catalog in this environment. Required when use_custom_domain is true."
   type        = string
+  default     = null
 }
 
 variable "supabase_content_access_token" {

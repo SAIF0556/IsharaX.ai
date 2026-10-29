@@ -8,7 +8,7 @@ The backend is split into two planes that share no accounts, credentials, state 
 
 | Plane | What it holds | Where | Providers | Phase |
 |---|---|---|---|---|
-| **Content** | Public packs, catalog, sign-video masters and renditions, content DB (words, lemma_map, signers, reviewers, versions, licences) | Any region; CDN is global; DB defaults to `ap-south-1` | `cloudflare/cloudflare` 5.26.x, `supabase/supabase` 1.11.x | 1 (M3) |
+| **Content** | Public packs, catalog, sign-video masters and renditions, content DB (words, lemma_map, signers, reviewers, versions, sources) | Any region; CDN is global; DB defaults to `ap-south-1` | `cloudflare/cloudflare` 5.26.x, `supabase/supabase` 1.11.x | 1 (M3) |
 | **Learner data** (Online Plus, opt-in) | Accounts, consent ledger, sync, homework, safeguarding | **India only: `ap-south-1` (Mumbai)** | `supabase/supabase` 1.11.x | 2. **Do not apply until BE-OP.1 is approved.** |
 
 ## Layout

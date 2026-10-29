@@ -13,18 +13,31 @@ variable "account_id" {
   type        = string
 }
 
+variable "use_custom_domain" {
+  description = "Serve packs from packs_domain (needs a Cloudflare zone; production setup). false serves the packs bucket from r2.dev instead, which needs no domain and no payment for one (dev only)."
+  type        = bool
+  default     = true
+}
+
 variable "packs_zone_id" {
-  description = "Cloudflare zone ID that contains packs_domain."
+  description = "Cloudflare zone ID that contains packs_domain. Required when use_custom_domain is true."
   type        = string
+  default     = null
 }
 
 variable "packs_domain" {
-  description = "Public hostname that serves the packs bucket, for example packs.<your-domain>. The app downloads packs and the catalog from here."
+  description = "Public hostname that serves the packs bucket, for example packs.<your-domain>. The app downloads packs and the catalog from here. Required when use_custom_domain is true."
   type        = string
+  default     = null
 
   validation {
-    condition     = can(regex("^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$", var.packs_domain))
+    condition     = var.packs_domain == null || can(regex("^([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z]{2,}$", var.packs_domain))
     error_message = "packs_domain must be a lowercase hostname without scheme or path."
+  }
+
+  validation {
+    condition     = !var.use_custom_domain || (var.packs_domain != null && var.packs_zone_id != null)
+    error_message = "packs_domain and packs_zone_id are required when use_custom_domain is true."
   }
 }
 
