@@ -90,3 +90,6 @@ android/app/src/dev/assets/starter/m/
 
 # Signs Library index from the content pipeline (scripts/install-library.sh)
 android/app/src/main/assets/starter/library.db
+
+# Textbook PDFs bundled for a build (NCERT material, scripts/install-bundled-books.sh). Never commit.
+android/app/src/main/assets/books/

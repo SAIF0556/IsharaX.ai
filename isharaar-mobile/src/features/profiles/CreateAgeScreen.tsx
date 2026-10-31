@@ -12,10 +12,16 @@ import { useTranslation } from '@/i18n';
 export function CreateAgeScreen({ navigation }: ScreenProps<'CreateAge'>) {
   const { t } = useTranslation();
   const update = useProfileDraft(s => s.update);
+  const role = useProfileDraft(s => s.draft.role);
 
   const choose = (ageAnswer: AgeAnswer) => {
     update({ ageAnswer, adultConfirmation: undefined });
-    navigation.navigate(ageAnswer === '18plus' ? 'CreateAdultConfirm' : 'ConsentParent');
+    if (ageAnswer === '18plus') {
+      navigation.navigate('CreateAdultConfirm');
+    } else {
+      // A learner under 18 who is setting up alone is sent to a parent first.
+      navigation.navigate(role === 'student' ? 'AskParent' : 'ConsentParent');
+    }
   };
 
   return (

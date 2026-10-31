@@ -10,6 +10,7 @@ import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
+import { ProgressBar } from '@/design/components/ProgressBar';
 import { Screen } from '@/design/components/Screen';
 import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
@@ -69,13 +70,10 @@ export function PacksScreen(_props: ScreenProps<'Packs'>) {
         <AppText variant="label" muted>
           {t('packs.storage')}
         </AppText>
-        <View
-          accessible
-          accessibilityRole="progressbar"
+        <ProgressBar
+          fraction={meter.fraction}
           accessibilityLabel={t('packs.mb', { used: mb(meter.totalBytes), limit: limitMB })}
-          style={[styles.track, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
-          <View style={[styles.fill, { backgroundColor: colors.primary, width: `${Math.round(meter.fraction * 100)}%` }]} />
-        </View>
+        />
         <AppText>{t('packs.mb', { used: mb(meter.totalBytes), limit: limitMB })}</AppText>
 
         <IconButton
@@ -129,8 +127,6 @@ export function PacksScreen(_props: ScreenProps<'Packs'>) {
 
 const styles = StyleSheet.create({
   content: { gap: space(1.5), paddingBottom: space(4) },
-  track: { height: 20, borderRadius: radius.pill, borderWidth: 1.5, overflow: 'hidden' },
-  fill: { height: '100%' },
   row: { flexDirection: 'row', gap: space(1) },
-  card: { gap: space(1), padding: space(2), borderRadius: radius.md, borderWidth: 1 },
+  card: { gap: space(1), padding: space(2), borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4 },
 });

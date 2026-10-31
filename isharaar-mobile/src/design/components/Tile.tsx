@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/design/components/AppText';
 import { WordImage } from '@/design/components/WordImage';
 import { Icon } from '@/design/icons/Icon';
-import { elevation } from '@/design/elevation';
+import { chunky } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { haptic } from '@/lib/haptics';
@@ -41,7 +41,7 @@ export function Tile({
   testID,
   columns,
 }: TileProps) {
-  const { colors, highContrast } = useTheme();
+  const { colors } = useTheme();
   return (
     <View style={columns ? { width: `${100 / columns}%` } : styles.fill}>
       <Pressable
@@ -60,11 +60,10 @@ export function Tile({
           {
             backgroundColor: colors.surface,
             borderColor: colors.border,
-            borderWidth: highContrast ? 2 : 1,
-            opacity: disabled ? 0.4 : pressed ? 0.85 : 1,
-            transform: [{ scale: pressed ? 0.98 : 1 }],
+            borderWidth: 2,
+            opacity: disabled ? 0.4 : 1,
           },
-          elevation(1, highContrast),
+          chunky(colors.border, pressed && !disabled),
         ]}
       >
         <View style={styles.art}>
@@ -76,7 +75,7 @@ export function Tile({
           </AppText>
         ) : null}
         {starred ? (
-          <View style={[styles.star, { backgroundColor: colors.accent }]}>
+          <View style={[styles.star, { backgroundColor: colors.accent, borderColor: colors.accentEdge }]}>
             <Icon name="starFilled" color={colors.onAccent} size={18} />
           </View>
         ) : null}
@@ -92,7 +91,7 @@ const styles = StyleSheet.create({
     margin: space(0.75),
     padding: space(1),
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: 2,
     alignItems: 'center',
     gap: space(1),
   },
@@ -108,5 +107,6 @@ const styles = StyleSheet.create({
     right: space(1),
     borderRadius: radius.pill,
     padding: 4,
+    borderWidth: 2,
   },
 });

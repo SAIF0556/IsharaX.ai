@@ -10,7 +10,8 @@
     "test": "NODE_OPTIONS=--disable-warning=ExperimentalWarning jest",
     "check": "npm run lint && npm run typecheck && npm test",
     "specs:ocr": "cd modules/isharaar-ocr && nitrogen",
-    "bundle:release": "cd android && ./gradlew bundleProdRelease"
+    "bundle:release": "cd android && ./gradlew bundleProdRelease",
+    "ncert:catalog": "node scripts/ncert-catalog.mjs"
   },
   "dependencies": {
     "@isharaar/ocr": "file:./modules/isharaar-ocr",

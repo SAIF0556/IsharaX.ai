@@ -1,7 +1,8 @@
 # Design notes: Maths module and the shared line-art kit
 
-**Status:** discussion only, recorded 2026-10-30. **Nothing in this note is built.** It captures the
-reasoning so it can be picked up later. Decisions marked "open" still need an answer.
+**Status:** discussion recorded 2026-10-30. Sections 1–7 are the original discussion. **Update 2026-10-31:**
+the first part is built (see section 8): a line-art kit inside the mobile app, with picture lessons
+for Class 6 Maths chapter 6. Decisions marked "open" still need an answer.
 Related: `IsharaAR — Picture Meaning Technical Document.md` (root), `isharaar-explainers/`,
 `isharaar-mobile/docs/hindi-sign-fallback.md`.
 
@@ -177,3 +178,19 @@ grammar" is the same idea as game animation parameters: a cue is a number or a l
 2. Sketch the rig and cue format: a few bones, one run clip, the speed parameter.
 3. Scaffold `isharaar-lineart` (style guide, core engine, three maths generators, golden tests, preview gallery).
 4. Write a design doc for maths step 1 (chapter vocabulary) and the number composer, after a Deaf educator answers the number-signing question.
+
+## 8. Decision update (2026-10-31): build inside the app first
+
+After weighing what game-industry tools save, the plan changed from section 3:
+
+- **Game tech saves effort in one layer only**, the animated rigged figures (Picture Meaning). It does
+  nothing for maths pictures, which are drawn from numbers.
+- **No separate package yet.** Maths has one consumer, the app. The kit is built in
+  `isharaar-mobile/src/lineart/`, pure TypeScript with no React or react-native imports, so extracting it
+  later is a folder move plus a `package.json`. Extract when a second consumer (the explainers or the
+  content pipeline) actually needs it.
+- **Figures later:** choose between Rive (if a designer joins) and a small engine of our own when Picture
+  Meaning starts.
+
+Built so far: the scene model, `frameAt`, geometry, builders and generators, and 31 picture lessons
+covering every concept of chapter 6. See `isharaar-mobile/docs/line-art-lessons.md`.

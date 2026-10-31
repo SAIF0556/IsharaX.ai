@@ -181,6 +181,37 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
           />
         </Section>
 
+        <Section title={t('tutors.myTeachers')}>
+          <IconButton
+            testID="parent-find-teacher"
+            icon="search"
+            layout="row"
+            label={t('tutors.find')}
+            accessibilityLabel={t('tutors.find')}
+            onPress={() => navigation.navigate('TutorDirectory')}
+          />
+          {profile.ageBand === '18plus' ? (
+            <>
+              <IconButton
+                testID="parent-tutor-profile"
+                icon="askTeacher"
+                layout="row"
+                label={t('tutors.myProfile')}
+                accessibilityLabel={t('tutors.myProfile')}
+                onPress={() => navigation.navigate('TutorProfile')}
+              />
+              <IconButton
+                testID="parent-tutor-requests"
+                icon="parent"
+                layout="row"
+                label={t('tutors.inbox')}
+                accessibilityLabel={t('tutors.inbox')}
+                onPress={() => navigation.navigate('TutorRequests')}
+              />
+            </>
+          ) : null}
+        </Section>
+
         {profile.ageBand === '18plus' ? (
           <Section title={t('parent.teacherMode')}>
             <IconButton
@@ -214,7 +245,7 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
 
 const styles = StyleSheet.create({
   content: { gap: space(2), paddingBottom: space(4) },
-  section: { gap: space(1.5), padding: space(2), borderRadius: radius.md, borderWidth: 1 },
+  section: { gap: space(1.5), padding: space(2), borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
   delete: { marginTop: space(2) },
 });

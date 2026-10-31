@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { chunky } from '@/design/elevation';
 import { AppText } from '@/design/components/AppText';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
@@ -70,9 +71,10 @@ export function PinPad({ value, onChange, onSubmit, minLength = 4, maxLength = 6
                 styles.key,
                 {
                   backgroundColor: isSubmit ? colors.primary : colors.surface,
-                  borderColor: colors.border,
-                  opacity: keyDisabled ? 0.35 : pressed ? 0.7 : 1,
+                  borderColor: isSubmit ? colors.primary : colors.border,
+                  opacity: keyDisabled ? 0.35 : 1,
                 },
+                chunky(isSubmit ? colors.primaryEdge : colors.border, pressed && !keyDisabled),
               ]}>
               {key === 'back' ? (
                 <Icon name="back" color={colors.text} size={30} />
@@ -98,8 +100,8 @@ const styles = StyleSheet.create({
   key: {
     width: touch.large,
     height: touch.large,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
+    borderRadius: radius.md,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

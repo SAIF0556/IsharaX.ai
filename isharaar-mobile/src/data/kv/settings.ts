@@ -167,6 +167,49 @@ export function createSettings(store: MMKV) {
       }
     },
 
+    /** Whether the learner was already asked to download the NCERT books of this class and medium (asked once). */
+    getNcertAsked: (klass: number, medium: 'hi' | 'en'): boolean => store.getBoolean(`ncertAsked.${klass}.${medium}`) ?? false,
+    setNcertAsked: (klass: number, medium: 'hi' | 'en'): void => store.set(`ncertAsked.${klass}.${medium}`, true),
+
+    /** Names of the bundled textbooks already added to this profile's books (so deleted ones stay deleted). */
+    getBundledBooks: (profileId: string): string[] => {
+      try {
+        const parsed: unknown = JSON.parse(store.getString(`bundledBooks.${profileId}`) ?? '[]');
+        return Array.isArray(parsed) ? parsed.filter((n): n is string => typeof n === 'string') : [];
+      } catch {
+        return [];
+      }
+    },
+    setBundledBooks: (profileId: string, names: readonly string[]): void =>
+      store.set(`bundledBooks.${profileId}`, JSON.stringify(names)),
+
+    /** Ids of the picture lessons this learner has finished (kept per profile, never shared). */
+    getLessonsDone: (profileId: string): string[] => {
+      try {
+        const parsed: unknown = JSON.parse(store.getString(`lessonsDone.${profileId}`) ?? '[]');
+        return Array.isArray(parsed) ? parsed.filter((n): n is string => typeof n === 'string') : [];
+      } catch {
+        return [];
+      }
+    },
+    setLessonsDone: (profileId: string, ids: readonly string[]): void =>
+      store.set(`lessonsDone.${profileId}`, JSON.stringify(ids)),
+
+    /** The adult who set the app up for a learner: how they are related, and optionally a name. Local only. */
+    getGuardian: (): { relationship: 'mother' | 'father' | 'guardian'; name: string } | undefined => {
+      try {
+        const v = JSON.parse(store.getString('guardian') ?? 'null') as { relationship?: string; name?: unknown } | null;
+        if (v && (v.relationship === 'mother' || v.relationship === 'father' || v.relationship === 'guardian')) {
+          return { relationship: v.relationship, name: typeof v.name === 'string' ? v.name : '' };
+        }
+      } catch {
+        // Unreadable: treated as not set.
+      }
+      return undefined;
+    },
+    setGuardian: (guardian: { relationship: 'mother' | 'father' | 'guardian'; name: string }): void =>
+      store.set('guardian', JSON.stringify({ relationship: guardian.relationship, name: guardian.name.trim().slice(0, 60) })),
+
     getHighContrast: (): boolean => store.getBoolean(KEYS.highContrast) ?? false,
     setHighContrast: (on: boolean): void => store.set(KEYS.highContrast, on),
 

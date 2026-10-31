@@ -8,11 +8,11 @@
  *   the RPwD Act 2016 (equal legal capacity) forbids. Being a student never implies being a
  *   child: learners like Meera are 19 and in Class 6.
  * - Under 18: the parent consents and must set a parent PIN.
- * - 18+: the learner consents for herself after the ISL consent video.
+ * - 18+: the learner consents for herself, from the same three points shown in text.
  */
 import type { AgeBand, ConsentBy } from '@/data/repositories/profilesRepo';
 
-/** Bump when the consent notice text or ISL video changes; stored with every consent. */
+/** Bump when the consent notice text changes; stored with every consent. */
 export const CONSENT_NOTICE_VERSION = 'local-core-v1';
 
 export type AgeAnswer = 'u18' | '18plus' | 'unsure';
@@ -32,13 +32,6 @@ export function shouldShowAgeHint(inClassWithTeacher: boolean): boolean {
 
 export function consentByFor(ageBand: AgeBand): ConsentBy {
   return ageBand === 'u18' ? 'parent' : 'self';
-}
-
-/** The ISL consent video must end, or ≥ 20 s must pass before "I have understood". */
-export const MIN_CONSENT_WATCH_MS = 20_000;
-
-export function canAgreeAfterVideo(state: { videoEnded: boolean; watchedMs: number }): boolean {
-  return state.videoEnded || state.watchedMs >= MIN_CONSENT_WATCH_MS;
 }
 
 export interface ConsentRecord {

@@ -16,10 +16,13 @@ import { Screen } from '@/design/components/Screen';
 import { Tile } from '@/design/components/Tile';
 import { useToast } from '@/design/components/Toast';
 import { Icon } from '@/design/icons/Icon';
+import { chunky } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { savedUri } from '@/features/library/libraryCache';
 import { MyBooks } from '@/features/library/MyBooks';
+import { PictureLessonsCard } from '@/features/concepts/PictureLessonsCard';
+import { useAskNcertDownload } from '@/features/books/NcertDownloadCard';
 import { topicName, type StudyMedium } from '@/features/library/studyChoice';
 import { SaveTopic } from '@/features/library/SaveTopic';
 import { useTranslation } from '@/i18n';
@@ -50,6 +53,7 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
   const [exhausted, setExhausted] = useState(false);
   const [pulled, setPulled] = useState(false);
   const { online } = useOnline();
+  const askNcert = useAskNcertDownload();
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query.trim()), 250);
@@ -174,6 +178,10 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
             settings.setStudyMedium(nextMedium);
             setKlass(nextClass);
             setMedium(nextMedium);
+            // Ask once per class and medium whether to download the NCERT books.
+            if (nextClass !== null && nextMedium !== null && !settings.getNcertAsked(nextClass, nextMedium) && askNcert(nextClass, nextMedium)) {
+              settings.setNcertAsked(nextClass, nextMedium);
+            }
           }}
           onOpenSubject={id => navigation.push('Library', { topicId: id })}
         />
@@ -207,12 +215,13 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
               accessibilityLabel={letter}
               accessibilityState={{ selected: mode.kind === 'letters' && mode.letter === letter }}
               onPress={() => setMode({ kind: 'letters', letter })}
-              style={[
+              style={({ pressed }) => [
                 styles.letter,
                 {
                   backgroundColor: mode.kind === 'letters' && mode.letter === letter ? colors.primary : colors.surface,
-                  borderColor: colors.border,
+                  borderColor: mode.kind === 'letters' && mode.letter === letter ? colors.primary : colors.border,
                 },
+                chunky(mode.kind === 'letters' && mode.letter === letter ? colors.primaryEdge : colors.border, pressed),
               ]}>
               <AppText
                 variant="label"
@@ -239,6 +248,8 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
           ))}
         </View>
       ) : null}
+
+      {topicId ? <PictureLessonsCard topicId={topicId} onOpen={chapter => navigation.navigate('ConceptList', { chapter })} /> : null}
 
       {topicId && data?.topic ? (
         <>
@@ -302,7 +313,8 @@ function VideoRow({ video, onOpen }: { video: LibraryVideo; onOpen: () => void }
       onLongPress={addToWords}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.85 : 1 },
+        { backgroundColor: colors.surface, borderColor: colors.border },
+        chunky(colors.border, pressed),
       ]}>
       {/* One fixed preview for every sign: real pictures would add tens of MB to the app. */}
       <View style={[styles.thumb, { backgroundColor: colors.surfaceAlt }]}>
@@ -331,7 +343,7 @@ function VideoRow({ video, onOpen }: { video: LibraryVideo; onOpen: () => void }
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { gap: space(1.5), paddingBottom: space(1.5) },
-  offline: { flexDirection: 'row', alignItems: 'center', gap: space(1), padding: space(1.5), borderRadius: radius.md, borderWidth: 1 },
+  offline: { flexDirection: 'row', alignItems: 'center', gap: space(1), padding: space(1.5), borderRadius: radius.md, borderWidth: 2 },
   search: {
     flexDirection: 'row',
     alignItems: 'center',

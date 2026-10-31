@@ -26,5 +26,5 @@ export function LetterTiles({ word }: { word: string }) {
 const styles = StyleSheet.create({
   mark: { fontWeight: '900' },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space(1) },
-  tile: { minWidth: 56, paddingHorizontal: space(1.25), paddingVertical: space(1), borderRadius: radius.md, borderWidth: 1 },
+  tile: { minWidth: 56, paddingHorizontal: space(1.25), paddingVertical: space(1), borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4 },
 });

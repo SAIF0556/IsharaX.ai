@@ -3,7 +3,11 @@ import { create } from 'zustand';
 import type { AdultConfirmation, AgeAnswer } from '@/features/consent/consentRules';
 import type { AvatarId } from '@/design/icons/avatars';
 
+/** Who is setting up the app: decides which steps follow (see features/onboarding). */
+export type OnboardingRole = 'student' | 'parent' | 'teacher';
+
 export interface ProfileDraft {
+  role?: OnboardingRole;
   avatar?: AvatarId;
   ageAnswer?: AgeAnswer;
   adultConfirmation?: AdultConfirmation;

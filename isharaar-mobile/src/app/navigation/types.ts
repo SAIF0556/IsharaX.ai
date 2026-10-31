@@ -10,9 +10,15 @@ export type RootStackParamList = {
   CreateAdultConfirm: undefined;
   ConsentParent: undefined;
   ConsentSelf: undefined;
-  PinSetup: undefined;
-  /** Every parent/teacher/settings route and every PIN-protected profile goes through here. */
-  PinGate: { profileId: string; next: 'Home' | 'ParentArea' };
+  /** Who is setting the app up: student, parent or teacher. */
+  RoleChoice: undefined;
+  /** Sign in with Google (not configured in this build yet: can be skipped). `next` is the step after it. */
+  SignIn: { next: 'ParentDetails' | 'CreateAvatar' | 'ConsentSelf'; afterDetails?: 'CreateAvatar' | 'ConsentParent' };
+  /** A learner under 18 chose to set up alone: a parent should sign in, or they continue without an account. */
+  AskParent: undefined;
+  ParentDetails: { next: 'CreateAvatar' | 'ConsentParent' };
+  /** After the profile exists: class and medium, both skippable. */
+  Personalise: undefined;
   Home: undefined;
   ChainCard: { target: ChainTarget; source: JournalSource };
   CategoryWords: { categoryId: string; title: string };
@@ -37,6 +43,18 @@ export type RootStackParamList = {
   Library: { topicId?: string } | undefined;
   /** One library sign, streamed from Google Drive or played from its saved copy. */
   LibraryVideo: { videoId: number };
+  /** Picture lessons for a textbook chapter (Class 6 Maths, chapter 6). */
+  /** Sign Your Name: a typed name fingerspelled with the letter clips (never saved). */
+  SignName: undefined;
+  /** The picture lessons of one chapter (Class 6 Maths; chapter 6 when none is named). */
+  ConceptList: { chapter?: number } | undefined;
+  ConceptLesson: { lessonId: string };
+  /** Parents: the directory of reviewed sign language teachers, and one teacher's profile. */
+  TutorDirectory: undefined;
+  TutorDetail: { tutorId: string };
+  /** Teachers (18+): manage their own tutor profile, and answer requests. */
+  TutorProfile: undefined;
+  TutorRequests: undefined;
 };
 
 export type ScreenProps<Name extends keyof RootStackParamList> =

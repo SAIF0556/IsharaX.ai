@@ -19,6 +19,40 @@ function fileFor(driveId: string): File {
   return new File(`${Paths.document.uri}${DIR}/${driveId}.mp4`);
 }
 
+/**
+ * Downloads go to `<name>.part` and are moved into place only once complete and checked, so a
+ * half-written file is never mistaken for a saved video (the player would be handed it mid-download).
+ */
+function partFor(target: File): File {
+  return new File(`${target.uri}.part`);
+}
+
+/** Downloads a Drive video to `target`; false when Drive sent a web page instead of the video. */
+async function downloadVideo(driveId: string, target: File): Promise<boolean> {
+  const part = partFor(target);
+  try {
+    await File.downloadFileAsync(driveStreamUrl(driveId), part, { idempotent: true });
+    const handle = part.open(FileMode.ReadOnly);
+    let header: Uint8Array;
+    try {
+      header = handle.readBytes(Math.min(16, handle.size ?? 0));
+    } finally {
+      handle.close();
+    }
+    if (!looksLikeVideo(header)) {
+      part.delete();
+      return false;
+    }
+    part.move(target, { overwrite: true });
+    return true;
+  } catch (error) {
+    if (part.exists) {
+      part.delete();
+    }
+    throw error;
+  }
+}
+
 export function savedUri(driveId: string): string | null {
   const file = fileFor(driveId);
   if (file.exists) {
@@ -46,7 +80,7 @@ function warmFileFor(driveId: string): File {
 function trimWarm(): void {
   const files = warmDir()
     .list()
-    .filter((entry): entry is File => entry instanceof File)
+    .filter((entry): entry is File => entry instanceof File && entry.name.endsWith('.mp4'))
     .sort((a, b) => (a.modificationTime ?? 0) - (b.modificationTime ?? 0));
   for (const old of files.slice(0, Math.max(0, files.length - WARM_LIMIT))) {
     old.delete();
@@ -65,17 +99,7 @@ export async function warmVideo(driveId: string): Promise<void> {
   const target = warmFileFor(driveId);
   try {
     warmDir().create({ intermediates: true, idempotent: true });
-    await File.downloadFileAsync(driveStreamUrl(driveId), target, { idempotent: true });
-    const handle = target.open(FileMode.ReadOnly);
-    let header: Uint8Array;
-    try {
-      header = handle.readBytes(Math.min(16, handle.size ?? 0));
-    } finally {
-      handle.close();
-    }
-    if (!looksLikeVideo(header)) {
-      target.delete();
-    } else {
+    if (await downloadVideo(driveId, target)) {
       trimWarm();
     }
   } catch {
@@ -100,20 +124,8 @@ export async function saveVideo(driveId: string): Promise<SaveResult> {
   const target = fileFor(driveId);
   try {
     dir().create({ intermediates: true, idempotent: true });
-    await File.downloadFileAsync(driveStreamUrl(driveId), target, { idempotent: true });
-    const handle = target.open(FileMode.ReadOnly);
-    let header: Uint8Array;
-    try {
-      header = handle.readBytes(Math.min(16, handle.size ?? 0));
-    } finally {
-      handle.close();
-    }
-    if (!looksLikeVideo(header)) {
-      // Drive sent a web page (busy or too large to scan), not the video.
-      target.delete();
-      return 'failed';
-    }
-    return 'saved';
+    // Drive sent a web page (busy or too large to scan) when this is false.
+    return (await downloadVideo(driveId, target)) ? 'saved' : 'failed';
   } catch {
     if (target.exists) {
       target.delete();
@@ -164,7 +176,7 @@ export function savedTotals(): { videos: number; bytes: number } {
   let videos = 0;
   let bytes = 0;
   for (const entry of folder.list()) {
-    if (entry instanceof File) {
+    if (entry instanceof File && entry.name.endsWith('.mp4')) {
       videos += 1;
       bytes += entry.size ?? 0;
     }

@@ -86,7 +86,7 @@ export function GardenView({ garden }: { garden: GardenState }) {
 }
 
 const styles = StyleSheet.create({
-  garden: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', padding: space(1), borderRadius: 16, borderWidth: 1 },
+  garden: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', padding: space(1), borderRadius: 16, borderWidth: 2 },
   plant: { width: '25%', alignItems: 'center', paddingVertical: space(0.5) },
-  empty: { alignItems: 'center', gap: space(1), padding: space(3), borderRadius: 16, borderWidth: 1 },
+  empty: { alignItems: 'center', gap: space(1), padding: space(3), borderRadius: 16, borderWidth: 2 },
 });

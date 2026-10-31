@@ -148,4 +148,24 @@ describe('booksRepo', () => {
     await books.clearPageWords('b1');
     expect(await books.getPageWords('b1', 2)).toBeNull();
   });
+
+  it('counts the books that use one file across profiles, so a shared PDF is only deleted when unused', async () => {
+    const { books } = await setup();
+    const path = 'books/bundled-fhgp101.pdf';
+    expect(await books.countByPath(path)).toBe(0);
+    await books.create(book({ id: 'a', profileId: 'p1', filePath: path }));
+    await books.create(book({ id: 'b', profileId: 'p2', filePath: path }));
+    expect(await books.countByPath(path)).toBe(2);
+    await books.remove('p1', 'a');
+    expect(await books.countByPath(path)).toBe(1);
+  });
+
+  it('keeps a book in its subject folder, and a book with no folder has an empty one', async () => {
+    const { books } = await setup();
+    await books.create(book({ id: 'a', filePath: 'books/a.pdf', folder: 'Maths' }));
+    await books.create(book({ id: 'b', filePath: 'books/b.pdf' }));
+    const list = await books.list('p1');
+    expect(list.find(b => b.id === 'a')?.folder).toBe('Maths');
+    expect(list.find(b => b.id === 'b')?.folder).toBe('');
+  });
 });

@@ -291,7 +291,7 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
 
 const styles = StyleSheet.create({
   root: { flex: 1, gap: space(1.5) },
-  preview: { flex: 1, borderRadius: radius.md, overflow: 'hidden' },
+  preview: { flex: 1, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 3, borderColor: 'transparent' },
   hint: { position: 'absolute', top: space(1), left: space(1), right: space(1), padding: space(1), borderRadius: radius.sm },
   sleeping: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: space(1.5) },
   controls: { flexDirection: 'row', gap: space(1.5) },

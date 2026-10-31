@@ -1,8 +1,8 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/design/components/AppText';
 import { Icon, type IconName } from '@/design/icons/Icon';
-import { elevation } from '@/design/elevation';
+import { chunky } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space, touch } from '@/design/tokens';
 import { haptic } from '@/lib/haptics';
@@ -16,7 +16,7 @@ export interface ChoiceCardProps {
 
 /** A large picture-plus-words choice for question screens (age band, confirmations). */
 export function ChoiceCard({ icon, label, onPress, testID }: ChoiceCardProps) {
-  const { colors, highContrast } = useTheme();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -28,10 +28,12 @@ export function ChoiceCard({ icon, label, onPress, testID }: ChoiceCardProps) {
       }}
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: highContrast ? 2 : 1, opacity: pressed ? 0.85 : 1 },
-        elevation(1, highContrast),
+        { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 2 },
+        chunky(colors.border, pressed),
       ]}>
-      <Icon name={icon} color={colors.primary} size={44} />
+      <View style={[styles.iconTile, { backgroundColor: colors.primaryTint }]}>
+        <Icon name={icon} color={colors.primaryText} size={36} />
+      </View>
       <AppText variant="title" style={styles.label}>
         {label}
       </AppText>
@@ -46,8 +48,9 @@ const styles = StyleSheet.create({
     gap: space(2),
     minHeight: touch.large + space(2),
     padding: space(2),
-    borderRadius: radius.lg,
-    borderWidth: 1,
+    borderRadius: radius.md,
+    borderWidth: 2,
   },
+  iconTile: { width: 64, height: 64, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   label: { flex: 1 },
 });

@@ -6,10 +6,8 @@ import { learnerMigrations } from '@/data/db/migrations/learner';
 import { createProfilesRepo } from '@/data/repositories/profilesRepo';
 import {
   buildConsentRecord,
-  canAgreeAfterVideo,
   CONSENT_NOTICE_VERSION,
   consentByFor,
-  MIN_CONSENT_WATCH_MS,
   resolveAgeBand,
   shouldShowAgeHint,
   type AdultConfirmation,
@@ -54,16 +52,6 @@ describe('who consents', () => {
   });
 });
 
-describe('ISL consent video gate', () => {
-  it.each([
-    [{ videoEnded: true, watchedMs: 0 }, true],
-    [{ videoEnded: false, watchedMs: MIN_CONSENT_WATCH_MS - 1 }, false],
-    [{ videoEnded: false, watchedMs: MIN_CONSENT_WATCH_MS }, true],
-  ])('%o → %s', (state, allowed) => {
-    expect(canAgreeAfterVideo(state)).toBe(allowed);
-  });
-});
-
 describe('createProfileFromDraft', () => {
   const pin = { hash: 'h', salt: 's', iterations: 310_000 };
 
@@ -84,8 +72,9 @@ describe('createProfileFromDraft', () => {
     expect(profile.consentBy).toBe('parent');
   });
 
-  it('under 18 without a PIN is refused', async () => {
-    await expect(createProfileFromDraft({ avatar: 'sun', ageAnswer: 'u18' }, null, await deps())).rejects.toThrow(/PIN/);
+  it('under 18 is created without a PIN: parent consent, no PIN stored, nothing to unlock', async () => {
+    const profile = await createProfileFromDraft({ avatar: 'sun', ageAnswer: 'u18' }, null, await deps());
+    expect(profile).toMatchObject({ ageBand: 'u18', consentBy: 'parent', hasPin: false });
   });
 
   it('confirmed adult: self consent, PIN optional', async () => {

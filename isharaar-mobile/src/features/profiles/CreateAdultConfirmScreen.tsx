@@ -20,6 +20,7 @@ export function CreateAdultConfirmScreen({ navigation }: ScreenProps<'CreateAdul
   const { t } = useTranslation();
   const { colors } = useTheme();
   const update = useProfileDraft(s => s.update);
+  const role = useProfileDraft(s => s.draft.role);
   const [inClass, setInClass] = useState<boolean | null>(null);
 
   return (
@@ -65,7 +66,12 @@ export function CreateAdultConfirmScreen({ navigation }: ScreenProps<'CreateAdul
               label={t('create.confirmAdult')}
               onPress={() => {
                 update({ adultConfirmation: 'confirmed' });
-                navigation.navigate('ConsentSelf');
+                // An adult student may sign in (optional); a teacher already signed in earlier.
+                if (role === 'student') {
+                  navigation.navigate('SignIn', { next: 'ConsentSelf' });
+                } else {
+                  navigation.navigate('ConsentSelf');
+                }
               }}
             />
             <ChoiceCard

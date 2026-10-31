@@ -50,6 +50,18 @@ export interface Spec extends TurboModule {
    * `E_NO_SPACE` (not enough free storage), `E_IMPORT` (anything else).
    */
   pickAndImportPdf(): Promise<ImportedPdf>;
+  /**
+   * Checks a PDF that is already in `books/` (for example a downloaded textbook) and reports its page
+   * count. Rejects `E_NOT_PDF`, `E_PASSWORD` or `E_IMPORT` (no such file). The file is left in place.
+   */
+  describePdf(path: string): Promise<ImportedPdf>;
+  /** File names of the textbook PDFs bundled in the app (`assets/books/`). Empty if none were bundled. */
+  listBundledBooks(): Promise<ReadonlyArray<string>>;
+  /**
+   * Copies one bundled PDF into `books/bundled-<name>` (skipped if it is already there) and checks it.
+   * Rejects `E_NOT_PDF`, `E_NO_SPACE` or `E_IMPORT` (no such bundled file). Resolves like `describePdf`.
+   */
+  installBundledBook(name: string): Promise<ImportedPdf>;
   /** Bytes copied so far by the import in flight. Cheap: poll it a few times a second. */
   getImportProgress(): ImportProgress;
   /** Stops the import in flight and deletes the partly copied file; it rejects `E_CANCELLED`. */

@@ -12,6 +12,7 @@ import { AppText } from '@/design/components/AppText';
 import { Logo } from '@/design/components/Logo';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
+import { chunky } from '@/design/elevation';
 import { haptic } from '@/lib/haptics';
 
 const OPTIONS: ReadonlyArray<{ id: AppLanguage; name: string; hint: string }> = [
@@ -48,7 +49,8 @@ export function LanguageChoice({ onChosen }: { onChosen: () => void }) {
             }}
             style={({ pressed }) => [
               styles.option,
-              { backgroundColor: colors.primary, opacity: pressed ? 0.9 : 1 },
+              { backgroundColor: colors.primary },
+              chunky(colors.primaryEdge, pressed, 88),
             ]}>
             <AppText variant="title" color={colors.onPrimary}>
               {option.name}
@@ -64,5 +66,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, padding: space(3) },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space(1.5) },
   options: { gap: space(2), paddingBottom: space(4) },
-  option: { minHeight: 88, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
+  option: { minHeight: 88, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 });

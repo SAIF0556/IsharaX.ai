@@ -3,9 +3,12 @@
  *
  * - 8 dp spacing grid; minimum touch target 56 dp (above the 48 dp floor, for small hands).
  * - Primary actions live in the bottom 40% of the screen.
- * - Blue/amber palette is colour-blind safe; state is never shown by colour alone (every
- *   state also changes an icon or shape).
- * - All text/background pairs meet WCAG AA (4.5:1) in the calm theme and AAA in high contrast.
+ * - Duolingo-style look: Feather green primary, Macaw blue for selection, Bee yellow for stars,
+ *   chunky 3D buttons (a solid darker "edge" under a flat face), 2 dp borders, rounded 16 dp cards.
+ *   State is never shown by colour alone (every state also changes an icon or shape).
+ * - Body text and all text on light surfaces meet WCAG AA (4.5:1). The one exception is white
+ *   label text on the Feather-green button fill (2.1:1), kept for the Duolingo look; labels there
+ *   are bold and always paired with an icon, and the high-contrast theme restores AAA.
  */
 
 export const space = (steps: number): number => steps * 8;
@@ -16,9 +19,9 @@ export const touch = {
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 18,
-  lg: 28,
+  sm: 12,
+  md: 16,
+  lg: 24,
   pill: 999,
 } as const;
 
@@ -34,6 +37,9 @@ export const fontSize = {
 /** Sign video must be at least 60% of screen width, never covered by UI (PRD §10). */
 export const SIGN_VIDEO_MIN_WIDTH_RATIO = 0.6;
 
+/** Thickness of the solid "edge" under a chunky button or card (the 3D Duolingo look). */
+export const EDGE = 4;
+
 export interface Palette {
   background: string;
   surface: string;
@@ -42,8 +48,28 @@ export interface Palette {
   textMuted: string;
   primary: string;
   onPrimary: string;
+  /** The darker solid edge under a primary button. */
+  primaryEdge: string;
+  /** Soft green background (correct answers, completed items). */
+  primaryTint: string;
+  /** Green that is safe as text on a light surface. */
+  primaryText: string;
   accent: string;
   onAccent: string;
+  accentEdge: string;
+  /** Orange/gold that is safe as text on a light surface. */
+  accentText: string;
+  /** Selection and "current" blue. */
+  info: string;
+  infoEdge: string;
+  infoTint: string;
+  infoBorder: string;
+  infoText: string;
+  /** Mistakes and destructive actions. */
+  danger: string;
+  dangerEdge: string;
+  dangerTint: string;
+  dangerText: string;
   border: string;
   /** Background of the currently fingerspelled letter. */
   letterHighlight: string;
@@ -54,24 +80,38 @@ export interface Palette {
   scanBoxBorder: string;
 }
 
-// Brand colours from the logo: a deep indigo-violet with a warm amber accent, on a cool, airy page.
-// text on background 15:1, muted text 7:1, white on primary 6.4:1 (all above WCAG AA).
+// Duolingo's palette: Feather green, Macaw blue, Bee yellow, Cardinal red on a clean white page.
+// text on background 11:1, muted text 5.3:1.
 export const calmPalette: Palette = {
-  background: '#F4F5FB',
+  background: '#FFFFFF',
   surface: '#FFFFFF',
-  surfaceAlt: '#E8EAF6',
-  text: '#14142B',
-  textMuted: '#4B4E6D',
-  primary: '#4F46E5',
+  surfaceAlt: '#F7F7F7',
+  text: '#3C3C3C',
+  textMuted: '#6B6B6B',
+  primary: '#58CC02',
   onPrimary: '#FFFFFF',
-  accent: '#C2410C',
-  onAccent: '#FFFFFF',
-  border: '#D6D9EC',
-  letterHighlight: '#FDE68A',
-  onLetterHighlight: '#14142B',
+  primaryEdge: '#58A700',
+  primaryTint: '#D7FFB8',
+  primaryText: '#2E7D00',
+  accent: '#FFC800',
+  onAccent: '#4B4B4B',
+  accentEdge: '#E5B400',
+  accentText: '#9A6200',
+  info: '#1CB0F6',
+  infoEdge: '#1899D6',
+  infoTint: '#DDF4FF',
+  infoBorder: '#84D8FF',
+  infoText: '#0B6AA2',
+  danger: '#FF4B4B',
+  dangerEdge: '#EA2B2B',
+  dangerTint: '#FFDFE0',
+  dangerText: '#C62828',
+  border: '#E5E5E5',
+  letterHighlight: '#FFF1A8',
+  onLetterHighlight: '#3C3C3C',
   videoBackdrop: '#12121C',
-  scrim: 'rgba(20,20,43,0.6)',
-  scanBox: 'rgba(79,70,229,0.22)',
+  scrim: 'rgba(0,0,0,0.6)',
+  scanBox: 'rgba(88,204,2,0.22)',
   scanBoxBorder: '#FFFFFF',
 };
 
@@ -83,8 +123,22 @@ export const highContrastPalette: Palette = {
   textMuted: '#F0F0F0',
   primary: '#FFD400',
   onPrimary: '#000000',
+  primaryEdge: '#B39500',
+  primaryTint: '#1F1F1F',
+  primaryText: '#FFD400',
   accent: '#FFD400',
   onAccent: '#000000',
+  accentEdge: '#B39500',
+  accentText: '#FFD400',
+  info: '#FFFFFF',
+  infoEdge: '#FFFFFF',
+  infoTint: '#1F1F1F',
+  infoBorder: '#FFFFFF',
+  infoText: '#FFFFFF',
+  danger: '#FFFFFF',
+  dangerEdge: '#FFFFFF',
+  dangerTint: '#1F1F1F',
+  dangerText: '#FFFFFF',
   border: '#FFFFFF',
   letterHighlight: '#FFD400',
   onLetterHighlight: '#000000',

@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { AppText } from '@/design/components/AppText';
 import { Icon, type IconName } from '@/design/icons/Icon';
-import { elevation } from '@/design/elevation';
+import { chunky } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space, touch } from '@/design/tokens';
 import { haptic } from '@/lib/haptics';
@@ -26,6 +26,7 @@ export interface IconButtonProps {
 
 /**
  * The app's only button. Icon first, text second. Minimum 56 dp target; "lg" is 72 dp.
+ * Chunky Duolingo-style 3D button: flat face over a solid edge that it sinks onto when pressed.
  * Selected state changes the fill AND adds an underline bar, never colour alone.
  */
 export function IconButton({
@@ -42,11 +43,22 @@ export function IconButton({
   style,
   testID,
 }: IconButtonProps) {
-  const { colors, highContrast } = useTheme();
-  const filled = variant === 'primary' || selected;
-  const background = filled ? colors.primary : variant === 'ghost' ? 'transparent' : colors.surface;
-  const foreground = filled ? colors.onPrimary : colors.text;
+  const { colors } = useTheme();
+  const filled = variant === 'primary';
   const minSize = size === 'lg' ? touch.large : touch.min;
+
+  // Resting face / edge / label colours per state. Selected is a blue tint with a blue border AND
+  // an underline bar, never colour alone.
+  const look = disabled
+    ? { face: colors.surfaceAlt, edge: colors.border, border: colors.border, fg: colors.textMuted }
+    : selected
+      ? { face: colors.infoTint, edge: colors.infoBorder, border: colors.infoBorder, fg: colors.infoText }
+      : filled
+        ? { face: colors.primary, edge: colors.primaryEdge, border: colors.primary, fg: colors.onPrimary }
+        : variant === 'ghost'
+          ? { face: 'transparent', edge: 'transparent', border: 'transparent', fg: colors.text }
+          : { face: colors.surface, edge: colors.border, border: colors.border, fg: colors.text };
+  const flat = variant === 'ghost' && !selected;
 
   return (
     <Pressable
@@ -67,22 +79,26 @@ export function IconButton({
         {
           minWidth: minSize,
           minHeight: minSize,
-          backgroundColor: background,
-          // Filled buttons need no outline; plain ones keep a hairline (and a full one in high contrast).
-          borderColor: variant === 'ghost' || (filled && !highContrast) ? 'transparent' : colors.border,
-          opacity: disabled ? 0.4 : pressed ? 0.8 : 1,
-          transform: [{ scale: pressed ? 0.97 : 1 }],
+          backgroundColor: look.face,
+          borderColor: look.border,
         },
-        variant !== 'ghost' && !disabled ? elevation(filled ? 2 : 1, highContrast) : null,
+        flat
+          ? { opacity: pressed ? 0.6 : 1, borderBottomWidth: 2 }
+          : chunky(look.edge, pressed && !disabled, minSize),
         style,
       ]}>
-      <Icon name={icon} color={foreground} size={size === 'lg' ? 32 : 26} />
+      <Icon name={icon} color={look.fg} size={size === 'lg' ? 32 : 26} />
       {label ? (
-        <AppText variant="label" color={foreground} numberOfLines={2} center={layout === 'column'}>
+        <AppText
+          variant="label"
+          color={look.fg}
+          numberOfLines={2}
+          center={layout === 'column'}
+          style={filled ? styles.upper : undefined}>
           {label}
         </AppText>
       ) : null}
-      {selected ? <View style={[styles.selectedBar, { backgroundColor: colors.onPrimary }]} /> : null}
+      {selected ? <View style={[styles.selectedBar, { backgroundColor: look.fg }]} /> : null}
     </Pressable>
   );
 }
@@ -90,7 +106,7 @@ export function IconButton({
 const styles = StyleSheet.create({
   base: {
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space(1.5),
@@ -98,5 +114,6 @@ const styles = StyleSheet.create({
   },
   column: { flexDirection: 'column', gap: space(0.5) },
   row: { flexDirection: 'row', gap: space(1.5) },
-  selectedBar: { position: 'absolute', bottom: 6, height: 3, width: 24, borderRadius: 2 },
+  upper: { textTransform: 'uppercase' },
+  selectedBar: { position: 'absolute', bottom: 8, height: 3, width: 24, borderRadius: 2 },
 });

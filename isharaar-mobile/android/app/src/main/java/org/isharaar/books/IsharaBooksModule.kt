@@ -33,7 +33,8 @@ import java.util.concurrent.atomic.AtomicLong
  * App-local TurboModule for the Books reader. Spec: src/native/NativeIsharaBooks.ts.
  *
  * Everything runs off the JS thread. Nothing here touches the network: books arrive through
- * Android's document picker, are copied into app-private storage and are read from there.
+ * Android's document picker (or are downloaded by the app into `books/`, then checked by
+ * `describePdf`), are kept in app-private storage and are read from there.
  * File names and page content are never logged.
  */
 class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBooksSpec(reactContext) {
@@ -194,6 +195,99 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     }
   }
 
+  override fun listBundledBooks(promise: Promise) {
+    importWorker.execute {
+      try {
+        val names = (reactApplicationContext.assets.list(ASSET_BOOKS_DIR) ?: emptyArray()).filter { it.endsWith(".pdf") }.sorted()
+        promise.resolve(Arguments.createArray().apply { names.forEach { pushString(it) } })
+      } catch (e: Exception) {
+        promise.reject(E_IMPORT, e.message, e)
+      }
+    }
+  }
+
+  override fun installBundledBook(name: String, promise: Promise) {
+    importWorker.execute {
+      var tmp: File? = null
+      try {
+        // A bare file name only: nothing that could point outside assets/books or books/.
+        require(BUNDLED_NAME.matches(name)) { "Not a bundled book name" }
+        booksDir.mkdirs()
+        val target = File(booksDir, "bundled-$name")
+        if (!target.isFile || target.length() == 0L) {
+          val part = File(booksDir, "bundled-$name.part")
+          tmp = part
+          reactApplicationContext.assets.open("$ASSET_BOOKS_DIR/$name").use { src ->
+            part.outputStream().use { dst -> src.copyTo(dst, COPY_BUFFER) }
+          }
+          if (!part.renameTo(target)) throw IOException("Cannot keep the bundled book")
+        }
+        val pageCount = try {
+          openRenderer(target).closing { it.pageCount }
+        } catch (e: Exception) {
+          target.delete()
+          promise.reject(E_NOT_PDF, "This file is not a readable PDF")
+          return@execute
+        }
+        if (pageCount <= 0) {
+          target.delete()
+          promise.reject(E_NOT_PDF, "This PDF has no pages")
+          return@execute
+        }
+        promise.resolve(
+          Arguments.createMap().apply {
+            putString("path", "$BOOKS_DIR/bundled-$name")
+            putInt("pageCount", pageCount)
+            putDouble("sizeBytes", target.length().toDouble())
+            putString("displayName", name)
+          },
+        )
+      } catch (e: java.io.FileNotFoundException) {
+        tmp?.delete()
+        promise.reject(E_IMPORT, "No such bundled book", e)
+      } catch (e: Exception) {
+        tmp?.delete()
+        val full = e is IOException && e.message?.contains("ENOSPC") == true
+        promise.reject(if (full) E_NO_SPACE else E_IMPORT, e.message, e)
+      }
+    }
+  }
+
+  override fun describePdf(path: String, promise: Promise) {
+    renderWorker.execute {
+      try {
+        val file = resolveBookFile(path)
+        if (!file.isFile) {
+          promise.reject(E_IMPORT, "No such file")
+          return@execute
+        }
+        val pageCount = try {
+          openRenderer(file).closing { it.pageCount }
+        } catch (e: SecurityException) {
+          promise.reject(E_PASSWORD, "This PDF is password protected")
+          return@execute
+        } catch (e: Exception) {
+          promise.reject(E_NOT_PDF, "This file is not a readable PDF")
+          return@execute
+        }
+        if (pageCount <= 0) {
+          promise.reject(E_NOT_PDF, "This PDF has no pages")
+          return@execute
+        }
+        promise.resolve(
+          Arguments.createMap().apply {
+            putString("path", path)
+            putInt("pageCount", pageCount)
+            putDouble("sizeBytes", file.length().toDouble())
+            putString("displayName", file.name)
+          },
+        )
+      } catch (e: Exception) {
+        promise.reject(E_IMPORT, e.message, e)
+      }
+    }
+  }
+
   override fun renderPage(path: String, pageIndex: Double, widthPx: Double, promise: Promise) {
     renderWorker.execute {
       try {
@@ -329,6 +423,8 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
   companion object {
     const val NAME = NativeIsharaBooksSpec.NAME
     private const val BOOKS_DIR = "books"
+    private const val ASSET_BOOKS_DIR = "books"
+    private val BUNDLED_NAME = Regex("[A-Za-z0-9_-]{1,40}\\.pdf")
     private const val REQUEST_PICK = 7311
     private const val COPY_BUFFER = 256 * 1024
     private const val MIN_FREE_AFTER_IMPORT = 200L * 1024 * 1024

@@ -25,7 +25,7 @@ export function ConsentPoints({ points }: { points: readonly [string, string, st
 
 const styles = StyleSheet.create({
   list: { gap: space(1.5) },
-  point: { flexDirection: 'row', alignItems: 'center', gap: space(2), padding: space(1.5), borderRadius: radius.md, borderWidth: 1 },
+  point: { flexDirection: 'row', alignItems: 'center', gap: space(2), padding: space(1.5), borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4 },
   icon: { width: 56, height: 56, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1 },
 });

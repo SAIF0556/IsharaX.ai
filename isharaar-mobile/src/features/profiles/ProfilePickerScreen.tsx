@@ -4,7 +4,7 @@
  * The last-used profile is listed first: one tap opens the scanner (FE-1.2 tap budget).
  */
 import { CommonActions } from '@react-navigation/native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
@@ -32,13 +32,19 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
   const language = useSession(s => s.language);
   const setLanguage = useSession(s => s.setLanguage);
   const resetDraft = useProfileDraft(s => s.reset);
-  const { data: profiles = [] } = useLocalQuery(() => repos().profiles.list(), []);
+  const { data } = useLocalQuery(() => repos().profiles.list(), []);
+  const profiles = data ?? [];
+
+  // First run (or every profile removed): start with "who is using the app?" instead of an empty picker.
+  const none = data !== undefined && data.length === 0;
+  useEffect(() => {
+    if (none) {
+      resetDraft();
+      navigation.replace('RoleChoice');
+    }
+  }, [none, navigation, resetDraft]);
 
   const open = async (profile: Profile) => {
-    if (profile.ageBand === '18plus' && profile.hasPin) {
-      navigation.navigate('PinGate', { profileId: profile.id, next: 'Home' });
-      return;
-    }
     await repos().profiles.touch(profile.id, Date.now());
     setProfile(profile);
     navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Home' }] }));
@@ -83,7 +89,7 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
               art={<Icon name="plus" color={colors.primary} size={56} />}
               onPress={() => {
                 resetDraft();
-                navigation.navigate('CreateAvatar');
+                navigation.navigate('RoleChoice');
               }}
             />
           ) : (
@@ -92,14 +98,7 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
               testID={`profile-${item.index}`}
               accessibilityLabel={t('profiles.openProfile', { number: item.index + 1 })}
               art={
-                <View>
-                  <Avatar id={item.profile.avatar} size={112} />
-                  {item.profile.ageBand === '18plus' && item.profile.hasPin ? (
-                    <View style={[styles.lock, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                      <Icon name="lock" color={colors.text} size={20} />
-                    </View>
-                  ) : null}
-                </View>
+                <Avatar id={item.profile.avatar} size={112} />
               }
               onPress={() => open(item.profile)}
             />
@@ -121,5 +120,4 @@ const styles = StyleSheet.create({
   logo: { alignItems: 'center', paddingBottom: space(1.5) },
   grid: { paddingBottom: space(4) },
   footer: { marginTop: space(2) },
-  lock: { position: 'absolute', right: 0, bottom: 0, borderRadius: 16, borderWidth: 1.5, padding: 4 },
 });

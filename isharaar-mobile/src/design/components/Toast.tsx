@@ -4,7 +4,7 @@
  */
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
 import { create } from 'zustand';
 import { AppText } from '@/design/components/AppText';
 import { useSignPlaying } from '@/design/components/CalmScreen';
@@ -62,12 +62,14 @@ export function ToastHost() {
     <View pointerEvents="none" style={styles.layer}>
       <Animated.View
         key={current.id}
-        entering={calm ? undefined : FadeIn.duration(150)}
+        entering={calm ? undefined : ZoomIn.springify().damping(11).stiffness(220)}
         exiting={calm ? undefined : FadeOut.duration(150)}
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
-        style={[styles.toast, { backgroundColor: colors.surface, borderColor: colors.primary }]}>
-        <Icon name={current.icon} color={colors.primary} size={40} />
+        style={[styles.toast, { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.primaryEdge }]}>
+        <View style={[styles.badge, { backgroundColor: colors.primary, borderBottomColor: colors.primaryEdge }]}>
+          <Icon name={current.icon} color={colors.onPrimary} size={36} />
+        </View>
         <AppText variant="title" center>
           {current.message}
         </AppText>
@@ -84,6 +86,8 @@ const styles = StyleSheet.create({
     gap: space(1),
     padding: space(3),
     borderRadius: radius.lg,
-    borderWidth: 3,
+    borderWidth: 2,
+    borderBottomWidth: 6,
   },
+  badge: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4 },
 });

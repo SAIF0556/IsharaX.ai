@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useCurrentProfile, useSession } from '@/app/session';
 import { settings, type VideoSpeed } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
@@ -114,11 +115,13 @@ export function SignPopup({ videos, text, viaEnglish, onClose, onOpenCard }: Sig
 
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={[styles.backdrop, { backgroundColor: colors.scrim }]} onPress={onClose} accessibilityLabel={t('common.close')}>
+      <Pressable style={styles.backdropPress} onPress={onClose} accessibilityLabel={t('common.close')}>
+      <Animated.View entering={FadeIn.duration(180)} style={[styles.backdrop, { backgroundColor: colors.scrim }]}>
         {/* A tap inside the card must not close it. */}
+        <Animated.View entering={ZoomIn.springify().damping(14).stiffness(180)}>
         <Pressable
           accessible={false}
-          style={[styles.card, { backgroundColor: colors.background, borderColor: colors.border }]}
+          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.border }]}
           onPress={() => undefined}>
           <View style={styles.header}>
             <AppText variant="title" style={styles.title} numberOfLines={2} accessibilityRole="header">
@@ -180,7 +183,7 @@ export function SignPopup({ videos, text, viaEnglish, onClose, onOpenCard }: Sig
           {spelling ? (
             <AppText variant="title" center accessibilityLabel={spelled?.word}>
               {symbols.map((ch, i) => (
-                <AppText key={i} variant="title" style={i === letter ? [styles.currentLetter, { color: colors.accent }] : undefined}>
+                <AppText key={i} variant="title" style={i === letter ? [styles.currentLetter, { color: colors.accentText }] : undefined}>
                   {ch}
                 </AppText>
               ))}
@@ -248,14 +251,17 @@ export function SignPopup({ videos, text, viaEnglish, onClose, onOpenCard }: Sig
             </View>
           ) : null}
         </Pressable>
+        </Animated.View>
+      </Animated.View>
       </Pressable>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  backdropPress: { flex: 1 },
   backdrop: { flex: 1, justifyContent: 'center', padding: space(2) },
-  card: { borderRadius: radius.lg, borderWidth: 2, padding: space(1.5), gap: space(1.5), alignItems: 'center' },
+  card: { borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 6, padding: space(1.5), gap: space(1.5), alignItems: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
   title: { flex: 1 },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space(1) },

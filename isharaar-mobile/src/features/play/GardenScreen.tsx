@@ -54,5 +54,5 @@ const styles = StyleSheet.create({
   content: { gap: space(2), paddingBottom: space(4) },
   row: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: space(1), padding: space(1), borderRadius: 16, borderWidth: 1.5 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: space(1), padding: space(1), borderRadius: 16, borderWidth: 2, borderBottomWidth: 4 },
 });

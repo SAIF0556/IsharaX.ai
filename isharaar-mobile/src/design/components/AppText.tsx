@@ -35,11 +35,11 @@ export function AppText({ variant = 'body', muted, color, center, style, ...rest
 // "वीडियो उपलब्ध"). Android's default spacing already leaves room for matras.
 // Guarded by __tests__/design/components.test.tsx.
 export const textStyles = StyleSheet.create({
-  label: { fontSize: fontSize.label, fontWeight: '600' },
+  label: { fontSize: fontSize.label, fontWeight: '700' },
   body: { fontSize: fontSize.body },
-  title: { fontSize: fontSize.title, fontWeight: '700' },
-  display: { fontSize: fontSize.display, fontWeight: '700' },
-  word: { fontSize: fontSize.word, fontWeight: '700', letterSpacing: 1 },
+  title: { fontSize: fontSize.title, fontWeight: '800' },
+  display: { fontSize: fontSize.display, fontWeight: '800' },
+  word: { fontSize: fontSize.word, fontWeight: '800', letterSpacing: 1 },
   // Stretching gives centred text the full row width, so it is never shrink-wrapped.
   center: { textAlign: 'center', alignSelf: 'stretch' },
 });

@@ -14,6 +14,7 @@ import { useLocalQuery } from '@/lib/useLocalQuery';
 export function CreateAvatarScreen({ navigation }: ScreenProps<'CreateAvatar'>) {
   const { t } = useTranslation();
   const update = useProfileDraft(s => s.update);
+  const role = useProfileDraft(s => s.draft.role);
   const { data: profiles = [] } = useLocalQuery(() => repos().profiles.list(), []);
   const taken = new Set(profiles.map(p => p.avatar));
 
@@ -32,8 +33,14 @@ export function CreateAvatarScreen({ navigation }: ScreenProps<'CreateAvatar'>) 
             art={<Avatar id={id} size={72} />}
             disabled={taken.has(id)}
             onPress={() => {
-              update({ avatar: id });
-              navigation.navigate('CreateAge');
+              // A teacher is an adult: skip the age question and confirm 18+ on the next step.
+              if (role === 'teacher') {
+                update({ avatar: id, ageAnswer: '18plus' });
+                navigation.navigate('CreateAdultConfirm');
+              } else {
+                update({ avatar: id });
+                navigation.navigate('CreateAge');
+              }
             }}
           />
         )}

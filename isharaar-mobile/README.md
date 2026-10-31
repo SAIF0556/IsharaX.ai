@@ -163,3 +163,31 @@ the device matrix, not in CI.
 | 12 illustrated avatars (IDs fixed in `avatars.tsx`) | Illustrator | Polish only |
 | 500-token NCERT test set | Content Ops | FE-1.12 DoD |
 | Upload key + Play Console app | Release | Internal track |
+
+## Picture lessons (Class 6 Maths, chapter 6)
+
+Animated line drawings that explain every concept of *Perimeter and Area*, drawn by the app itself from
+data (no video files). Open Library → Class 6 → Mathematics → Chapter 6 → **Picture lessons**. How it is
+built, what is covered, and what still needs review: [docs/line-art-lessons.md](docs/line-art-lessons.md).
+
+## NCERT books download
+
+After choosing a class, the app can download its NCERT textbooks into My Books. How it works and how to
+switch it on (share the Drive folder, build the file list): [docs/ncert-download.md](docs/ncert-download.md).
+
+## Bundled textbooks
+
+The Class 6 Maths book is built into the app and appears in My Books on first use. How it is bundled
+(the PDFs stay out of git), and the size to watch: [docs/bundled-books.md](docs/bundled-books.md).
+
+## Sign Your Name
+
+Play tab → **Sign your name**: type a name in English letters and watch it fingerspelled with the real ISL
+letter clips (the same ones the Chain Card uses), the current letter lit up. Tap a letter to practise it
+alone; Slow and Again buttons. The name is never saved or shared. Code: `src/features/signname/`.
+
+## Sign language teachers (foundation)
+
+Parents can browse reviewed sign language teachers (subjects, fee, weekly times) and ask to get in touch;
+adult teachers manage their own profile and answer requests. Roles: student, parent, teacher, admin.
+There is no server yet, so the directory shows sample teachers. See [docs/tutors-and-roles.md](docs/tutors-and-roles.md).

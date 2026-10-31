@@ -56,6 +56,9 @@ export type { ImportedPdf, RecognisedWord, RenderedPage };
 export const booksNative = {
   pickAndImportPdf: () =>
     call('import', () => NativeIsharaBooks.pickAndImportPdf()),
+  describePdf: (path: string) => call('import', () => NativeIsharaBooks.describePdf(path)),
+  listBundledBooks: () => call('import', () => NativeIsharaBooks.listBundledBooks()),
+  installBundledBook: (name: string) => call('import', () => NativeIsharaBooks.installBundledBook(name)),
   renderPage: (path: string, pageIndex: number, widthPx: number) =>
     call('render', () =>
       NativeIsharaBooks.renderPage(path, pageIndex, widthPx),

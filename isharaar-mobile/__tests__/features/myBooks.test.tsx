@@ -12,6 +12,10 @@ jest.mock('@react-navigation/native', () => ({
   useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));
 jest.mock('@/design/components/WordImage', () => ({ WordImage: () => null }));
+// The NCERT download store talks to the phone's file system, which Jest does not have.
+jest.mock('@/features/books/ncertStore', () => ({ useNcertDownload: () => null }));
+// The download card has its own tests (ncertCard.test.tsx); here it would need the whole database.
+jest.mock('@/features/books/NcertDownloadCard', () => ({ NcertDownloadCard: () => null }));
 jest.mock('@/data/repositories', () => ({
   repos: () => ({ library: { topics: async (parent: string) => (parent === 'class6' ? SUBJECTS : []) } }),
 }));

@@ -13,6 +13,7 @@ import { repos } from '@/data/repositories';
 import type { SessionRewardResult } from '@/data/repositories/rewardsRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
+import { ProgressBar } from '@/design/components/ProgressBar';
 import { Screen } from '@/design/components/Screen';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
@@ -227,26 +228,12 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
 }
 
 function ProgressDots({ done, total }: { done: number; total: number }) {
-  const { colors } = useTheme();
   return (
-    <View
-      style={styles.dots}
-      accessible
+    <ProgressBar
+      fraction={total > 0 ? done / total : 0}
       accessibilityLabel={`${Math.min(done + 1, total)} / ${total}`}
-    >
-      {Array.from({ length: total }, (_, i) => (
-        <View
-          key={i}
-          style={[
-            styles.dot,
-            {
-              backgroundColor: i < done ? colors.primary : colors.background,
-              borderColor: i <= done ? colors.primary : colors.border,
-            },
-          ]}
-        />
-      ))}
-    </View>
+      style={styles.progress}
+    />
   );
 }
 
@@ -303,7 +290,7 @@ function Summary({
             key={badge}
             style={[
               styles.badge,
-              { backgroundColor: colors.surface, borderColor: colors.accent },
+              { backgroundColor: colors.surface, borderColor: colors.accent, borderBottomColor: colors.accentEdge },
             ]}
           >
             <Icon name="starFilled" color={colors.accent} size={28} />
@@ -351,13 +338,7 @@ const styles = StyleSheet.create({
     gap: space(2),
   },
   game: { flex: 1, gap: space(1) },
-  dots: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: space(0.75),
-    paddingVertical: space(0.5),
-  },
-  dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
+  progress: { marginVertical: space(1) },
   summary: { gap: space(2), paddingBottom: space(4), alignItems: 'stretch' },
   row: {
     flexDirection: 'row',
@@ -372,5 +353,6 @@ const styles = StyleSheet.create({
     padding: space(1.5),
     borderRadius: 16,
     borderWidth: 2,
+    borderBottomWidth: 4,
   },
 });

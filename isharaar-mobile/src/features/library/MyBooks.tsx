@@ -12,7 +12,9 @@ import { Tile } from '@/design/components/Tile';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
-import { AVAILABLE_CLASSES, classTopicId, MEDIA, topicName, type StudyMedium } from '@/features/library/studyChoice';
+import { NcertDownloadCard } from '@/features/books/NcertDownloadCard';
+import { StudyChoiceForm } from '@/features/library/StudyChoiceForm';
+import { classTopicId, topicName, type StudyMedium } from '@/features/library/studyChoice';
 import { useTranslation } from '@/i18n';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
@@ -28,8 +30,6 @@ export function MyBooks({ klass, medium, onChange, onOpenSubject }: MyBooksProps
   const { colors } = useTheme();
   const language = useSession(s => s.language);
   const [editing, setEditing] = useState(false);
-  const [draftClass, setDraftClass] = useState<number | null>(klass);
-  const [draftMedium, setDraftMedium] = useState<StudyMedium | null>(medium);
   const chosen = klass !== null && medium !== null;
 
   const { data: subjects = [] } = useLocalQuery(
@@ -38,60 +38,15 @@ export function MyBooks({ klass, medium, onChange, onOpenSubject }: MyBooksProps
   );
 
   if (!chosen || editing) {
-    const ready = draftClass !== null && draftMedium !== null;
     return (
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <AppText variant="title" accessibilityRole="header">
-          {t('library.chooseTitle')}
-        </AppText>
-        <AppText variant="label" muted>
-          {t('library.chooseClass')}
-        </AppText>
-        <View style={styles.row}>
-          {AVAILABLE_CLASSES.map(c => (
-            <IconButton
-              key={c}
-              testID={`study-class-${c}`}
-              icon="books"
-              layout="row"
-              label={t('library.classN', { n: c })}
-              accessibilityLabel={t('library.classN', { n: c })}
-              selected={draftClass === c}
-              onPress={() => setDraftClass(c)}
-            />
-          ))}
-        </View>
-        <AppText variant="label" muted>
-          {t('library.chooseMedium')}
-        </AppText>
-        <View style={styles.row}>
-          {MEDIA.map(m => (
-            <IconButton
-              key={m}
-              testID={`study-medium-${m}`}
-              icon="language"
-              layout="row"
-              label={t(`library.medium.${m}`)}
-              accessibilityLabel={t(`library.medium.${m}`)}
-              selected={draftMedium === m}
-              onPress={() => setDraftMedium(m)}
-            />
-          ))}
-        </View>
-        <IconButton
-          testID="study-save"
-          icon="check"
-          layout="row"
-          variant="primary"
-          disabled={!ready}
-          label={t('library.showMyBooks')}
-          accessibilityLabel={t('library.showMyBooks')}
-          onPress={() => {
-            onChange(draftClass, draftMedium);
-            setEditing(false);
-          }}
-        />
-      </View>
+      <StudyChoiceForm
+        klass={klass}
+        medium={medium}
+        onSave={(nextClass, nextMedium) => {
+          onChange(nextClass, nextMedium);
+          setEditing(false);
+        }}
+      />
     );
   }
 
@@ -107,12 +62,11 @@ export function MyBooks({ klass, medium, onChange, onOpenSubject }: MyBooksProps
           variant="ghost"
           accessibilityLabel={t('library.changeClass')}
           onPress={() => {
-            setDraftClass(klass);
-            setDraftMedium(medium);
             setEditing(true);
           }}
         />
       </View>
+      <NcertDownloadCard klass={klass} medium={medium} />
       <View style={styles.grid}>
         {subjects.map(subject => (
           <View key={subject.id} style={styles.cell}>
@@ -131,7 +85,7 @@ export function MyBooks({ klass, medium, onChange, onOpenSubject }: MyBooksProps
 }
 
 const styles = StyleSheet.create({
-  card: { gap: space(1.5), padding: space(2), borderRadius: radius.md, borderWidth: 2 },
+  card: { gap: space(1.5), padding: space(2), borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
   section: { gap: space(1) },
   heading: { flexDirection: 'row', alignItems: 'center' },

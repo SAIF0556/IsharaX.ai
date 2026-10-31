@@ -31,7 +31,7 @@ export function SeekBar({
       onPress={e => duration > 0 && onSeek(seekRatio(e.nativeEvent.locationX, width) * duration)}
       hitSlop={{ top: 12, bottom: 12 }}
       style={styles.hit}>
-      <View style={[styles.track, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+      <View style={[styles.track, { backgroundColor: colors.border }]}>
         <View style={[styles.fill, { backgroundColor: colors.primary, width: `${fraction * 100}%` }]} />
       </View>
     </Pressable>
@@ -40,6 +40,6 @@ export function SeekBar({
 
 const styles = StyleSheet.create({
   hit: { height: 32, justifyContent: 'center' },
-  track: { height: 12, borderRadius: radius.pill, borderWidth: 1, overflow: 'hidden' },
-  fill: { height: '100%' },
+  track: { height: 14, borderRadius: radius.pill, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill },
 });

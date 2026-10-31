@@ -28,6 +28,14 @@ export interface PinHash {
   iterations: number;
 }
 
+/**
+ * Stored for an under-18 profile that has no PIN. The database requires a non-null `pin_hash` for under-18
+ * profiles (a CHECK in migration 001 that cannot be dropped without rebuilding the table, which would cascade
+ * through every learner's data), so "no PIN" is this inert marker. It never matches a real PIN, and
+ * `has_pin` reports false for it.
+ */
+export const NO_PIN: PinHash = { hash: '-', salt: '-', iterations: 0 };
+
 export interface PinRecord extends PinHash {
   failures: number;
   lockedUntil: number;
@@ -53,7 +61,7 @@ export class ProfileLimitError extends Error {
 }
 
 const PROFILE_COLUMNS =
-  'id, avatar, created_at, last_used_at, grade, age_band, consent_by, consent_at, consent_notice, pin_hash IS NOT NULL AS has_pin';
+  "id, avatar, created_at, last_used_at, grade, age_band, consent_by, consent_at, consent_notice, (pin_hash IS NOT NULL AND pin_hash <> '-') AS has_pin";
 
 function toProfile(row: SqlRow): Profile {
   return {
@@ -171,6 +179,11 @@ export function createProfilesRepo(db: SqlDb) {
         await tx.execute('DELETE FROM teacher_profile WHERE profile_id = ?', [id]);
         await tx.execute('DELETE FROM family_marks WHERE child_profile_id = ?', [id]);
         await tx.execute('DELETE FROM family_links WHERE child_profile_id = ? OR parent_profile_id = ?', [id, id]);
+        await tx.execute(
+          'DELETE FROM tutor_requests WHERE from_profile_id = ? OR tutor_id IN (SELECT id FROM tutor_profiles WHERE owner_profile_id = ?)',
+          [id, id],
+        );
+        await tx.execute('DELETE FROM tutor_profiles WHERE owner_profile_id = ?', [id]);
         await tx.execute('DELETE FROM profiles WHERE id = ?', [id]);
       });
     },

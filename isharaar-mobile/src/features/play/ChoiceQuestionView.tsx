@@ -13,6 +13,7 @@ import {
   View,
   type LayoutChangeEvent,
 } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { useSession } from '@/app/session';
 import { mediaUri } from '@/data/content/media';
 import { settings, type VideoSpeed } from '@/data/kv/settings';
@@ -27,7 +28,7 @@ import {
 import { WordImage } from '@/design/components/WordImage';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
-import { radius, space } from '@/design/tokens';
+import { radius, space, type Palette } from '@/design/tokens';
 import type { ClipRef } from '@/features/chaincard/chainMachine';
 import { ClipSequence } from '@/features/play/ClipSequence';
 import { fingerspellClips, signClip, wordLabel } from '@/features/play/clips';
@@ -39,6 +40,7 @@ import { StarPop } from '@/features/play/StarPop';
 import type { ChoiceQuestion, Outcome } from '@/features/play/gameEngine';
 import { shuffle } from '@/features/play/rng';
 import { optionBorder, optionOpacity } from '@/features/play/optionStyle';
+import { chunky } from '@/design/elevation';
 import { useTranslation } from '@/i18n';
 import { starsForAnswer } from '@/features/rewards/rewardsRules';
 import { haptic } from '@/lib/haptics';
@@ -369,8 +371,9 @@ export function ChoiceQuestionView({
 
       {solved ? (
         <View pointerEvents="none" style={styles.feedback}>
-          <View
-            style={[styles.feedbackBubble, { backgroundColor: colors.primary }]}
+          <Animated.View
+            entering={ZoomIn.springify().damping(9).stiffness(200)}
+            style={[styles.feedbackBubble, { backgroundColor: colors.primary, borderBottomColor: colors.primaryEdge }]}
           >
             <Icon
               name="check"
@@ -378,7 +381,7 @@ export function ChoiceQuestionView({
               size={56}
               strokeWidth={3}
             />
-          </View>
+          </Animated.View>
           <StarPop
             stars={starsForAnswer({ correct: wrong.size === 0, hinted })}
             label={runNow >= 2 ? t('play.streak', { count: runNow }) : undefined}
@@ -400,6 +403,15 @@ export function ChoiceQuestionView({
       )}
     </View>
   );
+}
+
+/** Face colours of an answer: green when right, red when wrong, plain otherwise. */
+function optionColors(colors: Palette, correct: boolean, wrong: boolean) {
+  return correct
+    ? { backgroundColor: colors.primaryTint, borderColor: colors.primary }
+    : wrong
+      ? { backgroundColor: colors.dangerTint, borderColor: colors.danger }
+      : { backgroundColor: colors.surface, borderColor: colors.border };
 }
 
 interface OptionState {
@@ -439,22 +451,22 @@ function PictureOption({
       accessibilityState={{ disabled: disabled || wrong || removed }}
       disabled={disabled || wrong || removed}
       onPress={onPress}
-      style={[
+      style={({ pressed }) => [
         styles.picture,
         {
           width: size.width,
           height: size.height,
-          backgroundColor: colors.surface,
-          borderColor: correct ? colors.primary : colors.border,
+          ...optionColors(colors, correct, wrong),
           borderWidth: optionBorder(correct),
           opacity: optionOpacity(wrong, removed),
         },
+        chunky(correct ? colors.primaryEdge : wrong ? colors.dangerEdge : colors.border, pressed),
       ]}
     >
       <WordImage uri={mediaUri(word.picture)} />
       {wrong ? (
         <View style={styles.cross}>
-          <Icon name="close" color={colors.text} size={28} />
+          <Icon name="close" color={colors.dangerText} size={28} />
         </View>
       ) : null}
     </Pressable>
@@ -480,21 +492,21 @@ function WordOption({
       accessibilityState={{ disabled: disabled || wrong || removed }}
       disabled={disabled || wrong || removed}
       onPress={onPress}
-      style={[
+      style={({ pressed }) => [
         styles.word,
         {
           height,
-          backgroundColor: colors.surface,
-          borderColor: correct ? colors.primary : colors.border,
+          ...optionColors(colors, correct, wrong),
           borderWidth: optionBorder(correct),
           opacity: optionOpacity(wrong, removed),
         },
+        chunky(correct ? colors.primaryEdge : wrong ? colors.dangerEdge : colors.border, pressed),
       ]}
     >
       <AppText variant="title" center>
         {label}
       </AppText>
-      {wrong ? <Icon name="close" color={colors.text} size={24} /> : null}
+      {wrong ? <Icon name="close" color={colors.dangerText} size={24} /> : null}
     </Pressable>
   );
 }
@@ -507,7 +519,7 @@ const styles = StyleSheet.create({
   prompt: {
     padding: space(2),
     borderRadius: radius.md,
-    borderWidth: 1.5,
+    borderWidth: 2,
     gap: space(0.5),
   },
   answers: { flex: 1, justifyContent: 'flex-end' },
@@ -541,5 +553,6 @@ const styles = StyleSheet.create({
     borderRadius: 56,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 6,
   },
 });

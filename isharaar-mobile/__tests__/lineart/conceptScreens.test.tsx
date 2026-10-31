@@ -1,0 +1,226 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import React, { type ComponentProps } from 'react';
+import { ConceptLessonScreen } from '@/features/concepts/ConceptLessonScreen';
+import { ConceptListScreen } from '@/features/concepts/ConceptListScreen';
+import { PictureLessonsCard } from '@/features/concepts/PictureLessonsCard';
+import { rolePalette } from '@/features/concepts/palette';
+import { useSceneClock } from '@/features/concepts/useSceneClock';
+import { initI18n } from '@/i18n';
+import { CHAPTERS, CHAPTER_6, CHAPTER_6_TOPIC } from '@/lineart/lessons';
+
+const ALL_LESSONS = CHAPTERS.flatMap(c => c.lessons);
+import { calmPalette, highContrastPalette } from '@/design/tokens';
+
+const mockSession = { language: 'en', reducedMotion: true };
+const mockBack = jest.fn();
+const mockNavigate = jest.fn();
+const mockReplace = jest.fn();
+
+jest.mock('@/app/session', () => ({
+  useSession: (select: (s: typeof mockSession) => unknown) => select(mockSession),
+  useCurrentProfile: () => ({ id: 'learner-1' }),
+}));
+const mockDone = new Map<string, string[]>();
+jest.mock('@/data/kv/settings', () => ({
+  settings: {
+    getLessonsDone: (id: string) => mockDone.get(id) ?? [],
+    setLessonsDone: (id: string, ids: string[]) => mockDone.set(id, ids),
+  },
+}));
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({ goBack: mockBack }),
+  useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
+}));
+jest.mock('@/data/repositories', () => ({
+  repos: () => ({
+    library: {
+      byLowerTitles: async (keys: string[]) =>
+        new Map(keys.filter(k => k === 'perimeter').map(k => [k, [{ id: 7, title: 'Perimeter', driveId: 'd', lang: 'en', variant: 1, bytes: 1, inBooks: false, gloss: '' }]])),
+    },
+  }),
+}));
+
+const lessonProps = (lessonId: string) =>
+  ({
+    route: { params: { lessonId } },
+    navigation: { replace: mockReplace, navigate: mockNavigate, goBack: mockBack },
+  }) as unknown as ComponentProps<typeof ConceptLessonScreen>;
+
+beforeAll(() => initI18n('en'));
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockDone.clear();
+  mockSession.language = 'en';
+  mockSession.reducedMotion = true;
+});
+
+describe('ConceptLessonScreen', () => {
+  const lesson = CHAPTER_6.find(l => l.id === 'perimeter-rectangle');
+
+  it('shows the first step, steps forward and back, and finishes on the last', async () => {
+    await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+    expect(screen.getByTestId('concept-caption').props.children).toBe(lesson?.steps[0]?.caption.en);
+    expect(screen.getByTestId('concept-previous').props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(screen.getByTestId('concept-next'));
+    expect(screen.getByTestId('concept-caption').props.children).toBe(lesson?.steps[1]?.caption.en);
+    await fireEvent.press(screen.getByTestId('concept-previous'));
+    expect(screen.getByTestId('concept-caption').props.children).toBe(lesson?.steps[0]?.caption.en);
+    for (let i = 1; i < (lesson?.steps.length ?? 0); i++) {
+      await fireEvent.press(screen.getByTestId('concept-next'));
+    }
+    // The last step finishes the lesson; its celebration offers the next lesson.
+    await fireEvent.press(screen.getByTestId('concept-next'));
+    expect(screen.getByTestId('concept-finished')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('concept-finish-next'));
+    expect(mockReplace).toHaveBeenCalledWith('ConceptLesson', { lessonId: 'perimeter-square' });
+  });
+
+  it('remembers a finished lesson for this learner only', async () => {
+    await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+    expect(mockDone.get('learner-1')).toBeUndefined();
+    for (let i = 0; i < (lesson?.steps.length ?? 0); i++) {
+      await fireEvent.press(screen.getByTestId('concept-next'));
+    }
+    expect(mockDone.get('learner-1')).toEqual(['perimeter-rectangle']);
+    expect(mockDone.get('learner-2')).toBeUndefined();
+  });
+
+  it('writes the caption in Hindi when the app is in Hindi', async () => {
+    mockSession.language = 'hi';
+    await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+    expect(screen.getByTestId('concept-caption').props.children).toBe(lesson?.steps[0]?.caption.hi);
+  });
+
+  it('links to the sign for a key word when the library has one, and skips words it has not', async () => {
+    await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+    await act(async () => {});
+    await fireEvent.press(await screen.findByTestId('concept-sign-perimeter'));
+    expect(mockNavigate).toHaveBeenCalledWith('LibraryVideo', { videoId: 7 });
+    expect(screen.queryByTestId('concept-sign-rectangle')).toBeNull();
+  });
+
+  it('ends the chapter on its last lesson: no next lesson, and back to the list', async () => {
+    const final = CHAPTER_6[CHAPTER_6.length - 1];
+    await render(<ConceptLessonScreen {...lessonProps(final?.id ?? '')} />);
+    for (let i = 0; i < (final?.steps.length ?? 0); i++) {
+      await fireEvent.press(screen.getByTestId('concept-next'));
+    }
+    expect(screen.getByTestId('concept-finished')).toBeTruthy();
+    expect(screen.queryByTestId('concept-finish-next')).toBeNull();
+    await fireEvent.press(screen.getByTestId('concept-all'));
+    expect(mockBack).toHaveBeenCalled();
+  });
+
+  it('offers to play the drawing again only when motion is on', async () => {
+    await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+    expect(screen.queryByTestId('concept-replay')).toBeNull();
+    mockSession.reducedMotion = false;
+    await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+    expect(screen.getAllByTestId('concept-replay').length).toBeGreaterThan(0);
+  });
+
+  it('says so for a lesson that does not exist', async () => {
+    await render(<ConceptLessonScreen {...lessonProps('nope')} />);
+    expect(screen.getByText('This lesson is not available.')).toBeTruthy();
+  });
+});
+
+describe('quick checks', () => {
+  const withCheck = () => {
+    const found = ALL_LESSONS.find(l => l.steps.some(st => st.check));
+    return found ? { lesson: found, stepIndex: found.steps.findIndex(st => st.check) } : undefined;
+  };
+
+  it('hold the Continue button until answered, mark wrong answers, and show the answer after two misses', async () => {
+    const hit = withCheck();
+    if (!hit) {
+      return; // No lesson has a check yet.
+    }
+    await render(<ConceptLessonScreen {...lessonProps(hit.lesson.id)} />);
+    for (let i = 0; i < hit.stepIndex; i++) {
+      await fireEvent.press(screen.getByTestId('concept-next'));
+    }
+    const check = hit.lesson.steps[hit.stepIndex]?.check;
+    expect(screen.getByTestId('concept-next').props.accessibilityState.disabled).toBe(true);
+    const wrongOnes = (check?.options ?? []).map((_, i) => i).filter(i => i !== check?.answer);
+    await fireEvent.press(screen.getByTestId(`concept-option-${wrongOnes[0]}`));
+    expect(screen.getByText('Not quite. Try again.')).toBeTruthy();
+    expect(screen.getByTestId('concept-next').props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(screen.getByTestId(`concept-option-${check?.answer}`));
+    expect(screen.getByTestId('concept-next').props.accessibilityState.disabled).toBe(false);
+  });
+});
+
+describe('ConceptListScreen', () => {
+  it('lists every lesson under its textbook section and opens one', async () => {
+    const navigate = jest.fn();
+    await render(<ConceptListScreen {...({ navigation: { navigate } } as unknown as ComponentProps<typeof ConceptListScreen>)} />);
+    expect(screen.getByText('Perimeter')).toBeTruthy();
+    expect(screen.getByText('Area of a triangle')).toBeTruthy();
+    expect(screen.getAllByText(/ steps?$/).length).toBe(CHAPTER_6.length);
+    await fireEvent.press(screen.getByTestId('concept-area-tangram'));
+    expect(navigate).toHaveBeenCalledWith('ConceptLesson', { lessonId: 'area-tangram' });
+  });
+});
+
+describe('PictureLessonsCard', () => {
+  it('appears on a chapter topic that has lessons, and opens that chapter', async () => {
+    const open = jest.fn();
+    const { rerender } = await render(<PictureLessonsCard topicId="class6.science.1" onOpen={open} />);
+    expect(screen.queryByTestId('picture-lessons')).toBeNull();
+    await rerender(<PictureLessonsCard topicId={CHAPTER_6_TOPIC} onOpen={open} />);
+    await fireEvent.press(screen.getByTestId('picture-lessons'));
+    expect(open).toHaveBeenCalledWith(6);
+  });
+});
+
+describe('rolePalette', () => {
+  it('keeps primary and accent apart in high contrast and follows the theme otherwise', () => {
+    const hc = rolePalette(highContrastPalette, true);
+    expect(hc.primary).not.toBe(hc.accent);
+    expect(rolePalette(calmPalette, false).ink).toBe(calmPalette.text);
+  });
+
+  it('keeps every colour a drawing writes text or thin lines in readable on the page', () => {
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * (r as number) + 0.7152 * (g as number) + 0.0722 * (b as number);
+    };
+    const ratio = (a: string, b: string) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return ((hi as number) + 0.05) / ((lo as number) + 0.05);
+    };
+    const calm = rolePalette(calmPalette, false);
+    (['ink', 'primary', 'accent'] as const).forEach(role => expect(ratio(calm[role], calmPalette.surface)).toBeGreaterThanOrEqual(4.5));
+    const hc = rolePalette(highContrastPalette, true);
+    (['ink', 'primary', 'accent'] as const).forEach(role => expect(ratio(hc[role], highContrastPalette.surface)).toBeGreaterThanOrEqual(7));
+  });
+});
+
+describe('useSceneClock', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  function Probe({ duration, still }: { duration: number; still: boolean }) {
+    const { t } = useSceneClock(duration, 'a', still);
+    return <>{React.createElement('Text', { testID: 'time' }, String(Number(t.toFixed(1))))}</>;
+  }
+
+  it('runs from zero to just past the end and stops there', async () => {
+    await render(<Probe duration={1} still={false} />);
+    expect(screen.getByTestId('time').props.children).toBe('0');
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+    expect(Number(screen.getByTestId('time').props.children)).toBeGreaterThan(0.3);
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(screen.getByTestId('time').props.children).toBe('2');
+  });
+
+  it('shows the finished picture at once when motion is off', async () => {
+    await render(<Probe duration={3} still />);
+    expect(screen.getByTestId('time').props.children).toBe('4');
+  });
+});

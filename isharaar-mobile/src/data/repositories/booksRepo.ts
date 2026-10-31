@@ -17,6 +17,8 @@ export interface Book {
   lastPage: number;
   /** Page height / width, so pages can be laid out before their images load. */
   pageRatio: number;
+  /** The subject folder a textbook is kept in ("Maths"); empty for a book the learner added themselves. */
+  folder: string;
 }
 
 /** One recognised word, in the pixel space of the page render it was recognised on. */
@@ -42,6 +44,8 @@ export interface NewBook {
   pageCount: number;
   sizeBytes: number;
   lang: BookLang;
+  /** Optional subject folder; omit for a book the learner picked from their own files. */
+  folder?: string;
   now: number;
 }
 
@@ -59,6 +63,7 @@ function toBook(row: SqlRow): Book {
     addedAt: Number(row.added_at),
     lastPage: Number(row.last_page),
     pageRatio: Number(row.page_ratio),
+    folder: String(row.folder ?? ''),
   };
 }
 
@@ -66,8 +71,8 @@ export function createBooksRepo(db: SqlDb) {
   return {
     async create(book: NewBook): Promise<void> {
       await db.execute(
-        `INSERT INTO books(id, profile_id, file_name, file_path, page_count, size_bytes, lang, added_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO books(id, profile_id, file_name, file_path, page_count, size_bytes, lang, added_at, folder)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           book.id,
           book.profileId,
@@ -77,6 +82,7 @@ export function createBooksRepo(db: SqlDb) {
           book.sizeBytes,
           book.lang === 'en' ? 'en' : 'other',
           book.now,
+          book.folder ?? '',
         ],
       );
     },
@@ -133,6 +139,12 @@ export function createBooksRepo(db: SqlDb) {
         'UPDATE books SET lang = ?, script = ? WHERE profile_id = ? AND id = ?',
         [lang === 'en' ? 'en' : 'other', lang === 'hi' ? 'devanagari' : 'latin', profileId, bookId],
       );
+    },
+
+    /** How many books (across all profiles) use this file; the PDF may only be deleted when none do. */
+    async countByPath(filePath: string): Promise<number> {
+      const { rows } = await db.execute('SELECT COUNT(*) AS n FROM books WHERE file_path = ?', [filePath]);
+      return Number(rows[0]?.n ?? 0);
     },
 
     /** Deletes the row and its cached pages; returns the file path so the caller can delete the PDF. */

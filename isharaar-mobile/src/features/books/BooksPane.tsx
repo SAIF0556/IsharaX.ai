@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useCurrentProfile } from '@/app/session';
+import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
 import type { Book } from '@/data/repositories/booksRepo';
 import { AppText } from '@/design/components/AppText';
@@ -24,9 +25,17 @@ import {
   BooksError,
   type BooksErrorCode,
 } from '@/features/books/booksNative';
+import { installBundledBooks } from '@/features/books/bundledBooks';
 import { importBook } from '@/features/books/importBook';
 import { importPercent } from '@/features/books/importProgress';
+import { StudyChoiceForm } from '@/features/library/StudyChoiceForm';
+import { BookCard } from '@/features/books/BookCard';
+import { groupByFolder, OPEN_ALL_UP_TO } from '@/features/books/folders';
+import { NcertDownloadCard, useAskNcertDownload } from '@/features/books/NcertDownloadCard';
+import { BookChooser } from '@/features/books/BookChooser';
+import { chapterProgress } from '@/features/concepts/progress';
 import { useTranslation } from '@/i18n';
+import { chapterForBook, type Chapter } from '@/lineart/lessons';
 import { newId } from '@/lib/id';
 import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
@@ -52,8 +61,12 @@ function errorKeyFor(code: BooksErrorCode): ErrorKey {
 
 export function BooksPane({
   onOpenBook,
+  onLearnBook,
 }: {
+  /** Opens the PDF reader (also straight after a book is added). */
   onOpenBook: (book: Book) => void;
+  /** Opens the picture lessons of a book's chapter. */
+  onLearnBook?: (chapter: Chapter) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -62,6 +75,15 @@ export function BooksPane({
   const [percent, setPercent] = useState<number | null>(null);
   const [error, setError] = useState<ErrorKey | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
+  // Which class and medium the learner reads in: asked here first, then the NCERT books can be downloaded.
+  const [klass, setKlass] = useState<number | null>(() => settings.getStudyClass());
+  const [medium, setMedium] = useState<'hi' | 'en' | null>(() => settings.getStudyMedium());
+  const [changing, setChanging] = useState(false);
+  const askNcert = useAskNcertDownload();
+  // Folders the learner opened or closed; until then they are all open for a few books and closed for many.
+  const [openFolders, setOpenFolders] = useState<Record<string, boolean>>({});
+  // Tapping a book asks what to do with it: show the PDF, or learn with pictures.
+  const [choosing, setChoosing] = useState<Book | null>(null);
 
   // While a book is being copied, ask the native side how far it has got. Cheap and local.
   useEffect(() => {
@@ -80,6 +102,31 @@ export function BooksPane({
     () => repos().books.list(profile.id),
     [profile.id],
   );
+
+  // The books that ship with the app are added once per learner, the first time Books opens.
+  const [preparing, setPreparing] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setPreparing(true);
+    installBundledBooks(profile.id, {
+      native: booksNative,
+      repo: repos().books,
+      done: { get: settings.getBundledBooks, set: settings.setBundledBooks },
+      newId,
+      now: Date.now,
+    })
+      .then(added => {
+        if (alive && added > 0) {
+          reload();
+        }
+      })
+      .catch(e => log.warn('books.bundled_failed', { error: errorField(e) }))
+      .finally(() => alive && setPreparing(false));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile.id]);
 
   const add = async () => {
     setError(null);
@@ -109,7 +156,8 @@ export function BooksPane({
     setConfirming(null);
     try {
       const path = await repos().books.remove(profile.id, book.id);
-      if (path) {
+      // A bundled or downloaded textbook file is shared by every profile: keep it while another uses it.
+      if (path && (await repos().books.countByPath(path)) === 0) {
         await booksNative.deleteBook(path);
       }
       useToast.getState().show('check', t('books.removed'));
@@ -119,8 +167,42 @@ export function BooksPane({
     reload();
   };
 
+  const saveStudy = (nextClass: number, nextMedium: 'hi' | 'en') => {
+    settings.setStudyClass(nextClass);
+    settings.setStudyMedium(nextMedium);
+    setKlass(nextClass);
+    setMedium(nextMedium);
+    setChanging(false);
+    // "Do you want to download your class NCERT books?" once for each class and medium.
+    if (!settings.getNcertAsked(nextClass, nextMedium) && askNcert(nextClass, nextMedium)) {
+      settings.setNcertAsked(nextClass, nextMedium);
+    }
+  };
+
+  const folders = groupByFolder(books);
+  const isOpen = (folder: string) => openFolders[folder] ?? books.length <= OPEN_ALL_UP_TO;
+
   return (
     <View style={styles.root}>
+      {klass === null || medium === null || changing ? (
+        <StudyChoiceForm klass={klass} medium={medium} onSave={saveStudy} />
+      ) : (
+        <View style={styles.study}>
+          <View style={styles.studyRow}>
+            <AppText testID="books-study" variant="title" style={styles.statusText} accessibilityRole="header">
+              {t('library.myBooks', { n: klass, medium: t(`library.medium.${medium}`) })}
+            </AppText>
+            <IconButton
+              testID="books-study-change"
+              icon="settings"
+              variant="ghost"
+              accessibilityLabel={t('library.changeClass')}
+              onPress={() => setChanging(true)}
+            />
+          </View>
+          <NcertDownloadCard klass={klass} medium={medium} />
+        </View>
+      )}
       <IconButton
         testID="books-add"
         icon="plus"
@@ -133,6 +215,12 @@ export function BooksPane({
         onPress={add}
       />
 
+      {preparing && !importing ? (
+        <View style={styles.status} accessibilityLiveRegion="polite">
+          <ActivityIndicator color={colors.primary} />
+          <AppText style={styles.statusText}>{t('books.addingBundled')}</AppText>
+        </View>
+      ) : null}
       {importing ? (
         <View style={styles.status} accessibilityLiveRegion="polite">
           <ActivityIndicator color={colors.primary} />
@@ -162,7 +250,7 @@ export function BooksPane({
         </AppText>
       ) : null}
 
-      {books.length === 0 && !importing ? (
+      {books.length === 0 && !importing && !preparing ? (
         <View style={styles.empty}>
           <Icon name="books" size={72} color={colors.textMuted} />
           <AppText muted center>
@@ -170,57 +258,67 @@ export function BooksPane({
           </AppText>
         </View>
       ) : (
-        <ScrollView contentContainerStyle={styles.list}>
-          {books.map(book => (
-            <View
-              key={book.id}
-              style={[
-                styles.row,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}
-            >
-              <Pressable
-                testID={`book-${book.id}`}
-                accessibilityRole="button"
-                accessibilityLabel={book.fileName}
-                onPress={() => onOpenBook(book)}
-                style={styles.rowMain}
-              >
-                <Icon name="books" size={32} color={colors.primary} />
-                <AppText
-                  variant="body"
-                  style={styles.rowTitle}
-                  numberOfLines={2}
-                >
-                  {book.fileName}
-                </AppText>
-              </Pressable>
-              {confirming === book.id ? (
-                <View style={styles.confirm}>
-                  <AppText variant="label">{t('books.removeAsk')}</AppText>
-                  <IconButton
-                    icon="check"
-                    accessibilityLabel={t('common.yes')}
-                    onPress={() => remove(book)}
-                  />
-                  <IconButton
-                    icon="close"
-                    accessibilityLabel={t('common.no')}
-                    onPress={() => setConfirming(null)}
-                  />
-                </View>
-              ) : (
-                <IconButton
-                  icon="trash"
-                  variant="ghost"
-                  accessibilityLabel={t('common.delete')}
-                  onPress={() => setConfirming(book.id)}
-                />
-              )}
-            </View>
-          ))}
+        <ScrollView contentContainerStyle={styles.folders}>
+          {folders.map(({ folder, books: inFolder }) => {
+            const open = isOpen(folder);
+            const label = folder === '' ? t('books.loose') : folder;
+            return (
+              <View key={folder || 'loose'} style={styles.folder}>
+                <Pressable
+                  testID={`folder-${folder || 'loose'}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${label}, ${t('books.bookCount', { count: inFolder.length })}`}
+                  accessibilityState={{ expanded: open }}
+                  onPress={() => setOpenFolders({ ...openFolders, [folder]: !open })}
+                  style={[styles.folderHeader, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+                  <Icon name="books" size={28} color={colors.primary} />
+                  <AppText variant="body" style={styles.statusText} numberOfLines={1}>
+                    {label} · {inFolder.length}
+                  </AppText>
+                  <Icon name={open ? 'minus' : 'plus'} size={28} color={colors.text} />
+                </Pressable>
+                {open ? (
+                  <View style={styles.grid}>
+                    {inFolder.map(book => (
+                      <BookCard
+                        key={book.id}
+                        book={book}
+                        confirming={confirming === book.id}
+                        onOpen={() => setChoosing(book)}
+                        onAskRemove={() => setConfirming(book.id)}
+                        onConfirmRemove={() => remove(book)}
+                        onCancelRemove={() => setConfirming(null)}
+                      />
+                    ))}
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
         </ScrollView>
       )}
+      {choosing ? (
+        <BookChooser
+          book={choosing}
+          chapter={onLearnBook ? chapterForBook(choosing) : undefined}
+          done={(() => {
+            const chapter = chapterForBook(choosing);
+            return chapter ? chapterProgress(chapter, settings.getLessonsDone(profile.id)).done : 0;
+          })()}
+          onClose={() => setChoosing(null)}
+          onPdf={() => {
+            setChoosing(null);
+            onOpenBook(choosing);
+          }}
+          onLearn={() => {
+            const chapter = chapterForBook(choosing);
+            setChoosing(null);
+            if (chapter && onLearnBook) {
+              onLearnBook(chapter);
+            }
+          }}
+        />
+      ) : null}
     </View>
   );
 }
@@ -235,22 +333,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space(2),
   },
-  list: { gap: space(1.5), paddingBottom: space(2) },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingRight: space(1),
-  },
-  rowMain: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space(1.5),
-    padding: space(2),
-    minHeight: 72,
-  },
-  rowTitle: { flex: 1 },
-  confirm: { alignItems: 'center', gap: space(0.5) },
+  study: { gap: space(1) },
+  studyRow: { flexDirection: 'row', alignItems: 'center' },
+  folders: { gap: space(2), paddingBottom: space(2) },
+  folder: { gap: space(1) },
+  folderHeader: { flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 56, paddingHorizontal: space(1.5), borderRadius: radius.md, borderWidth: 1 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space(1.5) },
 });

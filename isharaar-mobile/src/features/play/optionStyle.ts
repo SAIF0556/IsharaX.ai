@@ -1,5 +1,5 @@
 /** Shared look of answer options. Named constants keep conditional styles lint-clean. */
-export const BORDER = 1.5;
+export const BORDER = 2;
 export const BORDER_STRONG = 4;
 export const OPACITY_WRONG = 0.4;
 export const OPACITY_REMOVED = 0.15;

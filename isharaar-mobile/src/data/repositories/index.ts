@@ -14,6 +14,8 @@ import { createRewardsRepo, type RewardsRepo } from '@/data/repositories/rewards
 import { createPracticeRepo, type PracticeRepo } from '@/data/repositories/practiceRepo';
 import { createPacksRepo, type PacksRepo } from '@/data/repositories/packsRepo';
 import { createProfilesRepo, type ProfilesRepo } from '@/data/repositories/profilesRepo';
+import { createTutorsRepo, type TutorsRepo } from '@/data/repositories/tutorsRepo';
+import { newId } from '@/lib/id';
 import { createTeacherRepo, type TeacherRepo } from '@/data/repositories/teacherRepo';
 import { createWordsRepo, type WordsRepo } from '@/data/repositories/wordsRepo';
 
@@ -29,6 +31,7 @@ let cache:
       family: FamilyRepo;
       packs: PacksRepo;
       teacher: TeacherRepo;
+      tutors: TutorsRepo;
       practice: PracticeRepo;
       library: LibraryRepo | null;
       libraryWords: LibraryWordsRepo;
@@ -48,6 +51,7 @@ export function repos() {
     family: createFamilyRepo(learnerDb()),
     packs: createPacksRepo(learnerDb()),
     teacher: createTeacherRepo(learnerDb()),
+    tutors: createTutorsRepo(learnerDb(), newId, Date.now),
     practice: createPracticeRepo(learnerDb()),
     library: libraryDb ? createLibraryRepo(libraryDb) : null,
     libraryWords: createLibraryWordsRepo(learnerDb()),

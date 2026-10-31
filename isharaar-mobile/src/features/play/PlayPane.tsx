@@ -35,9 +35,10 @@ export interface PlayPaneProps {
   onHunt: () => void;
   onTeachMummy: () => void;
   onTeacherWords: () => void;
+  onSignName: () => void;
 }
 
-export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, onTeacherWords }: PlayPaneProps) {
+export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, onTeacherWords, onSignName }: PlayPaneProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
@@ -84,6 +85,7 @@ export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, o
         ) : null}
       </View>
 
+      <ChoiceCard testID="play-sign-name" icon="hand" label={t('play.signName')} onPress={onSignName} />
       <ChoiceCard testID="play-garden" icon="garden" label={t('play.garden')} onPress={onGarden} />
 
       <AppText variant="label" muted accessibilityRole="header">
@@ -102,7 +104,7 @@ export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, o
 
 const styles = StyleSheet.create({
   content: { gap: space(1.5), paddingBottom: space(3) },
-  stats: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(1.5), borderRadius: radius.md, borderWidth: 1 },
+  stats: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(1.5), borderRadius: radius.md, borderWidth: 2, borderBottomWidth: 4 },
   lengths: { flexDirection: 'row', gap: space(1), flexWrap: 'wrap' },
   stat: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   streak: { flex: 1, textAlign: 'right' },
