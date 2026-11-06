@@ -10,11 +10,13 @@ import { LibraryScreen } from '@/features/library/LibraryScreen';
 import { LibraryVideoScreen } from '@/features/library/LibraryVideoScreen';
 import { MirrorScreen } from '@/features/mirror/MirrorScreen';
 import { HuntScreen } from '@/features/play/HuntScreen';
+import { FeedbackScreen } from '@/features/feedback/FeedbackScreen';
 import { TutorDetailScreen } from '@/features/tutors/TutorDetailScreen';
 import { TutorDirectoryScreen } from '@/features/tutors/TutorDirectoryScreen';
 import { TutorProfileScreen } from '@/features/tutors/TutorProfileScreen';
 import { TutorRequestsScreen } from '@/features/tutors/TutorRequestsScreen';
 import { SignNameScreen } from '@/features/signname/SignNameScreen';
+import { PictureMeaningDemoScreen } from '@/features/sentence/PictureMeaningDemoScreen';
 import { SentenceScreen } from '@/features/sentence/SentenceScreen';
 import { ConsentParentScreen } from '@/features/consent/ConsentParentScreen';
 import { ConsentSelfScreen } from '@/features/consent/ConsentSelfScreen';
@@ -34,6 +36,7 @@ import { ProfilePickerScreen } from '@/features/profiles/ProfilePickerScreen';
 import { AskParentScreen } from '@/features/onboarding/AskParentScreen';
 import { ParentDetailsScreen } from '@/features/onboarding/ParentDetailsScreen';
 import { PersonaliseScreen } from '@/features/onboarding/PersonaliseScreen';
+import { PinScreen } from '@/features/onboarding/PinScreen';
 import { RoleChoiceScreen } from '@/features/onboarding/RoleChoiceScreen';
 import { SignInScreen } from '@/features/onboarding/SignInScreen';
 
@@ -57,6 +60,7 @@ export function RootNavigator() {
       <Stack.Screen name="ConsentSelf" component={ConsentSelfScreen} />
       <Stack.Screen name="RoleChoice" component={RoleChoiceScreen} />
       <Stack.Screen name="SignIn" component={SignInScreen} />
+      <Stack.Screen name="Pin" component={PinScreen} />
       <Stack.Screen name="AskParent" component={AskParentScreen} />
       <Stack.Screen name="ParentDetails" component={ParentDetailsScreen} />
       <Stack.Screen name="Personalise" component={PersonaliseScreen} options={{ gestureEnabled: false }} />
@@ -71,9 +75,11 @@ export function RootNavigator() {
       <Stack.Screen name="Mirror" component={MirrorScreen} />
       <Stack.Screen name="Hunt" component={HuntScreen} />
       <Stack.Screen name="Sentence" component={SentenceScreen} />
+      <Stack.Screen name="PictureMeaningDemo" component={PictureMeaningDemoScreen} />
       <Stack.Screen name="Library" component={LibraryScreen} />
       <Stack.Screen name="LibraryVideo" component={LibraryVideoScreen} />
       <Stack.Screen name="SignName" component={SignNameScreen} />
+      <Stack.Screen name="Feedback" component={FeedbackScreen} />
       <Stack.Screen name="TutorDirectory" component={TutorDirectoryScreen} />
       <Stack.Screen name="TutorDetail" component={TutorDetailScreen} />
       <Stack.Screen name="TutorProfile" component={TutorProfileScreen} />

@@ -25,7 +25,7 @@ export function CreateAgeScreen({ navigation }: ScreenProps<'CreateAge'>) {
   };
 
   return (
-    <Screen title={t('create.ageTitle')} back>
+    <Screen title={role === 'parent' ? t('onboarding.ageTitleLearner') : t('create.ageTitle')} back>
       <View style={styles.choices}>
         <ChoiceCard testID="age-u18" icon="child" label={t('create.under18')} onPress={() => choose('u18')} />
         <ChoiceCard testID="age-18plus" icon="adult" label={t('create.adult')} onPress={() => choose('18plus')} />

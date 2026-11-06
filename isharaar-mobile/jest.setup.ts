@@ -26,6 +26,15 @@ jest.mock('@/native/NativeIsharaSecure', () => {
   };
 });
 
+// Google sign-in is native-only; screens and the auth module import it, so tests get an inert stand-in.
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: { configure: jest.fn(), signIn: jest.fn(), signInSilently: jest.fn(), signOut: jest.fn() },
+  isErrorWithCode: (error: unknown) => typeof error === 'object' && error !== null && 'code' in error,
+  statusCodes: { SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED', SIGN_IN_REQUIRED: 'SIGN_IN_REQUIRED', IN_PROGRESS: 'IN_PROGRESS', PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE' },
+}));
+
+jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
+
 jest.mock('react-native-haptic-feedback', () => ({
   __esModule: true,
   default: { triggerPattern: jest.fn(), trigger: jest.fn() },

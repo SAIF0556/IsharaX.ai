@@ -3,6 +3,9 @@ import type { GameMode } from '@/data/repositories/reviewRepo';
 import type { JournalSource } from '@/data/repositories/journalRepo';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 
+/** The step after sign-in, and (for a parent) where to go once their details are in. */
+export type SignInParams = { next: 'ParentDetails' | 'CreateAvatar' | 'ConsentSelf'; afterDetails?: 'CreateAvatar' | 'ConsentParent' };
+
 export type RootStackParamList = {
   ProfilePicker: undefined;
   CreateAvatar: undefined;
@@ -13,7 +16,9 @@ export type RootStackParamList = {
   /** Who is setting the app up: student, parent or teacher. */
   RoleChoice: undefined;
   /** Sign in with Google (not configured in this build yet: can be skipped). `next` is the step after it. */
-  SignIn: { next: 'ParentDetails' | 'CreateAvatar' | 'ConsentSelf'; afterDetails?: 'CreateAvatar' | 'ConsentParent' };
+  SignIn: SignInParams;
+  /** A parent's or teacher's 6-digit PIN: created the first time, entered after that. Only shown once the account server is on. */
+  Pin: { mode: 'create' | 'enter'; next: SignInParams };
   /** A learner under 18 chose to set up alone: a parent should sign in, or they continue without an account. */
   AskParent: undefined;
   ParentDetails: { next: 'CreateAvatar' | 'ConsentParent' };
@@ -40,6 +45,7 @@ export type RootStackParamList = {
   /** Signs Library: the top level, or one topic. */
   /** Sentence Mode: word help for one printed sentence. */
   Sentence: { text: string; lang: 'en' | 'hi' };
+  PictureMeaningDemo: undefined;
   Library: { topicId?: string } | undefined;
   /** One library sign, streamed from Google Drive or played from its saved copy. */
   LibraryVideo: { videoId: number };
@@ -49,6 +55,8 @@ export type RootStackParamList = {
   /** The picture lessons of one chapter (Class 6 Maths; chapter 6 when none is named). */
   ConceptList: { chapter?: number } | undefined;
   ConceptLesson: { lessonId: string };
+  /** Feedback and inquiry forms (sent through the person's own email app). */
+  Feedback: { kind?: 'feedback' | 'inquiry' } | undefined;
   /** Parents: the directory of reviewed sign language teachers, and one teacher's profile. */
   TutorDirectory: undefined;
   TutorDetail: { tutorId: string };

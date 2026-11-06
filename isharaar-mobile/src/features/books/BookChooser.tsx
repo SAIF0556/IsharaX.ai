@@ -6,6 +6,7 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
+import { useSession } from '@/app/session';
 import type { Book } from '@/data/repositories/booksRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
@@ -14,6 +15,7 @@ import { chunky } from '@/design/elevation';
 import { Icon, type IconName } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
+import { bookCardLabel } from '@/features/books/bookLabel';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import type { Chapter } from '@/lineart/lessons';
@@ -82,6 +84,7 @@ function Option({ testID, icon, title, body, tone, disabled, onPress, children }
 
 export function BookChooser({ book, chapter, done, onPdf, onLearn, onClose }: BookChooserProps) {
   const { t } = useTranslation();
+  const language = useSession(s => s.language);
   const { colors } = useTheme();
   const total = chapter?.lessons.length ?? 0;
   const hasLessons = total > 0;
@@ -99,7 +102,7 @@ export function BookChooser({ book, chapter, done, onPdf, onLearn, onClose }: Bo
                 {t('books.chooseTitle')}
               </AppText>
               <AppText variant="title" numberOfLines={2} accessibilityRole="header">
-                {book.fileName}
+                {bookCardLabel(book, language)}
               </AppText>
             </View>
             <IconButton testID="book-chooser-close" icon="close" variant="ghost" accessibilityLabel={t('common.close')} onPress={onClose} />

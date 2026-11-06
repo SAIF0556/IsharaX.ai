@@ -8,8 +8,10 @@ import { freshStartLearnerDb, openDatabases } from '@/data/db/connection';
 import { SchemaTooNewError } from '@/data/db/migrate';
 import { settings } from '@/data/kv/settings';
 import { repos, resetRepos } from '@/data/repositories';
+import { GOOGLE_SIGN_IN_CONFIGURED, googleAuth } from '@/features/auth';
 import { runRetentionIfDue } from '@/features/play/maintenance';
 import { reminders } from '@/features/reminders';
+import { initCrashReporting, recordBoot } from '@/lib/crash';
 import { classifyDeviceTier } from '@/lib/deviceTier';
 import { errorField, log } from '@/lib/logger';
 import { getDeviceProfile, KeyLostError } from '@/lib/secure';
@@ -20,10 +22,15 @@ export async function boot(): Promise<BootResult> {
   const started = Date.now();
   try {
     useSession.getState().hydrate(classifyDeviceTier({ profile: getDeviceProfile() }));
+    // Only if a parent opted in and a key is set; otherwise nothing is loaded.
+    initCrashReporting();
     await openDatabases(APP_VERSION);
     resetRepos();
     runHousekeeping();
-    log.info('boot.ready', { ms: Date.now() - started, tier: useSession.getState().tier });
+    const ready = Date.now();
+    log.info('boot.ready', { ms: ready - started, tier: useSession.getState().tier });
+    // One timing of the cold start, only if a parent opted in to crash and speed reports.
+    recordBoot(started, ready, useSession.getState().tier);
     return { kind: 'ready' };
   } catch (error) {
     if (error instanceof KeyLostError) {
@@ -48,6 +55,13 @@ function runHousekeeping(): void {
   reminders()
     .sync()
     .catch(error => log.warn('reminder.sync_failed', { error: errorField(error) }));
+  // Confirms a saved Google login in the background (it asks Google only if someone is signed in, and
+  // never signs anyone out for lack of a network).
+  if (GOOGLE_SIGN_IN_CONFIGURED) {
+    googleAuth()
+      .restore()
+      .catch(error => log.warn('auth.restore_failed', { error: errorField(error) }));
+  }
 }
 
 /** After Keystore loss: delete the unreadable learner.db and its key, then boot again. */

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React, { type ComponentProps } from 'react';
+import { useKeepAwake } from 'expo-keep-awake';
 import { ConceptLessonScreen } from '@/features/concepts/ConceptLessonScreen';
 import { ConceptListScreen } from '@/features/concepts/ConceptListScreen';
 import { PictureLessonsCard } from '@/features/concepts/PictureLessonsCard';
@@ -73,6 +74,11 @@ describe('ConceptLessonScreen', () => {
     expect(screen.getByTestId('concept-finished')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('concept-finish-next'));
     expect(mockReplace).toHaveBeenCalledWith('ConceptLesson', { lessonId: 'perimeter-square' });
+  });
+
+  it('keeps the screen on while the lesson is open', async () => {
+    await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+    expect(useKeepAwake).toHaveBeenCalledWith('picture-lesson');
   });
 
   it('remembers a finished lesson for this learner only', async () => {

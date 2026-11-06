@@ -12,7 +12,7 @@ import { learnerMigrations } from '@/data/db/migrations/learner';
 import type { SqlDb } from '@/data/db/types';
 import { settings } from '@/data/kv/settings';
 import { log } from '@/lib/logger';
-import { getBuildEnv, getLearnerDbKey, KeyLostError, resetLearnerDbKey } from '@/lib/secure';
+import { getLearnerDbKey, KeyLostError, resetLearnerDbKey } from '@/lib/secure';
 
 const LEARNER_DB = 'learner.db';
 const STARTER_DB = 'starter.db';
@@ -71,11 +71,8 @@ async function openContentDb(appVersion: string): Promise<DB> {
     settings.setStarterInstalledFor(appVersion);
     return open({ name: STARTER_DB, readOnly: true });
   } catch (error) {
-    // Only the dev flavour (including its standalone test APK) may run on placeholder
-    // content. Pilot and prod must never start without the real, reviewed starter pack.
-    if (!__DEV__ && getBuildEnv() !== 'dev') {
-      throw error;
-    }
+    // No starter pack is bundled (real media is not available), so every flavour runs on the
+    // built-in placeholder content. Clips without media show "clip not available".
     log.info('content.starter_missing_using_dev_seed');
     const db = open({ name: DEV_CONTENT_DB });
     const { rows } = await db.execute("SELECT count(*) AS n FROM sqlite_master WHERE name = 'words'");

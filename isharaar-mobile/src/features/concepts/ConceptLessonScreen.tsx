@@ -2,6 +2,7 @@
  * One picture lesson: an animated line drawing, a sentence under it, and Previous / Next at the
  * bottom. Linked signs for the step's key words sit under the sentence.
  */
+import { useKeepAwake } from 'expo-keep-awake';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
@@ -34,6 +35,8 @@ const MAX_CHIPS = 4;
 export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptLesson'>) {
   const { t } = useTranslation();
   const { colors, highContrast } = useTheme();
+  // The screen stays on while a lesson is open: a learner reading and watching slowly is not idle.
+  useKeepAwake('picture-lesson');
   const language = useSession(s => s.language);
   const lesson = lessonById(route.params.lessonId);
   const chapter = lesson ? chapterOfLesson(lesson.id) : undefined;

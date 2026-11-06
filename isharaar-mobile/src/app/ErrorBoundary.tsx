@@ -4,13 +4,14 @@ import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { space } from '@/design/tokens';
 import i18next from 'i18next';
+import { reportError } from '@/lib/crash';
 import { errorField, log } from '@/lib/logger';
 
 interface State {
   failed: boolean;
 }
 
-/** Last-resort boundary. Logs locally (no auto-upload) and offers a retry. */
+/** Last-resort boundary. Logs locally and offers a retry; sends a crash report only if a parent turned reports on. */
 export class ErrorBoundary extends React.Component<{ children: React.ReactNode }, State> {
   override state: State = { failed: false };
 
@@ -20,6 +21,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
 
   override componentDidCatch(error: unknown): void {
     log.error('ui.crash', { error: errorField(error) });
+    reportError(error);
   }
 
   override render() {

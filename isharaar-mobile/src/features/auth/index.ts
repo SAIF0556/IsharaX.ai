@@ -1,24 +1,17 @@
-import { createGoogleAuth, type GoogleAuth, type GoogleProvider } from '@/features/auth/googleAuth';
 import { settings } from '@/data/kv/settings';
+import { GOOGLE_WEB_CLIENT_ID } from '@/features/auth/config';
+import { createGoogleAuth, type GoogleAuth, type GoogleProvider } from '@/features/auth/googleAuth';
+import { createNativeGoogleProvider } from '@/features/auth/nativeProvider';
 
 /**
- * True once the native Google provider and the OAuth Web client ID exist (see googleAuth.ts). Until then the
- * sign-in screen explains that it is not set up and lets the person continue, so test builds are usable.
+ * True once `GOOGLE_WEB_CLIENT_ID` is filled in (see config.ts). Until then the sign-in screen says Google is
+ * not set up and lets people continue, so test builds work.
  */
-export const GOOGLE_SIGN_IN_CONFIGURED = false;
+export const GOOGLE_SIGN_IN_CONFIGURED: boolean = GOOGLE_WEB_CLIENT_ID.length > 0;
 
-export class GoogleNotConfiguredError extends Error {
-  constructor() {
-    super('Google sign-in is not configured in this build');
-    this.name = 'GoogleNotConfiguredError';
-  }
-}
-
-/** Placeholder provider: swap for the real one (Credential Manager) when the OAuth client exists. */
+/** Used while Google is not set up: never signs anyone in, never touches the native module. */
 const unconfiguredProvider: GoogleProvider = {
-  signIn: async () => {
-    throw new GoogleNotConfiguredError();
-  },
+  signIn: async () => null,
   signInSilently: async () => null,
   signOut: async () => undefined,
 };
@@ -26,6 +19,9 @@ const unconfiguredProvider: GoogleProvider = {
 let instance: GoogleAuth | undefined;
 
 export function googleAuth(): GoogleAuth {
-  instance ??= createGoogleAuth(unconfiguredProvider, settings);
+  instance ??= createGoogleAuth(
+    GOOGLE_SIGN_IN_CONFIGURED ? createNativeGoogleProvider(GOOGLE_WEB_CLIENT_ID) : unconfiguredProvider,
+    settings,
+  );
   return instance;
 }

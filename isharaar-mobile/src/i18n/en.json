@@ -116,7 +116,16 @@
     "backspace": "Remove last number",
     "submit": "Done",
     "working": "Checking…",
-    "digit": "Number {{digit}}"
+    "digit": "Number {{digit}}",
+    "createTitle": "Choose a 6-digit PIN",
+    "createBody": "You will use this PIN to open the Parent area and teacher tools. Your learner never needs it.",
+    "enterBody": "Enter your 6-digit PIN to continue.",
+    "forgot": "Forgot your PIN?",
+    "resetTitle": "Choose a new 6-digit PIN",
+    "resetBody": "We check it is you through Google, then save your new PIN.",
+    "offline": "No internet connection. Try again, or continue without saving online.",
+    "failed": "IsharaAR could not be reached just now. Try again, or continue without saving online.",
+    "continueOffline": "Continue without saving online"
   },
   "parent": {
     "title": "Parent area",
@@ -135,7 +144,10 @@
     "packs": "Chapters and storage",
     "calmMotion": "Calm motion (no confetti)",
     "sharing": "Sharing",
-    "sharingHint": "Show a Share button on words and signs. Only the word is shared, never anyone's name or progress."
+    "sharingHint": "Show a Share button on words and signs. Only the word is shared, never anyone's name or progress.",
+    "help": "Help and feedback",
+    "sendFeedback": "Send feedback",
+    "askQuestion": "Ask a question"
   },
   "boot": {
     "keyLostTitle": "Saved words cannot be opened",
@@ -354,6 +366,7 @@
     "modeHint": "Tap a sentence instead of a word",
     "readerHint": "Tap a sentence.",
     "notTranslation": "These are signs for the key words. It is word help, not a translation of the sentence.",
+    "pictureMeaning": "Picture meaning (a picture to help understand the sentence, not a sign)",
     "markerPast": "Time sign: before (past)",
     "markerFuture": "Time sign: later (future)",
     "noWords": "No key words found in this sentence.",
@@ -653,13 +666,93 @@
     "nameLabel": "Your name (optional)",
     "namePlaceholder": "Name",
     "detailsNext": "Next",
-    "classTitle": "Which class do you study in?",
-    "mediumTitle": "Which medium do you read in?",
+    "classTitle": "Which class is the learner in?",
+    "mediumTitle": "Which medium does the learner read in?",
     "classN": "Class {{n}}",
     "moreClasses": "More classes are coming soon.",
     "mediumHi": "Hindi",
     "mediumEn": "English",
     "skip": "Skip for now",
-    "start": "Start learning"
+    "start": "Start learning",
+    "ageTitleLearner": "How old is the learner?",
+    "avatarTitleLearner": "Choose a picture for the learner",
+    "accountOffline": "No internet connection, so this was not saved online. You can try again or continue without saving online.",
+    "accountFailed": "IsharaAR could not save this just now. You can try again or continue without saving online.",
+    "continueOffline": "Continue without saving online",
+    "settingUp": "Setting up your account…",
+    "nameRequiredLabel": "Your name",
+    "phoneLabel": "Phone number (optional)",
+    "phoneInvalid": "Enter a phone number of 10 to 13 digits.",
+    "cityLabel": "City (optional)",
+    "stateLabel": "State (optional)",
+    "sourceTitle": "How did you hear about IsharaAR? (optional)",
+    "source": {
+      "friend": "A friend or family",
+      "school": "School",
+      "social_media": "Social media",
+      "search": "Search",
+      "ngo": "An organisation",
+      "event": "An event",
+      "other": "Other"
+    },
+    "contactOk": "You may contact me about IsharaAR",
+    "nicknameLabel": "What should we call the learner? (optional)",
+    "nicknamePlaceholder": "Nickname"
+  },
+  "crash": {
+    "toggle": "Send crash and speed reports",
+    "explain": "If the app crashes, or for some starts to show how fast it opens, send a short anonymous report to the developer so problems can be fixed. It has no name, photos, words or files, and nothing about what is tapped, only the error or the start time, and the phone model. It is off unless you turn it on, and you can turn it off at any time."
+  },
+  "feedback": {
+    "title": "Feedback and questions",
+    "kind": {
+      "feedback": "Feedback",
+      "inquiry": "Question"
+    },
+    "howIs": "How is the app?",
+    "rating": {
+      "great": "Great",
+      "ok": "OK",
+      "poor": "Not good"
+    },
+    "about": "What is it about?",
+    "area": {
+      "scan": "Scan",
+      "words": "My words",
+      "books": "Books",
+      "library": "Signs library",
+      "play": "Play",
+      "other": "Other"
+    },
+    "topicTitle": "What is your question about?",
+    "topic": {
+      "using": "Using the app",
+      "content": "Content and signs",
+      "books": "Books and permissions",
+      "privacy": "Privacy",
+      "other": "Other"
+    },
+    "messageFeedback": "Tell us more (optional)",
+    "messageInquiry": "Your question",
+    "noChildNames": "Please do not write a child's name or other personal details.",
+    "replyTo": "Your email, if you want a reply (optional)",
+    "includeInfo": "Add app and phone details",
+    "send": "Write the email",
+    "howSent": "This opens your email app. Check the message and press Send there. IsharaAR does not send it or keep it.",
+    "opened": "Your email app opened. Press Send there to finish.",
+    "noEmailApp": "No email app was found. You can write to:",
+    "notSetUp": "The support email address is not set up in this build.",
+    "problem": {
+      "empty": "Choose how the app is, or write a message.",
+      "tooShort": "Please write a little more.",
+      "tooLong": "The message is too long.",
+      "topic": "Choose what your question is about.",
+      "email": "Check the email address."
+    }
+  },
+  "auth": {
+    "account": "Google account",
+    "notSignedIn": "Not signed in",
+    "signOut": "Sign out"
   }
 }

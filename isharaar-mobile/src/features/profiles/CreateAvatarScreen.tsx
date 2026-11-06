@@ -19,7 +19,7 @@ export function CreateAvatarScreen({ navigation }: ScreenProps<'CreateAvatar'>) 
   const taken = new Set(profiles.map(p => p.avatar));
 
   return (
-    <Screen title={t('create.avatarTitle')} back>
+    <Screen title={role === 'parent' ? t('onboarding.avatarTitleLearner') : t('create.avatarTitle')} back>
       <FlatList
         data={AVATAR_IDS}
         numColumns={3}

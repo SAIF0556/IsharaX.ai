@@ -58,6 +58,35 @@ Sentence structures: simple (one clause) in Phase 2; compound and complex (multi
 
 Out of scope until later: idioms, poetry and figurative language (show print only), and non-language topics.
 
+### 3.1 Teaching grammar words: cue, then letters, then print (draft)
+
+> **Status: draft, written from a proposed sequence and not yet reviewed.** The original discussion was not recorded in the repo, so
+> this section is a reconstruction. Confirm or correct it before Phase 1 relies on it.
+
+Grammar words (a, the, is, in, and, because, not...) have no natural picture, and some have no ISLRTC sign. So that the learner
+connects the cue to the **printed English word**, each grammar word is taught as a short fixed sequence, reusing the Chain Card pattern
+(PRD, Chain Card) for words that are not nouns or verbs:
+
+1. **Cue plays.** The visual-grammar cue for the word (section 3 table) plays once on a small scene, for example a pointer for "the" or a
+   cross over the action for "not".
+2. **Fingerspell.** The word is fingerspelled from the letter clips, letter by letter, at the same speed as the Chain Card.
+3. **Print with letter highlight.** The printed word appears large. Each letter is highlighted in step with the fingerspelling.
+4. **Cue replays on the word.** The cue plays again with the printed word shown beside it, and the word is highlighted in the sentence
+   (`wordMap`, section 4.1).
+
+Rules:
+
+- If the Signs Library has an ISLRTC sign for the word, a sign chip is offered after step 1. It is never shown in place of the cue,
+  and the cue is never labelled as a sign (section 1).
+- Words with the same cue family (a, the, this, that) reuse the same step 1 scene, so only the letters and the cue variant change.
+- Single-letter or very short words ("a", "I", "is") skip step 2 if the fingerspelling would be shorter than the cue.
+- The sequence runs the first time a learner meets the word in Picture Meaning, then collapses to step 4 on later encounters. Learners can
+  replay the full sequence.
+- Fingerspelling and letter highlight use the existing clips and highlight logic, so this adds no new media.
+
+Open points for review: whether step 2 is shown for every grammar word or only unfamiliar ones, how the sequence interacts with the
+spaced-retrieval journal, and the exact "collapse" rule for repeats.
+
 ### Open scope question: Hindi
 
 The Class 6 books include Hindi (`Class_6_Books/Hindi`). Hindi grammar differs (postpositions, gender agreement, different tense forms). The visual grammar is language-neutral at the scene level, but the **parser** is not. Decision needed: English first, then Hindi in Phase 6, or both from the start.

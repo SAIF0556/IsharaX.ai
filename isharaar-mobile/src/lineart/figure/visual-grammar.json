@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "status": "draft",
+  "cues": {
+    "action.run": { "period": 0.7, "strideScale": 1, "lean": 8, "hipSwing": 45, "armSwing": 50, "bob": 5 },
+    "action.walk": { "period": 1.1, "strideScale": 1, "lean": 2, "hipSwing": 26, "armSwing": 24, "bob": 2 },
+    "aspect.ongoing": { "loop": true },
+    "manner.fast": { "speedMultiplier": 1.6, "strideScale": 1.25, "leanAdd": 6 },
+    "manner.slow": { "speedMultiplier": 0.6, "strideScale": 0.8, "leanAdd": -4 }
+  }
+}

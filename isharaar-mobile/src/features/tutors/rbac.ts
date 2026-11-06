@@ -2,7 +2,7 @@
  * Roles and permissions for the tutor feature. There are four roles:
  *
  * - student: a learner using the app. A learner under 18 never reaches the tutor directory themselves.
- * - parent: the parent or guardian, acting from the PIN-protected Parent Area (an adult learner is their
+ * - parent: the parent or guardian, acting from the Parent Area (which has no PIN since onboarding changed; see docs/onboarding.md) (an adult learner is their
  *   own guardian there).
  * - teacher: an adult (18+) who manages their own tutor profile and answers requests.
  * - admin: reviews and suspends teacher profiles. An admin cannot be created on a phone: the role will

@@ -14,7 +14,7 @@ monthly fee; parents can find them and ask to get in touch.
 
 | Who | Where | What they can do |
 |---|---|---|
-| **Parent** (Parent Area, behind the PIN) | *Sign language teachers → Find a teacher* | Browse reviewed teachers; filter by class, online / in person, fee and "taking students"; open a profile (subjects, classes, fee, years, weekly times); **ask to get in touch** (learner's class and a short message); see and withdraw their requests; see the teacher's contact **only after the teacher accepts**. |
+| **Parent** (Parent Area; there is no PIN any more, see `docs/onboarding.md`) | *Sign language teachers → Find a teacher* | Browse reviewed teachers; filter by class, online / in person, fee and "taking students"; open a profile (subjects, classes, fee, years, weekly times); **ask to get in touch** (learner's class and a short message); see and withdraw their requests; see the teacher's contact **only after the teacher accepts**. |
 | **Teacher** (an adult 18+ profile, Parent Area) | *My teacher profile*, *Requests* | Create and edit their profile (name, about, subjects, classes, how they teach, city, fee, years, weekly times, taking students, how parents reach them); send it for review; accept or decline requests. |
 | **Student** (learner) | none | A learner under 18 has no access to teachers. |
 | **Admin** | none in the app | Verify, suspend or send back a profile. The code and tests exist (`setStatus`), but **nothing in the app can become an admin**: the role will come only from a signed server login. |

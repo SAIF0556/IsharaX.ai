@@ -191,3 +191,13 @@ alone; Slow and Again buttons. The name is never saved or shared. Code: `src/fea
 Parents can browse reviewed sign language teachers (subjects, fee, weekly times) and ask to get in touch;
 adult teachers manage their own profile and answer requests. Roles: student, parent, teacher, admin.
 There is no server yet, so the directory shows sample teachers. See [docs/tutors-and-roles.md](docs/tutors-and-roles.md).
+
+## Launch paperwork
+
+The privacy policy (English and a Hindi draft) and the list of approvals needed before the Play Store
+launch are in [docs/legal/](docs/legal/): `privacy-policy.md`, `privacy-policy.hi.md`, `pre-launch-approvals.md`.
+
+## Crash reports and feedback forms
+
+Optional crash reports (Sentry, off unless a parent opts in and a key is set) and feedback and question forms that
+open the person's own email app. Details and how to switch them on: [docs/crash-and-feedback.md](docs/crash-and-feedback.md).

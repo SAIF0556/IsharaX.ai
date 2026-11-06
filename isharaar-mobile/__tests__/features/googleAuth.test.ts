@@ -58,3 +58,23 @@ describe('google sign-in', () => {
     expect(seen).toEqual([ACCOUNT, null]);
   });
 });
+
+describe('the ID token for the account server', () => {
+  it('comes from the provider while signed in, and is never stored', async () => {
+    const { store, auth } = setup({ idToken: async () => 'fresh-id-token' });
+    expect(await auth.idToken()).toBeNull(); // nobody signed in yet
+    await auth.signIn();
+    expect(await auth.idToken()).toBe('fresh-id-token');
+    expect(JSON.stringify(store.getGoogleAccount())).not.toContain('fresh-id-token');
+  });
+
+  it('is null when the provider cannot give one (offline, no support), never an error', async () => {
+    const offline = setup({ idToken: async () => { throw new Error('offline'); } });
+    await offline.auth.signIn();
+    expect(await offline.auth.idToken()).toBeNull();
+    const unsupported = setup();
+    await unsupported.auth.signIn();
+    expect(await unsupported.auth.idToken()).toBeNull();
+  });
+});
+

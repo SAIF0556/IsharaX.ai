@@ -6,6 +6,8 @@ import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
 import { space } from '@/design/tokens';
 import { GOOGLE_SIGN_IN_CONFIGURED, googleAuth } from '@/features/auth';
+import { ACCOUNT_API_CONFIGURED, account, AccountError } from '@/features/online/account';
+import { continueAfterSignIn } from '@/features/onboarding/flow';
 import { useProfileDraft } from '@/features/profiles/draft';
 import { useTranslation } from '@/i18n';
 
@@ -18,16 +20,29 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
   const { t } = useTranslation();
   const role = useProfileDraft(s => s.draft.role) ?? 'student';
   const [notice, setNotice] = useState<string | null>(null);
-  const account = googleAuth().current();
-  const { next, afterDetails } = route.params;
+  const [busy, setBusy] = useState(false);
+  const [serverProblem, setServerProblem] = useState(false);
+  const googleAccount = googleAuth().current();
 
-  const proceed = () => {
-    if (next === 'ParentDetails') {
-      navigation.navigate('ParentDetails', { next: afterDetails ?? 'CreateAvatar' });
-    } else if (next === 'ConsentSelf') {
-      navigation.navigate('ConsentSelf');
-    } else {
-      navigation.navigate('CreateAvatar');
+  const proceed = () => continueAfterSignIn(navigation, route.params);
+
+  // With the account server on, a parent or teacher goes on to their PIN. If the server cannot be reached the
+  // adult may carry on without saving online: the offline core never waits for it.
+  const accountRole = role === 'parent' || role === 'teacher' ? role : null;
+  const afterGoogle = async () => {
+    if (!ACCOUNT_API_CONFIGURED || accountRole === null) {
+      proceed();
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    try {
+      const { hasPin } = await account().begin(accountRole);
+      navigation.navigate('Pin', { mode: hasPin ? 'enter' : 'create', next: route.params });
+    } catch (error) {
+      setBusy(false);
+      setServerProblem(true);
+      setNotice(error instanceof AccountError && error.reason === 'offline' ? t('onboarding.accountOffline') : t('onboarding.accountFailed'));
     }
   };
 
@@ -38,7 +53,7 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
     }
     const outcome = await googleAuth().signIn();
     if (outcome === 'signed-in') {
-      proceed();
+      await afterGoogle();
     } else if (outcome === 'failed') {
       setNotice(t('onboarding.signInFailed'));
     }
@@ -51,7 +66,8 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
     <Screen title={t('onboarding.signInTitle')} back>
       <View style={styles.body}>
         <AppText>{t(why)}</AppText>
-        {account ? <AppText testID="signed-in-as" variant="label">{t('onboarding.signedInAs', { email: account.email })}</AppText> : null}
+        {googleAccount ? <AppText testID="signed-in-as" variant="label">{t('onboarding.signedInAs', { email: googleAccount.email })}</AppText> : null}
+        {busy ? <AppText accessibilityLiveRegion="polite">{t('onboarding.settingUp')}</AppText> : null}
         {notice ? (
           <AppText testID="sign-in-notice" accessibilityLiveRegion="polite">
             {notice}
@@ -65,11 +81,23 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
           variant="primary"
           size="lg"
           layout="row"
-          label={account ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
-          accessibilityLabel={account ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
-          onPress={account ? proceed : signIn}
+          label={googleAccount ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
+          accessibilityLabel={googleAccount ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
+          disabled={busy}
+          onPress={googleAccount ? afterGoogle : signIn}
         />
-        {canSkip && !account ? (
+        {serverProblem ? (
+          <IconButton
+            testID="sign-in-offline-continue"
+            icon="stepForward"
+            variant="ghost"
+            layout="row"
+            label={t('onboarding.continueOffline')}
+            accessibilityLabel={t('onboarding.continueOffline')}
+            onPress={proceed}
+          />
+        ) : null}
+        {canSkip && !googleAccount ? (
           <IconButton
             testID="sign-in-skip"
             icon="stepForward"

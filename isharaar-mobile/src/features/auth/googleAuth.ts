@@ -10,6 +10,7 @@
  * needs the Google OAuth web client ID, which is not configured yet.
  */
 import { settings, type GoogleAccount } from '@/data/kv/settings';
+import { errorField, log } from '@/lib/logger';
 
 export type { GoogleAccount };
 
@@ -21,6 +22,8 @@ export interface GoogleProvider {
   /** Silent sign-in using Google's own stored grant. Returns null if there is none. */
   signInSilently(): Promise<GoogleAccount | null>;
   signOut(): Promise<void>;
+  /** A fresh Google ID token for the signed-in account, for the account server to verify. Null if there is none. */
+  idToken?(): Promise<string | null>;
 }
 
 type Listener = (account: GoogleAccount | null) => void;
@@ -50,7 +53,9 @@ export function createGoogleAuth(provider: GoogleProvider, store: Pick<typeof se
         }
         set(next);
         return 'signed-in';
-      } catch {
+      } catch (error) {
+        // The usual cause is a mismatch between the app's signing key / package and the OAuth clients in Google Cloud.
+        log.warn('auth.sign_in_failed', { error: errorField(error) });
         return 'failed';
       }
     },
@@ -72,6 +77,21 @@ export function createGoogleAuth(provider: GoogleProvider, store: Pick<typeof se
         }
       } catch {
         // Offline or Google unreachable: keep the saved login.
+      }
+    },
+
+    /**
+     * A fresh ID token, asked of Google each time and never stored. Null when nobody is signed in, there is no
+     * network, or Google has no grant: the caller treats all of those as "cannot reach the account server now".
+     */
+    async idToken(): Promise<string | null> {
+      if (!account || !provider.idToken) {
+        return null;
+      }
+      try {
+        return await provider.idToken();
+      } catch {
+        return null;
       }
     },
 

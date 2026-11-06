@@ -87,6 +87,19 @@ describe('class and medium in the Books tab', () => {
     expect(screen.getByTestId('books-study')).toBeTruthy();
   });
 
+  it('folds the class and medium card away and opens it again', async () => {
+    await open();
+    await fireEvent.press(screen.getByTestId('study-class-6'));
+    await fireEvent.press(screen.getByTestId('study-medium-hi'));
+    await fireEvent.press(screen.getByTestId('study-save'));
+    expect(screen.getByTestId('books-study-change')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('books-study-toggle'));
+    expect(screen.queryByTestId('books-study-change')).toBeNull();
+    expect(screen.getByTestId('books-study')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('books-study-toggle'));
+    expect(screen.getByTestId('books-study-change')).toBeTruthy();
+  });
+
   it('asks only once for a class and medium, but again for another medium', async () => {
     await open();
     await fireEvent.press(screen.getByTestId('study-class-6'));

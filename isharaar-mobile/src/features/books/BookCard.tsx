@@ -6,6 +6,7 @@
 import { Image } from 'expo-image';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useSession } from '@/app/session';
 import type { Book } from '@/data/repositories/booksRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
@@ -13,6 +14,7 @@ import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { booksNative } from '@/features/books/booksNative';
+import { bookCardLabel } from '@/features/books/bookLabel';
 import { useTranslation } from '@/i18n';
 
 /** Pixels wide for a preview: sharp enough for a card, small enough to render and decode quickly. */
@@ -63,6 +65,8 @@ export function BookCard({ book, confirming, onOpen, onAskRemove, onConfirmRemov
   const { t } = useTranslation();
   const { colors } = useTheme();
   const cover = useCover(book.filePath);
+  const language = useSession(st => st.language);
+  const label = bookCardLabel(book, language);
   // Page height over width, kept within a sane range so one odd book cannot stretch the grid.
   const ratio = Math.min(Math.max(book.pageRatio, 1), 1.6);
 
@@ -71,7 +75,7 @@ export function BookCard({ book, confirming, onOpen, onAskRemove, onConfirmRemov
       <Pressable
         testID={`book-${book.id}`}
         accessibilityRole="button"
-        accessibilityLabel={`${book.fileName}, ${t('books.pages', { count: book.pageCount })}`}
+        accessibilityLabel={`${label}, ${t('books.pages', { count: book.pageCount })}`}
         onPress={onOpen}
         style={styles.main}>
         <View testID={`book-cover-${book.id}`} style={[styles.cover, { aspectRatio: 1 / ratio, backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
@@ -82,7 +86,7 @@ export function BookCard({ book, confirming, onOpen, onAskRemove, onConfirmRemov
           )}
         </View>
         <AppText variant="label" numberOfLines={2} style={styles.title}>
-          {book.fileName}
+          {label}
         </AppText>
         <AppText variant="label" muted>
           {t('books.pages', { count: book.pageCount })}

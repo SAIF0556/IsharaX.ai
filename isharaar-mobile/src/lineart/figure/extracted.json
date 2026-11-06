@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "note": "Written by scripts/picture-meaning/extract-scenes.mjs. Scenes the model produced and the validator accepted; unsupported sentences are counted, never drawn.",
+  "model": null,
+  "scenes": [],
+  "unsupported": {}
+}

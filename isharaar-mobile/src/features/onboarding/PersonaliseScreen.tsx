@@ -1,14 +1,18 @@
 import { CommonActions } from '@react-navigation/native';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
+import { useSession } from '@/app/session';
 import { settings } from '@/data/kv/settings';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
-import { space } from '@/design/tokens';
+import { useTheme } from '@/design/theme';
+import { radius, space } from '@/design/tokens';
+import { account, ACCOUNT_API_CONFIGURED } from '@/features/online/account';
 import { AVAILABLE_CLASSES, MEDIA, type StudyMedium } from '@/features/library/studyChoice';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 
 /**
  * "Make it yours": the class and the medium the learner reads in, which decide which textbooks the library
@@ -19,12 +23,35 @@ export function PersonaliseScreen({ navigation }: ScreenProps<'Personalise'>) {
   const [klass, setKlass] = useState<number | null>(settings.getStudyClass());
   const [medium, setMedium] = useState<StudyMedium | null>(settings.getStudyMedium());
 
+  const { colors } = useTheme();
+  const profileId = useSession(s => s.profile?.id);
+  // Set only when the account server is on and this learner was sent to it at the consent step.
+  const serverStudentId = ACCOUNT_API_CONFIGURED && profileId ? settings.getServerStudentId(profileId) : undefined;
+  const [nickname, setNickname] = useState('');
+
   const toHome = () => navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Home' }] }));
+
+  // The last onboarding step: send the class, medium and nickname to the account (best effort), forget the PIN, go home.
+  const finish = async (patch: { studyClass?: number; medium?: 'hi' | 'en'; nickname?: string }) => {
+    if (ACCOUNT_API_CONFIGURED) {
+      if (serverStudentId && Object.keys(patch).length > 0) {
+        try {
+          await account().updateStudent(serverStudentId, patch);
+        } catch (error) {
+          log.info('account.personalise_not_saved', { error: errorField(error) });
+        }
+      }
+      account().forgetPin();
+    }
+    toHome();
+  };
+  const typedNickname = serverStudentId && nickname.trim() ? { nickname: nickname.trim() } : {};
   const save = () => {
     settings.setStudyClass(klass);
     settings.setStudyMedium(medium);
-    toHome();
+    return finish({ ...(klass !== null ? { studyClass: klass } : {}), ...(medium !== null ? { medium } : {}), ...typedNickname });
   };
+  const skip = () => finish(typedNickname);
 
   return (
     <Screen title={t('onboarding.classTitle')}>
@@ -64,6 +91,23 @@ export function PersonaliseScreen({ navigation }: ScreenProps<'Personalise'>) {
             />
           ))}
         </View>
+        {serverStudentId ? (
+          <>
+            <AppText variant="label" muted>
+              {t('onboarding.nicknameLabel')}
+            </AppText>
+            <TextInput
+              testID="personalise-nickname"
+              value={nickname}
+              onChangeText={setNickname}
+              maxLength={40}
+              placeholder={t('onboarding.nicknamePlaceholder')}
+              placeholderTextColor={colors.textMuted}
+              accessibilityLabel={t('onboarding.nicknameLabel')}
+              style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}
+            />
+          </>
+        ) : null}
       </ScrollView>
       <View style={styles.actions}>
         <IconButton
@@ -83,7 +127,7 @@ export function PersonaliseScreen({ navigation }: ScreenProps<'Personalise'>) {
           layout="row"
           label={t('onboarding.skip')}
           accessibilityLabel={t('onboarding.skip')}
-          onPress={toHome}
+          onPress={skip}
         />
       </View>
     </Screen>
@@ -93,5 +137,6 @@ export function PersonaliseScreen({ navigation }: ScreenProps<'Personalise'>) {
 const styles = StyleSheet.create({
   content: { gap: space(2), paddingBottom: space(2) },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
+  input: { minHeight: 56, borderWidth: 2, borderRadius: radius.md, paddingHorizontal: space(2), fontSize: 18 },
   actions: { gap: space(1), paddingBottom: space(2) },
 });

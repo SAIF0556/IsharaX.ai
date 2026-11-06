@@ -78,7 +78,7 @@ describe('BookChooser', () => {
     const onPdf = jest.fn();
     const onLearn = jest.fn();
     await render(<BookChooser book={book('Maths – Chapter 6', 'books/bundled-fhgp106.pdf')} chapter={chapter} done={3} onPdf={onPdf} onLearn={onLearn} onClose={jest.fn()} />);
-    expect(screen.getByText('Maths – Chapter 6')).toBeTruthy();
+    expect(screen.getByText(/^CH:6 "/)).toBeTruthy();
     expect(screen.getByText('Show the PDF')).toBeTruthy();
     expect(screen.getByText('Learn using visuals')).toBeTruthy();
     expect(screen.getByText(`3 of ${chapter?.lessons.length} lessons done`)).toBeTruthy();

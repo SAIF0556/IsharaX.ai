@@ -22,6 +22,7 @@ import { LibrarySignAction } from '@/features/library/LibrarySignAction';
 import { findLibrarySigns } from '@/features/library/librarySigns';
 import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { normaliseKey } from '@/features/books/signHighlights';
+import { PictureMeaning } from '@/features/sentence/PictureMeaning';
 import { buildSentenceHelp, type SentenceHelp } from '@/features/sentence/sentenceHelp';
 import { useTranslation } from '@/i18n';
 import { DEFAULT_HINDI_RULES } from '@/lib/lemmatiser/hindiRules';
@@ -115,6 +116,8 @@ export function SentenceScreen({ navigation, route }: ScreenProps<'Sentence'>) {
             )}
           </AppText>
         </View>
+
+        {lang === 'en' ? <PictureMeaning text={text} /> : null}
 
         {data?.help.marker ? (
           <View style={[styles.marker, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>

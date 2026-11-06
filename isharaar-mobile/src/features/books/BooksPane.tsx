@@ -79,6 +79,8 @@ export function BooksPane({
   const [klass, setKlass] = useState<number | null>(() => settings.getStudyClass());
   const [medium, setMedium] = useState<'hi' | 'en' | null>(() => settings.getStudyMedium());
   const [changing, setChanging] = useState(false);
+  // The class and medium card can be folded away to leave room for the books.
+  const [studyOpen, setStudyOpen] = useState(true);
   const askNcert = useAskNcertDownload();
   // Folders the learner opened or closed; until then they are all open for a few books and closed for many.
   const [openFolders, setOpenFolders] = useState<Record<string, boolean>>({});
@@ -189,18 +191,29 @@ export function BooksPane({
       ) : (
         <View style={styles.study}>
           <View style={styles.studyRow}>
-            <AppText testID="books-study" variant="title" style={styles.statusText} accessibilityRole="header">
-              {t('library.myBooks', { n: klass, medium: t(`library.medium.${medium}`) })}
-            </AppText>
-            <IconButton
-              testID="books-study-change"
-              icon="settings"
-              variant="ghost"
-              accessibilityLabel={t('library.changeClass')}
-              onPress={() => setChanging(true)}
-            />
+            <Pressable
+              testID="books-study-toggle"
+              accessibilityRole="button"
+              accessibilityLabel={t('library.myBooks', { n: klass, medium: t(`library.medium.${medium}`) })}
+              accessibilityState={{ expanded: studyOpen }}
+              onPress={() => setStudyOpen(!studyOpen)}
+              style={styles.studyToggle}>
+              <AppText testID="books-study" variant="title" style={styles.statusText} accessibilityRole="header">
+                {t('library.myBooks', { n: klass, medium: t(`library.medium.${medium}`) })}
+              </AppText>
+              <Icon name={studyOpen ? 'minus' : 'plus'} size={28} color={colors.text} />
+            </Pressable>
+            {studyOpen ? (
+              <IconButton
+                testID="books-study-change"
+                icon="settings"
+                variant="ghost"
+                accessibilityLabel={t('library.changeClass')}
+                onPress={() => setChanging(true)}
+              />
+            ) : null}
           </View>
-          <NcertDownloadCard klass={klass} medium={medium} />
+          {studyOpen ? <NcertDownloadCard klass={klass} medium={medium} /> : null}
         </View>
       )}
       <IconButton
@@ -335,6 +348,7 @@ const styles = StyleSheet.create({
   },
   study: { gap: space(1) },
   studyRow: { flexDirection: 'row', alignItems: 'center' },
+  studyToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 48 },
   folders: { gap: space(2), paddingBottom: space(2) },
   folder: { gap: space(1) },
   folderHeader: { flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 56, paddingHorizontal: space(1.5), borderRadius: radius.md, borderWidth: 1 },

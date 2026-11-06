@@ -14,6 +14,8 @@ import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { AvailabilityGrid } from '@/features/tutors/AvailabilityGrid';
+import { account, ACCOUNT_API_CONFIGURED } from '@/features/online/account';
+import { syncTeacherProfile } from '@/features/online/account/teacherSync';
 import { Chip } from '@/features/tutors/Chip';
 import { can } from '@/features/tutors/rbac';
 import { MAX_BIO, validateDraft, type DraftProblem } from '@/features/tutors/tutorRules';
@@ -133,6 +135,10 @@ export function TutorProfileScreen(_props: ScreenProps<'TutorProfile'>) {
     try {
       await repos().tutors.saveMyProfile(actor, next);
       reload();
+      // Saved on this phone first. With the account server on, also send it there if the teacher role is unlocked.
+      if (ACCOUNT_API_CONFIGURED) {
+        syncTeacherProfile(account(), next).catch(() => undefined);
+      }
       return true;
     } catch (error) {
       if (error instanceof InvalidInputError) {
@@ -147,6 +153,9 @@ export function TutorProfileScreen(_props: ScreenProps<'TutorProfile'>) {
   const submit = async () => {
     if (await save()) {
       await repos().tutors.submitForReview(actor);
+      if (ACCOUNT_API_CONFIGURED) {
+        syncTeacherProfile(account(), current(), { submit: true }).catch(() => undefined);
+      }
       reload();
       showToast('check', t('tutors.edit.saved'));
     }

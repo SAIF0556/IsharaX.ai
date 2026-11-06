@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import type { Book } from '@/data/repositories/booksRepo';
 import { BookCard, COVER_WIDTH } from '@/features/books/BookCard';
+import { bookCardLabel } from '@/features/books/bookLabel';
 import { initI18n } from '@/i18n';
 
 const mockRender = jest.fn();
@@ -34,7 +35,7 @@ describe('BookCard', () => {
     mockRender.mockResolvedValue({ imagePath: '/cache/books/abc_0.jpg', width: 360, height: 509 });
     const h = handlers();
     await render(<BookCard book={book()} confirming={false} {...h} />);
-    expect(screen.getByText('Maths – Chapter 6')).toBeTruthy();
+    expect(screen.getByText('CH:6 "परिमाप और क्षेत्रफल"')).toBeTruthy();
     expect(screen.getByText('22 pages')).toBeTruthy();
     await act(async () => {});
     expect(mockRender).toHaveBeenCalledWith('books/bundled-fhgp106.pdf', 0, COVER_WIDTH);
@@ -75,5 +76,16 @@ describe('BookCard', () => {
     expect(h.onConfirmRemove).toHaveBeenCalled();
     await fireEvent.press(screen.getByLabelText('No'));
     expect(h.onCancelRemove).toHaveBeenCalled();
+  });
+});
+
+describe('bookCardLabel', () => {
+  it('gives CH:n and the chapter name, and no subject', () => {
+    expect(bookCardLabel(book(), 'en')).toBe('CH:6 "Perimeter and Area"');
+    expect(bookCardLabel(book(), 'hi')).toBe('CH:6 "परिमाप और क्षेत्रफल"');
+  });
+  it('gives just CH:n when the chapter name is not known, and the file name for other books', () => {
+    expect(bookCardLabel(book({ fileName: 'Science – Chapter 3', filePath: 'books/x.pdf' }), 'en')).toBe('CH:3');
+    expect(bookCardLabel(book({ fileName: 'My notes', filePath: 'books/y.pdf' }), 'en')).toBe('My notes');
   });
 });

@@ -15,6 +15,9 @@ import { Screen } from '@/design/components/Screen';
 import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
+import { AccountRow } from '@/features/auth/AccountRow';
+import { GOOGLE_SIGN_IN_CONFIGURED } from '@/features/auth';
+import { CrashReportingSection } from '@/features/feedback/CrashReportingSection';
 import { FamilySection } from '@/features/family/FamilySection';
 import { ReminderSection } from '@/features/parent/ReminderSection';
 import { useTranslation } from '@/i18n';
@@ -181,6 +184,25 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
           />
         </Section>
 
+        {__DEV__ ? (
+          <Section title="Developer">
+            <IconButton
+              testID="parent-picture-meaning-demo"
+              icon="search"
+              layout="row"
+              label="Picture meaning (prototype)"
+              accessibilityLabel="Picture meaning prototype"
+              onPress={() => navigation.navigate('PictureMeaningDemo')}
+            />
+          </Section>
+        ) : null}
+
+        {GOOGLE_SIGN_IN_CONFIGURED ? (
+          <Section title={t('auth.account')}>
+            <AccountRow />
+          </Section>
+        ) : null}
+
         <Section title={t('tutors.myTeachers')}>
           <IconButton
             testID="parent-find-teacher"
@@ -224,6 +246,26 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
             />
           </Section>
         ) : null}
+
+        <Section title={t('parent.help')}>
+          <IconButton
+            testID="parent-feedback"
+            icon="askTeacher"
+            layout="row"
+            label={t('parent.sendFeedback')}
+            accessibilityLabel={t('parent.sendFeedback')}
+            onPress={() => navigation.navigate('Feedback', { kind: 'feedback' })}
+          />
+          <IconButton
+            testID="parent-inquiry"
+            icon="question"
+            layout="row"
+            label={t('parent.askQuestion')}
+            accessibilityLabel={t('parent.askQuestion')}
+            onPress={() => navigation.navigate('Feedback', { kind: 'inquiry' })}
+          />
+          <CrashReportingSection />
+        </Section>
 
         <Section title={t('reminder.title')}>
           <ReminderSection />

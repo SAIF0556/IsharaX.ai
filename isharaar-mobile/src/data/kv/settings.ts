@@ -210,6 +210,10 @@ export function createSettings(store: MMKV) {
     setGuardian: (guardian: { relationship: 'mother' | 'father' | 'guardian'; name: string }): void =>
       store.set('guardian', JSON.stringify({ relationship: guardian.relationship, name: guardian.name.trim().slice(0, 60) })),
 
+    /** Whether a parent allowed crash reports to be sent (off until they turn it on; needs a Sentry key too). */
+    getCrashReporting: (): boolean => store.getBoolean('crashReporting') ?? false,
+    setCrashReporting: (on: boolean): void => store.set('crashReporting', on),
+
     getHighContrast: (): boolean => store.getBoolean(KEYS.highContrast) ?? false,
     setHighContrast: (on: boolean): void => store.set(KEYS.highContrast, on),
 
@@ -233,6 +237,14 @@ export function createSettings(store: MMKV) {
     clearGoogleAccount: (): void => {
       store.remove(KEYS.googleAccount);
     },
+
+    /** A random id for this install, sent at sign-in so the account can list its devices. Not a hardware id. */
+    getDeviceId: (): string | undefined => store.getString('deviceId'),
+    setDeviceId: (id: string): void => store.set('deviceId', id),
+
+    /** The id the account server gave a learner profile on this phone (an opaque uuid), so it is created only once. */
+    getServerStudentId: (profileId: string): string | undefined => store.getString(`serverStudent.${profileId}`),
+    setServerStudentId: (profileId: string, serverId: string): void => store.set(`serverStudent.${profileId}`, serverId),
   };
 }
 

@@ -16,6 +16,7 @@ Last reviewed: 26 Sep 2026.
 | react-native | 0.86.3 | MIT | 2026-08-24 | Yes | 0.86.x rather than 0.87.x because Expo SDK 57 (stable, needed for expo-image) targets 0.86.3; SDK 58 is still preview. Move to 0.87 with SDK 58 stable. |
 | react | 19.2.3 | MIT | 2025-12-11 | — | Pinned by RN 0.86. |
 | expo | 57.0.25 | MIT | 2026-09-24 | Yes | Expo Modules core only (autolinking + `expo-image`). No Expo Go, no managed workflow, no Expo CLI bundling. |
+| expo-keep-awake | 57.0.2 | MIT | 2026-09-11 | Yes | Keeps the screen on while a picture lesson is open (a window flag; no permission). |
 | expo-image | 57.0.5 | MIT | 2026-09-11 | Yes | Replaces the unmaintained react-native-fast-image. Also plays tier-C animated WebP (FE-1.11). |
 | react-native-vision-camera | 5.2.3 | MIT | 2026-08-20 | Yes (Nitro) | v5; v4 is unmaintained. |
 | react-native-vision-camera-worklets | 5.2.3 | MIT | 2026-08-20 | Yes | Frame-output worklet runtime for VisionCamera v5. |
@@ -38,6 +39,7 @@ Last reviewed: 26 Sep 2026.
 | react-i18next | 17.0.15 | MIT | 2026-09-21 | — | |
 | ts-fsrs | 5.4.2 | MIT | 2026-09 | — (pure TS) | FE-2.1 scheduler (FSRS-6). Pinned exactly; parameters + `fsrsParamsVersion` live in MMKV. Upgrading requires re-deriving `review_state` from `quiz_history`. |
 | react-native-notify-kit | 10.8.0 | Apache-2.0 | 2026-09 | Yes | FE-2.6 daily reminder. Replaces archived Notifee. Its manifest requests INTERNET and SCHEDULE_EXACT_ALARM; the app manifest strips both (`tools:node="remove"`, guarded by `guardrails.test.ts`). |
+| @sentry/react-native | 8.33.0 | MIT | 2026 | Yes | Optional crash reports. **Off unless a Sentry key is set in `src/lib/crash/config.json` and a parent opts in**; loaded lazily so it never runs otherwise. Native auto-init is off (`io.sentry.auto-init=false`); no extra permissions. Options and scrubbing: `src/lib/crash/`. |
 | @noble/curves | 2.4.0 | MIT | 2026-09 | — (pure JS) | FE-3.1 Ed25519 verification of pack manifests. Hermes has no WebCrypto. ESM-only; Jest transforms it (`jest.config.js`). |
 | @noble/hashes | 2.4.0 | MIT | 2026-09 | — (pure JS) | FE-3.1 streaming SHA-256 of every downloaded pack file. |
 | react-native-qrcode-svg | 6.3.26 | MIT | 2026-09 | Yes (uses react-native-svg) | FE-3.6 teacher assignment QR codes. |
