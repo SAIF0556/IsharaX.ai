@@ -167,9 +167,46 @@ export function createSettings(store: MMKV) {
       }
     },
 
+    /**
+     * The subject a learner plays and reviews in (Play tab), kept per profile with the class it was chosen
+     * for: a subject picked in Class 6 is ignored once the learner moves to Class 7. Null = all subjects.
+     */
+    getPlaySubject: (profileId: string): { klass: number; subjectId: string } | null => {
+      try {
+        const v = JSON.parse(store.getString(`playSubject.${profileId}`) ?? 'null') as { klass?: unknown; subjectId?: unknown } | null;
+        return v && typeof v.klass === 'number' && typeof v.subjectId === 'string' && v.subjectId ? { klass: v.klass, subjectId: v.subjectId } : null;
+      } catch {
+        return null;
+      }
+    },
+    setPlaySubject: (profileId: string, value: { klass: number; subjectId: string } | null): void => {
+      if (value === null) {
+        store.remove(`playSubject.${profileId}`);
+      } else {
+        store.set(`playSubject.${profileId}`, JSON.stringify({ klass: value.klass, subjectId: value.subjectId }));
+      }
+    },
+
     /** Whether the learner was already asked to download the NCERT books of this class and medium (asked once). */
     getNcertAsked: (klass: number, medium: 'hi' | 'en'): boolean => store.getBoolean(`ncertAsked.${klass}.${medium}`) ?? false,
     setNcertAsked: (klass: number, medium: 'hi' | 'en'): void => store.set(`ncertAsked.${klass}.${medium}`, true),
+
+    /** The NCERT chapters (Drive ids) the learner chose to download and has not finished yet, for resuming. */
+    getNcertSelection: (klass: number, medium: 'hi' | 'en'): string[] => {
+      try {
+        const parsed: unknown = JSON.parse(store.getString(`ncertSelection.${klass}.${medium}`) ?? '[]');
+        return Array.isArray(parsed) ? parsed.filter((n): n is string => typeof n === 'string') : [];
+      } catch {
+        return [];
+      }
+    },
+    setNcertSelection: (klass: number, medium: 'hi' | 'en', ids: readonly string[]): void => {
+      if (ids.length === 0) {
+        store.remove(`ncertSelection.${klass}.${medium}`);
+      } else {
+        store.set(`ncertSelection.${klass}.${medium}`, JSON.stringify(ids));
+      }
+    },
 
     /** Names of the bundled textbooks already added to this profile's books (so deleted ones stay deleted). */
     getBundledBooks: (profileId: string): string[] => {

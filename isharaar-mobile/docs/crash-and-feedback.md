@@ -7,7 +7,7 @@ device**, and **not switched on**: there is no Sentry key and no support email y
 
 - **Crash and speed reports** (`@sentry/react-native`): anonymous reports of crashes, and one speed timing (how
   long the app took to open), **opt-in by a parent and off by default**. A switch, "Send crash and speed reports",
-  is in the Parent Area (behind the PIN) and appears only once a Sentry key is set.
+  is in the Parent Area (in the Parent Area) and appears only once a Sentry key is set.
 - **Feedback and questions**: two forms (Parent Area → *Help and feedback*): *Feedback* (how is the app: Great /
   OK / Not good, what it is about, a message) and *Question* (a topic and a question). They build an email and open
   the person's **own email app**; the person presses Send. The app sends nothing and keeps no copy.
@@ -60,6 +60,28 @@ phone's speed class (`device.tier` A, B or C, worked out from its memory), and t
    details; turn the switch off and check that nothing more arrives.
 5. Update the Play **Data safety** answers (see `legal/pre-launch-approvals.md`).
 
+## The saved problem log (FE-Q.1)
+
+Separate from Sentry: the app keeps a short log of what it did (`log.info/warn/error` events such as `db.migrated` or
+`share.failed`), **on the phone only**, and a parent can share it by hand.
+
+- **Saved:** `src/lib/logger.ts` keeps a 500-entry ring and saves it to its own MMKV file (`isharaar-log`, via
+  `src/lib/logStore.ts`), written at most every 2 seconds, and at once on an error. Debug entries stay in memory.
+  It is reloaded at the next launch. Bounds: **14 days**, **500 entries**, **128 KB** (oldest go first). A failing or
+  missing store never breaks the app; the log then stays in memory.
+- **Private:** every entry goes through `scrubText` (the crash reporter's cleaner) before it is kept, strings are
+  shortened, and fields whose names suggest personal data (name, token, pin, email, word, text, path, url ...) are
+  dropped. Callers still must never log learner names, words, ids or tokens. MMKV is not encrypted, hence the rule.
+- **Export:** Parent Area -> Help and feedback -> *Share problem log* (`features/parent/LogExportScreen.tsx`). It builds a
+  text (`src/lib/logExport.ts`: app version, Android, phone model, one line per entry, scrubbed again) and opens the
+  **OS share sheet** (email, Drive ...). The app sends nothing itself. A *Delete the saved log* button empties it.
+- **Gate:** the Parent Area itself has **no PIN** (`docs/onboarding.md` section 5; the old comment saying "PIN-gated" was
+  stale). So the export asks for the existing local PIN (`features/pin`, PinPad) **only if the current profile still
+  has a real one** (profiles made before the PIN was removed); every other profile gets an "I am an adult, continue"
+  confirmation. No new auth scheme. When the account-server PIN gates the Parent Area, put this screen behind it.
+- Not sent to Sentry and not uploaded anywhere. Not run on a device.
+- Tests: `__tests__/lib/logPersist.test.ts`, `__tests__/features/logExportScreen.test.tsx`.
+
 ## The alternative with no library
 
 Google Play already shows crashes and ANRs in Play Console (Android vitals) for users who share diagnostics, with
@@ -75,7 +97,7 @@ cannot send crash reports, and nothing else changes.
 - The timing covers cold starts only, and frame counts only during that start; it does not watch the rest of a session.
 - Not verified on a device: that the `app.boot` timing arrives and is valid with no navigation integration.
 - The forms rely on the phone having an email app. If there is none, the screen shows the address to copy.
-- The forms are in the Parent Area, so a learner under 18 cannot reach them without the PIN.
+- The forms are in the Parent Area, which has no PIN now, so a learner who finds the lock icon can open them.
 - The email's recipient sees the sender's email address and whatever they typed. The forms warn against
   writing a child's name.
 
@@ -87,4 +109,5 @@ cannot send crash reports, and nothing else changes.
 | Cleaning a report | `src/lib/crash/scrub.ts` |
 | Parent switch | `src/features/feedback/CrashReportingSection.tsx` |
 | Forms and the email builder | `src/features/feedback/FeedbackScreen.tsx`, `feedbackEmail.ts`, `supportConfig.json` |
+| Saved log and export | `src/lib/logger.ts`, `logStore.ts`, `logExport.ts`, `src/features/parent/LogExportScreen.tsx` |
 | Tests | `__tests__/lib/crashScrub.test.ts`, `crashOff.test.ts`, `crashOn.test.ts`, `__tests__/features/feedbackEmail.test.ts`, `feedbackScreen.test.tsx` |

@@ -9,7 +9,7 @@ import { create } from 'zustand';
 import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
 import { booksNative } from '@/features/books/booksNative';
-import { ncertBooks, type NcertMedium } from '@/features/books/ncertCatalog';
+import { ncertBooks, type NcertBook, type NcertMedium } from '@/features/books/ncertCatalog';
 import { downloadNcertBooks, type NcertFs, type NcertProgress, type NcertResult, type NcertStop } from '@/features/books/ncertDownload';
 import { newId } from '@/lib/id';
 import { errorField, log } from '@/lib/logger';
@@ -37,7 +37,7 @@ export const realFs: NcertFs = {
     }
   },
   download: async (url, to) => {
-    // Books are kept folder by folder (books/ncert/class6/maths/...): make the folders first.
+    // Books are kept folder by folder (books/ncert/class<N>/<subject>/...): make the folders first.
     new Directory(uri(to.slice(0, to.lastIndexOf('/')))).create({ intermediates: true, idempotent: true });
     await File.downloadFileAsync(url, new File(uri(to)), { idempotent: true });
   },
@@ -49,7 +49,8 @@ export interface NcertState {
   progress: NcertProgress | null;
   /** How the last run ended (cleared when a new one starts). */
   last: { klass: number; stopped?: NcertStop; failed: number } | null;
-  start(profileId: string, klass: number, medium: NcertMedium): Promise<NcertResult | null>;
+  /** Downloads the given chapters (the learner's selection); all of the class and medium when none are given. */
+  start(profileId: string, klass: number, medium: NcertMedium, chosen?: readonly NcertBook[]): Promise<NcertResult | null>;
   stop(): void;
 }
 
@@ -59,11 +60,13 @@ export const useNcertDownload = create<NcertState>((set, get) => ({
   klass: null,
   progress: null,
   last: null,
-  async start(profileId, klass, medium) {
+  async start(profileId, klass, medium, chosen) {
     if (get().klass !== null) {
       return null;
     }
-    const books = ncertBooks(klass, medium);
+    const books = chosen ? [...chosen] : ncertBooks(klass, medium);
+    // Remember the selection until it is finished, so an interrupted run can be resumed.
+    settings.setNcertSelection(klass, medium, books.map(b => b.driveId));
     const library = repos();
     stopRequested = false;
     set({ klass, progress: { done: 0, failed: 0, total: books.length }, last: null });
@@ -76,6 +79,9 @@ export const useNcertDownload = create<NcertState>((set, get) => ({
         { onProgress: progress => set({ progress }), shouldStop: () => stopRequested },
       );
       log.info('ncert.download_finished', { klass, added: result.added, failed: result.failed, stopped: result.stopped ?? 'no' });
+      if (!result.stopped && result.failed === 0) {
+        settings.setNcertSelection(klass, medium, []);
+      }
       set({ klass: null, progress: null, last: { klass, stopped: result.stopped, failed: result.failed } });
       return result;
     } catch (error) {

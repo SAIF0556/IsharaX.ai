@@ -437,3 +437,48 @@ export const TAXONOMY: readonly TopicNode[] = [
     ),
   ]),
 ];
+
+// ---------------------------------------------------------------------------------------------
+// NCERT textbook subjects (Classes 1-10, both media). The folder name is the Drive subject folder.
+// The `id` is part of the topic id contract the mobile app depends on
+// (`class{N}.{id}.{chapter}`), so existing ids must never change.
+// ---------------------------------------------------------------------------------------------
+
+export interface SubjectDef {
+  /** Subject folder name on Drive. */
+  folder: string;
+  /** Topic id segment, e.g. "maths". */
+  id: string;
+  en: string;
+  hi: string;
+}
+
+export const SUBJECT_DEFS: readonly SubjectDef[] = [
+  { folder: 'Science', id: 'science', en: 'Science', hi: 'विज्ञान' },
+  { folder: 'Social Science', id: 'social', en: 'Social Science', hi: 'सामाजिक विज्ञान' },
+  { folder: 'Mathematics', id: 'maths', en: 'Mathematics', hi: 'गणित' },
+  { folder: 'English', id: 'english', en: 'English', hi: 'अंग्रेज़ी' },
+  { folder: 'Hindi', id: 'hindi', en: 'Hindi', hi: 'हिन्दी' },
+  { folder: 'Sanskrit', id: 'sanskrit', en: 'Sanskrit', hi: 'संस्कृत' },
+  // Kriti (Classes 6-8), Bansuri (3-5), and the Class 9 arts book.
+  { folder: 'Arts', id: 'arts', en: 'Arts', hi: 'कला' },
+  { folder: 'Physical Education and Well Being', id: 'physical', en: 'Physical Education and Well-being', hi: 'शारीरिक शिक्षा और कल्याण' },
+  { folder: 'Health and Physical Education', id: 'physical', en: 'Health and Physical Education', hi: 'स्वास्थ्य और शारीरिक शिक्षा' },
+  { folder: 'Skill Education', id: 'skill', en: 'Skill Education', hi: 'कौशल शिक्षा' },
+  { folder: 'The World Around Us', id: 'world', en: 'The World Around Us', hi: 'हमारे आसपास की दुनिया' },
+  { folder: 'Vocational Education', id: 'vocational', en: 'Vocational Education', hi: 'व्यावसायिक शिक्षा' },
+];
+
+/** Looks a Drive subject folder up; an unknown folder gets a slug id so nothing is silently dropped. */
+export function subjectForFolder(folder: string): SubjectDef {
+  const known = SUBJECT_DEFS.find((s) => s.folder.toLowerCase() === folder.trim().toLowerCase());
+  if (known) return known;
+  const id = folder.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'other';
+  return { folder, id, en: folder, hi: folder };
+}
+
+export const classTopic = (klass: number) => ({
+  id: `class${klass}`,
+  en: `Class ${klass} textbooks`,
+  hi: `कक्षा ${klass} की पुस्तकें`,
+});

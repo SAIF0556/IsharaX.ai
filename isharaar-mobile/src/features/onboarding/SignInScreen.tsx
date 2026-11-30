@@ -6,6 +6,7 @@ import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
 import { space } from '@/design/tokens';
 import { GOOGLE_SIGN_IN_CONFIGURED, googleAuth } from '@/features/auth';
+import { openPrivacyPolicy } from '@/features/legal/privacy';
 import { ACCOUNT_API_CONFIGURED, account, AccountError } from '@/features/online/account';
 import { continueAfterSignIn } from '@/features/onboarding/flow';
 import { useProfileDraft } from '@/features/profiles/draft';
@@ -108,6 +109,15 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
             onPress={proceed}
           />
         ) : null}
+        <IconButton
+          testID="sign-in-privacy"
+          icon="lock"
+          variant="ghost"
+          layout="row"
+          label={t('onboarding.privacyPolicy')}
+          accessibilityLabel={t('onboarding.privacyPolicy')}
+          onPress={openPrivacyPolicy}
+        />
       </View>
     </Screen>
   );

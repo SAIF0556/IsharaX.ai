@@ -17,6 +17,7 @@
 import { APP_VERSION } from '@/app/version';
 import { settings } from '@/data/kv/settings';
 import config from '@/lib/crash/config.json';
+import { countryFromLocale } from '@/lib/crash/country';
 import { ALLOWED_TRANSACTIONS, scrubEvent, scrubTransaction, type ReportEvent } from '@/lib/crash/scrub';
 import { errorField, log } from '@/lib/logger';
 import { getBuildEnv } from '@/lib/secure';
@@ -62,6 +63,10 @@ function start(): void {
       beforeSend: event => scrubEvent(event as unknown as ReportEvent) as unknown as typeof event,
       beforeSendTransaction: event => scrubTransaction(event as unknown as Parameters<typeof scrubTransaction>[0]) as unknown as typeof event | null,
     });
+    const country = countryFromLocale();
+    if (country) {
+      sentry.setTag('country', country);
+    }
     running = true;
   } catch (error) {
     log.warn('crash.start_failed', { error: errorField(error) });

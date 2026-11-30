@@ -1,7 +1,736 @@
 {
   "version": 1,
-  "note": "Written by scripts/picture-meaning/extract-scenes.mjs. Scenes the model produced and the validator accepted; unsupported sentences are counted, never drawn.",
-  "model": null,
-  "scenes": [],
+  "note": "Written by isharaar-content picturemeaning:export. Scenes the model produced and the validator accepted; unsupported sentences are counted, never drawn.",
+  "model": "haiku",
+  "scenes": [
+    {
+      "text": "Jeet threw the ball.",
+      "actor": {
+        "figure": "boy",
+        "name": "Jeet"
+      },
+      "action": "throw",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "object": "ball",
+      "wordMap": [
+        {
+          "word": "Jeet",
+          "role": "actor"
+        },
+        {
+          "word": "threw",
+          "role": "action"
+        },
+        {
+          "word": "ball",
+          "role": "object"
+        }
+      ]
+    },
+    {
+      "text": "The horse trots.",
+      "actor": {
+        "figure": "horse",
+        "name": "horse"
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": "fast",
+      "tense": "present",
+      "wordMap": [
+        {
+          "word": "horse",
+          "role": "actor"
+        },
+        {
+          "word": "trots",
+          "role": "action"
+        },
+        {
+          "word": "trots",
+          "role": "manner"
+        }
+      ]
+    },
+    {
+      "text": "The lamb leaps.",
+      "actor": {
+        "figure": "lamb",
+        "name": "lamb"
+      },
+      "action": "jump",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "wordMap": [
+        {
+          "word": "lamb",
+          "role": "actor"
+        },
+        {
+          "word": "leaps",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "This time Babli picked the ball.",
+      "actor": {
+        "figure": "girl",
+        "name": "Babli"
+      },
+      "action": "hold",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "object": "ball",
+      "wordMap": [
+        {
+          "word": "Babli",
+          "role": "actor"
+        },
+        {
+          "word": "picked",
+          "role": "action"
+        },
+        {
+          "word": "ball",
+          "role": "object"
+        }
+      ]
+    },
+    {
+      "text": "Babli threw the ball.",
+      "actor": {
+        "figure": "girl",
+        "name": "Babli"
+      },
+      "action": "throw",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "object": "ball",
+      "wordMap": [
+        {
+          "word": "Babli",
+          "role": "actor"
+        },
+        {
+          "word": "threw",
+          "role": "action"
+        },
+        {
+          "word": "ball",
+          "role": "object"
+        }
+      ]
+    },
+    {
+      "text": "Suresh went to school.",
+      "actor": {
+        "figure": "boy",
+        "name": "Suresh"
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "place": "school",
+      "wordMap": [
+        {
+          "word": "Suresh",
+          "role": "actor"
+        },
+        {
+          "word": "went",
+          "role": "action"
+        },
+        {
+          "word": "school",
+          "role": "place"
+        }
+      ]
+    },
+    {
+      "text": "Gopal went to school.",
+      "actor": {
+        "figure": "boy",
+        "name": "Gopal"
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "place": "school",
+      "wordMap": [
+        {
+          "word": "Gopal",
+          "role": "actor"
+        },
+        {
+          "word": "went",
+          "role": "action"
+        },
+        {
+          "word": "school",
+          "role": "place"
+        }
+      ]
+    },
+    {
+      "text": "The cat sat on the mat.",
+      "actor": {
+        "figure": "cat",
+        "name": "cat"
+      },
+      "action": "sit",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "place": "mat",
+      "wordMap": [
+        {
+          "word": "cat",
+          "role": "actor"
+        },
+        {
+          "word": "sat",
+          "role": "action"
+        },
+        {
+          "word": "mat",
+          "role": "place"
+        }
+      ]
+    },
+    {
+      "text": "\"A new boy came to our school.",
+      "actor": {
+        "figure": "boy",
+        "name": "boy"
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "place": "school",
+      "wordMap": [
+        {
+          "word": "boy",
+          "role": "actor"
+        },
+        {
+          "word": "came",
+          "role": "action"
+        },
+        {
+          "word": "school",
+          "role": "place"
+        }
+      ]
+    },
+    {
+      "text": "\"Yes,\" said Ava.",
+      "actor": {
+        "figure": "girl",
+        "name": "Ava"
+      },
+      "action": "say",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "says": "Yes",
+      "wordMap": [
+        {
+          "word": "Ava",
+          "role": "actor"
+        },
+        {
+          "word": "said",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "\"Good!\" said Ava.",
+      "actor": {
+        "figure": "girl",
+        "name": "Ava"
+      },
+      "action": "say",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "says": "Good!",
+      "wordMap": [
+        {
+          "word": "Ava",
+          "role": "actor"
+        },
+        {
+          "word": "said",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "She held a small bell in her hand.",
+      "actor": {
+        "figure": "girl",
+        "name": "She"
+      },
+      "action": "hold",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "object": "bell",
+      "wordMap": [
+        {
+          "word": "She",
+          "role": "actor"
+        },
+        {
+          "word": "held",
+          "role": "action"
+        },
+        {
+          "word": "bell",
+          "role": "object"
+        }
+      ]
+    },
+    {
+      "text": "\"Smart girl!\" said Ava.",
+      "actor": {
+        "figure": "girl",
+        "name": "Ava"
+      },
+      "action": "say",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "says": "Smart girl!",
+      "wordMap": [
+        {
+          "word": "Ava",
+          "role": "actor"
+        },
+        {
+          "word": "said",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "Then Ava took a glass in her hand.",
+      "actor": {
+        "figure": "girl",
+        "name": "Ava"
+      },
+      "action": "hold",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "object": "glass",
+      "wordMap": [
+        {
+          "word": "Ava",
+          "role": "actor"
+        },
+        {
+          "word": "took",
+          "role": "action"
+        },
+        {
+          "word": "glass",
+          "role": "object"
+        }
+      ]
+    },
+    {
+      "text": "\"Good girl!\" she said.",
+      "actor": {
+        "figure": "girl",
+        "name": "she"
+      },
+      "action": "say",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "says": "Good girl!",
+      "wordMap": [
+        {
+          "word": "she",
+          "role": "actor"
+        },
+        {
+          "word": "said",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "My friend and I go to school on foot.",
+      "actor": {
+        "figure": "child",
+        "name": "My friend and I",
+        "count": 2
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "place": "school",
+      "wordMap": [
+        {
+          "word": "friend",
+          "role": "actor"
+        },
+        {
+          "word": "I",
+          "role": "actor"
+        },
+        {
+          "word": "go",
+          "role": "action"
+        },
+        {
+          "word": "to",
+          "role": "path"
+        },
+        {
+          "word": "school",
+          "role": "place"
+        }
+      ]
+    },
+    {
+      "text": "Suresh and Gopal went to school.",
+      "actor": {
+        "figure": "boy",
+        "name": "Suresh and Gopal",
+        "count": 2
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "place": "school",
+      "wordMap": [
+        {
+          "word": "Suresh",
+          "role": "actor"
+        },
+        {
+          "word": "Gopal",
+          "role": "actor"
+        },
+        {
+          "word": "went",
+          "role": "action"
+        },
+        {
+          "word": "school",
+          "role": "place"
+        }
+      ]
+    },
+    {
+      "text": "The dog sat on the mat.",
+      "actor": {
+        "figure": "dog",
+        "name": "dog"
+      },
+      "action": "sit",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "place": "mat",
+      "wordMap": [
+        {
+          "word": "dog",
+          "role": "actor"
+        },
+        {
+          "word": "sat",
+          "role": "action"
+        },
+        {
+          "word": "mat",
+          "role": "place"
+        }
+      ]
+    },
+    {
+      "text": "Anju and Farida went to their school.",
+      "actor": {
+        "figure": "girl",
+        "name": "Anju and Farida",
+        "count": 2
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "place": "school",
+      "wordMap": [
+        {
+          "word": "Anju",
+          "role": "actor"
+        },
+        {
+          "word": "Farida",
+          "role": "actor"
+        },
+        {
+          "word": "went",
+          "role": "action"
+        },
+        {
+          "word": "school",
+          "role": "place"
+        }
+      ]
+    },
+    {
+      "text": "I walk with my legs.",
+      "actor": {
+        "figure": "child",
+        "name": "I"
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "wordMap": [
+        {
+          "word": "I",
+          "role": "actor"
+        },
+        {
+          "word": "walk",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "I eat my food.",
+      "actor": {
+        "figure": "child",
+        "name": "I"
+      },
+      "action": "eat",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "object": "food",
+      "wordMap": [
+        {
+          "word": "I",
+          "role": "actor"
+        },
+        {
+          "word": "eat",
+          "role": "action"
+        },
+        {
+          "word": "food",
+          "role": "object"
+        }
+      ]
+    },
+    {
+      "text": "I walk to school.",
+      "actor": {
+        "figure": "child",
+        "name": "I"
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "place": "school",
+      "wordMap": [
+        {
+          "word": "I",
+          "role": "actor"
+        },
+        {
+          "word": "walk",
+          "role": "action"
+        },
+        {
+          "word": "school",
+          "role": "place"
+        }
+      ]
+    },
+    {
+      "text": "She is jumping.",
+      "actor": {
+        "figure": "girl",
+        "name": "She"
+      },
+      "action": "jump",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "wordMap": [
+        {
+          "word": "She",
+          "role": "actor"
+        },
+        {
+          "word": "jumping",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "They are walking.",
+      "actor": {
+        "figure": "child",
+        "name": "They",
+        "count": 3
+      },
+      "action": "walk",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "wordMap": [
+        {
+          "word": "They",
+          "role": "actor"
+        },
+        {
+          "word": "walking",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "Seema is running.",
+      "actor": {
+        "figure": "girl",
+        "name": "Seema"
+      },
+      "action": "run",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "wordMap": [
+        {
+          "word": "Seema",
+          "role": "actor"
+        },
+        {
+          "word": "running",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "She holds a small basket of flowers in her hand.",
+      "actor": {
+        "figure": "girl",
+        "name": "She"
+      },
+      "action": "hold",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "object": "basket",
+      "wordMap": [
+        {
+          "word": "She",
+          "role": "actor"
+        },
+        {
+          "word": "holds",
+          "role": "action"
+        },
+        {
+          "word": "basket",
+          "role": "object"
+        }
+      ]
+    },
+    {
+      "text": "She said, \"I love laddoos!",
+      "actor": {
+        "figure": "girl",
+        "name": "She"
+      },
+      "action": "say",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "past",
+      "says": "I love laddoos!",
+      "wordMap": [
+        {
+          "word": "She",
+          "role": "actor"
+        },
+        {
+          "word": "said",
+          "role": "action"
+        }
+      ]
+    },
+    {
+      "text": "I eat an apple.",
+      "actor": {
+        "figure": "child",
+        "name": "I"
+      },
+      "action": "eat",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "object": "food",
+      "wordMap": [
+        {
+          "word": "I",
+          "role": "actor"
+        },
+        {
+          "word": "eat",
+          "role": "action"
+        },
+        {
+          "word": "apple",
+          "role": "object"
+        }
+      ]
+    },
+    {
+      "text": "I eat an orange.",
+      "actor": {
+        "figure": "child",
+        "name": "I"
+      },
+      "action": "eat",
+      "aspect": "ongoing",
+      "manner": null,
+      "tense": "present",
+      "object": "food",
+      "wordMap": [
+        {
+          "word": "I",
+          "role": "actor"
+        },
+        {
+          "word": "eat",
+          "role": "action"
+        },
+        {
+          "word": "orange",
+          "role": "object"
+        }
+      ]
+    }
+  ],
   "unsupported": {}
 }

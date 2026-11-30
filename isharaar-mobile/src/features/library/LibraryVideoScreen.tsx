@@ -19,7 +19,7 @@ import { Screen } from '@/design/components/Screen';
 import { SignVideoFrame } from '@/design/components/SignVideoFrame';
 import { useToast } from '@/design/components/Toast';
 import { space } from '@/design/tokens';
-import { removeVideo, saveVideo, savedUri } from '@/features/library/libraryCache';
+import { isSaved, removeVideo, saveVideo } from '@/features/library/libraryCache';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
 import { canShare, shareText } from '@/lib/share';
@@ -72,7 +72,7 @@ function Player({ video, others, onOpenOther }: { video: LibraryVideo; others: L
   const [fullscreen, setFullscreen] = useState(false);
   const [progress, setProgress] = useState({ seconds: 0, total: 0 });
   const player = useRef<SignPlayerHandle>(null);
-  const [saved, setSaved] = useState(() => savedUri(video.driveId) !== null);
+  const [saved, setSaved] = useState(() => isSaved(video.driveId));
   const [saving, setSaving] = useState(false);
   const { online, refresh } = useOnline();
   // Not saved on the phone and no internet: say so now instead of showing a spinner that never ends.

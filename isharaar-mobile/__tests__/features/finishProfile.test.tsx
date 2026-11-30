@@ -37,19 +37,19 @@ beforeEach(() => {
 
 describe('useFinishProfile (the consent step creates the profile; there is no PIN step)', () => {
   it('creates the profile without a PIN, makes it current and goes on to the personalise questions', async () => {
-    useProfileDraft.getState().update({ role: 'student', avatar: 'sun', ageAnswer: 'u18' });
+    useProfileDraft.getState().update({ role: 'student', avatar: 'boy1', ageAnswer: 'u18' });
     await render(<Harness />);
     await act(async () => {
       fireEvent.press(screen.getByTestId('finish'));
     });
-    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ avatar: 'sun' }), null, expect.anything());
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ avatar: 'boy1' }), null, expect.anything());
     expect(mockSetProfile).toHaveBeenCalledWith({ id: 'p1', ageBand: 'u18' });
     expect(mockDispatch).toHaveBeenCalledWith({ type: 'RESET', state: { index: 0, routes: [{ name: 'Personalise' }] } });
     expect(useProfileDraft.getState().draft).toEqual({});
   });
 
   it('sends a teacher to write their teacher profile, with Home behind it', async () => {
-    useProfileDraft.getState().update({ role: 'teacher', avatar: 'moon', ageAnswer: '18plus' });
+    useProfileDraft.getState().update({ role: 'teacher', avatar: 'girl1', ageAnswer: '18plus' });
     await render(<Harness />);
     await act(async () => {
       fireEvent.press(screen.getByTestId('finish'));
@@ -59,7 +59,7 @@ describe('useFinishProfile (the consent step creates the profile; there is no PI
 
   it('says when the phone is full of profiles, and stays on the consent step', async () => {
     mockCreate.mockRejectedValue(new ProfileLimitError());
-    useProfileDraft.getState().update({ avatar: 'sun', ageAnswer: 'u18' });
+    useProfileDraft.getState().update({ avatar: 'boy1', ageAnswer: 'u18' });
     await render(<Harness />);
     await act(async () => {
       fireEvent.press(screen.getByTestId('finish'));
@@ -68,6 +68,6 @@ describe('useFinishProfile (the consent step creates the profile; there is no PI
     expect(screen.getByTestId('busy').props.children).toBe('false');
     expect(mockDispatch).not.toHaveBeenCalled();
     // The draft is kept so the person can try again.
-    expect(useProfileDraft.getState().draft.avatar).toBe('sun');
+    expect(useProfileDraft.getState().draft.avatar).toBe('boy1');
   });
 });

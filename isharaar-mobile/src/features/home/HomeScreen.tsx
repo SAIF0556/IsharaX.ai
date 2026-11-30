@@ -23,6 +23,7 @@ import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { MyWordsPane } from '@/features/journal/MyWordsPane';
 import { PlayPane } from '@/features/play/PlayPane';
 import { ScanPane } from '@/features/scanner/ScanPane';
+import { useStudyScope } from '@/features/study/useStudyScope';
 import { useTranslation } from '@/i18n';
 
 type Pane = 'scan' | 'words' | 'browse' | 'books' | 'play';
@@ -33,6 +34,10 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const profile = useCurrentProfile();
   const setProfile = useSession(s => s.setProfile);
   const [pane, setPane] = useState<Pane>('scan');
+  const study = useStudyScope();
+  const classLine = study.scope
+    ? t('study.classLine', { class: t('library.classN', { n: study.scope.klass }), medium: t(`library.medium.${study.scope.medium}`) })
+    : null;
 
   useFocusEffect(
     useCallback(() => {
@@ -78,9 +83,16 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           hitSlop={8}>
           <Avatar id={profile.avatar} size={48} />
         </Pressable>
-        <AppText variant="title" style={styles.title} accessibilityRole="header">
-          {tabs.find(tab => tab.id === pane)?.label}
-        </AppText>
+        <View style={styles.title}>
+          <AppText variant="title" accessibilityRole="header">
+            {tabs.find(tab => tab.id === pane)?.label}
+          </AppText>
+          {classLine ? (
+            <AppText testID="home-class" variant="label" muted>
+              {classLine}
+            </AppText>
+          ) : null}
+        </View>
         <IconButton
           testID="home-parent"
           icon="lock"

@@ -26,8 +26,8 @@ import { ObjectExistsError, type ObjectStore } from '../storage/object-store.ts'
 import { verifyPackDir } from './verify.ts';
 
 export const CATALOG_FORMAT = 1;
-const IMMUTABLE = 'public, max-age=31536000, immutable';
-const CATALOG_CACHE = 'public, max-age=300';
+export const IMMUTABLE = 'public, max-age=31536000, immutable';
+export const CATALOG_CACHE = 'public, max-age=300';
 
 export interface CatalogEntry {
   pack_id: string;
@@ -37,6 +37,8 @@ export interface CatalogEntry {
   total_bytes: number;
   /** SHA-256 of manifest.json, so a client can detect a stale cached manifest. */
   manifest_sha256: string;
+  /** Optional (staged catalogs): deltas that bring an older version up to this one. */
+  deltas?: { from_version: number; path: string; sha256: string; bytes: number }[];
 }
 
 export interface Catalog {
@@ -51,7 +53,7 @@ export interface PublishResult {
   catalog: Catalog;
 }
 
-function contentType(file: string): string {
+export function contentType(file: string): string {
   if (file.endsWith('.mp4')) return 'video/mp4';
   if (file.endsWith('.webp')) return 'image/webp';
   if (file.endsWith('.json')) return 'application/json';

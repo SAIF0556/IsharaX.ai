@@ -135,6 +135,12 @@ export function SignPopup({ videos, text, viaEnglish, onClose, onOpenCard }: Sig
               {t('library.viaEnglish', { word: viaEnglish })}
             </AppText>
           ) : null}
+          {/* CC BY-SA 4.0 attribution for the Wiktionary-derived Hindi-English meanings. */}
+          {viaEnglish ? (
+            <AppText variant="label" muted center testID="sign-wiktionary-credit">
+              {t('library.wiktionaryCredit')}
+            </AppText>
+          ) : null}
 
           {!letters ? frame : null}
 

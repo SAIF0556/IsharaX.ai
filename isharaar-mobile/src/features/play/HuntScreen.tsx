@@ -16,7 +16,9 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { wordLabel } from '@/features/play/clips';
 import { Confetti } from '@/features/play/Confetti';
-import { chooseHuntWords, isComplete, markFound, type HuntState } from '@/features/play/hunt';
+import { chooseHuntWords, HUNT_WORDS, isComplete, markFound, type HuntState } from '@/features/play/hunt';
+import { matchPackWords } from '@/features/study/gamePool';
+import { loadPool, readStudyScope } from '@/features/study/studyScope';
 import { ScanPane } from '@/features/scanner/ScanPane';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
@@ -25,7 +27,9 @@ export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
-  const language = useSession(s => s.language);
+  const appLanguage = useSession(s => s.language);
+  // The learner's medium, when they chose a class, decides the language of the words to find.
+  const language = (readStudyScope(profile.id, appLanguage)?.medium ?? appLanguage) as 'hi' | 'en';
   const [state, setState] = useState<HuntState>({ targets: [], found: [] });
   const [words, setWords] = useState<ReadonlyMap<string, Word>>(new Map());
   const [round, setRound] = useState(0);
@@ -34,14 +38,26 @@ export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const ids =
-        route.params?.wordIds && round === 0
-          ? route.params.wordIds
-          : chooseHuntWords(
-              (await repos().journal.list(profile.id)).map(e => e.wordId),
-              (await repos().words.listAll()).filter(w => w.signVideo || w.signWebp).map(w => w.id),
-              Math.random,
-            );
+      let ids: readonly string[];
+      if (route.params?.wordIds && round === 0) {
+        ids = route.params.wordIds;
+      } else {
+        const signed = (await repos().words.listAll()).filter(w => w.signVideo || w.signWebp);
+        // Words of the learner's class and subject that the installed packs carry are hunted first.
+        let classIds: string[] = [];
+        try {
+          const scope = readStudyScope(profile.id, appLanguage);
+          const pool = await loadPool(scope, { library: repos().library, books: scope ? await repos().books.list(profile.id) : [], appLanguage });
+          classIds = pool ? matchPackWords(pool, signed).map(w => w.id) : [];
+        } catch {
+          classIds = [];
+        }
+        ids = chooseHuntWords(
+          classIds.length >= HUNT_WORDS ? classIds : [...classIds, ...(await repos().journal.list(profile.id)).map(e => e.wordId)],
+          signed.map(w => w.id),
+          Math.random,
+        );
+      }
       const found = await repos().words.getMany(ids);
       if (!cancelled) {
         setWords(new Map(found.map(w => [w.id, w])));
@@ -51,7 +67,7 @@ export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
     return () => {
       cancelled = true;
     };
-  }, [profile.id, round, route.params?.wordIds]);
+  }, [profile.id, round, route.params?.wordIds, appLanguage]);
 
   const done = isComplete(state);
 

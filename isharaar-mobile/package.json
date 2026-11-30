@@ -12,6 +12,7 @@
     "specs:ocr": "cd modules/isharaar-ocr && nitrogen",
     "bundle:release": "cd android && ./gradlew bundleProdRelease",
     "ncert:catalog": "node scripts/ncert-catalog.mjs",
+    "test:scripts": "node --test scripts/ncert-catalog.test.mjs",
     "picture:extract": "node scripts/picture-meaning/extract-scenes.mjs"
   },
   "dependencies": {

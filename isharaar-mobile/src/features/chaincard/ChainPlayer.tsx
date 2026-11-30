@@ -9,6 +9,7 @@
  */
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import type { Image } from 'expo-image';
 import Video, { ViewType, type VideoRef } from 'react-native-video';
 import { AppText } from '@/design/components/AppText';
 import { WordImage } from '@/design/components/WordImage';
@@ -16,6 +17,7 @@ import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { currentStep, type ChainEvent, type ChainState } from '@/features/chaincard/chainMachine';
+import { paceFor, webpDurationMs, WEBP_FRAME_MS } from '@/features/chaincard/webpPacing';
 import { planSlots, type SlotAssignment, type SlotId } from '@/features/chaincard/playerSlots';
 import { useTranslation } from '@/i18n';
 import type { DeviceTier } from '@/lib/deviceTier';
@@ -98,6 +100,8 @@ export const ChainPlayer = forwardRef<ChainPlayerHandle, ChainPlayerProps>(funct
   }, [plan.active, state.epoch]);
 
   const useWebp = tier === 'C' && step?.kind === 'video' && step.clip.webp !== null;
+  const webpActiveRef = useRef(useWebp);
+  webpActiveRef.current = useWebp;
 
   // Timed steps: stills, tier-C WebP clips, and clips that are missing from the pack.
   const timedMs = useMemo(() => {
@@ -108,25 +112,88 @@ export const ChainPlayer = forwardRef<ChainPlayerHandle, ChainPlayerProps>(funct
       return step.durationMs / state.rate;
     }
     if (useWebp) {
-      return step.clip.durationMs ?? DEFAULT_WEBP_MS;
+      return webpDurationMs(step.clip.durationMs ?? DEFAULT_WEBP_MS, state.rate);
     }
     return clipMissing ? UNAVAILABLE_MS : null;
   }, [step, state.rate, useWebp, clipMissing]);
+
+  // Play time already used by the current WebP clip, so a pause does not restart its end timer.
+  const webpElapsed = useRef(0);
+  useEffect(() => {
+    webpElapsed.current = 0;
+  }, [state.index, state.epoch]);
 
   useEffect(() => {
     if (timedMs === null || !playing) {
       return;
     }
     const stepIndex = state.index;
-    const timer = setTimeout(() => ended(stepIndex), timedMs);
-    return () => clearTimeout(timer);
-  }, [timedMs, playing, state.index, state.epoch, ended]);
+    const startedAt = Date.now();
+    const used = useWebp ? webpElapsed.current : 0;
+    const timer = setTimeout(() => ended(stepIndex), Math.max(0, timedMs - used));
+    return () => {
+      clearTimeout(timer);
+      if (useWebp) {
+        webpElapsed.current += Date.now() - startedAt;
+      }
+    };
+  }, [timedMs, playing, state.index, state.epoch, ended, useWebp]);
+
+  // Tier-C WebP: expo-image can only start/stop the animation (see webpPacing.ts). Pause with the
+  // card, and for speeds below 1x run it in bursts.
+  const webpRef = useRef<Image>(null);
+  const webpRate = state.rate;
+  useEffect(() => {
+    if (!useWebp) {
+      return;
+    }
+    const img = webpRef.current;
+    const swallow = () => undefined;
+    if (!playing) {
+      img?.stopAnimating().catch(swallow);
+      return;
+    }
+    const pace = paceFor(webpRate);
+    if (pace === null) {
+      img?.startAnimating().catch(swallow);
+      return;
+    }
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const run = () => {
+      if (cancelled) {
+        return;
+      }
+      webpRef.current?.startAnimating().catch(swallow);
+      timer = setTimeout(() => {
+        webpRef.current?.stopAnimating().catch(swallow);
+        timer = setTimeout(run, pace.stopMs);
+      }, pace.runMs);
+    };
+    run();
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) {
+        clearTimeout(timer);
+      }
+    };
+  }, [useWebp, playing, webpRate, state.epoch, state.index]);
 
   useImperativeHandle(
     ref,
     () => ({
       stepFrame(direction) {
         const active = planRef.current.active;
+        if (webpActiveRef.current) {
+          // Forward only: run the animation for about one frame, then hold it.
+          if (direction === 1) {
+            dispatch({ type: 'PAUSE' });
+            webpRef.current?.startAnimating().catch(() => undefined);
+            webpElapsed.current += WEBP_FRAME_MS;
+            setTimeout(() => webpRef.current?.stopAnimating().catch(() => undefined), WEBP_FRAME_MS);
+          }
+          return;
+        }
         if (active === null) {
           return;
         }
@@ -193,7 +260,7 @@ export const ChainPlayer = forwardRef<ChainPlayerHandle, ChainPlayerProps>(funct
         {renderSlot(0)}
         {renderSlot(1)}
         {useWebp && step?.kind === 'video' ? (
-          <WordImage key={`webp-${state.epoch}`} uri={step.clip.webp} animated style={StyleSheet.absoluteFill} />
+          <WordImage key={`webp-${state.epoch}`} uri={step.clip.webp} animated startPaused={!playing} imageRef={webpRef} style={StyleSheet.absoluteFill} />
         ) : null}
       </View>
 

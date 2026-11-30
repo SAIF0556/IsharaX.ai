@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ParseArgsConfig } from 'node:util';
 import { isNonProduction, loadEnv, requireSetting, type Env } from '../config/env.ts';
@@ -24,13 +24,19 @@ import { measureHitRate } from '../lemma/hit-rate.ts';
 import { syncEnglishLemmaMap, syncHindiLemmaMap } from '../lemma/sync.ts';
 import { createLogger } from '../log/logger.ts';
 import { framingChecker } from '../media/framing.ts';
+import { PICTURE_COMMANDS } from '../picturemeaning/commands.ts';
 import { exportAppDb } from '../packbuilder/app-db.ts';
 import { buildPack } from '../packbuilder/build.ts';
 import { publishPack } from '../packbuilder/publish.ts';
+import { stagePack, writeUploadPlan, planUpload } from '../packbuilder/stage.ts';
+import { executeUploadPlan } from '../packbuilder/upload.ts';
 import { resolvePackInputs, type PackSpec } from '../packbuilder/inputs.ts';
 import { provenanceReport } from '../packbuilder/licences.ts';
-import { buildTopicDb, exportAppLibrary, loadAiLabels, loadChapterSigns, loadCurriculum, loadInventory, loadTextbooks } from '../topics/build.ts';
+import { buildTopicDb, curatedRules, exportAppLibrary, loadAiLabels, loadChapterSigns, loadCurriculum, loadInventory, loadTextbooks } from '../topics/build.ts';
+import { crawl, extractAll, type BookFile } from '../topics/books.ts';
 import { flattenTaxonomy } from '../topics/classify.ts';
+import { parseVideoName } from '../topics/parse.ts';
+import { readHiEn } from '../topics/textbooks.ts';
 import { makeThumbnails, writeFailures } from '../topics/thumbnails.ts';
 import Database from 'better-sqlite3';
 import { recordBuild } from '../packbuilder/record.ts';
@@ -89,6 +95,7 @@ function transcodeDeps(env: Env, db: Db): TranscodeDeps {
 }
 
 export const COMMANDS: Record<string, Command> = {
+  ...PICTURE_COMMANDS,
   'db:migrate': {
     summary: 'Apply pending content DB migrations',
     options: { 'supabase-shim': { type: 'boolean', default: false } },
@@ -352,22 +359,97 @@ export const COMMANDS: Record<string, Command> = {
     },
   },
 
+  'books:extract': {
+    summary:
+      'Stream the NCERT PDFs from the shared Drive folder: download one, extract its text (pdftotext), delete the PDF. Resumable; writes manifest.json',
+    options: {
+      folder: { type: 'string', default: '1uX5yetaZqMjYlLksDNV8-BRnTgO5i820' },
+      out: { type: 'string', default: '.local/textbooks' },
+      classes: { type: 'string' },
+      concurrency: { type: 'string', default: '2' },
+      'plan-only': { type: 'boolean', default: false },
+    },
+    async run(values) {
+      const out = str(values, 'out');
+      const only = optStr(values, 'classes') ? new Set(str(values, 'classes').split(',').map(Number)) : undefined;
+      await mkdir(out, { recursive: true });
+      const planFile = path.join(out, 'plan.json');
+      let files: BookFile[];
+      let skipped: string[] = [];
+      try {
+        // A saved plan makes a resumed run skip the Drive folder crawl.
+        files = (JSON.parse(await readFile(planFile, 'utf8')) as { files: BookFile[] }).files;
+        if (only) files = files.filter((f) => only.has(f.klass));
+      } catch {
+        const found = await crawl(str(values, 'folder'), only);
+        files = found.files;
+        skipped = found.skipped;
+        if (!only) await writeFile(planFile, JSON.stringify({ made: new Date().toISOString(), skipped, files }));
+      }
+      if (values['plan-only']) {
+        print({ pdfs: files.length, skipped });
+        return 0;
+      }
+      const result = await extractAll({
+        files,
+        out,
+        concurrency: int(values, 'concurrency'),
+        onProgress: (done, total, e) => {
+          if (done % 25 === 0 || e.status !== 'done') console.log(`${done} / ${total} ${e.status} ${e.klass}/${e.medium}/${e.subject}/${e.file}`);
+        },
+      });
+      const all = Object.values(result.manifest.entries);
+      print({
+        pdfs: files.length,
+        processedNow: result.processed,
+        alreadyDone: result.skipped,
+        done: all.filter((e) => e.status === 'done').length,
+        empty: all.filter((e) => e.status === 'empty').length,
+        failed: all.filter((e) => e.status === 'failed').length,
+        blocked: result.blocked,
+      });
+      return result.blocked ? 2 : 0;
+    },
+  },
+
   'topics:build': {
-    summary: 'Sort the ISL video inventory into topics and write a topic database (SQLite) plus review CSVs',
-    options: { inventory: { type: 'string' }, textbooks: { type: 'string' }, out: { type: 'string' }, labels: { type: 'string' }, curriculum: { type: 'string' }, 'chapter-signs': { type: 'string' } },
+    summary:
+      'Sort the ISL video inventory into topics (keyword/AI labels plus NCERT Classes 1-10 chapters from the extracted textbooks) and write a topic database (SQLite) plus review CSVs',
+    options: {
+      inventory: { type: 'string' },
+      textbooks: { type: 'string' },
+      out: { type: 'string' },
+      labels: { type: 'string' },
+      curriculum: { type: 'string' },
+      'chapter-signs': { type: 'string' },
+      'hi-en': { type: 'string' },
+    },
     async run(values) {
       const textbooksDir = optStr(values, 'textbooks');
+      const curriculum = optStr(values, 'curriculum') ? await loadCurriculum(str(values, 'curriculum')) : undefined;
+      const inventory = await loadInventory(str(values, 'inventory'));
+      // Hindi matching needs the Hindi sign titles and the Hindi->English meaning table (lib_hi_en
+      // of an earlier library.db). Without them only English text is matched.
+      const hindiTitles = inventory.filter((r) => /[ऀ-ॿ]/.test(r.file)).map((r) => parseVideoName(r.file).phrase);
+      const hiEn = optStr(values, 'hi-en') ? readHiEn(str(values, 'hi-en')) : [];
+      const rules = curatedRules(curriculum);
+      const index = textbooksDir ? await loadTextbooks(textbooksDir, { hindiTitles, hiEn, ...rules }) : null;
       const stats = await buildTopicDb({
-        inventory: await loadInventory(str(values, 'inventory')),
-        textbooks: textbooksDir ? await loadTextbooks(textbooksDir) : null,
+        inventory,
+        textbooks: index,
         outDir: str(values, 'out'),
-        curriculum: optStr(values, 'curriculum') ? await loadCurriculum(str(values, 'curriculum')) : undefined,
+        curriculum,
         chapterSigns: optStr(values, 'chapter-signs') ? await loadChapterSigns(str(values, 'chapter-signs')) : undefined,
         labels: optStr(values, 'labels')
           ? await loadAiLabels(str(values, 'labels'), new Set(flattenTaxonomy().map((t) => t.id)))
           : undefined,
       });
-      print({ ...stats, byTopic: stats.byTopic.filter((t) => t.videos > 0).slice(0, 80) });
+      print({
+        ...stats,
+        byTopic: stats.byTopic.filter((t) => t.videos > 0).slice(0, 80),
+        hindiText: index?.quality,
+        chapterDocs: index ? { english: index.docs.filter((d) => d.medium === 'en').length, hindi: index.docs.filter((d) => d.medium === 'hi').length } : null,
+      });
       return 0;
     },
   },
@@ -415,9 +497,10 @@ export const COMMANDS: Record<string, Command> = {
 
   'topics:export-app': {
     summary: 'Write the small library.db the Android app bundles (topics, titles and Drive ids; no video)',
-    options: { db: { type: 'string' }, out: { type: 'string' } },
+    options: { db: { type: 'string' }, out: { type: 'string' }, 'keep-from': { type: 'string' } },
     async run(values) {
-      const result = exportAppLibrary(str(values, 'db'), str(values, 'out'));
+      // --keep-from: an earlier library.db whose lib_hi_en / lib_meta (Hindi sign fallback) are carried over.
+      const result = exportAppLibrary(str(values, 'db'), str(values, 'out'), { keepFrom: optStr(values, 'keep-from') });
       const { size } = await stat(str(values, 'out'));
       print({ ...result, bytes: size });
       return 0;
@@ -433,6 +516,76 @@ export const COMMANDS: Record<string, Command> = {
       const store = storesFromEnv(env).packs;
       const result = await publishPack(str(values, 'dir'), store, signer);
       print({ store: store.description, ...result });
+      return 0;
+    },
+  },
+
+  'pack:build-chapter': {
+    summary: 'Build and sign a per-chapter pack (kind=chapter, no fingerspelling, 40 MB budget; BE-2.8)',
+    options: {
+      'pack-id': { type: 'string' },
+      version: { type: 'string' },
+      'prev-version': { type: 'string' },
+      'min-app': { type: 'string', default: '1.0.0' },
+      tag: { type: 'string' },
+      out: { type: 'string' },
+      webp: { type: 'boolean', default: false },
+      record: { type: 'boolean', default: false },
+    },
+    run: (values, positionals) => COMMANDS['pack:build']!.run({ ...values, kind: 'chapter' }, positionals),
+  },
+
+  'pack:stage': {
+    summary:
+      'Offline publish: verified pack dir -> upload-ready static tree + signed index (+ signed delta) + dry-run plan. No network.',
+    options: { dir: { type: 'string' }, out: { type: 'string' }, previous: { type: 'string' } },
+    async run(values) {
+      const env = loadEnv();
+      const signer = await signerFromEnv(env);
+      const result = await stagePack({
+        packDir: str(values, 'dir'),
+        outDir: str(values, 'out'),
+        signer,
+        previousPackDir: optStr(values, 'previous'),
+      });
+      const plan = await writeUploadPlan(str(values, 'out'));
+      print({
+        entry: result.entry,
+        latest: result.isLatest,
+        delta: result.delta && {
+          from: result.delta.from_version,
+          files_to_download: result.delta.add.length,
+          remove: result.delta.remove.length,
+          download_bytes: result.delta.download_bytes,
+          full_bytes: result.delta.full_bytes,
+        },
+        upload_plan: plan.totals,
+        note: 'DRY RUN: nothing uploaded. See upload-plan.json; upload separately with pack:upload.',
+      });
+      return 0;
+    },
+  },
+
+  'pack:upload-plan': {
+    summary: 'Print the dry-run upload plan for a staged directory (no network)',
+    options: { dir: { type: 'string' } },
+    async run(values) {
+      const plan = await planUpload(str(values, 'dir'));
+      for (const i of plan.items) console.log(`${i.overwrite ? 'PUT*' : 'PUT '} ${i.key}  ${i.bytes} B  ${i.cacheControl}`);
+      console.log(`${plan.totals.objects} objects, ${plan.totals.bytes} bytes (PUT* = mutable, replaced in place)`);
+      return 0;
+    },
+  },
+
+  'pack:upload': {
+    summary: 'UPLOADS a staged directory to the packs bucket (R2). Never run by tests or CI by default.',
+    options: { dir: { type: 'string' }, confirm: { type: 'boolean', default: false } },
+    async run(values) {
+      if (values.confirm !== true) throw new Error('refusing to upload without --confirm (use pack:upload-plan to preview)');
+      const env = loadEnv();
+      const plan = await planUpload(str(values, 'dir'));
+      const store = storesFromEnv(env).packs;
+      print({ store: store.description, ...(await executeUploadPlan(plan, str(values, 'dir'), store)) });
       return 0;
     },
   },

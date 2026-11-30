@@ -1,6 +1,7 @@
 /**
  * Chain Card controls, always BELOW the video (PRD §10): play/pause, replay, frame-step,
- * speed 0.5/0.75/1×, loop and mirror. Tier C (animated WebP) has no speed or frame-step.
+ * speed 0.5/0.75/1×, loop and mirror. Tier C (animated WebP) has no step-back, and its speed and
+ * step-forward are approximations (see webpPacing.ts).
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -46,9 +47,7 @@ export function ChainControls({ state, dispatch, onStepFrame, onRateChange, onMi
           }}
           style={styles.play}
         />
-        {!lightMode ? (
-          <IconButton icon="stepForward" accessibilityLabel={t('chain.stepForward')} onPress={() => onStepFrame(1)} />
-        ) : null}
+        <IconButton icon="stepForward" accessibilityLabel={t('chain.stepForward')} onPress={() => onStepFrame(1)} />
         <IconButton
           testID="chain-replay"
           icon="replay"
@@ -57,21 +56,19 @@ export function ChainControls({ state, dispatch, onStepFrame, onRateChange, onMi
         />
       </View>
       <View style={styles.row}>
-        {!lightMode
-          ? SPEEDS.map(rate => (
-              <IconButton
-                key={rate}
-                icon="speed"
-                label={`${rate}×`}
-                accessibilityLabel={t('chain.speed', { rate: `${rate}×` })}
-                selected={state.rate === rate}
-                onPress={() => {
-                  dispatch({ type: 'SET_RATE', rate });
-                  onRateChange(rate);
-                }}
-              />
-            ))
-          : null}
+        {SPEEDS.map(rate => (
+          <IconButton
+            key={rate}
+            icon="speed"
+            label={`${rate}×`}
+            accessibilityLabel={t('chain.speed', { rate: `${rate}×` })}
+            selected={state.rate === rate}
+            onPress={() => {
+              dispatch({ type: 'SET_RATE', rate });
+              onRateChange(rate);
+            }}
+          />
+        ))}
         <IconButton
           icon="loop"
           accessibilityLabel={t('chain.loop')}

@@ -1,11 +1,14 @@
 /**
  * The class and medium of study a learner picked, which decide which textbooks the library
- * shows first (subject → chapter → signs). Only Class 6 has books in the app today; the list
- * grows as more classes are added to the curriculum data.
+ * shows first (subject → chapter → signs). The classes offered are the ones the NCERT catalog has books for
+ * (see ncertCatalog.json), so a rebuilt catalog widens the list with no code change. The Signs Library's class
+ * topics exist only where the content pack has them; other classes simply have their books to download.
  */
+import { ncertClasses } from '@/features/books/ncertCatalog';
+
 export type StudyMedium = 'hi' | 'en';
 
-export const AVAILABLE_CLASSES: readonly number[] = [6];
+export const AVAILABLE_CLASSES: readonly number[] = ncertClasses();
 export const MEDIA: readonly StudyMedium[] = ['hi', 'en'];
 
 /** The id of the library topic that holds a class's books. */

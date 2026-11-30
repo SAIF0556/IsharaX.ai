@@ -3,8 +3,10 @@
  * A video is only saved for good when the learner asks; everything else streams, with a small
  * disposable cache of recently played clips so a repeat play is instant.
  *
- * NOT yet exercised on a device: this uses the expo-file-system SDK 57 File/Directory API like
- * the pack installer. Verify download, listing and delete on a phone before relying on it.
+ * NOT yet run on a device: this uses the expo-file-system SDK 57 File/Directory API like the pack
+ * installer. Its logic (save, list, delete, corrupt or partial files, storage failures, cleanup) is
+ * covered by Jest tests against an in-memory fake file system (`__tests__/features/libraryCache.test.ts`),
+ * which cannot prove the native behaviour. Verify download, listing and delete on a phone.
  */
 import { Directory, File, FileMode, Paths } from 'expo-file-system';
 import { driveStreamUrl, looksLikeVideo } from '@/features/library/driveUrl';
@@ -27,6 +29,17 @@ function partFor(target: File): File {
   return new File(`${target.uri}.part`);
 }
 
+/** Deletes a file, ignoring errors: cleanup must never turn a result into an exception. */
+function safeDelete(file: File): void {
+  try {
+    if (file.exists) {
+      file.delete();
+    }
+  } catch {
+    // Nothing more can be done; a leftover `.part` or warm file is harmless and swept later.
+  }
+}
+
 /** Downloads a Drive video to `target`; false when Drive sent a web page instead of the video. */
 async function downloadVideo(driveId: string, target: File): Promise<boolean> {
   const part = partFor(target);
@@ -40,26 +53,42 @@ async function downloadVideo(driveId: string, target: File): Promise<boolean> {
       handle.close();
     }
     if (!looksLikeVideo(header)) {
-      part.delete();
+      safeDelete(part);
       return false;
     }
     part.move(target, { overwrite: true });
     return true;
   } catch (error) {
-    if (part.exists) {
-      part.delete();
-    }
+    safeDelete(part);
     throw error;
   }
 }
 
+/** True for a file that is there and not empty; an empty file is a failed write and is removed. */
+function usable(file: File): boolean {
+  if (!file.exists) {
+    return false;
+  }
+  if (file.size === 0) {
+    safeDelete(file);
+    return false;
+  }
+  return true;
+}
+
+/** True only for a copy the learner saved (kept until they remove it), not a disposable warm one. */
+export function isSaved(driveId: string): boolean {
+  return usable(fileFor(driveId));
+}
+
+/** Where to play from on the phone: the saved copy, else a warm one, else null (stream it). */
 export function savedUri(driveId: string): string | null {
   const file = fileFor(driveId);
-  if (file.exists) {
+  if (usable(file)) {
     return file.uri;
   }
   const warm = warmFileFor(driveId);
-  return warm.exists ? warm.uri : null;
+  return usable(warm) ? warm.uri : null;
 }
 
 // Videos the learner did not ask to save but that were played or fetched ahead of time. The OS may
@@ -100,12 +129,14 @@ export async function warmVideo(driveId: string): Promise<void> {
   try {
     warmDir().create({ intermediates: true, idempotent: true });
     if (await downloadVideo(driveId, target)) {
-      trimWarm();
+      try {
+        trimWarm();
+      } catch {
+        // Trimming is housekeeping; the video just downloaded is good and stays.
+      }
     }
   } catch {
-    if (target.exists) {
-      target.delete();
-    }
+    safeDelete(target);
   } finally {
     warming.delete(driveId);
   }
@@ -122,23 +153,24 @@ export type SaveResult = 'saved' | 'failed' | 'cancelled';
 
 export async function saveVideo(driveId: string): Promise<SaveResult> {
   const target = fileFor(driveId);
+  // A good saved copy is never replaced by a download that might fail.
+  if (usable(target)) {
+    return 'saved';
+  }
   try {
     dir().create({ intermediates: true, idempotent: true });
     // Drive sent a web page (busy or too large to scan) when this is false.
     return (await downloadVideo(driveId, target)) ? 'saved' : 'failed';
   } catch {
-    if (target.exists) {
-      target.delete();
-    }
+    safeDelete(target);
     return 'failed';
   }
 }
 
+/** Removes the saved copy and any warm copy, so the video is no longer on the phone. */
 export function removeVideo(driveId: string): void {
-  const file = fileFor(driveId);
-  if (file.exists) {
-    file.delete();
-  }
+  safeDelete(fileFor(driveId));
+  safeDelete(warmFileFor(driveId));
 }
 
 export interface SaveProgress {
@@ -154,11 +186,12 @@ export async function saveMany(
   shouldStop: () => boolean,
 ): Promise<SaveProgress> {
   const progress: SaveProgress = { done: 0, failed: 0, total: driveIds.length };
+  removeStalePartials();
   for (const id of driveIds) {
     if (shouldStop()) {
       break;
     }
-    if (savedUri(id) === null && (await saveVideo(id)) === 'failed') {
+    if (!isSaved(id) && (await saveVideo(id)) === 'failed') {
       progress.failed += 1;
     }
     progress.done += 1;
@@ -169,26 +202,52 @@ export async function saveMany(
 
 /** Bytes used by saved videos, and how many there are. */
 export function savedTotals(): { videos: number; bytes: number } {
-  const folder = dir();
-  if (!folder.exists) {
-    return { videos: 0, bytes: 0 };
-  }
   let videos = 0;
   let bytes = 0;
-  for (const entry of folder.list()) {
-    if (entry instanceof File && entry.name.endsWith('.mp4')) {
-      videos += 1;
-      bytes += entry.size ?? 0;
+  try {
+    const folder = dir();
+    if (!folder.exists) {
+      return { videos: 0, bytes: 0 };
     }
+    for (const entry of folder.list()) {
+      // Empty files are failed writes, not videos.
+      if (entry instanceof File && entry.name.endsWith('.mp4') && (entry.size ?? 0) > 0) {
+        videos += 1;
+        bytes += entry.size ?? 0;
+      }
+    }
+  } catch {
+    // An unreadable folder reports what was counted so far rather than breaking the settings screen.
   }
   return { videos, bytes };
 }
 
-export function removeAllSaved(): void {
-  if (dir().exists) {
-    dir().delete();
+/** Deletes `.part` files left by a download that was interrupted (app killed, phone out of space). */
+export function removeStalePartials(): void {
+  for (const folder of [dir(), warmDir()]) {
+    try {
+      if (!folder.exists) {
+        continue;
+      }
+      for (const entry of folder.list()) {
+        if (entry instanceof File && entry.name.endsWith('.part')) {
+          safeDelete(entry);
+        }
+      }
+    } catch {
+      // Best effort.
+    }
   }
-  if (warmDir().exists) {
-    warmDir().delete();
+}
+
+export function removeAllSaved(): void {
+  for (const folder of [dir(), warmDir()]) {
+    try {
+      if (folder.exists) {
+        folder.delete();
+      }
+    } catch {
+      // Keep going: the other folder should still be cleared.
+    }
   }
 }

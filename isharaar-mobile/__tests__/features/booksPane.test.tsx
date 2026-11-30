@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { Alert } from 'react-native';
 import type { Book } from '@/data/repositories/booksRepo';
 import { BooksPane } from '@/features/books/BooksPane';
+import { useNcertPicker } from '@/features/books/NcertDownloadCard';
+import { AVAILABLE_CLASSES } from '@/features/library/studyChoice';
 import { initI18n } from '@/i18n';
 
 const mockStore: Record<string, unknown> = {};
@@ -23,6 +24,7 @@ jest.mock('@/data/kv/settings', () => ({
     setNcertAsked: (k: number, m: string) => {
       mockStore[`asked.${k}.${m}`] = true;
     },
+    getNcertSelection: () => [],
     getBundledBooks: () => [],
     setBundledBooks: () => {},
     getLessonsDone: () => [],
@@ -62,7 +64,7 @@ beforeEach(() => {
   }
   mockBooks = [];
   mockCatalogSize = 3;
-  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  useNcertPicker.setState({ request: null });
 });
 afterEach(() => jest.restoreAllMocks());
 
@@ -72,18 +74,17 @@ const open = async () => {
 };
 
 describe('class and medium in the Books tab', () => {
-  it('asks which class and medium the learner reads, then asks about downloading their NCERT books', async () => {
+  it('asks which class and medium the learner reads, then opens the NCERT book picker', async () => {
     await open();
     expect(screen.getByText('Which class are you in?')).toBeTruthy();
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('ncert-picker')).toBeNull();
     await fireEvent.press(screen.getByTestId('study-class-6'));
     await fireEvent.press(screen.getByTestId('study-medium-hi'));
     await fireEvent.press(screen.getByTestId('study-save'));
     expect(mockStore).toMatchObject({ klass: 6, medium: 'hi' });
-    expect(Alert.alert).toHaveBeenCalledTimes(1);
-    const [title, body] = (Alert.alert as jest.Mock).mock.calls[0];
-    expect(title).toBe('Download your NCERT books?');
-    expect(body).toContain('Do you want to download your Class 6 NCERT books?');
+    await act(async () => {});
+    expect(screen.getByTestId('ncert-picker')).toBeTruthy();
+    expect(screen.getByText('Nothing chosen yet')).toBeTruthy();
     expect(screen.getByTestId('books-study')).toBeTruthy();
   });
 
@@ -105,13 +106,16 @@ describe('class and medium in the Books tab', () => {
     await fireEvent.press(screen.getByTestId('study-class-6'));
     await fireEvent.press(screen.getByTestId('study-medium-hi'));
     await fireEvent.press(screen.getByTestId('study-save'));
+    await act(async () => {});
+    await fireEvent.press(screen.getByTestId('ncert-picker-close'));
+    expect(useNcertPicker.getState().request).toBeNull();
     await fireEvent.press(screen.getByTestId('books-study-change'));
     await fireEvent.press(screen.getByTestId('study-save'));
-    expect(Alert.alert).toHaveBeenCalledTimes(1);
+    expect(useNcertPicker.getState().request).toBeNull();
     await fireEvent.press(screen.getByTestId('books-study-change'));
     await fireEvent.press(screen.getByTestId('study-medium-en'));
     await fireEvent.press(screen.getByTestId('study-save'));
-    expect(Alert.alert).toHaveBeenCalledTimes(2);
+    expect(useNcertPicker.getState().request).toEqual({ klass: 6, medium: 'en' });
   });
 
   it('does not ask when there are no books to download for the choice', async () => {
@@ -120,9 +124,18 @@ describe('class and medium in the Books tab', () => {
     await fireEvent.press(screen.getByTestId('study-class-6'));
     await fireEvent.press(screen.getByTestId('study-medium-hi'));
     await fireEvent.press(screen.getByTestId('study-save'));
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(useNcertPicker.getState().request).toBeNull();
     // ...and asks later, once books are listed for it.
     expect(mockStore['asked.6.hi']).toBeUndefined();
+  });
+
+  it('lets the learner pick any class the catalog lists and saves it', async () => {
+    const last = AVAILABLE_CLASSES[AVAILABLE_CLASSES.length - 1] as number;
+    await open();
+    await fireEvent.press(screen.getByTestId(`study-class-${last}`));
+    await fireEvent.press(screen.getByTestId('study-medium-en'));
+    await fireEvent.press(screen.getByTestId('study-save'));
+    expect(mockStore).toMatchObject({ klass: last, medium: 'en' });
   });
 
   it('shows the saved choice instead of asking again', async () => {

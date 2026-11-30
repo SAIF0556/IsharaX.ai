@@ -32,7 +32,7 @@ export interface SentenceHelp {
 
 export interface SentenceDeps {
   lookup: LemmaLookup;
-  /** Pack-supplied stop list; the defaults cover function words in Class 6 text. */
+  /** Pack-supplied stop list; the defaults cover function words in textbook English of any class. */
   stopwords?: { en?: ReadonlySet<string>; hi?: ReadonlySet<string> };
   hindi: HindiLemmatiser;
 }

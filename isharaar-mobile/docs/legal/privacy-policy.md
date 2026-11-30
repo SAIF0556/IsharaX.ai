@@ -86,14 +86,15 @@ make it faster on cheap phones. **This is off unless a parent turns on "Send cra
 Parent Area**, and it can be turned off at any time (it stops at once).
 
 - **What is sent:** the error and where in the app's code it happened, the app version, and the phone's
-  model and Android version. For a quarter of app starts it also sends one number: how many milliseconds the app took
+  model and Android version, and the two-letter country code of the phone's region setting (for example "IN"),
+  which we read from the phone, not from its location or internet address. For a quarter of app starts it also sends one number: how many milliseconds the app took
   to open, with the phone's speed class (A, B or C, from its memory). Texts in errors from the app's code are
   cleaned of email addresses, phone numbers, file paths and links.
 - **What is never sent:** a name, photos, words the learner looked at, books or file names, the phone's name or
-  identifiers, location, which screens were used, or a log of what was tapped. We do not measure how a child uses
+  identifiers, the phone's location, which screens were used, or a log of what was tapped. We do not measure how a child uses
   the app.
 - **Who receives it:** **Sentry** (Functional Software, Inc.), a crash-reporting service that stores the reports
-  for us in **[Sentry region: EU or US]** and keeps them for about **[90]** days. Sentry's privacy policy is at
+  for us in **the United States** and keeps them for about **30** days. Sentry's privacy policy is at
   https://sentry.io/privacy/. Like any service you connect to, Sentry's servers can see the phone's internet
   address; we ask Sentry not to store it.
 - If we ship a version without a Sentry key, the app cannot send crash reports at all.

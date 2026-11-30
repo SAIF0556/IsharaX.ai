@@ -9,13 +9,17 @@ export interface WordImageProps {
   style?: StyleProp<ImageStyle>;
   /** Animated WebP (tier C sign clips) should autoplay; concept pictures are static. */
   animated?: boolean;
+  /** Handle for start/stop of an animated image (tier-C pacing). */
+  imageRef?: React.Ref<Image>;
+  /** Start stopped; the caller starts it with the ref. Only meaningful with `animated`. */
+  startPaused?: boolean;
 }
 
 /**
  * Concept pictures and tier-C animated sign clips via expo-image (replaces the unmaintained
  * react-native-fast-image). Local files only: memory cache, no disk cache.
  */
-export function WordImage({ uri, style, animated = false }: WordImageProps) {
+export function WordImage({ uri, style, animated = false, imageRef, startPaused = false }: WordImageProps) {
   const { colors } = useTheme();
   const [failed, setFailed] = useState(false);
   // A picture that cannot be read (missing or broken file) shows the same placeholder as no picture.
@@ -29,11 +33,12 @@ export function WordImage({ uri, style, animated = false }: WordImageProps) {
   }
   return (
     <Image
+      ref={imageRef}
       source={{ uri }}
       style={[styles.image, style]}
       contentFit="contain"
       cachePolicy="memory"
-      autoplay={animated}
+      autoplay={animated && !startPaused}
       transition={0}
       accessible={false}
       onError={() => setFailed(true)}

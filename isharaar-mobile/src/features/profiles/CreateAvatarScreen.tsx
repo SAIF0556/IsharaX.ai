@@ -10,7 +10,7 @@ import { useProfileDraft } from '@/features/profiles/draft';
 import { useTranslation } from '@/i18n';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
-/** Step 1 of 4: choose one of 12 avatars. Avatars already used on this phone are disabled. */
+/** Step 1 of 4: choose one of 4 avatars (2 boys, 2 girls). Avatars already used on this phone are disabled. */
 export function CreateAvatarScreen({ navigation }: ScreenProps<'CreateAvatar'>) {
   const { t } = useTranslation();
   const update = useProfileDraft(s => s.update);
@@ -22,12 +22,12 @@ export function CreateAvatarScreen({ navigation }: ScreenProps<'CreateAvatar'>) 
     <Screen title={role === 'parent' ? t('onboarding.avatarTitleLearner') : t('create.avatarTitle')} back>
       <FlatList
         data={AVATAR_IDS}
-        numColumns={3}
+        numColumns={2}
         keyExtractor={id => id}
         contentContainerStyle={styles.grid}
         renderItem={({ item: id, index }) => (
           <Tile
-            columns={3}
+            columns={2}
             testID={`avatar-${id}`}
             accessibilityLabel={taken.has(id) ? t('create.avatarTaken') : `${index + 1}`}
             art={<Avatar id={id} size={72} />}

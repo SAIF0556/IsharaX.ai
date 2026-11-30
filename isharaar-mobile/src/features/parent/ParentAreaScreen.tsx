@@ -1,5 +1,5 @@
 /**
- * Parent area (PIN-gated): language, high contrast, default sign speed, video mode
+ * Parent area (no PIN gate; see docs/onboarding.md section 5): language, high contrast, default sign speed, video mode
  * (device-tier override, FE-1.11), and one-tap "delete this learner" (FE-1.5 step 5).
  */
 import { CommonActions } from '@react-navigation/native';
@@ -19,6 +19,7 @@ import { AccountRow } from '@/features/auth/AccountRow';
 import { GOOGLE_SIGN_IN_CONFIGURED } from '@/features/auth';
 import { CrashReportingSection } from '@/features/feedback/CrashReportingSection';
 import { FamilySection } from '@/features/family/FamilySection';
+import { openPrivacyPolicy } from '@/features/legal/privacy';
 import { ReminderSection } from '@/features/parent/ReminderSection';
 import { useTranslation } from '@/i18n';
 import type { DeviceTier } from '@/lib/deviceTier';
@@ -263,6 +264,22 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
             label={t('parent.askQuestion')}
             accessibilityLabel={t('parent.askQuestion')}
             onPress={() => navigation.navigate('Feedback', { kind: 'inquiry' })}
+          />
+          <IconButton
+            testID="parent-log-export"
+            icon="share"
+            layout="row"
+            label={t('parent.exportLog')}
+            accessibilityLabel={t('parent.exportLog')}
+            onPress={() => navigation.navigate('LogExport')}
+          />
+          <IconButton
+            testID="parent-privacy-policy"
+            icon="lock"
+            layout="row"
+            label={t('parent.privacyPolicy')}
+            accessibilityLabel={t('parent.privacyPolicy')}
+            onPress={openPrivacyPolicy}
           />
           <CrashReportingSection />
         </Section>

@@ -7,6 +7,10 @@ import { Screen } from '@/design/components/Screen';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
+import { useSession } from '@/app/session';
+import { poolProgress } from '@/features/study/gamePool';
+import { loadPool, readStudyScope } from '@/features/study/studyScope';
+import { useStudyScope } from '@/features/study/useStudyScope';
 import { GardenView } from '@/features/rewards/GardenView';
 import { BADGES, displayState, dayIndex } from '@/features/rewards/rewardsRules';
 import { useTranslation } from '@/i18n';
@@ -17,6 +21,17 @@ export function GardenScreen() {
   const { colors } = useTheme();
   const profile = useCurrentProfile();
   const { data } = useLocalQuery(() => repos().rewards.get(profile.id), [profile.id]);
+  const language = useSession(s => s.language);
+  const study = useStudyScope();
+  // How much of the learner's class and subject has grown into flowers (nothing without a class).
+  const { data: progress } = useLocalQuery(async () => {
+    const scope = readStudyScope(profile.id, language);
+    const pool = await loadPool(scope, { library: repos().library, books: scope ? await repos().books.list(profile.id) : [], appLanguage: language });
+    if (!pool || pool.entries.length === 0) {
+      return null;
+    }
+    return poolProgress(pool, await repos().review.masteredWordIds(profile.id), await repos().words.listAll());
+  }, [profile.id, language, study.label]);
 
   return (
     <Screen title={t('rewards.garden')} back>
@@ -32,6 +47,11 @@ export function GardenScreen() {
                 {t(displayState(data.streak, dayIndex(Date.now())) === 'active' ? 'rewards.streakActive' : 'rewards.streakPaused', {
                   count: data.streak.days,
                 })}
+              </AppText>
+            ) : null}
+            {study.label && progress ? (
+              <AppText testID="garden-progress" variant="label" muted>
+                {t('study.gardenProgress', { done: progress.done, total: progress.total, scope: study.label })}
               </AppText>
             ) : null}
             <GardenView garden={data.garden} />

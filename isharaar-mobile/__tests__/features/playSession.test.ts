@@ -85,7 +85,7 @@ async function playAll(
     const outcomes: Outcome[] =
       q.mode === 'memory_pairs'
         ? memoryOutcomes(q, {}, 4000)
-        : q.mode === 'library_card'
+        : q.mode === 'library_card' || q.mode === 'library_choice'
           ? [{ wordId: q.wordId, correct, hinted: false, responseMs: 1200 }]
           : [{ wordId: q.target.id, correct, hinted: false, responseMs: 1200 }];
     for (const outcome of outcomes) {

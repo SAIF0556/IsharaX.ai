@@ -1,4 +1,5 @@
 import { ALLOWED_TRANSACTIONS, scrubEvent, scrubText, scrubTransaction, type ReportEvent } from '@/lib/crash/scrub';
+import { countryFromLocale } from '@/lib/crash/country';
 
 describe('scrubText', () => {
   it('hides e-mail addresses, phone numbers, paths, links and long ids', () => {
@@ -128,5 +129,28 @@ describe('scrubTransaction', () => {
     for (const secret of ['Saif', 'BookReader', 'Home', 'Maths', 'drive.google.com', '/data/x', '"user"']) {
       expect(text).not.toContain(secret);
     }
+  });
+});
+
+describe('country tag', () => {
+  it('keeps only a two-letter country tag and drops every other tag', () => {
+    expect(scrubEvent({ tags: { country: 'IN', locale: 'hi-IN', route: 'X' } }).tags).toEqual({ country: 'IN' });
+  });
+
+  it('drops a country tag that is not a two-letter code', () => {
+    expect(scrubEvent({ tags: { country: 'Mumbai, India' } }).tags).toEqual({});
+  });
+});
+
+describe('countryFromLocale', () => {
+  it.each([
+    ['hi-IN', 'IN'],
+    ['en_US', 'US'],
+    ['en-IN', 'IN'],
+    ['zh-Hans-CN', 'CN'],
+    ['hi', null],
+    ['', null],
+  ])('%s -> %s', (locale, expected) => {
+    expect(countryFromLocale(locale)).toBe(expected);
   });
 });

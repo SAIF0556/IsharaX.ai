@@ -182,7 +182,11 @@ export function registerStudentRoutes(app: FastifyInstance, ctx: Ctx): void {
     if (!own.rows[0].is_primary) {
       throw new HttpError(403, 'primary_guardian_only', 'Only the primary guardian can remove a student');
     }
-    await ctx.pool.query('update students set deleted_at = now(), updated_at = now() where id = $1', [id]);
+    // Deleting a learner removes every tutor request made for them, so no teacher keeps anything about them.
+    await tx(ctx, async client => {
+      await client.query('delete from tutor_requests where student_id = $1', [id]);
+      await client.query('update students set deleted_at = now(), updated_at = now() where id = $1', [id]);
+    });
     await audit(ctx.pool, { actor: user.id, action: 'student.deleted', targetType: 'student', targetId: id, ip: req.ip });
     return reply.code(204).send();
   });

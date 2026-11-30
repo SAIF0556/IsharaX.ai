@@ -70,9 +70,6 @@ export function PersonaliseScreen({ navigation }: ScreenProps<'Personalise'>) {
             />
           ))}
         </View>
-        <AppText variant="label" muted>
-          {t('onboarding.moreClasses')}
-        </AppText>
 
         <AppText variant="title" accessibilityRole="header">
           {t('onboarding.mediumTitle')}

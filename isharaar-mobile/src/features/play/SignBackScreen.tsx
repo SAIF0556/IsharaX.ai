@@ -6,9 +6,12 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { useCurrentProfile } from '@/app/session';
+import { useCurrentProfile, useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
 import { settings } from '@/data/kv/settings';
+import type { StudyMedium } from '@/features/library/studyChoice';
+import { LibraryChoiceView } from '@/features/play/LibraryChoiceView';
+import { loadPool, readStudyScope, scopeLabel, listSubjects } from '@/features/study/studyScope';
 import { repos } from '@/data/repositories';
 import type { SessionRewardResult } from '@/data/repositories/rewardsRepo';
 import { AppText } from '@/design/components/AppText';
@@ -56,6 +59,9 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
   const [index, setIndex] = useState(0);
   const [round, setRound] = useState(0);
+  const language = useSession(s => s.language);
+  const [scopeText, setScopeText] = useState<string | null>(null);
+  const [medium, setMedium] = useState<StudyMedium | null>(null);
   const session = useRef<LoadedSession | null>(null);
   const stars = useRef(0);
   const streak = useRef(0);
@@ -72,14 +78,37 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
     streak.current = 0;
     bestStreak.current = 0;
     setStreakNow(0);
-    loadSession(repos(), profile.id, mode, Date.now(), Math.random, {
-      length: settings.getSessionLength(),
-      onlyIds: route.params?.wordIds,
-    }).then(
+    // The learner's class pool decides the words; a page-words quest plays exactly its own words.
+    const poolFor = async () => {
+      if (route.params?.wordIds) {
+        return { pool: null, text: null };
+      }
+      try {
+        const scope = readStudyScope(profile.id, language);
+        const books = scope ? await repos().books.list(profile.id) : [];
+        const pool = await loadPool(scope, { library: repos().library, books, appLanguage: language });
+        const subjects = scope ? await listSubjects(repos().library, scope.klass, language) : [];
+        return { pool, text: scope ? scopeLabel(scope, subjects, klass => t('library.classN', { n: klass })) : null };
+      } catch (error) {
+        log.error('play.pool_failed', { error: errorField(error) });
+        return { pool: null, text: null };
+      }
+    };
+    poolFor()
+      .then(({ pool, text }) => {
+        setScopeText(text);
+        return loadSession(repos(), profile.id, mode, Date.now(), Math.random, {
+          length: settings.getSessionLength(),
+          onlyIds: route.params?.wordIds,
+          pool,
+        });
+      })
+      .then(
       loaded => {
         if (cancelled) {
           return;
         }
+        setMedium(loaded.medium);
         log.info('play.session_loaded', {
           ms: Date.now() - started,
           items: loaded.items.length,
@@ -98,7 +127,7 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
     return () => {
       cancelled = true;
     };
-  }, [profile.id, mode, round, route.params?.wordIds]);
+  }, [profile.id, mode, round, route.params?.wordIds, language, t]);
 
   const complete = useCallback(
     async (outcomes: Outcome[]) => {
@@ -161,6 +190,12 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
     <Screen
       title={mode ? t(`play.mode.${mode}`) : route.params?.wordIds ? t('play.chapterQuest') : t('play.signBack')}
       back>
+      {scopeText && phase.kind !== 'summary' ? (
+        <AppText variant="label" muted center testID="play-scope">
+          {session.current?.poolFallback ? t('study.fallback', { scope: scopeText }) : scopeText}
+        </AppText>
+      ) : null}
+
       {phase.kind === 'loading' ? (
         <AppText muted center style={styles.message}>
           {t('play.loading')}
@@ -189,10 +224,17 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
             <MemoryBoardView
               key={index}
               board={item.question}
+              language={medium ?? undefined}
               onComplete={complete}
             />
           ) : item.question.mode === 'build_word' ? (
             <BuildWordView
+              key={index}
+              question={item.question}
+              onComplete={outcome => complete([outcome])}
+            />
+          ) : item.question.mode === 'library_choice' ? (
+            <LibraryChoiceView
               key={index}
               question={item.question}
               onComplete={outcome => complete([outcome])}
@@ -207,6 +249,7 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
             <ChoiceQuestionView
               key={index}
               question={item.question}
+              language={medium ?? undefined}
               streak={streakNow}
               onComplete={outcome => complete([outcome])}
             />

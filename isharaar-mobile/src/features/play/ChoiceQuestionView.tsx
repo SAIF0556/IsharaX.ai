@@ -68,17 +68,21 @@ export interface ChoiceQuestionViewProps {
   onComplete: (outcome: Outcome) => void;
   /** Right-first-time answers in a row before this question (0 when not tracked). */
   streak?: number;
+  /** The learner's medium (Hindi or English) when they chose a class; the app language otherwise. */
+  language?: 'hi' | 'en';
 }
 
 export function ChoiceQuestionView({
   question,
   onComplete,
   streak = 0,
+  language: languageOverride,
 }: ChoiceQuestionViewProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const tier = useSession(s => s.tier);
-  const language = useSession(s => s.language);
+  const appLanguage = useSession(s => s.language);
+  const language = languageOverride ?? appLanguage;
   const videoSpeed = useSession(s => s.videoSpeed);
   const [mirror, setMirror] = useState(settings.getMirror());
   const startedAt = useRef(Date.now());
@@ -256,10 +260,11 @@ export function ChoiceQuestionView({
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
+          {/* With a medium chosen the word is printed in that one script, never both. */}
           <AppText variant="word" center adjustsFontSizeToFit numberOfLines={1}>
-            {target.lemmaEn}
+            {languageOverride ? wordLabel(target, languageOverride) : target.lemmaEn}
           </AppText>
-          {target.lemmaHi ? (
+          {!languageOverride && target.lemmaHi ? (
             <AppText variant="display" center>
               {target.lemmaHi}
             </AppText>

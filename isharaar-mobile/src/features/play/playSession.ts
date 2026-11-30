@@ -17,6 +17,9 @@ import {
   type Outcome,
 } from '@/features/play/gameEngine';
 import { shuffle, type Rng } from '@/features/play/rng';
+import type { StudyMedium } from '@/features/library/studyChoice';
+import { buildLibraryChoices, matchPackWords, scopedCandidates, spellableWords } from '@/features/study/gamePool';
+import { poolSupports, POOL_MINIMUM, type PoolEntry, type StudyPool } from '@/features/study/studyScope';
 import { buildSession, planSession, SHAKY_STABILITY_DAYS, type SessionItem } from '@/features/play/sessionBuilder';
 import { dayIndex, starsForAnswer } from '@/features/rewards/rewardsRules';
 import { applyReview, resultFor } from '@/lib/fsrs/scheduler';
@@ -39,7 +42,14 @@ export interface LoadedSession {
   starred: ReadonlySet<string>;
   dueCount: number;
   newCount: number;
+  /** The learner's medium when a class pool was used (words are shown in it), else null. */
+  medium: StudyMedium | null;
+  /** True when a class pool was asked for but was too small, so starter-pack words were used. */
+  poolFallback: boolean;
 }
+
+/** New class words added to a daily review when the learner's own journal has few. */
+export const SCOPE_NEW_WORDS = 3;
 
 /** Number of questions in a free-play game (games are short and have no end-of-day cap). */
 export const FREE_PLAY_WORDS = 6;
@@ -53,6 +63,8 @@ export interface SessionOptions {
   length?: SessionLength;
   /** Play exactly these words (a chapter quest). Nothing is rescheduled; answers are only logged. */
   onlyIds?: readonly string[];
+  /** The learner's class pool (features/study). Null or missing: words come from the journal as before. */
+  pool?: StudyPool | null;
 }
 
 export async function loadSession(
@@ -64,6 +76,8 @@ export async function loadSession(
   options: SessionOptions = {},
 ): Promise<LoadedSession> {
   const maxWords = SESSION_WORDS[options.length ?? 'normal'];
+  const study = options.pool && options.pool.entries.length > 0 ? options.pool : null;
+  const medium: StudyMedium | null = options.pool?.scope.medium ?? null;
   const [dueIds, contentJournal, states, pool, libraryEntries] = await Promise.all([
     repos.review.listDue(profileId, now, maxWords),
     repos.journal.list(profileId),
@@ -102,6 +116,8 @@ export async function loadSession(
       starred,
       dueCount: 0,
       newCount: 0,
+      medium: null,
+      poolFallback: false,
     };
   }
 
@@ -113,6 +129,16 @@ export async function loadSession(
     maxNew: Math.min(4, Math.ceil(maxWords / 3)),
   });
   const schedulable = new Set(plan.wordIds);
+
+  // Class words for a daily review: a few signs from the learner's class and subject they have not
+  // met yet are added as new library cards, so the review follows the class and not only the journal.
+  const extra: PoolEntry[] = [];
+  if (mode === null && study) {
+    const known = new Set([...reviewed, ...plan.wordIds, ...libraryEntries.map(e => libraryWordId(e.driveId))]);
+    const room = Math.max(0, Math.min(SCOPE_NEW_WORDS, maxWords - plan.wordIds.length));
+    extra.push(...shuffle(study.entries.filter(e => !known.has(e.id)), rng).slice(0, room));
+    extra.forEach(e => schedulable.add(e.id));
+  }
 
   if (mode === null) {
     const contentIds = plan.wordIds.filter(id => driveIdOf(id) === null);
@@ -137,6 +163,12 @@ export async function loadSession(
         },
       ];
     });
+    for (const e of extra) {
+      cards.push({
+        question: { mode: 'library_card' as const, wordId: e.id, driveId: e.driveId, title: e.label, gloss: e.lang === 'hi' ? e.english : '' },
+        wordIds: [e.id],
+      });
+    }
     cards.forEach((card, k) => {
       items.splice(Math.round(((k + 1) * items.length) / (cards.length + 1)) + k, 0, card);
     });
@@ -145,14 +177,64 @@ export async function loadSession(
       schedulable,
       starred,
       dueCount: plan.dueCount,
-      newCount: plan.newCount,
+      newCount: plan.newCount + extra.length,
+      medium,
+      poolFallback: Boolean(options.pool) && !study,
     };
   }
 
   // Free play: due and new words first, then the rest of the journal, all in this one mode.
   const first = plan.wordIds;
   const rest = journal.map(e => e.wordId).filter(id => !schedulable.has(id));
-  const candidates = await repos.words.getMany([...first, ...shuffle(rest, rng)]);
+  const ownWords = await repos.words.getMany([...first, ...shuffle(rest, rng)]);
+  const result = (items: SessionItem[], poolFallback: boolean): LoadedSession => ({
+    items,
+    schedulable,
+    starred,
+    dueCount: plan.dueCount,
+    newCount: plan.newCount,
+    medium,
+    poolFallback,
+  });
+
+  // Class pool games that need no local picture or clip: spelling games and sign-to-word.
+  if (study && (mode === 'fingerspell_catch' || mode === 'build_word')) {
+    const spellable = spellableWords(study);
+    if (spellable.length >= POOL_MINIMUM[mode]) {
+      const ordered = [...spellable.filter(w => schedulable.has(w.id)), ...shuffle(spellable.filter(w => !schedulable.has(w.id)), rng)];
+      const items: SessionItem[] = [];
+      for (const word of ordered) {
+        if (items.length === FREE_PLAY_WORDS) {
+          break;
+        }
+        const question = buildQuestion(mode, word, spellable, rng);
+        if (question) {
+          items.push({ question, wordIds: [word.id] });
+        }
+      }
+      if (items.length > 0) {
+        return result(items, false);
+      }
+    }
+  }
+  if (study && mode === 'sign_picture' && poolSupports(study, 'library_choice')) {
+    const questions = buildLibraryChoices(study, FREE_PLAY_WORDS, rng, schedulable);
+    return result(
+      questions.map(q => ({ question: q, wordIds: [q.wordId] })),
+      false,
+    );
+  }
+
+  // Games that need local media: words of the pool found in the installed packs come first. Too few
+  // of them (or none, until packs carry class words) and the learner's own words and the starter pack follow.
+  let candidates = ownWords;
+  let poolFallback = false;
+  if (options.pool) {
+    const matched = study ? matchPackWords(study, pool) : [];
+    const chosen = scopedCandidates(mode, shuffle(matched, rng), ownWords, shuffle(pool, rng));
+    candidates = chosen.words;
+    poolFallback = chosen.usedFallback;
+  }
   const eligible = candidates.filter(w => canAsk(mode, w, pool));
   const items: SessionItem[] = [];
   if (mode === 'memory_pairs') {
@@ -168,7 +250,7 @@ export async function loadSession(
       }
     }
   }
-  return { items, schedulable, starred, dueCount: plan.dueCount, newCount: plan.newCount };
+  return result(items, poolFallback);
 }
 
 /** Records one word's result: always logs it, and moves the schedule only for due/new words. */
@@ -177,14 +259,14 @@ export async function recordOutcome(
   scheduler: FSRS,
   session: Pick<LoadedSession, 'schedulable' | 'starred'>,
   profileId: string,
-  mode: GameMode | 'library_card',
+  mode: GameMode | 'library_card' | 'library_choice',
   outcome: Outcome,
   now: number,
 ): Promise<number> {
   const answer = {
     profileId,
     wordId: outcome.wordId,
-    mode,
+    mode: mode === 'library_choice' ? ('library_card' as const) : mode,
     correct: outcome.correct,
     hinted: outcome.hinted,
     responseMs: outcome.responseMs,

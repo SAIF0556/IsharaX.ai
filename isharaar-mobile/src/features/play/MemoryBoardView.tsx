@@ -39,9 +39,11 @@ const FLIP_HALF_MS = 120;
 export interface MemoryBoardViewProps {
   board: MemoryBoard;
   onComplete: (outcomes: Outcome[]) => void;
+  /** The learner's medium, when they chose one; the app language otherwise. */
+  language?: 'hi' | 'en';
 }
 
-export function MemoryBoardView({ board, onComplete }: MemoryBoardViewProps) {
+export function MemoryBoardView({ board, onComplete, language }: MemoryBoardViewProps) {
   const { t } = useTranslation();
   const startedAt = useRef(Date.now());
   const timers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
@@ -123,6 +125,7 @@ export function MemoryBoardView({ board, onComplete }: MemoryBoardViewProps) {
               word={word}
               faceUp={open.includes(card.id) || matched.has(card.wordId)}
               matched={matched.has(card.wordId)}
+              language={language}
               onPress={() => tap(card)}
             />
           ) : null;
@@ -142,8 +145,10 @@ function FlipCard({
   word,
   faceUp,
   matched,
+  language: languageOverride,
   onPress,
 }: {
+  language?: 'hi' | 'en';
   card: MemoryCard;
   word: MemoryBoard['words'][number];
   faceUp: boolean;
@@ -153,7 +158,8 @@ function FlipCard({
   const { colors } = useTheme();
   const { t } = useTranslation();
   const tier = useSession(s => s.tier);
-  const language = useSession(s => s.language);
+  const appLanguage = useSession(s => s.language);
+  const language = languageOverride ?? appLanguage;
   const scaleX = useSharedValue(1);
   const [shownUp, setShownUp] = useState(faceUp);
   const first = useRef(true);

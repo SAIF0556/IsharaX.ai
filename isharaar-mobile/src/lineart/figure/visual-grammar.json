@@ -2,10 +2,145 @@
   "version": 1,
   "status": "draft",
   "cues": {
-    "action.run": { "period": 0.7, "strideScale": 1, "lean": 8, "hipSwing": 45, "armSwing": 50, "bob": 5 },
-    "action.walk": { "period": 1.1, "strideScale": 1, "lean": 2, "hipSwing": 26, "armSwing": 24, "bob": 2 },
-    "aspect.ongoing": { "loop": true },
-    "manner.fast": { "speedMultiplier": 1.6, "strideScale": 1.25, "leanAdd": 6 },
-    "manner.slow": { "speedMultiplier": 0.6, "strideScale": 0.8, "leanAdd": -4 }
+    "action.run": {
+      "period": 0.7,
+      "strideScale": 1,
+      "lean": 8,
+      "hipSwing": 45,
+      "armSwing": 50,
+      "bob": 5
+    },
+    "action.walk": {
+      "period": 1.1,
+      "strideScale": 1,
+      "lean": 2,
+      "hipSwing": 26,
+      "armSwing": 24,
+      "bob": 2
+    },
+    "aspect.ongoing": {
+      "loop": true
+    },
+    "manner.fast": {
+      "speedMultiplier": 1.6,
+      "strideScale": 1.25,
+      "leanAdd": 6
+    },
+    "manner.slow": {
+      "speedMultiplier": 0.6,
+      "strideScale": 0.8,
+      "leanAdd": -4
+    },
+    "action.jump": {
+      "period": 0.9,
+      "height": 34,
+      "armRaise": 150,
+      "kneeBend": 55
+    },
+    "action.sit": {
+      "period": 2.2,
+      "benchY": 150,
+      "legKick": 22
+    },
+    "action.eat": {
+      "period": 1.8,
+      "armUp": 150,
+      "elbowBend": 110
+    },
+    "tense.past": {
+      "position": 0
+    },
+    "tense.present": {
+      "position": 1
+    },
+    "tense.future": {
+      "position": 2
+    },
+    "action.hold": {
+      "period": 2.0,
+      "armForward": 62,
+      "elbowBend": 50,
+      "sway": 2
+    },
+    "action.throw": {
+      "period": 2.4,
+      "windBack": -60,
+      "forward": 85,
+      "releaseAt": 1.1,
+      "landAt": 2.0,
+      "range": 105
+    },
+    "object.held": {
+      "size": 9
+    },
+    "place.backdrop": {
+      "x": 258,
+      "tree": 112,
+      "house": 92,
+      "school": 100,
+      "table": 52,
+      "bed": 46,
+      "mat": 100
+    },
+    "group": {
+      "offsets2": [
+        -34,
+        34
+      ],
+      "offsets3": [
+        -62,
+        0,
+        62
+      ],
+      "phase": 0.11,
+      "shiftWithPlace": -45
+    },
+    "animal.walk": {
+      "period": 1.0,
+      "swing": 22,
+      "lift": 0.5,
+      "bob": 2
+    },
+    "animal.run": {
+      "period": 0.5,
+      "swing": 38,
+      "lift": 0.9,
+      "bob": 7
+    },
+    "animal.jump": {
+      "period": 1.0,
+      "height": 34,
+      "tuck": 28
+    },
+    "animal.sit": {
+      "period": 2.2,
+      "wag": 25
+    },
+    "animal.eat": {
+      "period": 2.4,
+      "wag": 15
+    },
+    "negation": {
+      "stroke": 6,
+      "padX": 46,
+      "top": 56
+    },
+    "action.say": {
+      "period": 1.6,
+      "armLift": 34,
+      "gesture": 9
+    },
+    "animal.say": {
+      "period": 1.6,
+      "wag": 18
+    },
+    "bubble": {
+      "height": 30,
+      "gapX": 24,
+      "size": 14,
+      "charW": 8,
+      "pad": 14,
+      "top": 34
+    }
   }
 }

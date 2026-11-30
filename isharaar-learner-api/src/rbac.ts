@@ -20,12 +20,15 @@ export type Capability =
   | 'students.manage'
   | 'teacher.profile'
   | 'tutors.browse'
+  | 'tutors.manageOwnProfile'
+  | 'tutors.respondToRequests'
+  | 'tutors.viewOwnRequests'
   | 'tutors.requestContact'
   | 'tutors.review';
 
 const GRANTS: Record<Role, readonly Capability[]> = {
-  parent: ['account.manage', 'consents.give', 'parent.profile', 'students.manage', 'tutors.browse', 'tutors.requestContact'],
-  teacher: ['account.manage', 'consents.give', 'teacher.profile'],
+  parent: ['account.manage', 'consents.give', 'parent.profile', 'students.manage', 'tutors.browse', 'tutors.requestContact', 'tutors.viewOwnRequests'],
+  teacher: ['account.manage', 'consents.give', 'teacher.profile', 'tutors.manageOwnProfile', 'tutors.respondToRequests'],
   admin: ['account.manage', 'admin.contacts', 'admin.stats', 'tutors.browse', 'tutors.review'],
 };
 

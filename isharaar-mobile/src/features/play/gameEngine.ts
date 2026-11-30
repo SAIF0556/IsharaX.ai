@@ -73,7 +73,21 @@ export interface BuildWordQuestion {
   tiles: string[];
 }
 
-export type Question = ChoiceQuestion | MemoryBoard | LibraryCard | BuildWordQuestion;
+/**
+ * "Which word is this sign?" for a sign from the learner's class pool: the sign plays, the choices are
+ * printed words in one script (the learner's medium). Offered when the pool is big enough; no local
+ * picture or clip set is needed, so it works for any class the Signs Library covers.
+ */
+export interface LibraryChoiceQuestion {
+  mode: 'library_choice';
+  /** `lib:<driveId>`. */
+  wordId: string;
+  driveId: string;
+  options: Array<{ id: string; label: string }>;
+  answerId: string;
+}
+
+export type Question = ChoiceQuestion | MemoryBoard | LibraryCard | BuildWordQuestion | LibraryChoiceQuestion;
 
 export const BUILD_WORD_MIN = 3;
 export const BUILD_WORD_MAX = 8;

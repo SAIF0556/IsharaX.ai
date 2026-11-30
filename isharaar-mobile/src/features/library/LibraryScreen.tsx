@@ -19,7 +19,7 @@ import { Icon } from '@/design/icons/Icon';
 import { chunky } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
-import { savedUri } from '@/features/library/libraryCache';
+import { isSaved } from '@/features/library/libraryCache';
 import { MyBooks } from '@/features/library/MyBooks';
 import { PictureLessonsCard } from '@/features/concepts/PictureLessonsCard';
 import { useAskNcertDownload } from '@/features/books/NcertDownloadCard';
@@ -295,7 +295,7 @@ function VideoRow({ video, onOpen }: { video: LibraryVideo; onOpen: () => void }
   const { colors } = useTheme();
   const profile = useCurrentProfile();
   const showToast = useToast(s => s.show);
-  const saved = savedUri(video.driveId) !== null;
+  const saved = isSaved(video.driveId);
   const label = video.variant > 1 ? `${video.title} (${video.variant})` : video.title;
   // Press and hold keeps the sign in My Words without opening it.
   const addToWords = () => {

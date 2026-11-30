@@ -42,7 +42,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   calls.length = 0;
   useProfileDraft.getState().reset();
-  mockCreate.mockResolvedValue({ id: 'p1', ageBand: 'u18', avatar: 'sun' });
+  mockCreate.mockResolvedValue({ id: 'p1', ageBand: 'u18', avatar: 'boy1' });
   mockSync.mockImplementation(async () => {
     calls.push('sync');
     return 'synced';
@@ -51,24 +51,24 @@ beforeEach(() => {
 
 describe('finishing the profile with the account server on', () => {
   it('tells the server about the learner before moving on, using the role the draft had', async () => {
-    useProfileDraft.getState().update({ role: 'parent', avatar: 'sun', ageAnswer: 'u18' });
+    useProfileDraft.getState().update({ role: 'parent', avatar: 'boy1', ageAnswer: 'u18' });
     await press();
     expect(mockSync).toHaveBeenCalledWith(
       { account: { marker: 'account' }, settings: { marker: 'settings' } },
-      { role: 'parent', profile: { id: 'p1', ageBand: 'u18', avatar: 'sun' } },
+      { role: 'parent', profile: { id: 'p1', ageBand: 'u18', avatar: 'boy1' } },
     );
     expect(calls).toEqual(['sync', 'navigate']);
   });
 
   it('moves on all the same when the server could not be told', async () => {
     mockSync.mockResolvedValue('failed');
-    useProfileDraft.getState().update({ role: 'parent', avatar: 'sun', ageAnswer: 'u18' });
+    useProfileDraft.getState().update({ role: 'parent', avatar: 'boy1', ageAnswer: 'u18' });
     await press();
     expect(mockDispatch).toHaveBeenCalledWith({ type: 'RESET', state: { index: 0, routes: [{ name: 'Personalise' }] } });
   });
 
   it('passes a teacher through too, and still sends them to their teacher profile', async () => {
-    useProfileDraft.getState().update({ role: 'teacher', avatar: 'moon', ageAnswer: '18plus' });
+    useProfileDraft.getState().update({ role: 'teacher', avatar: 'girl1', ageAnswer: '18plus' });
     await press();
     expect(mockSync).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ role: 'teacher' }));
     expect(mockDispatch).toHaveBeenCalledWith({ type: 'RESET', state: { index: 1, routes: [{ name: 'Home' }, { name: 'TutorProfile' }] } });

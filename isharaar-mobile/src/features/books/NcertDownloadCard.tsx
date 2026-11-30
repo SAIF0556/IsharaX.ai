@@ -1,59 +1,55 @@
 /**
- * Download the NCERT books of the learner's class and medium: the question ("Do you want to download your
- * Class 6 NCERT books?"), and a card that shows progress, the result, or the button to start.
+ * Download the NCERT books of the learner's class and medium: an entry to the picker (choose subjects, books
+ * and chapters), a card that shows progress, the result, or the button to continue an interrupted choice.
  */
 import React from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { create } from 'zustand';
 import { useCurrentProfile } from '@/app/session';
+import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
-import { useToast } from '@/design/components/Toast';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
-import { bundledPathFor, ncertBooks, ncertPath, totalBytes, type NcertMedium } from '@/features/books/ncertCatalog';
+import { bundledPathFor, ncertBooks, ncertPath, type NcertMedium } from '@/features/books/ncertCatalog';
+import { NcertPicker } from '@/features/books/NcertPicker';
 import { useNcertDownload } from '@/features/books/ncertStore';
 import { useTranslation } from '@/i18n';
 import { useLocalQuery } from '@/lib/useLocalQuery';
-import { readOnline } from '@/lib/useOnline';
 
-const MB = 1024 * 1024;
+/** Which class and medium the picker is open for (null: closed). Shared so the class form can open it. */
+export const useNcertPicker = create<{ request: { klass: number; medium: NcertMedium } | null }>(() => ({ request: null }));
 
-/** Asks, then downloads. Returns false when there is nothing to ask about (no books listed for the class). */
+/** Opens the picker for a class and medium. Returns false when there is nothing to choose (no books listed). */
 export function useAskNcertDownload(): (klass: number, medium: NcertMedium) => boolean {
-  const { t } = useTranslation();
-  const profile = useCurrentProfile();
-  const showToast = useToast(s => s.show);
   return (klass: number, medium: NcertMedium) => {
-    const books = ncertBooks(klass, medium);
-    if (books.length === 0) {
+    if (ncertBooks(klass, medium).length === 0) {
       return false;
     }
-    if (!readOnline()) {
-      showToast('noNetwork', t('ncert.offline'));
-      return true;
-    }
-    Alert.alert(
-      t('ncert.askTitle'),
-      t('ncert.askBody', { n: klass, count: books.length, mb: Math.max(1, Math.round(totalBytes(books) / MB)) }),
-      [
-        { text: t('ncert.notNow'), style: 'cancel' },
-        { text: t('ncert.download'), onPress: () => {
-            useNcertDownload.getState().start(profile.id, klass, medium);
-          } },
-      ],
-    );
+    useNcertPicker.setState({ request: { klass, medium } });
     return true;
   };
 }
 
 export function NcertDownloadCard({ klass, medium }: { klass: number; medium: NcertMedium }) {
+  const request = useNcertPicker(s => s.request);
   // No books listed for this class yet: show nothing (and run no hooks that need the database).
   if (ncertBooks(klass, medium).length === 0) {
     return null;
   }
-  return <Card klass={klass} medium={medium} />;
+  return (
+    <>
+      <Card klass={klass} medium={medium} />
+      <NcertPicker
+        klass={klass}
+        medium={medium}
+        visible={request?.klass === klass && request.medium === medium}
+        onClose={() => useNcertPicker.setState({ request: null })}
+      />
+    </>
+  );
 }
 
 function Card({ klass, medium }: { klass: number; medium: NcertMedium }) {
@@ -66,12 +62,16 @@ function Card({ klass, medium }: { klass: number; medium: NcertMedium }) {
   const last = useNcertDownload(s => (s.last?.klass === klass ? s.last : null));
   const finishedRuns = useNcertDownload(s => s.last);
 
-  const { data: have = 0 } = useLocalQuery(async () => {
+  const { data: haveIds } = useLocalQuery(async () => {
     const mine = new Set((await repos().books.list(profile.id)).map(b => b.filePath));
-    return books.filter(b => mine.has(ncertPath(klass, b)) || mine.has(bundledPathFor(b.file))).length;
+    return books.filter(b => mine.has(ncertPath(klass, b)) || mine.has(bundledPathFor(b.file))).map(b => b.driveId);
   }, [profile.id, klass, medium, finishedRuns, running?.done]);
 
-  const complete = have >= books.length;
+  const have = new Set(haveIds ?? []);
+  const complete = haveIds !== undefined && have.size >= books.length;
+  // An earlier choice that was interrupted: what is still missing from it.
+  const saved = new Set(settings.getNcertSelection(klass, medium));
+  const pending = books.filter(b => saved.has(b.driveId) && !have.has(b.driveId));
   const message = last?.stopped === 'offline' ? 'ncert.offline' : last?.stopped === 'noSpace' ? 'ncert.noSpace' : last?.stopped === 'cancelled' ? 'ncert.stopped' : last && (last.failed > 0 || last.stopped) ? 'ncert.someFailed' : null;
 
   return (
@@ -104,12 +104,25 @@ function Card({ klass, medium }: { klass: number; medium: NcertMedium }) {
               {t(message)}
             </AppText>
           ) : null}
+          {pending.length > 0 ? (
+            <IconButton
+              testID="ncert-resume"
+              icon="play"
+              layout="row"
+              variant="primary"
+              label={t('ncert.resume')}
+              accessibilityLabel={t('ncert.resumeA11y', { count: pending.length })}
+              onPress={() => {
+                void useNcertDownload.getState().start(profile.id, klass, medium, pending);
+              }}
+            />
+          ) : null}
           <IconButton
             testID="ncert-download"
-            icon="plus"
+            icon="books"
             layout="row"
-            label={t('ncert.button', { mb: Math.max(1, Math.round(totalBytes(books) / MB)) })}
-            accessibilityLabel={t('ncert.askTitle')}
+            label={t('ncert.choose')}
+            accessibilityLabel={t('ncert.chooseA11y')}
             onPress={() => ask(klass, medium)}
           />
         </>

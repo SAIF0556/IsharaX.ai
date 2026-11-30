@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
-import { Alert } from 'react-native';
-import { NcertDownloadCard } from '@/features/books/NcertDownloadCard';
+import { NcertDownloadCard, useNcertPicker } from '@/features/books/NcertDownloadCard';
 import { ncertPath } from '@/features/books/ncertCatalog';
 import { useNcertDownload } from '@/features/books/ncertStore';
+import { settings } from '@/data/kv/settings';
 import { initI18n } from '@/i18n';
 
 const BOOKS = [1, 2, 3].map(n => ({ driveId: `file${String(n).padStart(10, '0')}`, file: `fhgp10${n}.pdf`, subject: 'Maths', title: `Maths – Chapter ${n}`, lang: 'hi' as const, medium: 'hi' as const, bytes: 100 * 1024 * 1024 }));
@@ -21,6 +21,7 @@ jest.mock('@/features/books/ncertStore', () => {
     useNcertDownload: create(() => ({ klass: null, progress: null, last: null, start: jest.fn(), stop: jest.fn() })),
   };
 });
+jest.mock('@/data/kv/settings', () => ({ settings: { getNcertSelection: jest.fn(() => []) } }));
 jest.mock('@/lib/useOnline', () => ({ readOnline: () => mockOnline }));
 jest.mock('@/app/session', () => ({ useCurrentProfile: () => ({ id: 'p1' }) }));
 jest.mock('@react-navigation/native', () => ({
@@ -35,7 +36,8 @@ beforeEach(() => {
   mockCatalog = BOOKS;
   mockOnline = true;
   mockRegistered = [];
-  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  (settings.getNcertSelection as jest.Mock).mockReturnValue([]);
+  useNcertPicker.setState({ request: null });
   useNcertDownload.setState({ klass: null, progress: null, last: null });
   (useNcertDownload.getState().start as jest.Mock).mockClear();
 });
@@ -48,27 +50,32 @@ describe('NcertDownloadCard', () => {
     expect(screen.queryByTestId('ncert-card')).toBeNull();
   });
 
-  it('asks "Do you want to download the NCERT books of Class 6?" with the size, and downloads only on yes', async () => {
+  it('opens the picker (nothing ticked) instead of asking to download everything', async () => {
     await render(<NcertDownloadCard klass={6} medium="hi" />);
     await act(async () => {});
+    expect(screen.queryByTestId('ncert-picker')).toBeNull();
     await fireEvent.press(screen.getByTestId('ncert-download'));
-    expect(Alert.alert).toHaveBeenCalledTimes(1);
-    const [title, body, buttons] = (Alert.alert as jest.Mock).mock.calls[0];
-    expect(title).toBe('Download your NCERT books?');
-    expect(body).toBe('Do you want to download your Class 6 NCERT books? 3 books, about 300 MB. Use Wi-Fi if you can.');
+    await act(async () => {});
+    expect(screen.getByTestId('ncert-picker')).toBeTruthy();
+    expect(screen.getByText('Nothing chosen yet')).toBeTruthy();
     expect(useNcertDownload.getState().start).not.toHaveBeenCalled();
-    buttons[0].onPress?.();
-    expect(useNcertDownload.getState().start).not.toHaveBeenCalled();
-    buttons[1].onPress();
-    expect(useNcertDownload.getState().start).toHaveBeenCalledWith('p1', 6, 'hi');
   });
 
-  it('does not ask without internet', async () => {
-    mockOnline = false;
+  it('offers to continue an interrupted choice with only the chapters still missing', async () => {
+    (settings.getNcertSelection as jest.Mock).mockReturnValue([BOOKS[0]!.driveId, BOOKS[1]!.driveId]);
+    mockRegistered = [ncertPath(6, BOOKS[0] as (typeof BOOKS)[number])];
     await render(<NcertDownloadCard klass={6} medium="hi" />);
     await act(async () => {});
-    await fireEvent.press(screen.getByTestId('ncert-download'));
-    expect(Alert.alert).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('ncert-resume'));
+    const call = (useNcertDownload.getState().start as jest.Mock).mock.calls[0];
+    expect(call?.slice(0, 3)).toEqual(['p1', 6, 'hi']);
+    expect((call?.[3] as { driveId: string }[]).map(b => b.driveId)).toEqual([BOOKS[1]!.driveId]);
+  });
+
+  it('has no resume button when nothing was left over', async () => {
+    await render(<NcertDownloadCard klass={6} medium="hi" />);
+    await act(async () => {});
+    expect(screen.queryByTestId('ncert-resume')).toBeNull();
   });
 
   it('shows progress with a stop button while downloading', async () => {

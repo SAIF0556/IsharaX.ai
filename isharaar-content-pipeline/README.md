@@ -30,6 +30,8 @@ npm run cli -- pack:build --pack-id starter --version 1 --out out/starter-1 --re
 npm run cli -- pack:verify --dir out/starter-1/pack --key isharaar-dev-2026a=<public key printed above>
 npm run cli -- pack:export-app-db --dir out/starter-1/pack --out out/starter-1/app   # starter.db + media for the Android app
 npm run cli -- pack:publish --dir out/starter-1/pack   # upload to the packs store and update the signed catalog
+npm run cli -- pack:build-chapter --pack-id <chapter-id> --version 1 --out out/<chapter>-1   # per-chapter pack
+npm run cli -- pack:stage --dir out/<chapter>-1/pack --out out/site [--previous <old pack dir>]   # offline publish: static tree, signed index, signed delta, dry-run upload plan
 npm run cli -- lemma:hit-rate --pack out/starter-1/pack --corpus ncert-class6.txt
 npm run cli -- media:ingest --file master.mov --kind sign --word w12 --signer <uuid> --licence <uuid> --now
 ```
@@ -69,6 +71,8 @@ RLS is enabled on every table in `public`, in the same migration that creates it
   - an over-budget pack
 - **Signer credit:** signer names ship only with `credit_consent`.
 - **Audit report:** `build-report.json`, written next to the pack and never shipped, records exactly which word versions and media went in.
+
+Chapter packs, offline publishing, delta updates and the (separate, explicit) upload step are in **[docs/pack-publishing.md](docs/pack-publishing.md)**.
 
 ## Media QC
 

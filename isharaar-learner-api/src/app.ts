@@ -9,6 +9,7 @@ import { registerMeRoutes } from './routes/me.ts';
 import { registerParentRoutes } from './routes/parents.ts';
 import { registerStudentRoutes } from './routes/students.ts';
 import { registerTeacherRoutes } from './routes/teachers.ts';
+import { registerTutorRoutes } from './routes/tutors.ts';
 
 export interface RateLimits {
   /** Requests per minute per client address, for every route. */
@@ -76,6 +77,7 @@ export function buildApp(ctx: Ctx, options: AppOptions = {}): FastifyInstance {
     registerStudentRoutes(scope, ctx);
     registerConsentRoutes(scope, ctx);
     registerTeacherRoutes(scope, ctx);
+    registerTutorRoutes(scope, ctx);
   });
   return app;
 }

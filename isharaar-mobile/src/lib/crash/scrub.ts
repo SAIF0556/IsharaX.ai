@@ -68,7 +68,9 @@ export function scrubEvent<T extends ReportEvent>(event: T): T {
   delete out.server_name;
   delete out.breadcrumbs;
   delete out.extra;
-  out.tags = {};
+  // Every tag is dropped except `country`, a two-letter region code the app sets itself (see country.ts).
+  const tags = event.tags as Record<string, unknown> | undefined;
+  out.tags = typeof tags?.country === 'string' && /^[A-Z]{2}$/.test(tags.country) ? { country: tags.country } : {};
   if (typeof out.message === 'string') {
     out.message = scrubText(out.message);
   }

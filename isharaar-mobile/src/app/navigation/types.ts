@@ -57,6 +57,8 @@ export type RootStackParamList = {
   ConceptLesson: { lessonId: string };
   /** Feedback and inquiry forms (sent through the person's own email app). */
   Feedback: { kind?: 'feedback' | 'inquiry' } | undefined;
+  /** Share the saved diagnostic log (PIN if the profile still has one, otherwise an adult confirmation). */
+  LogExport: undefined;
   /** Parents: the directory of reviewed sign language teachers, and one teacher's profile. */
   TutorDirectory: undefined;
   TutorDetail: { tutorId: string };

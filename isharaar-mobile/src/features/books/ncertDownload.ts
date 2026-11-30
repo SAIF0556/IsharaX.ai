@@ -47,8 +47,8 @@ export interface NcertResult extends NcertProgress {
   stopped?: NcertStop;
 }
 
-/** The subject folder shown in My Books: the part of the title before the dash ("Maths – Chapter 6" -> "Maths"). */
-export const folderLabel = (book: Pick<NcertBook, 'title' | 'subject'>): string => book.title.split(' – ')[0]?.trim() || book.subject;
+/** The folder shown in My Books: the book's subject ("Mathematics"), whatever the book's own title is. */
+export const folderLabel = (book: Pick<NcertBook, 'title' | 'subject'>): string => book.subject.trim() || book.title.split(' – ')[0]?.trim() || 'NCERT';
 
 /** Free space to leave on the phone after the download. */
 export const KEEP_FREE_BYTES = 200 * 1024 * 1024;

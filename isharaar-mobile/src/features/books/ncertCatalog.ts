@@ -13,9 +13,11 @@ export interface NcertBook {
   driveId: string;
   /** The NCERT file name, e.g. "fhgp106.pdf". */
   file: string;
-  /** The subject folder it is kept in, e.g. "Maths" or "SST". */
+  /** The subject folder it is kept in, e.g. "Mathematics" or "Social Science". */
   subject: string;
-  /** Label shown in My Books, e.g. "Maths – Chapter 6". */
+  /** The NCERT book it belongs to, e.g. "Ganita Prakash". Older catalogs do not have it. */
+  book?: string;
+  /** Label shown in My Books, e.g. "Ganita Prakash – Chapter 6". */
   title: string;
   /** The language the pages are printed in: 'hi' reads with the Devanagari recogniser. */
   lang: 'en' | 'hi';
@@ -35,6 +37,7 @@ function valid(book: Partial<NcertBook>): book is NcertBook {
     FILE_NAME.test(book.file) &&
     typeof book.subject === 'string' &&
     book.subject.trim().length > 0 &&
+    (book.book === undefined || typeof book.book === 'string') &&
     typeof book.title === 'string' &&
     book.title.length > 0 &&
     (book.medium === 'en' || book.medium === 'hi' || book.medium === 'any') &&
@@ -45,8 +48,7 @@ function valid(book: Partial<NcertBook>): book is NcertBook {
 }
 
 /**
- * The downloadable books of a class, for a medium when one is given: the learner's own medium plus the
- * English and Hindi language books. Rows that are not well-formed are dropped, never trusted.
+ * The downloadable books of a class, for a medium when one is given (a book marked 'any' suits both). Rows that are not well-formed are dropped, never trusted.
  */
 export function ncertBooks(klass: number, medium?: NcertMedium, source: { classes: Record<string, unknown[]> } = catalog): NcertBook[] {
   const rows = source.classes[String(klass)] ?? [];
@@ -55,6 +57,14 @@ export function ncertBooks(klass: number, medium?: NcertMedium, source: { classe
     .filter(valid)
     .filter(b => medium === undefined || b.medium === 'any' || b.medium === medium)
     .filter(b => (seen.has(b.driveId) ? false : (seen.add(b.driveId), true)));
+}
+
+/** The classes that have at least one downloadable book, in order: what the class chooser offers. */
+export function ncertClasses(source: { classes: Record<string, unknown[]> } = catalog): number[] {
+  return Object.keys(source.classes)
+    .map(Number)
+    .filter(n => Number.isInteger(n) && n > 0 && ncertBooks(n, undefined, source).length > 0)
+    .sort((a, b) => a - b);
 }
 
 /** "Social Science" -> "social-science": a folder name that is safe on any file system. */

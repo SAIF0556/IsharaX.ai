@@ -94,13 +94,13 @@
   "consent": {
     "parentTitle": "For the parent or guardian",
     "parentPoint1": "We save the words your child looks at, and their stars.",
-    "parentPoint2": "It stays on this phone. Nothing is sent over the internet.",
-    "parentPoint3": "You can delete it all, any time, with one tap.",
+    "parentPoint2": "It stays on this phone. The app goes online only to play sign videos, download books and sign in with Google. Anonymous crash reports are off unless you turn them on.",
+    "parentPoint3": "You can delete this learner's data any time in the Parent Area. Signing out removes the saved Google account, and uninstalling the app removes everything.",
     "parentAgree": "I am the parent or guardian. I agree.",
     "selfTitle": "Your choice",
     "selfPoint1": "We save the words you look at, and your stars.",
-    "selfPoint2": "It stays on this phone. Nothing is sent over the internet.",
-    "selfPoint3": "You can delete it all, any time, with one tap.",
+    "selfPoint2": "It stays on this phone. The app goes online only to play sign videos, download books and sign in with Google. Anonymous crash reports are off unless you turn them on.",
+    "selfPoint3": "You can delete your data any time in the Parent Area. Signing out removes the saved Google account, and uninstalling the app removes everything.",
     "trustedPerson": "You can ask someone you trust to explain. The choice is yours.",
     "selfAgree": "I agree"
   },
@@ -147,7 +147,9 @@
     "sharingHint": "Show a Share button on words and signs. Only the word is shared, never anyone's name or progress.",
     "help": "Help and feedback",
     "sendFeedback": "Send feedback",
-    "askQuestion": "Ask a question"
+    "askQuestion": "Ask a question",
+    "exportLog": "Share problem log",
+    "privacyPolicy": "Privacy Policy"
   },
   "boot": {
     "keyLostTitle": "Saved words cannot be opened",
@@ -193,6 +195,16 @@
     "pages_one": "{{count}} page",
     "pages_other": "{{count}} pages"
   },
+  "study": {
+    "playingFrom": "Playing from {{scope}}",
+    "subjectTitle": "Choose a subject",
+    "allSubjects": "All subjects",
+    "fallback": "{{scope}} · starter words for now",
+    "yourSubjects": "Your subjects",
+    "classLine": "{{class}} · {{medium}}",
+    "gardenProgress": "{{done}} of {{total}} words from {{scope}} have grown",
+    "openSubject": "Signs for {{subject}}"
+  },
   "play": {
     "title": "Play",
     "signBack": "Sign Back",
@@ -225,6 +237,7 @@
       "build_word": "Build the word"
     },
     "ask": {
+      "library_choice": "Which word is this sign?",
       "sign_picture": "Which picture matches this sign?",
       "print_sign": "Which sign matches this word?",
       "fingerspell_catch": "Which word was spelled?",
@@ -432,6 +445,7 @@
     "viewSpelling": "Fingerspelling",
     "viewLetters": "Letters",
     "viaEnglish": "Sign for the English word “{{word}}”",
+    "wiktionaryCredit": "Hindi–English meanings: Wiktionary contributors, CC BY-SA 4.0",
     "showSignBelow": "Show the sign below",
     "watchSignFor": "Watch the sign for {{word}}",
     "needsInternet": "This sign needs the internet. Connect and try again, or save signs on the phone when you can.",
@@ -504,7 +518,29 @@
     "noSpace": "Not enough space on the phone for these books.",
     "someFailed": "Some books could not be downloaded. Try again.",
     "stopped": "Stopped. Books already downloaded are kept.",
-    "added": "Books added to My Books"
+    "added": "Books added to My Books",
+    "choose": "Choose books",
+    "chooseA11y": "Choose which NCERT books and chapters to download",
+    "pickerTitle": "Choose your NCERT books",
+    "pickerHint": "Tap a subject or a book to open it. Tick what you want. Use Wi-Fi if you can.",
+    "total_one": "{{count}} chapter, {{mb}} MB",
+    "total_other": "{{count}} chapters, {{mb}} MB",
+    "totalNone": "Nothing chosen yet",
+    "downloadChosen": "Download",
+    "downloadChosenA11y_one": "Download {{count}} chapter, {{mb}} MB",
+    "downloadChosenA11y_other": "Download {{count}} chapters, {{mb}} MB",
+    "close": "Close",
+    "chaptersOf_one": "{{count}} chapter",
+    "chaptersOf_other": "{{count}} chapters",
+    "chosenOf": "{{chosen}} of {{count}} chosen",
+    "downloadedState": "downloaded",
+    "allDownloaded": "all downloaded",
+    "expand": "Open",
+    "collapse": "Close",
+    "resume": "Continue",
+    "resumeA11y_one": "Continue downloading the {{count}} chapter you chose",
+    "resumeA11y_other": "Continue downloading the {{count}} chapters you chose",
+    "emptyPicker": "No books are listed for this class and medium yet."
   },
   "signName": {
     "title": "Sign your name",
@@ -649,6 +685,7 @@
     "signInWhyParent": "Sign in with Google so we know a parent set this up. Your learner needs no account.",
     "signInWhyTeacher": "Teachers sign in with Google. Your profile is checked before parents can see it.",
     "signInWhyStudent": "Signing in is optional. It lets you keep your learning if you change phones.",
+    "privacyPolicy": "Read the Privacy Policy",
     "signInButton": "Continue with Google",
     "signInNotReady": "Google sign-in is not set up in this build yet. You can continue for now.",
     "signInFailed": "Sign-in did not work. Try again.",
@@ -754,5 +791,21 @@
     "account": "Google account",
     "notSignedIn": "Not signed in",
     "signOut": "Sign out"
+  },
+  "logExport": {
+    "title": "Problem log",
+    "about": "The app keeps a short, private list of what it did (for example \"a download failed\"), for the last 14 days. It never holds a learner's name, words or sign-in details. Nothing is sent unless you share it.",
+    "adultOnly": "This is for a parent or adult. You choose where it goes.",
+    "imAdult": "I am an adult, continue",
+    "enterPin": "Enter the PIN to continue.",
+    "count": "{{count}} saved entries",
+    "share": "Share the log",
+    "clear": "Delete the saved log",
+    "subject": "IsharaAR problem log",
+    "status": {
+      "shared": "Shared.",
+      "failed": "Could not open the share menu.",
+      "cleared": "The saved log was deleted."
+    }
   }
 }

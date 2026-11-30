@@ -61,6 +61,10 @@ is in `src/rbac.ts` (the mobile copy in `isharaar-mobile/src/features/tutors/rba
 | `POST/GET /v1/students`, `GET/PATCH/DELETE /v1/students/:id` | parent | Own students only; others look like 404. Only the primary guardian can delete. Max 10 per parent |
 | `POST/GET /v1/consents` | parent, teacher | Append-only ledger; child consents need a `studentId` |
 | `PUT/GET /v1/teachers/me`, `POST /v1/teachers/me/submit` | teacher | Contact details refused in public text; verified edits go back to review |
+| `GET /v1/tutors`, `GET /v1/tutors/:id` | parent, admin | Tutor directory: parents see only `verified` profiles; admin may add `?status=`. See `docs/tutor-directory.md` |
+| `PUT/GET/DELETE /v1/tutors/me`, `POST /v1/tutors/me/submit`, `GET /v1/tutors/me/requests`, `POST /v1/tutors/me/requests/:id/respond` | teacher | Own tutor profile (adults only) and requests |
+| `POST /v1/tutors/:id/requests`, `GET /v1/tutor-requests`, `POST /v1/tutor-requests/:id/withdraw` | parent | Ask a teacher to get in touch; contact is released only after acceptance |
+| `POST /v1/admin/tutors/:id/review` | admin | `verify`, `suspend` or `send_back` |
 | `GET /v1/admin/stats` | admin | Aggregate counts only (by state, class, medium, source, platform, …); groups under 5 are hidden and counted as `suppressed` |
 | `GET /v1/admin/contacts` | admin | Adults whose latest `marketing_contact` consent is yes. Never children. Each export is audit-logged. Filters: `role`, `state`, `limit`, `after` |
 | `GET /healthz` | – | |

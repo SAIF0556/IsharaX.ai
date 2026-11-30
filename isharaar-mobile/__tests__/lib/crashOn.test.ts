@@ -7,6 +7,7 @@ const mockSentry = {
   close: jest.fn(async () => true),
   captureException: jest.fn(),
   setMeasurement: jest.fn(),
+  setTag: jest.fn(),
   startSpan: jest.fn((_options: unknown, callback: (span: typeof mockSpan) => unknown) => callback(mockSpan)),
 };
 
@@ -28,6 +29,7 @@ beforeEach(() => {
   mockSentry.close.mockClear();
   mockSentry.captureException.mockClear();
   mockSentry.setMeasurement.mockClear();
+  mockSentry.setTag.mockClear();
   mockSentry.startSpan.mockClear();
   mockSpan.end.mockClear();
   resetCrashReportingForTests();
@@ -145,5 +147,17 @@ describe('crash reporting with a Sentry key', () => {
     expect(() => setCrashReporting(true)).not.toThrow();
     reportError(new Error('x'));
     expect(mockSentry.captureException).not.toHaveBeenCalled();
+  });
+});
+
+describe('country tag on start', () => {
+  it('sets only a two-letter country tag from the device locale', () => {
+    mockSettings.on = true;
+    initCrashReporting();
+    const calls = mockSentry.setTag.mock.calls as unknown as [string, string][];
+    for (const [key, value] of calls) {
+      expect(key).toBe('country');
+      expect(value).toMatch(/^[A-Z]{2}$/);
+    }
   });
 });

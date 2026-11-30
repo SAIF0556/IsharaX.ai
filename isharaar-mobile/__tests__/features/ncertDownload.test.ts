@@ -112,8 +112,8 @@ describe('NCERT catalog', () => {
     expect(folderName('SST')).toBe('sst');
     expect(folderName('  ')).toBe('books');
     expect(bundledPathFor('fhgp106.pdf')).toBe('books/bundled-fhgp106.pdf');
-    expect(folderLabel({ title: 'Social Science – Chapter 3', subject: 'SST' })).toBe('Social Science');
-    expect(folderLabel({ title: 'Chapter 3', subject: 'SST' })).toBe('Chapter 3');
+    expect(folderLabel({ title: 'Exploring Society – Chapter 3', subject: 'Social Science' })).toBe('Social Science');
+    expect(folderLabel({ title: 'Ganita Prakash – Chapter 3', subject: ' ' })).toBe('Ganita Prakash');
   });
 
   it('recognises a PDF by its first bytes', () => {

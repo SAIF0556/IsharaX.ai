@@ -28,6 +28,7 @@ import { TeachMummyScreen } from '@/features/family/TeachMummyScreen';
 import { HomeScreen } from '@/features/home/HomeScreen';
 import { GardenScreen } from '@/features/play/GardenScreen';
 import { SignBackScreen } from '@/features/play/SignBackScreen';
+import { LogExportScreen } from '@/features/parent/LogExportScreen';
 import { ParentAreaScreen } from '@/features/parent/ParentAreaScreen';
 import { CreateAdultConfirmScreen } from '@/features/profiles/CreateAdultConfirmScreen';
 import { CreateAgeScreen } from '@/features/profiles/CreateAgeScreen';
@@ -80,6 +81,7 @@ export function RootNavigator() {
       <Stack.Screen name="LibraryVideo" component={LibraryVideoScreen} />
       <Stack.Screen name="SignName" component={SignNameScreen} />
       <Stack.Screen name="Feedback" component={FeedbackScreen} />
+      <Stack.Screen name="LogExport" component={LogExportScreen} />
       <Stack.Screen name="TutorDirectory" component={TutorDirectoryScreen} />
       <Stack.Screen name="TutorDetail" component={TutorDetailScreen} />
       <Stack.Screen name="TutorProfile" component={TutorProfileScreen} />

@@ -4,50 +4,72 @@
  *
  *   npm run ncert:catalog -- [folderId]
  *
- * The folder (and everything in it) must be shared as "Anyone with the link: Viewer". It is read through
- * Drive's public folder page, so no key or login is needed; file sizes come from the download headers.
- * Set DRIVE_API_KEY (a Google Cloud API key with the Drive API enabled) to use the Drive API instead,
- * which is steadier for a large folder. Either way it runs only on a developer's machine and nothing
- * secret goes in the app. Expected layout: <folder>/Class_6_Books/<Subject>/<book>.pdf
- * (a folder named Class_<n>_Books itself also works as the root).
+ * Expected layout (the folder must be shared as "Anyone with the link: Viewer"):
+ *
+ *   NCERT/
+ *   └── Class N/
+ *       └── English | Hindi/            <- the medium of study
+ *           └── <Subject>/
+ *               └── <Book title>/
+ *                   └── chapter PDFs
+ *
+ * It is read through Drive's public folder page, so no key or login is needed; file sizes come from the
+ * download headers. Set DRIVE_API_KEY (a Google Cloud API key with the Drive API enabled) to use the Drive
+ * API instead, which is steadier for a large folder. Either way it runs only on a developer's machine and
+ * nothing secret goes in the app. A folder that is itself "Class N" also works as the root (API key only).
+ * Anything that is not a .pdf (cover images, .DS_Store) is ignored.
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DEFAULT_FOLDER = '1BLA-xEz7SP495Z2yqvEGZNTvYi3vyIOg';
+const DEFAULT_FOLDER = '1uX5yetaZqMjYlLksDNV8-BRnTgO5i820';
 const OUT = fileURLToPath(new URL('../src/features/books/ncertCatalog.json', import.meta.url));
 const FOLDER = 'application/vnd.google-apps.folder';
 
-const SUBJECTS = { SST: 'Social Science', Physical: 'Physical Education', vocational: 'Vocational' };
 const SUFFIX = { ps: 'Preface', gl: 'Glossary', ax: 'Appendix' };
-/** Language subjects are for every learner, whichever medium their school teaches in. */
-const LANGUAGE_SUBJECTS = new Set(['English', 'Hindi']);
+const MEDIA = { english: 'en', hindi: 'hi' };
+/** The app stores files as books/ncert/class<N>/<subject>/<file>, and the file name must be this simple. */
+const SAFE_FILE = /^[A-Za-z0-9_-]{1,40}\.pdf$/;
 
-/** "Class_6_Books" -> 6, anything else -> null. */
+/** "Class 6", "Class_6_Books" -> 6, anything else -> null. */
 export const classOf = name => {
-  const m = /^Class_?(\d{1,2})_?Books$/i.exec(name.trim());
+  const m = /^Class[\s_]*(\d{1,2})(?:[\s_]*Books)?$/i.exec(name.trim());
   return m ? Number(m[1]) : null;
 };
 
+/** "English" -> 'en', "Hindi" -> 'hi', anything else -> null. */
+export const mediumOf = name => MEDIA[name.trim().toLowerCase()] ?? null;
+
 /**
- * "fhgp106.pdf" in "Maths" -> { title: "Maths – Chapter 6", lang: "hi", medium: "hi" }; null when it is not a
- * book PDF. `lang` is the language the pages are printed in; `medium` is whose book it is ('any' for
- * the English and Hindi language books).
+ * "fhgp106.pdf" in the book "Ganita Prakash" -> { title: "Ganita Prakash – Chapter 6", lang: "hi" }; null when
+ * it is not a usable PDF. NCERT codes are <class letter> + e|h (language of the pages) + 2-letter book + 1 + part,
+ * e.g. fhgp106 (Class 6), aemr101 (Class 1). A name that does not follow the pattern is still kept, labelled by
+ * its file name, and its pages are taken to be in the medium's language.
  */
-export function describe(fileName, subject) {
-  const m = /^f([eh])[a-z]{2}1([a-z0-9]{2})\.pdf$/i.exec(fileName);
-  if (!m) {
+export function describe(fileName, book, medium) {
+  if (!SAFE_FILE.test(fileName)) {
     return null;
+  }
+  const m = /^[a-z]([eh])[a-z]{2}1([a-z0-9]{2})\.pdf$/i.exec(fileName);
+  if (!m) {
+    return { title: `${book} – ${fileName.replace(/\.pdf$/i, '')}`, lang: medium };
   }
   const part = m[2].toLowerCase();
   const label = /^\d\d$/.test(part) ? `Chapter ${Number(part)}` : (SUFFIX[part] ?? part);
-  const lang = m[1].toLowerCase() === 'e' ? 'en' : 'hi';
-  return { title: `${SUBJECTS[subject] ?? subject} – ${label}`, lang, medium: LANGUAGE_SUBJECTS.has(subject) ? 'any' : lang };
+  return { title: `${book} – ${label}`, lang: m[1].toLowerCase() === 'e' ? 'en' : 'hi' };
 }
 
-/** `list(folderId)` returns [{id, name, mimeType, size}]; the walk is separate so it can be tested. */
-export async function buildCatalog(rootId, list, getName, sizeOf = async () => 0) {
+/**
+ * `list(folderId)` returns [{id, name, mimeType, size}]; the walk is separate so it can be tested.
+ * Returns { classes, skipped }: `skipped` names folders that were not understood or hold no PDF, so an
+ * unfinished upload is visible instead of silently producing a short catalog.
+ */
+export async function buildCatalog(rootId, list, getName, sizeOf = async () => 0, concurrency = 1) {
   const classes = {};
+  const skipped = [];
+  const duplicates = [];
   const rootName = await getName(rootId);
   const roots = [];
   if (classOf(rootName) !== null) {
@@ -59,36 +81,98 @@ export async function buildCatalog(rootId, list, getName, sizeOf = async () => 0
       }
     }
   }
+  const perClass = [];
   for (const [klass, id] of roots) {
     const books = [];
-    for (const subject of await list(id)) {
-      if (subject.mimeType !== FOLDER) {
+    perClass.push([klass, books]);
+    for (const mediumFolder of await list(id)) {
+      const medium = mediumFolder.mimeType === FOLDER ? mediumOf(mediumFolder.name) : null;
+      if (!medium) {
+        if (mediumFolder.mimeType === FOLDER) {
+          skipped.push(`Class ${klass}/${mediumFolder.name}: not "English" or "Hindi"`);
+        }
         continue;
       }
-      for (const file of await list(subject.id)) {
-        const info = file.mimeType === FOLDER ? null : describe(file.name, subject.name);
-        if (!info) {
+      for (const subject of await list(mediumFolder.id)) {
+        if (subject.mimeType !== FOLDER) {
           continue;
         }
-        const bytes = Number(file.size) > 0 ? Number(file.size) : await sizeOf(file.id);
-        if (bytes > 0) {
-          books.push({ driveId: file.id, file: file.name, subject: subject.name, ...info, bytes });
+        for (const book of await list(subject.id)) {
+          if (book.mimeType !== FOLDER) {
+            continue;
+          }
+          const where = `Class ${klass}/${mediumFolder.name}/${subject.name}/${book.name}`;
+          let found = 0;
+          for (const file of await list(book.id)) {
+            const info = file.mimeType === FOLDER ? null : describe(file.name, book.name, medium);
+            if (!info) {
+              continue;
+            }
+            // The same file uploaded twice to one book folder: keep the first (they would share a path on the phone).
+            if (books.some(r => r.medium === medium && r.subject === subject.name && r.book === book.name && r.file === file.name)) {
+              duplicates.push(`${where}/${file.name}`);
+              found++;
+              continue;
+            }
+            const row = { driveId: file.id, file: file.name, subject: subject.name, book: book.name, ...info, medium, bytes: Number(file.size) > 0 ? Number(file.size) : 0 };
+            found++;
+            books.push(row);
+          }
+          if (found === 0) {
+            skipped.push(`${where}: no PDF files`);
+          }
         }
       }
     }
-    books.sort((a, b) => a.subject.localeCompare(b.subject) || a.file.localeCompare(b.file));
-    classes[String(klass)] = books.map(({ driveId, file, subject, title, lang, medium, bytes }) => ({ driveId, file, subject, title, lang, medium, bytes }));
   }
-  return classes;
+  // Sizes the folder listing did not give: fetched a few at a time (a failure throws: no partial catalog).
+  const missing = perClass.flatMap(([, rows]) => rows).filter(r => r.bytes === 0);
+  await pool(missing, concurrency, async row => {
+    row.bytes = await sizeOf(row.driveId);
+  });
+  for (const [klass, rows] of perClass) {
+    const books = rows.filter(r => r.bytes > 0);
+    books.sort((a, b) => a.medium.localeCompare(b.medium) || a.subject.localeCompare(b.subject) || a.file.localeCompare(b.file));
+    classes[String(klass)] = books.map(({ driveId, file, subject, book, title, lang, medium, bytes }) => ({ driveId, file, subject, book, title, lang, medium, bytes }));
+  }
+  skipped.push(...duplicates.map(d => `${d}: uploaded twice, kept once`));
+  return { classes, skipped };
+}
+
+/** Runs `fn` over `items` with at most `limit` in flight; the first failure rejects. */
+export async function pool(items, limit, fn) {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      await fn(items[next++]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, items.length)) }, worker));
+}
+
+/** Retries `fn` with growing waits (and a little jitter) on a throw; `sleep` is replaceable for tests. */
+export async function withRetry(fn, { tries = 6, baseMs = 1500, sleep = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (attempt >= tries) {
+        throw error;
+      }
+      await sleep(baseMs * 2 ** (attempt - 1) + Math.floor(Math.random() * 400));
+    }
+  }
 }
 
 /** Lists a folder through Drive's public folder page (no key). Entries link to /drive/folders/ or /file/d/. */
 async function listKeyless(id) {
-  const res = await fetch(`https://drive.google.com/embeddedfolderview?id=${id}`);
-  if (!res.ok) {
-    throw new Error(`Drive answered ${res.status} for a folder. Is it shared with "Anyone with the link"?`);
-  }
-  const html = await res.text();
+  const html = await withRetry(async () => {
+    const res = await fetch(`https://drive.google.com/embeddedfolderview?id=${id}`);
+    if (!res.ok) {
+      throw new Error(`Drive answered ${res.status} for a folder. Is it shared with "Anyone with the link"?`);
+    }
+    return res.text();
+  });
   const out = [];
   const entry = /id="entry-([A-Za-z0-9_-]+)".*?<a href="([^"]+)".*?flip-entry-title">([^<]*)</gs;
   for (const m of html.matchAll(entry)) {
@@ -99,14 +183,51 @@ async function listKeyless(id) {
 
 /** A file's size from the download headers (the public folder page does not show it). */
 async function sizeKeyless(id) {
-  const res = await fetch(`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`, { method: 'HEAD' });
-  return res.ok ? Number(res.headers.get('content-length') ?? 0) : 0;
+  const known = sizeCache[id];
+  if (known > 0) {
+    return known;
+  }
+  const bytes = await withRetry(async () => {
+    const res = await fetch(`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`, { method: 'HEAD' });
+    if (!res.ok) {
+      throw new Error(`Drive answered ${res.status} for file ${id}`);
+    }
+    return Number(res.headers.get('content-length') ?? 0);
+  });
+  sizeCache[id] = bytes;
+  if (++sinceSave % 25 === 0) {
+    saveCache();
+  }
+  return bytes;
+}
+
+/** Sizes already fetched survive a stopped run (and the previous catalog counts), so a retry resumes. */
+const CACHE = process.env.NCERT_SIZE_CACHE ?? join(tmpdir(), 'ncert-sizes.json');
+const sizeCache = {};
+let sinceSave = 0;
+function saveCache() {
+  writeFileSync(CACHE, JSON.stringify(sizeCache));
+}
+function loadCache() {
+  try {
+    if (existsSync(CACHE)) {
+      Object.assign(sizeCache, JSON.parse(readFileSync(CACHE, 'utf8')));
+    }
+    const old = JSON.parse(readFileSync(OUT, 'utf8'));
+    for (const rows of Object.values(old.classes ?? {})) {
+      for (const r of rows) {
+        sizeCache[r.driveId] ??= r.bytes;
+      }
+    }
+  } catch {
+    // no cache yet: fine
+  }
 }
 
 async function main() {
   const key = process.env.DRIVE_API_KEY;
   const root = process.argv[2] ?? DEFAULT_FOLDER;
-  let classes;
+  let result;
   if (key) {
     const api = async (path, params) => {
       const res = await fetch(`https://www.googleapis.com/drive/v3/${path}?${new URLSearchParams({ ...params, key })}`);
@@ -130,20 +251,30 @@ async function main() {
       } while (pageToken);
       return out;
     };
-    classes = await buildCatalog(root, list, async id => (await api(`files/${id}`, { fields: 'name' })).name);
+    result = await buildCatalog(root, list, async id => (await api(`files/${id}`, { fields: 'name' })).name, async () => 0, 1);
   } else {
-    // The public page does not give a folder's own name, so a root that is itself Class_<n>_Books is not
+    // The public page does not give a folder's own name, so a root that is itself "Class N" is not
     // detected here: pass the parent folder (the default).
-    classes = await buildCatalog(root, listKeyless, async () => 'shared', sizeKeyless);
+    loadCache();
+    try {
+      result = await buildCatalog(root, listKeyless, async () => 'shared', sizeKeyless, Number(process.env.NCERT_CONCURRENCY ?? 6));
+    } finally {
+      saveCache();
+    }
   }
+  const { classes, skipped } = result;
   if (Object.keys(classes).length === 0) {
-    throw new Error('No Class_<n>_Books folder found.');
+    throw new Error('No "Class N" folder found.');
   }
   const catalog = { source: `https://drive.google.com/drive/folders/${root}`, generatedAt: new Date().toISOString(), classes };
   writeFileSync(OUT, `${JSON.stringify(catalog, null, 2)}\n`);
   for (const [klass, books] of Object.entries(classes)) {
     const mb = Math.round(books.reduce((s, b) => s + b.bytes, 0) / 1048576);
-    console.log(`Class ${klass}: ${books.length} books, ${mb} MB`);
+    const hi = books.filter(b => b.medium === 'hi').length;
+    console.log(`Class ${klass}: ${books.length} books (${books.length - hi} English medium, ${hi} Hindi medium), ${mb} MB`);
+  }
+  for (const line of skipped) {
+    console.warn(`skipped: ${line}`);
   }
 }
 

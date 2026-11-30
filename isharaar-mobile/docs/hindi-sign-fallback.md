@@ -117,8 +117,14 @@ npm run cli -- lemma:hi-en \
    The spec requires Deaf Content Review Board and educator sign-off before release. Review by
    `source`, lowest-quality sources first. A wrong-sense sign teaches the wrong thing, which is why
    the pop-up always says the sign is for the English word.
-2. **Licence.** Wiktionary data is CC BY-SA 4.0 and needs a credit line in the app's credits. There
-   is no credits entry for it yet.
+2. **Licence.** Wiktionary data is CC BY-SA 4.0 and needs a credit line. **Done in the pop-up:** whenever a
+   Hindi word shows an English-meaning sign, `SignPopup` shows `library.wiktionaryCredit` under the
+   "Sign for the English word" line ("Hindi–English meanings: Wiktionary contributors, CC BY-SA 4.0";
+   Hindi string in `hi.json`). It is shown for every step-3 sign, including `generated` pairs, which is
+   more than the licence needs. The app has no credits/about screen; if one is added, repeat the line
+   there with a link to the licence (https://creativecommons.org/licenses/by-sa/4.0/) and say the data
+   was filtered and merged. The ShareAlike part applies to the `lib_hi_en` table itself if it is
+   redistributed (it is only inside the app's library.db).
 3. **One meaning per spelling.** A Hindi word with several senses shows only its best-ranked English
    meaning. Alternative senses are not offered.
 4. **Reproducibility.** The Wiktionary dumps are downloaded on demand and are not stored in the repo.

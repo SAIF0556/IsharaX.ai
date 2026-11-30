@@ -19,7 +19,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
-    "test:all": "vitest run"
+    "test:all": "vitest run",
+    "picturemeaning:sync-schema": "cp ../isharaar-mobile/src/lineart/figure/schema.ts src/picturemeaning/vendor/schema.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1141.0",

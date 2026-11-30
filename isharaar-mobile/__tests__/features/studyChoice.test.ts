@@ -1,4 +1,5 @@
-import { classTopicId, topicName } from '@/features/library/studyChoice';
+import { ncertClasses } from '@/features/books/ncertCatalog';
+import { AVAILABLE_CLASSES, classTopicId, topicName } from '@/features/library/studyChoice';
 
 const chapter = { id: 'class6.science.2', nameEn: 'Chapter 2 · Diversity', nameHi: 'अध्याय 2 · विविधता' };
 const topic = { id: 'science', nameEn: 'Science', nameHi: 'विज्ञान' };
@@ -20,5 +21,10 @@ describe('study choice', () => {
 
   it('maps a class to its topic id', () => {
     expect(classTopicId(6)).toBe('class6');
+  });
+
+  it('offers exactly the classes the catalog has books for, not a fixed list', () => {
+    expect(AVAILABLE_CLASSES).toEqual(ncertClasses());
+    expect([...AVAILABLE_CLASSES]).toEqual([...AVAILABLE_CLASSES].sort((a, b) => a - b));
   });
 });

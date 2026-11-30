@@ -3,6 +3,7 @@ import { crashReportingAvailable, initCrashReporting, reportError, resetCrashRep
 const mockSettings = { on: false };
 const mockInit = jest.fn();
 
+jest.mock('@/lib/crash/config.json', () => ({ dsn: '' }));
 jest.mock('@/data/kv/settings', () => ({
   settings: {
     getCrashReporting: () => mockSettings.on,
@@ -22,7 +23,7 @@ beforeEach(() => {
   resetCrashReportingForTests();
 });
 
-// config.json ships with no Sentry key.
+// Mocked above with an empty key, so this holds whatever the real config.json contains.
 describe('crash reporting without a Sentry key (as shipped)', () => {
   it('is not available, so the switch stays hidden', () => {
     expect(crashReportingAvailable()).toBe(false);

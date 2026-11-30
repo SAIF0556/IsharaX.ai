@@ -106,7 +106,7 @@ Key decisions:
 | FE-1.8 Starter pack / size | Contract and loader done; **blocked on BE-2.6** for `starter.db` and media. Play Asset Delivery pack not configured yet |
 | FE-1.9 Scanner | Verified on the emulator with a printed page: live boxes aligned to words, tap → Chain Card, 60 s auto-pause. Still needs the device matrix (FPS, latency, battery, the 50-page worn-textbook set) |
 | FE-1.10 Chain Card | Done: sequence, letter highlight, 0.5/0.75/1×, loop, pause, mirror, frame-step, warm pool, first-frame perf log |
-| FE-1.11 WebP tier C | Done: probe + parent override + animated WebP path (no speed/frame-step on tier C) |
+| FE-1.11 WebP tier C | Done: probe + parent override + animated WebP path. Tier C now has pause, speed 0.5/0.75/1× and step-forward as approximations (expo-image can only start/stop an animation: slow speeds run it in bursts, a step runs it about one frame). No step-back on tier C. Not run on a phone; see `src/features/chaincard/webpPacing.ts`. Exact control would need pre-rendered 0.5× WebP or a frame-by-frame decode (not built) |
 | FE-1.12 Lemmatiser / Not Found | Done: normalise → exact → suffix rules → Not Found with runtime fingerspelling and "Ask my teacher" |
 | FE-1.13 My Words | Done: FlashList grid, star, icon filters, no shaming counts |
 | FE-1.14 Browse | Done |

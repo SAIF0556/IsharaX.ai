@@ -16,6 +16,8 @@ import { Icon, type IconName } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { displayState, dayIndex } from '@/features/rewards/rewardsRules';
+import { SubjectChooser } from '@/features/study/SubjectChooser';
+import { useStudyScope } from '@/features/study/useStudyScope';
 import { useTranslation } from '@/i18n';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
@@ -43,10 +45,12 @@ export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, o
   const { colors } = useTheme();
   const profile = useCurrentProfile();
   const { data } = useLocalQuery(() => repos().rewards.get(profile.id), [profile.id]);
+  const study = useStudyScope();
   const [length, setLength] = useState<SessionLengthSetting>(settings.getSessionLength());
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      <SubjectChooser info={study} />
       <ChoiceCard testID="play-sign-back" icon="hand" label={`${t('play.signBack')} · ${t('play.signBackSub')}`} onPress={onSignBack} />
 
       <View style={styles.lengths} accessibilityRole="radiogroup" accessibilityLabel={t('play.lengthTitle')}>

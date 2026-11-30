@@ -13,6 +13,8 @@ import { IconButton } from '@/design/components/IconButton';
 import { Tile } from '@/design/components/Tile';
 import { usePinchColumns } from '@/design/usePinchColumns';
 import { space } from '@/design/tokens';
+import { AppText } from '@/design/components/AppText';
+import { useStudyScope } from '@/features/study/useStudyScope';
 import { useTranslation } from '@/i18n';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
@@ -21,6 +23,7 @@ export function BrowsePane() {
   const { t } = useTranslation();
   const language = useSession(s => s.language);
   const hasLibrary = Boolean(repos().library);
+  const study = useStudyScope();
   const { data: categories = [] } = useLocalQuery(() => repos().words.listCategories(), []);
   // Pinch out for bigger pictures, in for more of them.
   const { columns, panHandlers } = usePinchColumns(2, 1, 3);
@@ -34,6 +37,26 @@ export function BrowsePane() {
         ListHeaderComponent={
           hasLibrary ? (
             <View style={styles.library}>
+              {study.scope && study.subjects.length > 0 ? (
+                <View testID="browse-subjects" style={styles.subjects}>
+                  <AppText variant="label" muted accessibilityRole="header">
+                    {`${t('library.classN', { n: study.scope.klass })} · ${t('study.yourSubjects')}`}
+                  </AppText>
+                  <View style={styles.subjectRow}>
+                    {study.subjects.map(subject => (
+                      <IconButton
+                        key={subject.id}
+                        testID={`browse-subject-${subject.id}`}
+                        icon="books"
+                        layout="row"
+                        label={subject.name}
+                        accessibilityLabel={t('study.openSubject', { subject: subject.name })}
+                        onPress={() => navigation.navigate('Library', { topicId: subject.topicId })}
+                      />
+                    ))}
+                  </View>
+                </View>
+              ) : null}
               <IconButton
                 testID="browse-library"
                 icon="hand"
@@ -67,5 +90,7 @@ export function BrowsePane() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  library: { paddingBottom: space(1.5) },
+  library: { paddingBottom: space(1.5), gap: space(1.5) },
+  subjects: { gap: space(1) },
+  subjectRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
 });

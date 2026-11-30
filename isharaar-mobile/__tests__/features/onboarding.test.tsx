@@ -17,6 +17,8 @@ jest.mock('@react-navigation/native', () => ({
   CommonActions: { reset: (state: unknown) => ({ type: 'RESET', state }) },
 }));
 jest.mock('@/design/components/Logo', () => ({ Logo: () => null }));
+// These tests describe a build with no Google client id, whatever the real config holds.
+jest.mock('@/features/auth/config', () => ({ GOOGLE_WEB_CLIENT_ID: '' }));
 jest.mock('@/data/kv/settings', () => ({
   settings: {
     getGuardian: () => mockStore.get('guardian'),
@@ -96,7 +98,7 @@ describe('SignInScreen while Google is not set up in this build', () => {
 
 describe('the age steps follow the role', () => {
   it('a student under 18 is asked to bring a parent; a parent adding a child goes on to consent', async () => {
-    useProfileDraft.getState().update({ role: 'student', avatar: 'sun' });
+    useProfileDraft.getState().update({ role: 'student', avatar: 'boy1' });
     const student = jest.fn();
     const { unmount } = await render(<CreateAgeScreen {...props<ComponentProps<typeof CreateAgeScreen>>({ navigate: student })} />);
     await fireEvent.press(screen.getByTestId('age-u18'));

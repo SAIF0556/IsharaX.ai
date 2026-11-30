@@ -63,23 +63,23 @@ describe('createProfileFromDraft', () => {
   }
 
   it('under 18: parent consent with a parent PIN', async () => {
-    const profile = await createProfileFromDraft({ avatar: 'sun', ageAnswer: 'u18' }, pin, await deps());
+    const profile = await createProfileFromDraft({ avatar: 'boy1', ageAnswer: 'u18' }, pin, await deps());
     expect(profile).toMatchObject({ ageBand: 'u18', consentBy: 'parent', consentAt: 1234, hasPin: true });
   });
 
   it('not sure: treated as under 18', async () => {
-    const profile = await createProfileFromDraft({ avatar: 'sun', ageAnswer: 'unsure' }, pin, await deps());
+    const profile = await createProfileFromDraft({ avatar: 'boy1', ageAnswer: 'unsure' }, pin, await deps());
     expect(profile.consentBy).toBe('parent');
   });
 
   it('under 18 is created without a PIN: parent consent, no PIN stored, nothing to unlock', async () => {
-    const profile = await createProfileFromDraft({ avatar: 'sun', ageAnswer: 'u18' }, null, await deps());
+    const profile = await createProfileFromDraft({ avatar: 'boy1', ageAnswer: 'u18' }, null, await deps());
     expect(profile).toMatchObject({ ageBand: 'u18', consentBy: 'parent', hasPin: false });
   });
 
   it('confirmed adult: self consent, PIN optional', async () => {
     const profile = await createProfileFromDraft(
-      { avatar: 'moon', ageAnswer: '18plus', adultConfirmation: 'confirmed' },
+      { avatar: 'girl1', ageAnswer: '18plus', adultConfirmation: 'confirmed' },
       null,
       await deps(),
     );
@@ -88,7 +88,7 @@ describe('createProfileFromDraft', () => {
 
   it('adult who is not sure: parent consent path', async () => {
     const profile = await createProfileFromDraft(
-      { avatar: 'moon', ageAnswer: '18plus', adultConfirmation: 'unsure' },
+      { avatar: 'girl1', ageAnswer: '18plus', adultConfirmation: 'unsure' },
       pin,
       await deps(),
     );
