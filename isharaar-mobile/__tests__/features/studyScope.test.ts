@@ -167,8 +167,12 @@ describe('scope persistence per profile', () => {
       getString: (k: string) => (typeof map.get(k) === 'string' ? (map.get(k) as string) : undefined),
       getNumber: (k: string) => (typeof map.get(k) === 'number' ? (map.get(k) as number) : undefined),
       getBoolean: () => undefined,
-      set: (k: string, v: string | number) => void map.set(k, v),
-      remove: (k: string) => void map.delete(k),
+      set: (k: string, v: string | number) => {
+        map.set(k, v);
+      },
+      remove: (k: string) => {
+        map.delete(k);
+      },
       contains: (k: string) => map.has(k),
     } as never);
   }

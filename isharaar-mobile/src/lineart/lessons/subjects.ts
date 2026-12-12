@@ -1,0 +1,223 @@
+/**
+ * The Class 6 subjects that have (or will have) picture lessons and chapter games, with what the app needs
+ * to find a chapter: the Signs Library topic (`class6.<subject>.<n>`), the NCERT file code of the book
+ * (`f` + `e|h` + code + `1` + chapter, e.g. `fhcu104.pdf`), the book's names as the NCERT download and
+ * the bundled books title it, and every chapter's title in English and Hindi (Hindi from the Hindi-medium
+ * book's first page; English from the Signs Library topic or the English-medium book where it has one,
+ * otherwise a faithful translation). Pure data: no React, no imports beyond types.
+ */
+import type { Bi } from '@/lineart/scene';
+
+export const SUBJECT_IDS = ['maths', 'science', 'social', 'hindi', 'english', 'arts', 'physical', 'vocational'] as const;
+export type Subject = (typeof SUBJECT_IDS)[number];
+
+export interface SubjectInfo {
+  id: Subject;
+  /** The subject as the Signs Library names it. */
+  name: Bi;
+  /** The NCERT book (Hindi medium name in `hi`). */
+  book: Bi;
+  /** The two-letter NCERT book code: `gp` in fhgp106.pdf. */
+  code: string;
+  /** How the bundled books title it ("Science – Chapter 4"), see features/books/bundledBooks.ts. */
+  bundledLabel: string;
+  /** Class 6 book names the NCERT download writes into titles ("Jigyasa – Chapter 4"). */
+  downloadNames: readonly string[];
+  /** Chapter titles in book order (index 0 is chapter 1). */
+  chapters: readonly Bi[];
+}
+
+export const SUBJECTS_INFO: Readonly<Record<Subject, SubjectInfo>> = {
+  maths: {
+    id: 'maths',
+    name: { en: 'Mathematics', hi: 'गणित' },
+    book: { en: 'Ganita Prakash', hi: 'गणित प्रकाश' },
+    code: 'gp',
+    bundledLabel: 'Maths',
+    downloadNames: ['Ganita Prakash'],
+    chapters: [
+      { en: 'Patterns in Mathematics', hi: 'गणित में पैटर्न' },
+      { en: 'Lines and Angles', hi: 'रेखाएँ और कोण' },
+      { en: 'Number Play', hi: 'संख्याओं का खेल' },
+      { en: 'Data Handling and Presentation', hi: 'आँकड़ों का प्रबंधन और प्रस्तुतीकरण' },
+      { en: 'Prime Time', hi: 'अभाज्य समय' },
+      { en: 'Perimeter and Area', hi: 'परिमाप और क्षेत्रफल' },
+      { en: 'Fractions', hi: 'भिन्न' },
+      { en: 'Playing with Constructions', hi: 'रचनाओं के साथ खेलना' },
+      { en: 'Symmetry', hi: 'सममिति' },
+      { en: 'The Other Side of Zero', hi: 'शून्य के दूसरी ओर: पूर्णांक' },
+    ],
+  },
+  science: {
+    id: 'science',
+    name: { en: 'Science', hi: 'विज्ञान' },
+    book: { en: 'Curiosity', hi: 'जिज्ञासा' },
+    code: 'cu',
+    bundledLabel: 'Science',
+    downloadNames: ['Jigyasa', 'Curiosity'],
+    chapters: [
+      { en: 'The Wonderful World of Science', hi: 'विज्ञान का अनूठा संसार' },
+      { en: 'Diversity in the Living World', hi: 'सजीव जगत में विविधता' },
+      { en: 'Mindful Eating: A Path to a Healthy Body', hi: 'उचित आहार — स्वस्थ शरीर का आधार' },
+      { en: 'Exploring Magnets', hi: 'चुंबकों को जानें' },
+      { en: 'Measurement of Length and Motion', hi: 'लंबाई एवं गति का मापन' },
+      { en: 'Materials Around Us', hi: 'हमारे आस-पास की सामग्री' },
+      { en: 'Temperature and its Measurement', hi: 'ताप एवं उसका मापन' },
+      { en: 'A Journey through States of Water', hi: 'जल की विविध अवस्थाओं की यात्रा' },
+      { en: 'Methods of Separation in Everyday Life', hi: 'दैनिक जीवन में पृथक्करण विधियाँ' },
+      { en: 'Living Creatures: Exploring their Characteristics', hi: 'सजीव — विशेषताओं का अन्वेषण' },
+      { en: "Nature's Treasures", hi: 'प्रकृति की अमूल्य संपदा' },
+      { en: 'Beyond Earth', hi: 'पृथ्वी से परे' },
+    ],
+  },
+  social: {
+    id: 'social',
+    name: { en: 'Social Science', hi: 'सामाजिक विज्ञान' },
+    book: { en: 'Exploring Society: India and Beyond', hi: 'समाज का अध्ययन: भारत और उसके आगे' },
+    code: 'es',
+    bundledLabel: 'Social Science',
+    downloadNames: ['Samaj Ka Adhyayan', 'Exploring Society India and Beyond'],
+    chapters: [
+      { en: 'Locating Places on the Earth', hi: 'पृथ्वी पर स्थानों की स्थिति' },
+      { en: 'Oceans and Continents', hi: 'महासागर एवं महाद्वीप' },
+      { en: 'Landforms and Life', hi: 'स्थलरूप एवं जीवन' },
+      { en: 'Timeline and Sources of History', hi: 'इतिहास की समय-रेखा एवं उसके स्रोत' },
+      { en: 'India, That Is Bharat', hi: 'भारत, अर्थात इंडिया' },
+      { en: 'The Beginnings of Indian Civilisation', hi: 'भारतीय सभ्यता का प्रारंभ' },
+      { en: "India's Cultural Roots", hi: 'भारत की सांस्कृतिक जड़ें' },
+      { en: "Unity in Diversity, or 'Many in the One'", hi: "विविधता में एकता या 'एक में अनेक'" },
+      { en: 'Family and Community', hi: 'परिवार और समुदाय' },
+      { en: 'Grassroots Democracy – Part 1: Governance', hi: 'आधारभूत लोकतंत्र — भाग 1: शासन' },
+      { en: 'Grassroots Democracy – Part 2: Local Government in Rural Areas', hi: 'आधारभूत लोकतंत्र — भाग 2: ग्रामीण क्षेत्रों में स्थानीय सरकार' },
+      { en: 'Grassroots Democracy – Part 3: Local Government in Urban Areas', hi: 'आधारभूत लोकतंत्र — भाग 3: नगरीय क्षेत्रों में स्थानीय सरकार' },
+      { en: 'The Value of Work', hi: 'कार्य का महत्व' },
+      { en: 'Economic Activities Around Us', hi: 'हमारे आस-पास की आर्थिक गतिविधियाँ' },
+    ],
+  },
+  hindi: {
+    id: 'hindi',
+    name: { en: 'Hindi', hi: 'हिन्दी' },
+    book: { en: 'Malhar', hi: 'मल्हार' },
+    code: 'ml',
+    bundledLabel: 'Hindi',
+    downloadNames: ['Malhar'],
+    chapters: [
+      { en: 'Motherland', hi: 'मातृभूमि' },
+      { en: 'The Goal', hi: 'गोल' },
+      { en: 'The First Drop', hi: 'पहली बूँद' },
+      { en: 'Victory in Defeat', hi: 'हार की जीत' },
+      { en: "Rahim's Couplets", hi: 'रहीम के दोहे' },
+      { en: 'My Mother', hi: 'मेरी माँ' },
+      { en: 'Keep the Lamps Burning', hi: 'जलाते चलो' },
+      { en: 'Sattriya and Bihu Dances', hi: 'सत्रिया और बिहू नृत्य' },
+      { en: 'Mother, I Did Not Eat the Butter', hi: 'मैया मैं नहिं माखन खायो' },
+      { en: 'The Test', hi: 'परीक्षा' },
+      { en: 'The Bravery of Chetak', hi: 'चेतक की वीरता' },
+      { en: 'A Little India in the Indian Ocean', hi: 'हिंद महासागर में छोटा-सा हिंदुस्तान' },
+      { en: "The Tree's Story", hi: 'पेड़ की बात' },
+    ],
+  },
+  english: {
+    id: 'english',
+    name: { en: 'English', hi: 'अंग्रेज़ी' },
+    book: { en: 'Poorvi', hi: 'पूर्वी' },
+    code: 'pr',
+    bundledLabel: 'English',
+    downloadNames: ['Poorvi'],
+    chapters: [
+      { en: 'Fables and Folk Tales', hi: 'दंतकथाएँ और लोककथाएँ' },
+      { en: 'Friendship', hi: 'मित्रता' },
+      { en: 'Nurturing Nature', hi: 'प्रकृति का पोषण' },
+      { en: 'Sports and Wellness', hi: 'खेल और स्वास्थ्य' },
+      { en: 'Culture and Tradition', hi: 'संस्कृति और परंपरा' },
+    ],
+  },
+  arts: {
+    id: 'arts',
+    name: { en: 'Arts', hi: 'कला' },
+    book: { en: 'Kriti', hi: 'कृति' },
+    code: 'kr',
+    bundledLabel: 'Arts',
+    downloadNames: ['Kriti I', 'Kriti'],
+    chapters: [
+      { en: 'Drawing Objects', hi: 'वस्तु-चित्रण' },
+      { en: 'Transforming a Sketch', hi: 'प्रारूपी चित्र में बदलाव' },
+      { en: 'Drawing People', hi: 'व्यक्ति-चित्रण' },
+      { en: 'Paper Crafts', hi: 'कागज के शिल्प' },
+      { en: 'From Seals to Printing', hi: 'मुहर से छपाई तक' },
+      { en: 'Music and Feelings', hi: 'संगीत एवं भाव' },
+      { en: 'Musical Instruments', hi: 'वाद्ययंत्र' },
+      { en: 'Taal or Taalam and Raag or Raagam', hi: 'ताल या तालम और राग या रागम' },
+      { en: 'Diversity in Indian Music', hi: 'भारतीय संगीत में विविधता' },
+      { en: 'Song Writing', hi: 'गीत लेखन' },
+      { en: 'Music and Society', hi: 'संगीत और समाज' },
+      { en: 'My Body Movements', hi: 'मेरा शारीरिक संचलन' },
+      { en: 'Breaking Barriers through Dance', hi: 'नृत्य के माध्यम से अवरोधकों को तोड़ना' },
+      { en: 'Harmony in Movement', hi: 'संचलन में सामंजस्य' },
+      { en: 'Indian Dance', hi: 'भारतीय नृत्य' },
+      { en: 'Unveiling Feelings!', hi: 'भावों का अनावरण!' },
+      { en: "Let's Design", hi: 'आइए, डिजाइन बनाएँ' },
+      { en: "In the 'Company Theatre'", hi: "'कंपनी थिएटर' में" },
+      { en: 'Stories of Shadows and Puppets', hi: 'छाया और कठपुतलियों की कहानियाँ' },
+      { en: 'The Grand Finale', hi: 'भव्य समापन' },
+      { en: 'Bringing the Art Forms Together', hi: 'कला रूपों का एकीकरण' },
+      { en: 'Assessment', hi: 'मूल्यांकन' },
+    ],
+  },
+  physical: {
+    id: 'physical',
+    name: { en: 'Physical Education', hi: 'शारीरिक शिक्षा' },
+    book: { en: 'Khel Yatra', hi: 'खेल यात्रा' },
+    code: 'ky',
+    bundledLabel: 'Physical Education',
+    downloadNames: ['Khel Yatra'],
+    chapters: [
+      { en: 'Importance of Physical Education and Wellness', hi: 'शारीरिक शिक्षा और आरोग्य का महत्व' },
+      { en: 'Motor Skills', hi: 'गामक दक्षता' },
+      { en: 'Basic Skills of Kho-Kho', hi: 'खो-खो के आधारभूत कौशल' },
+      { en: 'Basic Skills of Handball', hi: 'हैंडबॉल के आधारभूत कौशल' },
+      { en: 'Yoga for Wellbeing', hi: 'समग्र स्वास्थ्य के लिए योग' },
+    ],
+  },
+  vocational: {
+    id: 'vocational',
+    name: { en: 'Vocational Education', hi: 'व्यावसायिक शिक्षा' },
+    book: { en: 'Kaushal Bodh', hi: 'कौशल बोध' },
+    code: 'kb',
+    bundledLabel: 'Vocational',
+    downloadNames: ['Kaushal Bodh'],
+    chapters: [
+      { en: 'School Kitchen Garden', hi: 'विद्यालयी रसोई उद्यान' },
+      { en: 'Biodiversity Register', hi: 'जैव विविधता विवरणिका' },
+      { en: 'Maker Skills', hi: 'निर्माता कौशल' },
+      { en: 'Animation and Games', hi: 'एनिमेशन और खेल' },
+      { en: 'School Museum', hi: 'विद्यालयी संग्रहालय' },
+      { en: 'Cooking without Fire', hi: 'आग के बिना खाना बनाना' },
+    ],
+  },
+};
+
+export const isSubject = (value: unknown): value is Subject => typeof value === 'string' && (SUBJECT_IDS as readonly string[]).includes(value);
+
+/** How many chapters a subject's Class 6 book has. */
+export const chapterCount = (subject: Subject): number => SUBJECTS_INFO[subject].chapters.length;
+
+/** A chapter's title, or "Chapter N" when the number is out of range. */
+export const chapterTitle = (subject: Subject, n: number): Bi =>
+  SUBJECTS_INFO[subject].chapters[n - 1] ?? { en: `Chapter ${n}`, hi: `अध्याय ${n}` };
+
+/** The Signs Library topic of a Class 6 chapter: `class6.science.4`. */
+export const topicIdOf = (subject: Subject, n: number): string => `class6.${subject}.${n}`;
+
+/** Reads `class6.science.4` back into subject and chapter; undefined for anything else. */
+export function parseTopicId(topicId: string): { klass: number; subject: Subject; chapter: number } | undefined {
+  const m = /^class(\d{1,2})\.([a-z]+)\.(\d{1,2})$/.exec(topicId);
+  if (!m || !isSubject(m[2])) {
+    return undefined;
+  }
+  return { klass: Number(m[1]), subject: m[2], chapter: Number(m[3]) };
+}
+
+/** The subject whose NCERT book code is `code` (`cu` -> science). */
+export const subjectForCode = (code: string): Subject | undefined =>
+  SUBJECT_IDS.find(s => SUBJECTS_INFO[s].code === code.toLowerCase());

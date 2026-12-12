@@ -70,7 +70,7 @@ async function openContentDb(appVersion: string): Promise<DB> {
     await moveAssetsDatabase({ filename: STARTER_DB, path: 'starter', overwrite: installedFor !== appVersion });
     settings.setStarterInstalledFor(appVersion);
     return open({ name: STARTER_DB, readOnly: true });
-  } catch (error) {
+  } catch {
     // No starter pack is bundled (real media is not available), so every flavour runs on the
     // built-in placeholder content. Clips without media show "clip not available".
     log.info('content.starter_missing_using_dev_seed');

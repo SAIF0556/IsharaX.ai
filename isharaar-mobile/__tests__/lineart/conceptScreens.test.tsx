@@ -22,8 +22,10 @@ jest.mock('@/app/session', () => ({
   useCurrentProfile: () => ({ id: 'learner-1' }),
 }));
 const mockDone = new Map<string, string[]>();
+const mockMedium: { value: 'hi' | 'en' | null } = { value: null };
 jest.mock('@/data/kv/settings', () => ({
   settings: {
+    getStudyMedium: () => mockMedium.value,
     getLessonsDone: (id: string) => mockDone.get(id) ?? [],
     setLessonsDone: (id: string, ids: string[]) => mockDone.set(id, ids),
   },
@@ -53,6 +55,7 @@ beforeEach(() => {
   mockDone.clear();
   mockSession.language = 'en';
   mockSession.reducedMotion = true;
+  mockMedium.value = null;
 });
 
 describe('ConceptLessonScreen', () => {
@@ -95,6 +98,16 @@ describe('ConceptLessonScreen', () => {
     mockSession.language = 'hi';
     await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
     expect(screen.getByTestId('concept-caption').props.children).toBe(lesson?.steps[0]?.caption.hi);
+  });
+
+  it('writes the caption in the study medium when one is set, whatever the app language', async () => {
+    mockMedium.value = 'hi';
+    await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+    expect(screen.getByTestId('concept-caption').props.children).toBe(lesson?.steps[0]?.caption.hi);
+    mockMedium.value = 'en';
+    mockSession.language = 'hi';
+    await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+    expect(screen.getByTestId('concept-caption').props.children).toBe(lesson?.steps[0]?.caption.en);
   });
 
   it('links to the sign for a key word when the library has one, and skips words it has not', async () => {
@@ -167,12 +180,28 @@ describe('ConceptListScreen', () => {
     await fireEvent.press(screen.getByTestId('concept-area-tangram'));
     expect(navigate).toHaveBeenCalledWith('ConceptLesson', { lessonId: 'area-tangram' });
   });
+
+  it('links to the chapter games of the same chapter', async () => {
+    const navigate = jest.fn();
+    await render(<ConceptListScreen {...({ navigation: { navigate } } as unknown as ComponentProps<typeof ConceptListScreen>)} />);
+    await fireEvent.press(screen.getByTestId('concept-chapter-games'));
+    expect(navigate).toHaveBeenCalledWith('ChapterGameList', { klass: 6, subject: 'maths', chapter: 6 });
+  });
+
+  it('opens a chapter of another subject when the route names one', async () => {
+    const navigate = jest.fn();
+    const props = { navigation: { navigate }, route: { params: { chapter: 4, subject: 'science' } } } as unknown as ComponentProps<typeof ConceptListScreen>;
+    await render(<ConceptListScreen {...props} />);
+    expect(screen.getAllByText('Exploring Magnets').length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByTestId('concept-chapter-games'));
+    expect(navigate).toHaveBeenCalledWith('ChapterGameList', { klass: 6, subject: 'science', chapter: 4 });
+  });
 });
 
 describe('PictureLessonsCard', () => {
   it('appears on a chapter topic that has lessons, and opens that chapter', async () => {
     const open = jest.fn();
-    const { rerender } = await render(<PictureLessonsCard topicId="class6.science.1" onOpen={open} />);
+    const { rerender } = await render(<PictureLessonsCard topicId="class7.science.1" onOpen={open} />);
     expect(screen.queryByTestId('picture-lessons')).toBeNull();
     await rerender(<PictureLessonsCard topicId={CHAPTER_6_TOPIC} onOpen={open} />);
     await fireEvent.press(screen.getByTestId('picture-lessons'));

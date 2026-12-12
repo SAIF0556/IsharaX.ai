@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useCurrentProfile, useSession } from '@/app/session';
 import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
@@ -28,10 +28,12 @@ export function useStudyScope(): StudyScopeInfo {
     return { scope, subjects };
   }, [profile.id, language]);
 
-  const subjects = data?.subjects ?? [];
-  const found = data?.scope ?? null;
+  const subjects = useMemo(() => data?.subjects ?? [], [data]);
   // A saved subject the class does not have is shown as "all subjects".
-  const scope = found && found.subjectId && subjects.length > 0 && !subjects.some(s => s.id === found.subjectId) ? { ...found, subjectId: null } : found;
+  const scope = useMemo(() => {
+    const found = data?.scope ?? null;
+    return found && found.subjectId && subjects.length > 0 && !subjects.some(s => s.id === found.subjectId) ? { ...found, subjectId: null } : found;
+  }, [data, subjects]);
 
   const setSubject = useCallback(
     (subjectId: string | null) => {

@@ -58,6 +58,7 @@ starter pack, exactly as before classes existed (`poolFallback` is set and the s
 | Garden | stars, streak, flowers | also "N of M words from Class 7 · Science have grown" (mastered pool words) |
 | Scan hunt | journal words, then the starter pack | pool words that are in installed packs first; labels in the medium |
 | Chapter quest (page words) | the page's own words | unchanged: plays exactly those words |
+| Chapter games (new) | - | class -> subject -> chapter; the class picker starts on the study class; text in the medium; the sign game uses the chapter topic's signs in the medium only (at least 4), see `chapter-games-authoring.md` |
 | Home | no class shown | "Class 7 · Hindi medium" under the tab title |
 | Browse | picture categories | "Class 7 · Your subjects" buttons that open that subject in the Signs Library, above the categories |
 | My Words | everything the learner opened | unchanged: it is the learner's own record, not class content |

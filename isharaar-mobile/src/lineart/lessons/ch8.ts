@@ -1872,6 +1872,7 @@ const fourEqualLesson: Lesson = {
 
 export const CHAPTER_8: Chapter = {
   number: 8,
+  subject: 'maths',
   topicId: 'class6.maths.8',
   title: { en: 'Playing with Constructions', hi: 'रचनाओं के साथ खेलना' },
   sections: [

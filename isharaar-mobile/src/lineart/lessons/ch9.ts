@@ -1515,6 +1515,7 @@ const bothKinds: Lesson = {
 
 export const CHAPTER_9: Chapter = {
   number: 9,
+  subject: 'maths',
   topicId: 'class6.maths.9',
   title: { en: 'Symmetry', hi: 'सममिति' },
   sections: [

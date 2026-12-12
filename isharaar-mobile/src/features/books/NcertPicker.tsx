@@ -94,6 +94,7 @@ export function NcertPicker({ klass, medium, visible, onClose }: NcertPickerProp
       return;
     }
     const chosen = selectedBooks(tree, selected);
+    // eslint-disable-next-line no-void -- fire and forget: the store reports progress and errors itself.
     void useNcertDownload.getState().start(profile.id, klass, medium, chosen);
     onClose();
   };
@@ -176,7 +177,7 @@ interface RowProps {
   onFlip: (key: string) => void;
 }
 
-const Row = React.memo(function Row({ node, depth, selected, open, onToggle, onFlip }: RowProps) {
+const Row = React.memo(function PickerRow({ node, depth, selected, open, onToggle, onFlip }: RowProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const done = isDone(node);
@@ -194,6 +195,7 @@ const Row = React.memo(function Row({ node, depth, selected, open, onToggle, onF
       ? t('ncert.allDownloaded')
       : `${t('ncert.chaptersOf', { count })} · ${sizeText(nodeBytes(node))}${chosen > 0 ? ` · ${t('ncert.chosenOf', { chosen, count: left.length })}` : ''}`;
   const spoken = `${name}, ${detail}`;
+  const boxFill = check === 'none' ? 'transparent' : done ? colors.textMuted : colors.primary;
 
   return (
     <View testID={`ncert-row-${node.key}`} style={[styles.row, { paddingLeft: space(1) + depth * space(2), borderColor: colors.border }]}>
@@ -208,7 +210,7 @@ const Row = React.memo(function Row({ node, depth, selected, open, onToggle, onF
         <View
           style={[
             styles.checkbox,
-            { borderColor: done ? colors.textMuted : colors.primary, backgroundColor: check === 'none' ? 'transparent' : done ? colors.textMuted : colors.primary },
+            { borderColor: done ? colors.textMuted : colors.primary, backgroundColor: boxFill },
           ]}>
           {check === 'all' ? <Icon name="check" size={20} color={colors.onPrimary} /> : check === 'some' ? <Icon name="minus" size={20} color={colors.onPrimary} /> : null}
         </View>

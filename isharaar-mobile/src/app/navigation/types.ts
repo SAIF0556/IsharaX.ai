@@ -2,6 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { GameMode } from '@/data/repositories/reviewRepo';
 import type { JournalSource } from '@/data/repositories/journalRepo';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
+import type { Subject } from '@/lineart/lessons/subjects';
 
 /** The step after sign-in, and (for a parent) where to go once their details are in. */
 export type SignInParams = { next: 'ParentDetails' | 'CreateAvatar' | 'ConsentSelf'; afterDetails?: 'CreateAvatar' | 'ConsentParent' };
@@ -49,12 +50,19 @@ export type RootStackParamList = {
   Library: { topicId?: string } | undefined;
   /** One library sign, streamed from Google Drive or played from its saved copy. */
   LibraryVideo: { videoId: number };
-  /** Picture lessons for a textbook chapter (Class 6 Maths, chapter 6). */
   /** Sign Your Name: a typed name fingerspelled with the letter clips (never saved). */
   SignName: undefined;
-  /** The picture lessons of one chapter (Class 6 Maths; chapter 6 when none is named). */
-  ConceptList: { chapter?: number } | undefined;
+  /** The picture lessons of one Class 6 chapter (Maths chapter 6 when none is named; Maths when no subject is). */
+  ConceptList: { chapter?: number; subject?: Subject } | undefined;
   ConceptLesson: { lessonId: string };
+  /** Chapter games: pick a class (the learner's study class first) and a subject. */
+  ChapterGames: { klass?: number } | undefined;
+  /** The chapters of one subject, with game progress. */
+  ChapterGamesSubject: { klass: number; subject: Subject };
+  /** The games of one chapter. */
+  ChapterGameList: { klass: number; subject: Subject; chapter: number };
+  /** Playing one game (an authored game id, or the chapter's sign game id). */
+  ChapterGamePlay: { klass: number; subject: Subject; chapter: number; gameId: string };
   /** Feedback and inquiry forms (sent through the person's own email app). */
   Feedback: { kind?: 'feedback' | 'inquiry' } | undefined;
   /** Share the saved diagnostic log (PIN if the profile still has one, otherwise an adult confirmation). */

@@ -1674,6 +1674,7 @@ const infographic: Lesson = {
 
 export const CHAPTER_4: Chapter = {
   number: 4,
+  subject: 'maths',
   topicId: 'class6.maths.4',
   title: { en: 'Data Handling and Presentation', hi: 'आँकड़ों का प्रबंधन और प्रस्तुतीकरण' },
   sections: [

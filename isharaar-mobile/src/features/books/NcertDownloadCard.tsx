@@ -113,6 +113,7 @@ function Card({ klass, medium }: { klass: number; medium: NcertMedium }) {
               label={t('ncert.resume')}
               accessibilityLabel={t('ncert.resumeA11y', { count: pending.length })}
               onPress={() => {
+                // eslint-disable-next-line no-void -- fire and forget: the store reports progress and errors itself.
                 void useNcertDownload.getState().start(profile.id, klass, medium, pending);
               }}
             />

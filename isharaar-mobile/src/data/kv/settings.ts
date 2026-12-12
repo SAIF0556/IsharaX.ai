@@ -232,6 +232,27 @@ export function createSettings(store: MMKV) {
     setLessonsDone: (profileId: string, ids: readonly string[]): void =>
       store.set(`lessonsDone.${profileId}`, JSON.stringify(ids)),
 
+    /** Best stars (1 to 3) per chapter game this learner has finished, keyed by game id (per profile, never shared). */
+    getGameStars: (profileId: string): Record<string, number> => {
+      try {
+        const parsed: unknown = JSON.parse(store.getString(`gameStars.${profileId}`) ?? '{}');
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          return {};
+        }
+        const out: Record<string, number> = {};
+        for (const [id, stars] of Object.entries(parsed as Record<string, unknown>)) {
+          if (typeof stars === 'number' && Number.isInteger(stars) && stars >= 1 && stars <= 3) {
+            out[id] = stars;
+          }
+        }
+        return out;
+      } catch {
+        return {};
+      }
+    },
+    setGameStars: (profileId: string, stars: Readonly<Record<string, number>>): void =>
+      store.set(`gameStars.${profileId}`, JSON.stringify(stars)),
+
     /** The adult who set the app up for a learner: how they are related, and optionally a name. Local only. */
     getGuardian: (): { relationship: 'mother' | 'father' | 'guardian'; name: string } | undefined => {
       try {

@@ -4,7 +4,9 @@ import { LOG_KEY, MAX_AGE_MS, MAX_BYTES, setLogKvForTests, type LogKv } from '@/
 
 function fakeKv(): LogKv & { data: Map<string, string> } {
   const data = new Map<string, string>();
-  return { data, getString: k => data.get(k), set: (k, v) => void data.set(k, v), remove: k => data.delete(k) };
+  return { data, getString: k => data.get(k), set: (k, v) => {
+      data.set(k, v);
+    }, remove: k => data.delete(k) };
 }
 
 let kv: ReturnType<typeof fakeKv>;

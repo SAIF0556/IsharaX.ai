@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, BackHandler, Linking, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { NitroImage, type Image as NitroImageObject } from 'react-native-nitro-image';
 import { Camera, useCameraPermission, type CameraRef } from 'react-native-vision-camera';
+import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { settings } from '@/data/kv/settings';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
@@ -22,6 +23,8 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { prefetchChainCard } from '@/features/chaincard/prefetch';
+import { warmVideo } from '@/features/library/libraryCache';
+import { resolveLibrarySign } from '@/features/library/librarySigns';
 import { hitTest, type Size } from '@/features/scanner/geometry';
 import { resolveScannedWord } from '@/features/scanner/resolveWord';
 import { useOcrFrameOutput } from '@/features/scanner/useOcrFrameOutput';
@@ -36,6 +39,21 @@ const IDLE_CHECK_MS = 5_000;
 // 30 fps target; the session falls back (e.g. to 24) when a device cannot reach it.
 const CONSTRAINTS = [{ fps: 30 }];
 
+export interface ScannedLibrarySign {
+  text: string;
+  videos: readonly LibraryVideo[];
+  viaEnglish?: string;
+}
+
+type PendingScanAction =
+  | { kind: 'card'; target: ChainTarget }
+  | { kind: 'library'; sign: ScannedLibrarySign };
+
+function cleanScannedText(raw: string): string {
+  const cleaned = raw.normalize('NFC').replace(/^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu, '');
+  return cleaned.length > 0 ? cleaned : raw.trim();
+}
+
 function useAppIsActive(): boolean {
   const [active, setActive] = useState(AppState.currentState === 'active');
   useEffect(() => {
@@ -45,7 +63,15 @@ function useAppIsActive(): boolean {
   return active;
 }
 
-export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => void }) {
+export function ScanPane({
+  onOpenWord,
+  onOpenLibrarySign,
+  paused = false,
+}: {
+  onOpenWord: (target: ChainTarget) => void;
+  onOpenLibrarySign?: (sign: ScannedLibrarySign) => void;
+  paused?: boolean;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { hasPermission, requestPermission, status } = useCameraPermission();
@@ -58,11 +84,11 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
   const [snapshot, setSnapshot] = useState<NitroImageObject | null>(null);
   const [viewSize, setViewSize] = useState<Size | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const pendingTarget = useRef<Promise<ChainTarget> | null>(null);
+  const pendingAction = useRef<Promise<PendingScanAction> | null>(null);
   const lastInteraction = useRef(Date.now());
 
   const frozen = snapshot !== null;
-  const cameraActive = hasPermission && focused && appActive && awake && !frozen;
+  const cameraActive = hasPermission && focused && appActive && awake && !frozen && !paused;
   const [script, setScript] = useState<ScanScript>(() => settings.getScanScript());
   const { frameOutput, boxes, clear } = useOcrFrameOutput(viewSize, cameraActive, camera, script);
   // Stable identity: the scanner re-renders ~5×/s as boxes update.
@@ -92,7 +118,7 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        if (awake && !frozen) {
+        if (awake && !frozen && !paused) {
           setAwake(false);
           setTorch(false);
           clear();
@@ -101,7 +127,7 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
         return false;
       });
       return () => sub.remove();
-    }, [awake, frozen, clear]),
+    }, [awake, frozen, paused, clear]),
   );
 
   const wake = () => {
@@ -140,7 +166,7 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
     const point = { x: event.nativeEvent.locationX, y: event.nativeEvent.locationY };
     const hit = hitTest(boxes, point);
     if (!hit) {
-      pendingTarget.current = null;
+      pendingAction.current = null;
       setSelectedId(null);
       if (cameraActive) {
         camera.current?.focusTo(point).catch(() => {});
@@ -149,16 +175,36 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
     }
     haptic('tapConfirm');
     setSelectedId(hit.id);
-    pendingTarget.current = resolveScannedWord(hit.text).then(target => {
-      prefetchChainCard(target);
-      return target;
+    const wordPromise = resolveScannedWord(hit.text);
+    const libraryPromise = onOpenLibrarySign ? resolveLibrarySign(hit.text).catch(() => null) : Promise.resolve(null);
+    pendingAction.current = Promise.all([wordPromise, libraryPromise]).then(([target, match]) => {
+      if (target.kind === 'word' || !match) {
+        prefetchChainCard(target);
+        return { kind: 'card', target };
+      }
+      const first = match.videos[0];
+      if (first) {
+        warmVideo(first.driveId).catch(() => undefined);
+      }
+      return {
+        kind: 'library',
+        sign: { text: cleanScannedText(hit.text), videos: match.videos, viaEnglish: match.viaEnglish },
+      };
     });
   };
 
   const onPress = () => {
-    const pending = pendingTarget.current;
-    pendingTarget.current = null;
-    pending?.then(onOpenWord).catch(error => log.error('scanner.resolve_failed', { error: errorField(error) }));
+    const pending = pendingAction.current;
+    pendingAction.current = null;
+    pending
+      ?.then(action => {
+        if (action.kind === 'library' && onOpenLibrarySign) {
+          onOpenLibrarySign(action.sign);
+        } else if (action.kind === 'card') {
+          onOpenWord(action.target);
+        }
+      })
+      .catch(error => log.error('scanner.resolve_failed', { error: errorField(error) }));
   };
 
   if (!hasPermission) {

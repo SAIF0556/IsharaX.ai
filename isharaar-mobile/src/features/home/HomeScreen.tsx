@@ -18,11 +18,12 @@ import { radius, space, touch } from '@/design/tokens';
 import { Icon } from '@/design/icons/Icon';
 import { haptic } from '@/lib/haptics';
 import { BooksPane } from '@/features/books/BooksPane';
+import { SignPopup } from '@/features/books/SignPopup';
 import { BrowsePane } from '@/features/browse/BrowsePane';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { MyWordsPane } from '@/features/journal/MyWordsPane';
 import { PlayPane } from '@/features/play/PlayPane';
-import { ScanPane } from '@/features/scanner/ScanPane';
+import { ScanPane, type ScannedLibrarySign } from '@/features/scanner/ScanPane';
 import { useStudyScope } from '@/features/study/useStudyScope';
 import { useTranslation } from '@/i18n';
 
@@ -34,6 +35,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const profile = useCurrentProfile();
   const setProfile = useSession(s => s.setProfile);
   const [pane, setPane] = useState<Pane>('scan');
+  const [signPopup, setSignPopup] = useState<ScannedLibrarySign | null>(null);
   const study = useStudyScope();
   const classLine = study.scope
     ? t('study.classLine', { class: t('library.classN', { n: study.scope.klass }), medium: t(`library.medium.${study.scope.medium}`) })
@@ -103,7 +105,13 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
       </View>
 
       <View style={styles.body}>
-        {pane === 'scan' ? <ScanPane onOpenWord={target => openWord(target, 'scan')} /> : null}
+        {pane === 'scan' ? (
+          <ScanPane
+            onOpenWord={target => openWord(target, 'scan')}
+            onOpenLibrarySign={setSignPopup}
+            paused={signPopup !== null}
+          />
+        ) : null}
         {pane === 'words' ? (
           <MyWordsPane
             onOpenWord={target => openWord(target, 'browse')}
@@ -125,12 +133,13 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
             onTeachMummy={() => navigation.navigate('TeachMummy')}
             onTeacherWords={() => navigation.navigate('ScanAssignment')}
             onSignName={() => navigation.navigate('SignName')}
+            onChapterGames={() => navigation.navigate('ChapterGames')}
           />
         ) : null}
         {pane === 'books' ? (
           <BooksPane
             onOpenBook={book => navigation.navigate('BookReader', { bookId: book.id })}
-            onLearnBook={chapter => navigation.navigate('ConceptList', { chapter: chapter.number })}
+            onLearnBook={chapter => navigation.navigate('ConceptList', { chapter: chapter.number, subject: chapter.subject })}
           />
         ) : null}
       </View>
@@ -172,6 +181,14 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           );
         })}
       </View>
+      {signPopup ? (
+        <SignPopup
+          videos={signPopup.videos}
+          text={signPopup.text}
+          viaEnglish={signPopup.viaEnglish}
+          onClose={() => setSignPopup(null)}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

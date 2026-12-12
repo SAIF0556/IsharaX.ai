@@ -6,7 +6,6 @@ import { useKeepAwake } from 'expo-keep-awake';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
-import { useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
 import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { repos } from '@/data/repositories';
@@ -24,6 +23,7 @@ import { chapterProgress, useLessonsDone } from '@/features/concepts/progress';
 import { Confetti } from '@/features/play/Confetti';
 import { LineArtView } from '@/features/concepts/LineArtView';
 import { useSceneClock, useStillPictures } from '@/features/concepts/useSceneClock';
+import { useContentLanguage } from '@/features/study/useContentLanguage';
 import { useTranslation } from '@/i18n';
 import { frameAt } from '@/lineart/frame';
 import { chapterOfLesson, lessonById } from '@/lineart/lessons';
@@ -37,7 +37,8 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
   const { colors, highContrast } = useTheme();
   // The screen stays on while a lesson is open: a learner reading and watching slowly is not idle.
   useKeepAwake('picture-lesson');
-  const language = useSession(s => s.language);
+  // Captions follow the study medium (Hindi medium -> Hindi), else the app language.
+  const language = useContentLanguage();
   const lesson = lessonById(route.params.lessonId);
   const chapter = lesson ? chapterOfLesson(lesson.id) : undefined;
   const { done, markDone } = useLessonsDone();

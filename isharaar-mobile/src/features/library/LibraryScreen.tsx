@@ -22,6 +22,7 @@ import { radius, space } from '@/design/tokens';
 import { isSaved } from '@/features/library/libraryCache';
 import { MyBooks } from '@/features/library/MyBooks';
 import { PictureLessonsCard } from '@/features/concepts/PictureLessonsCard';
+import { subjectOfTopic } from '@/lineart/lessons';
 import { useAskNcertDownload } from '@/features/books/NcertDownloadCard';
 import { topicName, type StudyMedium } from '@/features/library/studyChoice';
 import { SaveTopic } from '@/features/library/SaveTopic';
@@ -249,7 +250,7 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
         </View>
       ) : null}
 
-      {topicId ? <PictureLessonsCard topicId={topicId} onOpen={chapter => navigation.navigate('ConceptList', { chapter })} /> : null}
+      {topicId ? <PictureLessonsCard topicId={topicId} onOpen={chapter => navigation.navigate('ConceptList', { chapter, subject: subjectOfTopic(topicId) ?? 'maths' })} /> : null}
 
       {topicId && data?.topic ? (
         <>

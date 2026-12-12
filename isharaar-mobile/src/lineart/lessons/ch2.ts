@@ -2093,6 +2093,7 @@ const SECTIONS: Section[] = [
 
 export const CHAPTER_2: Chapter = {
   number: 2,
+  subject: 'maths',
   topicId: 'class6.maths.2',
   title: { en: 'Lines and Angles', hi: 'रेखाएँ और कोण' },
   sections: SECTIONS,

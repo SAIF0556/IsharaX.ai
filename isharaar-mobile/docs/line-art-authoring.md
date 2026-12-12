@@ -1,7 +1,9 @@
 # Writing picture lessons (the authoring guide)
 
-For anyone adding line-art lessons to a Class 6 Maths chapter. Read `docs/line-art-lessons.md` (what exists and
-why) and the "Rules" in section 3.3 there first. This page is the practical part.
+For anyone adding line-art lessons to a Class 6 chapter: Maths (sections 1 to 5) and every other subject
+(section 6: Science, Social Science, Hindi, English, Arts, Physical Education, Vocational Education). Read
+`docs/line-art-lessons.md` (what exists and why) and the "Rules" in section 3.3 there first. This page is the
+practical part. Chapter games have their own guide: `docs/chapter-games-authoring.md`.
 
 ## 1. What you are writing
 
@@ -124,3 +126,109 @@ pdftotext -layout Class_6_Books/Maths/fhgp107.pdf -          # all the text
 pdftoppm -r 70 -f 5 -l 5 -png Class_6_Books/Maths/fhgp107.pdf /tmp/ch7p   # a page as an image, then Read it
 ```
 (paths are relative to the repo root `IsharaAR/`, one level above `isharaar-mobile/`).
+
+
+## 6. Other subjects (Science, Social Science, Hindi, English, Arts, Physical Education, Vocational)
+
+Everything in sections 1 to 5 applies. What is different:
+
+### 6.1 Where things go
+
+| What | Path | Export / rule |
+|---|---|---|
+| Chapter N of subject S | `src/lineart/lessons/<S>/chN.ts` (stub exists) | `CHAPTER_N: Chapter` with `subject: '<S>'` |
+| Lesson ids | inside the chapter | start with `<S>-chN-`, e.g. `science-ch4-poles` (unique across the app; lesson progress is keyed by id) |
+| Section ids | inside the chapter | unique within the chapter; `ref` is the book's section number ("4.2") or the chapter number ("4") when the book has none |
+| Drawing helpers only you need | top of your chapter file, or a **new** file `src/lineart/gen/<S>/<name>.ts` | never edit shared kit files |
+| Test | `__tests__/lineart/<S>/chapterN.test.ts` | `describeChapter(CHAPTER_N)` (prefix and topic are checked from `subject`) |
+| Preview | `PREVIEW_SUBJECT=<S> PREVIEW_CHAPTER=N npx jest __tests__/lineart/preview.test.ts` | add `PREVIEW_LANG=hi` for Hindi |
+
+Subjects: `maths`, `science`, `social`, `hindi`, `english`, `arts`, `physical`, `vocational`. The chapter's
+`number`, `topicId` (`class6.<S>.N`, the Signs Library topic) and bilingual `title` are already in the stub;
+keep them. The registry (`src/lineart/lessons/index.ts`) already loads every chapter file; you never touch it.
+Once a chapter has lessons, "Learn using visuals" in Books and the Picture lessons card in the Signs Library
+open it automatically.
+
+Books (Hindi medium, Unicode text): `Class_6_Books/Science/fhcu1NN.pdf`, `SST/fhes1NN.pdf`, `Hindi/fhml1NN.pdf`,
+`English/fepr1NN.pdf` (English only), `Arts/fhkr1NN.pdf`, `Physical/fhky1NN.pdf`, `vocational/fhkb1NN.pdf`
+(`NN` = chapter, two digits). `pdftotext -layout <pdf> -` gives the text; `pdftoppm -r 70 -f P -l P -png <pdf> <out>`
+a page image to look at.
+
+### 6.2 Language and the Hindi medium
+
+- Lessons and games show the learner's **study medium** (Hindi medium shows `hi`), or the app language when no
+  medium is set (`useContentLanguage`). Write both languages for everything; the Hindi is what most learners see.
+- Hindi follows the Hindi book's own words (प्रकाश संश्लेषण, महाद्वीप, ध्रुव, स्थलरूप, लय, ताल, आसन...). Short, plain
+  sentences; Western digits. All Hindi is a **draft** for a Hindi-literate Deaf educator: list your doubts.
+- Sign chips (`terms`) are sign titles that exist in the library, in lower case (section 3, rule 7): English titles,
+  or a Hindi title exactly as the library writes it. Check with
+  `sqlite3 android/app/src/main/assets/starter/library.db "select v.title, v.lang from lib_videos v join lib_video_topics t on t.video_id = v.id where t.topic_id = 'class6.science.4'"`
+  (or search one title as in rule 7).
+
+### 6.3 Drawing people, animals and things: `lineart/gen/figures.ts`
+
+```ts
+import { animal, front, ground, person, personMoves, thing, glyph } from '@/lineart/gen/figures';
+
+step('greet', caption, d => {
+  ground(d);                                                     // grid line at y 196
+  person(d, { at: [80, 196], pose: 'wave', look: 'girl', height: 110 });   // side view, feet at (80, 196)
+  front(d, { at: [170, 196], pose: 'namaste', height: 110 });     // front view (yoga, dance, greeting)
+  animal(d, 'cow', { at: [260, 196], scale: 0.9, facing: 'left' });
+  thing(d, 'sun', { at: [285, 40], size: 18 });                   // centred on `at`
+});
+```
+
+- **People:** `person` (side view, poses `stand walk run jump sit eat hold throw say kick bend squat armsUp point
+  wave catch push dig`, `look: 'boy' | 'girl' | 'adult' | 'woman'`, `holding: <thing>`) and `front` (front view,
+  poses `stand armsUp armsOut wave star tree sitCrossed namaste handsOnHips squat sideBend triangle oneLeg clap`).
+  Your own pose: pass a `Pose` (side; joint angles, see `lineart/figure/rig.ts`) or a `FrontPose`
+  (`{ arms: [[shoulder, elbow], [shoulder, elbow]], legs: [[hip, knee], [hip, knee]], hipY?, tilt? }`, degrees
+  from straight down, positive opens outward; start from `frontPose('stand')`).
+- **Movement:** `personMoves(d, { at, poses: ['stand', 'squat', 'jump'], every: 0.6 })` is a flip-book (each
+  pose shown in turn, the last stays). Or a `move` (slide, turn) on any placement: `{ move: { at: 1, dur: 1,
+  translate: [80, 0] } }`. `rotate: 90` lays a figure down.
+- **Animals:** `dog cat horse lamb` (they can `action: 'walk' | 'run' | 'jump' | 'sit' | 'eat'`, `time` picks the
+  moment) and `cow bird fish butterfly ant snail frog elephant hen` (still).
+- **Things** (`thing(d, name, { at, size })`, `size` is half the width): kit objects `ball bag book flower banana
+  glass basket bell food`, places `tree house school table bed mat hut mountain` (these stand on `at`), sky and
+  land `sun moon star cloud rain drop water river globe compass`, plants `plant leaf seed`, home `pot diya bowl
+  spoon apple carrot bottle bucket`, school, science and art `magnet thermometer ruler pencil brush palette
+  scissors paper seal mask kite`, music `drum flute sitar tabla`, sport `pole goal whistle`, and `arrow`. See them
+  all: `PREVIEW_FIGURES=1 npx jest __tests__/lineart/preview.test.ts`.
+- **Missing something?** Write a `Glyph` (a function that draws with a `Pen` in a -1..1 box, y down) in your own
+  file and draw it with `glyph(d, myGlyph, { at, size })`. Example: `const veena: Glyph = p => { p.ring([-0.5, 0.4],
+  0.45); p.line([[-0.1, 0.2], [1, -0.9]]); };`
+- Every placement takes `start`, `dur`, `every` (parts one after another), `role`, `far`, `dash`, `hideAt`, `move`.
+  Keep the 26-unit margin of rule 4: people are about 135 units tall at `scale: 1`, so use `height: 90..120`.
+
+### 6.4 What a lesson looks like, by kind of chapter
+
+The drawing still shows one idea happening; the caption still says what to look at. Teach the chapter's ideas
+in the book's order, then list what you skipped and why.
+
+- **Science** (magnets, states of water, separation, living things): the process as a sequence. Draw the setup,
+  then the change (`move`, `personMoves`, things appearing one after another): ice -> water -> vapour with
+  `thermometer` and arrows; a `magnet` pulling a pin (`move.translate`); a sieve or winnowing with a `person`.
+  Numbers (temperatures, lengths) come from code as in Maths.
+- **Social Science** (maps, landforms, history, democracy): simple maps you draw yourself (a `globe` with the
+  equator, a `compass` rose, a grid of latitude and longitude lines), landforms with `mountain`, `river`,
+  `water`; a timeline as a number line of years (`gen/numberline.ts`); a panchayat or ward as people in a
+  row with labels. Never trace the book's maps; label only what the lesson needs.
+- **Hindi (Malhar) and English (Poorvi): stories and poems.** One step per moment of the story: who, where, what
+  happens, how it ends, and what the word or line means. Draw the characters with `person`/`animal` (Baba
+  Bharati and Sultan the horse; the crow and the fox; the boy and the tree). Quote at most a line or two of the
+  text, never whole stanzas or paragraphs (copyright, and reading load). For a poem, show its picture and its
+  feeling (the first drop of rain on dry earth: `cloud`, `rain`, `plant` sprouting), then one step on a key
+  word's meaning. In English chapters the `en` caption may quote the English word or line; the `hi` caption
+  explains it in Hindi (and may repeat the English word in quotes).
+- **Arts** (drawing, crafts, printing, music, dance, theatre): show the technique as steps: a shape becoming a
+  drawing, a paper fold (`flip` move), a `seal` print stamped (`move`), a rhythm as beats on a line (taal: claps
+  as dots in time, `d.at`), an instrument with its name, a dance or theatre pose with `front`, a `mask`.
+- **Physical Education** (games, motor skills, kho-kho, handball, yoga): the movement as a flip-book of
+  `person` or `front` poses on a `ground` line; the field from above as a plan (rectangles, `pole`s, `goal`s)
+  with players as dots or small people; for yoga name the asana in both languages and show the start and end
+  pose. Never show anything unsafe.
+- **Vocational Education** (kitchen garden, biodiversity register, maker skills, animation, museum, cooking
+  without fire): the project as a sequence of steps with the tools it uses (`plant`, `bucket`, `scissors`,
+  `bowl`, `spoon`); no knives or flames.

@@ -1606,6 +1606,7 @@ const fun: Lesson = {
 
 export const CHAPTER_5: Chapter = {
   number: 5,
+  subject: 'maths',
   topicId: 'class6.maths.5',
   title: { en: 'Prime Time', hi: 'अभाज्य समय' },
   sections: [
