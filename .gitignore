@@ -1,3 +1,13 @@
 # Local test fixtures: NCERT-copyrighted textbooks (818 MB). Never commit or bundle.
 Class_6_Books/
 .DS_Store
+.expo/
+__pycache__/
+*.pyc
+.local/
+**/.local/
+.env
+.env.*
+!.env.example
+docs/improvements/
+.claude/settings.local.json
