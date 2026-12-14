@@ -6,16 +6,20 @@ const LANGS: Lang[] = ['en', 'hi'];
 const DEVANAGARI = /[ऀ-ॿ]/;
 
 /**
- * The checks every chapter's lessons must pass (call inside a Jest file):
+ * The checks every chapter's lessons must pass (call inside a Jest file), for any subject:
  * both languages everywhere, pictures inside the frame, size and time limits, unique ids, valid
  * quick checks. Chapter tests add their own assertions on top (printed textbook numbers and so on).
+ *
+ * Lesson ids start with `chN-` for Maths (its older lessons, chapter 6, pass `idPrefix: ''`) and with
+ * `<subject>-chN-` for every other subject (`science-ch4-`).
  */
 export function describeChapter(chapter: Chapter, opts: { idPrefix?: string } = {}): void {
-  const prefix = opts.idPrefix ?? `ch${chapter.number}-`;
+  const subject = chapter.subject ?? 'maths';
+  const prefix = opts.idPrefix ?? (subject === 'maths' ? `ch${chapter.number}-` : `${subject}-ch${chapter.number}-`);
 
-  describe(`chapter ${chapter.number} (${chapter.title.en})`, () => {
+  describe(`${subject} chapter ${chapter.number} (${chapter.title.en})`, () => {
     it('is wired to its Signs Library topic and has titles in both languages', () => {
-      expect(chapter.topicId).toBe(`class6.maths.${chapter.number}`);
+      expect(chapter.topicId).toBe(`class6.${subject}.${chapter.number}`);
       LANGS.forEach(lang => expect(chapter.title[lang].trim()).not.toBe(''));
       expect(DEVANAGARI.test(chapter.title.hi)).toBe(true);
     });

@@ -1962,6 +1962,7 @@ const brahmagupta: Lesson = {
 
 export const CHAPTER_10: Chapter = {
   number: 10,
+  subject: 'maths',
   topicId: 'class6.maths.10',
   title: { en: 'The Other Side of Zero', hi: 'शून्य के दूसरी ओर: पूर्णांक' },
   sections: [

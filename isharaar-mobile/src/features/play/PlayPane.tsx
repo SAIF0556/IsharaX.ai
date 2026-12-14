@@ -38,9 +38,11 @@ export interface PlayPaneProps {
   onTeachMummy: () => void;
   onTeacherWords: () => void;
   onSignName: () => void;
+  /** Chapter games: class, subject, chapter, then a game. */
+  onChapterGames?: () => void;
 }
 
-export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, onTeacherWords, onSignName }: PlayPaneProps) {
+export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, onTeacherWords, onSignName, onChapterGames }: PlayPaneProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
@@ -52,6 +54,7 @@ export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, o
     <ScrollView contentContainerStyle={styles.content}>
       <SubjectChooser info={study} />
       <ChoiceCard testID="play-sign-back" icon="hand" label={`${t('play.signBack')} · ${t('play.signBackSub')}`} onPress={onSignBack} />
+      {onChapterGames ? <ChoiceCard testID="play-chapter-games" icon="games" label={t('chapterGames.playEntry')} onPress={onChapterGames} /> : null}
 
       <View style={styles.lengths} accessibilityRole="radiogroup" accessibilityLabel={t('play.lengthTitle')}>
         {(['short', 'normal', 'long'] as const).map(option => (

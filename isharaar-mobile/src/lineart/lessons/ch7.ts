@@ -1964,6 +1964,7 @@ const SECTIONS: Section[] = [
  */
 export const CHAPTER_7: Chapter = {
   number: 7,
+  subject: 'maths',
   topicId: 'class6.maths.7',
   title: { en: 'Fractions', hi: 'भिन्न' },
   sections: SECTIONS,

@@ -200,3 +200,12 @@ launch are in [docs/legal/](docs/legal/): `privacy-policy.md`, `privacy-policy.h
 
 Optional crash reports (Sentry, off unless a parent opts in and a key is set) and feedback and question forms that
 open the person's own email app. Details and how to switch them on: [docs/crash-and-feedback.md](docs/crash-and-feedback.md).
+
+
+## Picture lessons for all subjects (Class 6)
+
+Lessons live in `src/lineart/lessons/<subject>/chN.ts` for science, social, hindi, english, arts, physical and vocational (maths is `src/lineart/lessons/chN.ts`), with helper drawing code in `src/lineart/gen/<subject>/`. Authoring rules: `docs/line-art-authoring.md`. Coverage and the Hindi review list: `docs/line-art-lessons.md` section 8. All Hindi text is a draft pending educator review.
+
+## Chapter games
+
+Each chapter has 5 to 8 authored games (quiz, true/false, match, order, sort, fill in the blank) in `src/chapterGames/class6/<subject>/chN.ts`, plus an automatic sign-matching game. Format and rules: `docs/chapter-games-authoring.md`. Tests: `npx jest __tests__/chapterGames __tests__/lineart`.

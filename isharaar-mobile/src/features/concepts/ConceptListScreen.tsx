@@ -4,7 +4,6 @@
  */
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
@@ -15,8 +14,10 @@ import { chunky } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { chapterProgress, useLessonsDone } from '@/features/concepts/progress';
+import { useContentLanguage } from '@/features/study/useContentLanguage';
 import { useTranslation } from '@/i18n';
 import { CHAPTERS, chapterByNumber, chapterLessonsIn } from '@/lineart/lessons';
+import { chapterGames } from '@/chapterGames';
 
 const NODE = 56;
 /** Distance from the top of a row to the middle of its node (the node sits `space(1)` down). */
@@ -25,9 +26,11 @@ const NODE_CENTRE = space(1) + NODE / 2;
 export function ConceptListScreen({ navigation, route }: ScreenProps<'ConceptList'>) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const language = useSession(s => s.language);
+  const language = useContentLanguage();
   const { done } = useLessonsDone();
-  const chapter = chapterByNumber(route?.params?.chapter ?? 6) ?? (CHAPTERS[5] as (typeof CHAPTERS)[number]);
+  const subject = route?.params?.subject ?? 'maths';
+  const chapter = chapterByNumber(route?.params?.chapter ?? 6, subject) ?? (CHAPTERS[5] as (typeof CHAPTERS)[number]);
+  const games = chapterGames(6, chapter.subject, chapter.number);
   const progress = chapterProgress(chapter, done);
   const finished = new Set(done);
   const open = (lessonId: string) => navigation.navigate('ConceptLesson', { lessonId });
@@ -73,6 +76,24 @@ export function ConceptListScreen({ navigation, route }: ScreenProps<'ConceptLis
             />
           ) : null}
         </View>
+
+        {games ? (
+          <Pressable
+            testID="concept-chapter-games"
+            accessibilityRole="button"
+            accessibilityLabel={`${t('chapterGames.title')}, ${t('chapterGames.linkBody')}`}
+            onPress={() => navigation.navigate('ChapterGameList', { klass: 6, subject: chapter.subject, chapter: chapter.number })}
+            style={({ pressed }) => [styles.gamesLink, { backgroundColor: colors.surface, borderColor: colors.border }, chunky(colors.border, pressed)]}>
+            <Icon name="games" color={colors.primary} size={32} />
+            <View style={styles.text}>
+              <AppText variant="body">{t('chapterGames.title')}</AppText>
+              <AppText variant="label" muted>
+                {games.games.length > 0 ? `${t('chapterGames.linkBody')} · ${t('chapterGames.gameCount', { count: games.games.length })}` : t('chapterGames.linkBody')}
+              </AppText>
+            </View>
+            <Icon name="stepForward" color={colors.textMuted} size={24} />
+          </Pressable>
+        ) : null}
 
         {chapter.sections.map(section => {
           const lessons = chapterLessonsIn(chapter, section.id);
@@ -200,4 +221,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   text: { flex: 1 },
+  gamesLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space(1.5),
+    minHeight: 64,
+    padding: space(1.5),
+    borderWidth: 2,
+    borderRadius: radius.md,
+  },
 });

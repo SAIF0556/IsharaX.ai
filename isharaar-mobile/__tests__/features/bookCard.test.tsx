@@ -96,8 +96,12 @@ describe('bookCardLabel', () => {
     expect(bookCardLabel(book(), 'en')).toBe('CH:6 "Perimeter and Area"');
     expect(bookCardLabel(book(), 'hi')).toBe('CH:6 "परिमाप और क्षेत्रफल"');
   });
+  it('names chapters of every Class 6 subject', () => {
+    expect(bookCardLabel(book({ fileName: 'Science – Chapter 4', filePath: 'books/x.pdf' }), 'en')).toBe('CH:4 "Exploring Magnets"');
+    expect(bookCardLabel(book({ fileName: 'x', filePath: 'books/ncert/class6/hindi/fhml104.pdf' }), 'hi')).toBe('CH:4 "हार की जीत"');
+  });
   it('gives just CH:n when the chapter name is not known, and the file name for other books', () => {
-    expect(bookCardLabel(book({ fileName: 'Science – Chapter 3', filePath: 'books/x.pdf' }), 'en')).toBe('CH:3');
+    expect(bookCardLabel(book({ fileName: 'Sanskrit – Chapter 3', filePath: 'books/x.pdf' }), 'en')).toBe('CH:3');
     expect(bookCardLabel(book({ fileName: 'My notes', filePath: 'books/y.pdf' }), 'en')).toBe('My notes');
   });
 });

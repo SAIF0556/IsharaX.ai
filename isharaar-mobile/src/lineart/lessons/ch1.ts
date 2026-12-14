@@ -1531,6 +1531,7 @@ const kochLesson: Lesson = {
 
 export const CHAPTER_1: Chapter = {
   number: 1,
+  subject: 'maths',
   topicId: 'class6.maths.1',
   title: { en: 'Patterns in Mathematics', hi: 'गणित में पैटर्न' },
   sections: [

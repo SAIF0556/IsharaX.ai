@@ -4,6 +4,10 @@ import type { RootStackParamList } from '@/app/navigation/types';
 import { BookReaderScreen } from '@/features/books/BookReaderScreen';
 import { CategoryWordsScreen } from '@/features/browse/CategoryWordsScreen';
 import { ChainCardScreen } from '@/features/chaincard/ChainCardScreen';
+import { ChapterGameListScreen } from '@/features/chapterGames/ChapterGameListScreen';
+import { ChapterGamePlayScreen } from '@/features/chapterGames/ChapterGamePlayScreen';
+import { ChapterGamesScreen } from '@/features/chapterGames/ChapterGamesScreen';
+import { ChapterGamesSubjectScreen } from '@/features/chapterGames/ChapterGamesSubjectScreen';
 import { ConceptLessonScreen } from '@/features/concepts/ConceptLessonScreen';
 import { ConceptListScreen } from '@/features/concepts/ConceptListScreen';
 import { LibraryScreen } from '@/features/library/LibraryScreen';
@@ -88,6 +92,10 @@ export function RootNavigator() {
       <Stack.Screen name="TutorRequests" component={TutorRequestsScreen} />
       <Stack.Screen name="ConceptList" component={ConceptListScreen} />
       <Stack.Screen name="ConceptLesson" component={ConceptLessonScreen} />
+      <Stack.Screen name="ChapterGames" component={ChapterGamesScreen} />
+      <Stack.Screen name="ChapterGamesSubject" component={ChapterGamesSubjectScreen} />
+      <Stack.Screen name="ChapterGameList" component={ChapterGameListScreen} />
+      <Stack.Screen name="ChapterGamePlay" component={ChapterGamePlayScreen} />
       <Stack.Screen name="FamilyWeek" component={FamilyWeekScreen} />
       <Stack.Screen name="Teacher" component={TeacherScreen} />
       <Stack.Screen name="ScanAssignment" component={ReceiveAssignmentScreen} />

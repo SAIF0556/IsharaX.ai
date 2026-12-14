@@ -1,5 +1,8 @@
 import { Draw } from '@/lineart/draw';
 import { type Bi, type Scene } from '@/lineart/scene';
+import type { Subject } from '@/lineart/lessons/subjects';
+
+export type { Subject } from '@/lineart/lessons/subjects';
 
 /** A section id is unique within its chapter (for example 'perimeter', 'fractions-on-a-line'). */
 export type SectionId = string;
@@ -42,8 +45,10 @@ export interface Section {
 
 /** The picture lessons of one textbook chapter, in textbook order. */
 export interface Chapter {
+  /** Which Class 6 book: 'maths', 'science', 'social', 'hindi', 'english', 'arts', 'physical', 'vocational'. */
+  subject: Subject;
   number: number;
-  /** The chapter's topic id in the Signs Library. */
+  /** The chapter's topic id in the Signs Library (`class6.<subject>.<number>`). */
   topicId: string;
   title: Bi;
   sections: Section[];

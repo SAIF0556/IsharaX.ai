@@ -1708,6 +1708,7 @@ const SECTIONS: Section[] = [
  */
 export const CHAPTER_3: Chapter = {
   number: 3,
+  subject: 'maths',
   topicId: 'class6.maths.3',
   title: { en: 'Number Play', hi: 'संख्याओं का खेल' },
   sections: SECTIONS,

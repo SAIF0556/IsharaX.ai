@@ -5,7 +5,7 @@ import { BookChooser } from '@/features/books/BookChooser';
 import { CheckCard } from '@/features/concepts/CheckCard';
 import { chapterProgress, withLesson } from '@/features/concepts/progress';
 import { initI18n } from '@/i18n';
-import { CHAPTERS, chapterByNumber, chapterForBook, chapterForTopic, chapterOfLesson, lessonById } from '@/lineart/lessons';
+import { ALL_CHAPTERS, CHAPTERS, chapterByNumber, chapterForBook, chapterForTopic, chapterOfLesson, lessonById } from '@/lineart/lessons';
 import type { Check } from '@/lineart/lessons';
 
 jest.mock('@react-navigation/native', () => ({
@@ -36,14 +36,44 @@ describe('chapter registry', () => {
     expect(chapterForBook(book('anything', 'books/bundled-fegp110.pdf'))?.number).toBe(10);
     // A downloaded book has no code in its path: the title says which chapter it is.
     expect(chapterForBook(book('Maths – Chapter 3', 'books/ncert-abcDEF123456.pdf'))?.number).toBe(3);
-    expect(chapterForBook(book('Science – Chapter 2', 'books/bundled-fhcu102.pdf'))).toBeUndefined();
     expect(chapterForBook(book('My notes', 'books/imported-1.pdf'))).toBeUndefined();
     expect(chapterForBook(book('Maths – Chapter 99', 'books/x.pdf'))).toBeUndefined();
   });
 
+  it('tells the chapter of every Class 6 subject, from its NCERT code, bundled title or download title', () => {
+    const found = (title: string, path: string) => {
+      const c = chapterForBook(book(title, path));
+      return c ? `${c.subject}.${c.number}` : undefined;
+    };
+    expect(found('Science – Chapter 2', 'books/bundled-fhcu102.pdf')).toBe('science.2');
+    expect(found('x', 'books/ncert/class6/social-science/fhes114.pdf')).toBe('social.14');
+    expect(found('x', 'books/ncert/class6/hindi/fhml113.pdf')).toBe('hindi.13');
+    expect(found('x', 'books/ncert/class6/english/fepr105.pdf')).toBe('english.5');
+    expect(found('x', 'books/ncert/class6/arts/fhkr122.pdf')).toBe('arts.22');
+    expect(found('x', 'books/ncert/class6/physical/fhky105.pdf')).toBe('physical.5');
+    expect(found('x', 'books/ncert/class6/vocational/fhkb106.pdf')).toBe('vocational.6');
+    expect(found('Jigyasa – Chapter 4', 'books/ncert-abcDEF123456.pdf')).toBe('science.4');
+    expect(found('Kaushal Bodh – Chapter 3', 'books/ncert-abcDEF123456.pdf')).toBe('vocational.3');
+    expect(found('Physical Education – Chapter 2', 'books/bundled-x.pdf')).toBe('physical.2');
+    // Prefaces, glossaries, other classes and chapters past the end are not chapters.
+    expect(found('x', 'books/bundled-fhes1gl.pdf')).toBeUndefined();
+    expect(found('Malhar – Chapter 1', 'books/ncert/class7/hindi/ghml101.pdf')).toBeUndefined();
+    expect(found('Malhar – Chapter 1', 'books/ncert/class7/hindi/x.pdf')).toBeUndefined();
+    expect(found('x', 'books/bundled-fhcu113.pdf')).toBeUndefined();
+  });
+
+  it('keeps chapters of every subject apart: unique lesson ids, the right topic per chapter', () => {
+    const ids = ALL_CHAPTERS.flatMap(c => c.lessons.map(l => l.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    ALL_CHAPTERS.forEach(c => expect(c.topicId).toBe(`class6.${c.subject}.${c.number}`));
+    expect(chapterByNumber(4, 'science')?.title.en).toBe('Exploring Magnets');
+    expect(chapterByNumber(6)?.subject).toBe('maths');
+  });
+
   it('finds a chapter for a topic only when it has lessons', () => {
     expect(chapterForTopic('class6.maths.6')?.number).toBe(6);
-    expect(chapterForTopic('class6.science.1')).toBeUndefined();
+    expect(chapterForTopic('class7.science.1')).toBeUndefined();
+    expect(chapterForTopic('class6.science.99')).toBeUndefined();
     expect(chapterByNumber(6)?.lessons.length).toBeGreaterThan(0);
   });
 });
