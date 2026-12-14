@@ -19,7 +19,7 @@ flowchart TB
         direction TB
         PG[("Supabase Postgres<br/>content DB")]
         R2[("Cloudflare R2 + CDN<br/>masters / derived media / packs")]
-        LDB[("Learner DB, India<br/>cloud sync, not built")]
+        LDB[("Learner DB (Supabase)<br/>isharaar-learner-api, test-only")]
     end
 
     subgraph APP["3. Android app (isharaar-mobile, React Native, offline-first)"]
@@ -53,8 +53,8 @@ flowchart TB
     R2 -->|"signed pack<br/>bundled in APK / Play Asset Delivery<br/>(later: download)"| Starter
     LEARNER -->|"points camera at<br/>textbook word"| Cam
     Chain -->|"sees the sign"| LEARNER
-    APP -.->|"no network in Phase 1"| CLOUD
-    LDB -.->|"later: sync, tutors,<br/>homework (planned)"| APP
+    APP -.->|"online features:<br/>src/features/online/**, httpPackSource,<br/>NCERT/Library Cache"| CLOUD
+    LDB -.->|"Google/PIN auth, sync, tutors<br/>(test-only Render + Supabase)"| APP
 
     classDef planned stroke-dasharray: 5 5
     class LDB planned
@@ -63,13 +63,11 @@ flowchart TB
 ## How to read it
 
 1. **Authoring.** Deaf signers record sign videos. The pipeline checks quality, transcodes the videos and stores them. A Review Board must approve each word, and database rules enforce that. Approved words are built into a signed content pack.
-2. **Cloud.** Supabase holds the content database and Cloudflare R2 stores videos and packs. The infra is defined as code in OpenTofu. The content and learner planes are kept separate, so learner data never touches the content side.
-3. **App.** The learner points the camera at a word and on-device OCR reads it. The app looks the word up in the read-only content pack and plays the Chain Card. Saved words and profiles go into an encrypted local database. Phase 1 and the on-device half of Phase 2 (daily review, games, rewards, family mode, local reminders) make no network calls.
-4. **Dashed items.** The learner database and Online Plus features are specified but not built yet.
+2. **Cloud.** Supabase holds the content database and Cloudflare R2 stores videos and packs. The infra is defined as code in OpenTofu. The content and learner planes are kept separate, so learner data never touches the content side. `isharaar-learner-api` provides a test-only Supabase/Render learner service (see `isharaar-learner-api/docs/deploy-supabase-render.md`).
+3. **App.** The learner points the camera at a word and on-device OCR reads it. The app looks the word up in the read-only content pack and plays the Chain Card. Saved words and profiles go into an encrypted local database. Offline features stay air-gapped via ESLint rules; optional online features live under `src/features/online/**` alongside explicit pack/NCERT/library downloaders.
+4. **Learner API.** `isharaar-learner-api` implements the test-only learner service, while `isharaar-infra` production learner roots remain on hold.
 
 ## Known gaps
 
-- The R2 publish step is not implemented yet.
-- The real content pack and media are missing, so dev builds show "clip not available".
-- The KMS signer is not built. Only a dev file key exists.
-- Nothing in the infra code has been run through `tofu`.
+- Production KMS signing is not wired yet (dev file key only).
+- The content OpenTofu roots have been initialised (`.terraform.lock.hcl`), while learner roots remain uninitialised until BE-OP.1.

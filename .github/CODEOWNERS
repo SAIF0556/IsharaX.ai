@@ -1,0 +1,8 @@
+# Frontend Tech Doc §4. Replace the team handles with the real GitHub teams.
+/isharaar-mobile/src/data/db/migrations/                         @isharaar/mobile-tech-lead
+/isharaar-mobile/src/data/content/schema.ts                      @isharaar/mobile-tech-lead @isharaar/content-platform
+/isharaar-mobile/src/features/consent/                           @isharaar/privacy-lead
+/isharaar-mobile/src/features/pin/                               @isharaar/privacy-lead
+/isharaar-mobile/android/app/src/main/java/org/isharaar/keystore/ @isharaar/mobile-tech-lead @isharaar/privacy-lead
+/isharaar-mobile/android/app/src/main/AndroidManifest.xml        @isharaar/privacy-lead
+/isharaar-mobile/.eslintrc.js                                    @isharaar/privacy-lead

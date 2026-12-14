@@ -3,12 +3,18 @@ name: infra
 # Checks run on every PR and push to main. Plan/apply run only by hand
 # (workflow_dispatch), one root at a time, inside that root's GitHub
 # Environment. Each Environment holds only its own plane's secrets, and
-# content-prod requires reviewers. See README.md, "CI and environments".
+# content-prod requires reviewers. See isharaar-infra/README.md, "CI and environments".
 
 on:
   pull_request:
+    paths:
+      - 'isharaar-infra/**'
+      - '.github/workflows/infra.yml'
   push:
     branches: [main]
+    paths:
+      - 'isharaar-infra/**'
+      - '.github/workflows/infra.yml'
   workflow_dispatch:
     inputs:
       root:
@@ -45,6 +51,9 @@ jobs:
     name: tofu fmt
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: isharaar-infra
     steps:
       - uses: actions/checkout@v7
       - uses: opentofu/setup-opentofu@v2
@@ -57,6 +66,9 @@ jobs:
     name: tofu validate (${{ matrix.root }})
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: isharaar-infra
     strategy:
       fail-fast: false
       matrix:
@@ -88,10 +100,10 @@ jobs:
         with:
           tflint_version: ${{ env.TFLINT_VERSION }}
       - name: tflint (all roots and modules)
-        working-directory: terraform
+        working-directory: isharaar-infra/terraform
         run: |
-          tflint --init --config "${GITHUB_WORKSPACE}/.tflint.hcl"
-          tflint --recursive --config "${GITHUB_WORKSPACE}/.tflint.hcl" --format compact
+          tflint --init --config "${GITHUB_WORKSPACE}/isharaar-infra/.tflint.hcl"
+          tflint --recursive --config "${GITHUB_WORKSPACE}/isharaar-infra/.tflint.hcl" --format compact
 
   gitleaks:
     name: gitleaks
@@ -121,6 +133,9 @@ jobs:
     name: plane isolation
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: isharaar-infra
     steps:
       - uses: actions/checkout@v7
       - run: bash scripts/check-plane-isolation.sh
@@ -135,6 +150,9 @@ jobs:
     concurrency:
       group: infra-${{ inputs.root }}
       cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: isharaar-infra
     env:
       ROOT_DIR: terraform/envs/${{ inputs.root }}
       # Content-plane values, scoped to this GitHub Environment.
@@ -178,6 +196,9 @@ jobs:
     concurrency:
       group: infra-${{ inputs.root }}
       cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: isharaar-infra
     env:
       ROOT_DIR: terraform/envs/${{ inputs.root }}
       TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}

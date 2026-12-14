@@ -4,8 +4,14 @@ name: mobile-ci
 
 on:
   pull_request:
+    paths:
+      - 'isharaar-mobile/**'
+      - '.github/workflows/mobile-ci.yml'
   push:
     branches: [main]
+    paths:
+      - 'isharaar-mobile/**'
+      - '.github/workflows/mobile-ci.yml'
 
 concurrency:
   group: mobile-ci-${{ github.ref }}
@@ -14,20 +20,28 @@ concurrency:
 jobs:
   js:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: isharaar-mobile
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: isharaar-mobile/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test -- --ci
+      - run: npm run test:scripts
 
   android:
     needs: js
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: isharaar-mobile
     env:
       ISHARA_UPLOAD_STORE_FILE: ${{ secrets.ISHARA_UPLOAD_STORE_FILE }}
       ISHARA_UPLOAD_STORE_PASSWORD: ${{ secrets.ISHARA_UPLOAD_STORE_PASSWORD }}
@@ -39,6 +53,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: isharaar-mobile/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -47,7 +62,7 @@ jobs:
       - run: sdkmanager "ndk;28.2.13676358" "build-tools;36.0.0" "platforms;android-36"
       - run: npm ci
       - name: Release AAB + APK
-        working-directory: android
+        working-directory: isharaar-mobile/android
         run: ./gradlew bundleProdRelease assembleProdRelease --no-daemon
       - name: Size gate (≤ 80 MB)
         run: |
@@ -59,8 +74,8 @@ jobs:
         with:
           name: prod-release
           path: |
-            android/app/build/outputs/bundle/prodRelease/*.aab
-            android/app/build/outputs/apk/prod/release/*.apk
+            isharaar-mobile/android/app/build/outputs/bundle/prodRelease/*.aab
+            isharaar-mobile/android/app/build/outputs/apk/prod/release/*.apk
 
   # Maestro smoke on a Firebase Test Lab low-end device runs from the release pipeline once
   # the FTL service account is provisioned (flows live in e2e/).
