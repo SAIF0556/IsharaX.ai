@@ -73,7 +73,10 @@ describe('processTranscodeJob', () => {
 
     for (const a of outcome.assets) {
       expect(a.storageKey).toBe(`derived/${a.sha256}.${a.rendition === 'sign_480' ? 'mp4' : 'webp'}`);
-      expect(await deps.stores.derived.head(a.storageKey)).toEqual({ bytes: a.bytes });
+      expect(await deps.stores.derived.head(a.storageKey)).toMatchObject({
+        bytes: a.bytes,
+        sha256: a.sha256,
+      });
     }
     const { rows } = await t.db.query(
       'select kind, asset_id from public.word_assets where word_id = $1 order by kind',
@@ -113,17 +116,48 @@ describe('processTranscodeJob', () => {
     expect(after.rows[0].n).toBe(before.rows[0].n);
   });
 
-  it('refuses to attach to a word that is already in review, atomically', async () => {
+  it('refuses to attach to a word that is already in review without encoding or registering assets', async () => {
     const wordId = await makeDraftWord(t.db, f);
     await setStatus(t.db, wordId, 'in_review');
     const before = await t.db.query('select count(*)::int as n from public.media_assets');
-    await expect(
-      processTranscodeJob(deps, {
-        masterKey: await uploadMaster(),
-        kind: 'sign',
-        attach: { wordId, signerId: f.signerId, licenceId: f.licenceId },
+    const outcome = await processTranscodeJob(deps, {
+      masterKey: await uploadMaster(),
+      kind: 'sign',
+      attach: { wordId, signerId: f.signerId, licenceId: f.licenceId },
+    });
+    expect(outcome.outcome).toBe('rejected');
+    expect(outcome.qc.findings).toEqual([
+      expect.objectContaining({
+        level: 'error',
+        check: 'attach.word',
+        detail: expect.stringMatching(/in_review/),
       }),
-    ).rejects.toThrow(/frozen while it is in_review/);
+    ]);
+    const after = await t.db.query('select count(*)::int as n from public.media_assets');
+    expect(after.rows[0].n).toBe(before.rows[0].n);
+  });
+
+  it('rejects a trim window past master duration and respects a pre-aborted signal', async () => {
+    const before = await t.db.query('select count(*)::int as n from public.media_assets');
+    const trimOutcome = await processTranscodeJob(deps, {
+      masterKey: await uploadMaster('trim test'),
+      kind: 'sign',
+      trim: { startMs: 0, endMs: 5000 },
+    });
+    expect(trimOutcome.outcome).toBe('rejected');
+    expect(trimOutcome.qc.findings).toEqual([
+      expect.objectContaining({ level: 'error', check: 'master.trim' }),
+    ]);
+
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      processTranscodeJob(
+        { ...deps, signal: controller.signal },
+        { masterKey: await uploadMaster('aborted'), kind: 'sign' },
+      ),
+    ).rejects.toThrow(/aborted/);
+
     const after = await t.db.query('select count(*)::int as n from public.media_assets');
     expect(after.rows[0].n).toBe(before.rows[0].n);
   });

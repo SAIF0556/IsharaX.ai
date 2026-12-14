@@ -11,11 +11,11 @@ import {
   DeltaError,
   verifyDelta,
 } from '../../src/packbuilder/delta.ts';
-import { verifyCatalog } from '../../src/packbuilder/publish.ts';
+import { verifyCatalog } from '../../src/packbuilder/catalog.ts';
 import { planUpload, stagePack } from '../../src/packbuilder/stage.ts';
 import { executeUploadPlan } from '../../src/packbuilder/upload.ts';
 import { sha256Bytes } from '../../src/storage/hash.ts';
-import { LocalObjectStore } from '../../src/storage/object-store.ts';
+import { LocalObjectStore, ObjectExistsError } from '../../src/storage/object-store.ts';
 import { syntheticInputs, tempDir, testSigner } from '../support/pack-fixtures.ts';
 
 /** Chapter pack; v2 renames a lemma (pack.db changes) and swaps one media file. */
@@ -188,7 +188,37 @@ describe('upload plan and uploader', () => {
     expect(first.uploaded).toBe(keys.length);
     const again = await executeUploadPlan(plan, out, store);
     expect(again.skipped).toBe(keys.filter((k) => !plan.items.find((i) => i.key === k)!.overwrite).length);
+
+    // Same-length tampered immutable object in bucket must reject instead of skipping.
+    const dbFile = path.join(root, 'bucket/ch-plants/v1/pack.db');
+    const origBytes = await readFile(dbFile);
+    const flipped = Buffer.from(origBytes);
+    flipped[0] = (flipped[0]! + 1) & 0xff;
+    await writeFile(dbFile, flipped);
+    await expect(executeUploadPlan(plan, out, store)).rejects.toBeInstanceOf(ObjectExistsError);
+
     await writeFile(path.join(out, 'ch-plants/v1/pack.db'), 'changed after planning');
     await expect(executeUploadPlan(plan, out, store)).rejects.toThrow(/changed since the plan/);
+  });
+
+  it('keeps delta list idempotent when re-staging the same version with --previous, and uses client URL keys', async () => {
+    const { root, signer, keys, v1, v2 } = await chapterVersions();
+    const out = path.join(root, 'site');
+    await stagePack({ packDir: v1.packDir, outDir: out, signer });
+    await stagePack({ packDir: v2.packDir, outDir: out, signer, previousPackDir: v1.packDir });
+    await stagePack({ packDir: v2.packDir, outDir: out, signer, previousPackDir: v1.packDir });
+
+    const plan = await planUpload(out);
+    const planKeys = plan.items.map((i) => i.key);
+    expect(planKeys).toContain('ch-plants/manifest.json');
+    expect(planKeys).toContain('ch-plants/v2/pack.db');
+
+    const catalog = verifyCatalog(
+      await readFile(path.join(out, 'index.json')),
+      parseSignatureEnvelope(JSON.parse(await readFile(path.join(out, 'index.sig'), 'utf8'))),
+      keys,
+    );
+    expect(catalog.packs[0]?.deltas).toHaveLength(1);
+    expect(catalog.packs[0]?.deltas?.[0]?.from_version).toBe(1);
   });
 });

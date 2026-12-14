@@ -424,8 +424,18 @@ export const TAXONOMY: readonly TopicNode[] = [
   ]),
 
   group('general', 'General vocabulary', 'सामान्य शब्द', [
-    leaf('general.ideas', 'Ideas and qualities', 'विचार और गुण', 'idea, quality, value, truth, belief, opinion, reason, cause, effect, result, purpose, meaning, difference, similarity, importance, necessity, possibility, ability, freedom, equality, respect, peace, honesty, courage, patience, wisdom, knowledge, intelligence, experience, success, failure, problem, solution'),
-    leaf('general.phrases', 'Phrases and expressions', 'वाक्यांश और मुहावरे', 'good morning, good night, thank you, how are you, nice to meet you, excuse me, never mind, of course, by the way, as soon as, up to, out of, in front of, according to, a lot of'),
+    leaf(
+      'general.ideas',
+      'Ideas and qualities',
+      'विचार और गुण',
+      'idea, quality, value, truth, belief, opinion, reason, cause, effect, result, purpose, meaning, difference, similarity, importance, necessity, possibility, ability, freedom, equality, respect, peace, honesty, courage, patience, wisdom, knowledge, intelligence, experience, success, failure, problem, solution',
+    ),
+    leaf(
+      'general.phrases',
+      'Phrases and expressions',
+      'वाक्यांश और मुहावरे',
+      'good morning, good night, thank you, how are you, nice to meet you, excuse me, never mind, of course, by the way, as soon as, up to, out of, in front of, according to, a lot of',
+    ),
   ]),
 
   group('verbs', 'Everyday actions', 'रोज़मर्रा की क्रियाएँ', [
@@ -462,8 +472,18 @@ export const SUBJECT_DEFS: readonly SubjectDef[] = [
   { folder: 'Sanskrit', id: 'sanskrit', en: 'Sanskrit', hi: 'संस्कृत' },
   // Kriti (Classes 6-8), Bansuri (3-5), and the Class 9 arts book.
   { folder: 'Arts', id: 'arts', en: 'Arts', hi: 'कला' },
-  { folder: 'Physical Education and Well Being', id: 'physical', en: 'Physical Education and Well-being', hi: 'शारीरिक शिक्षा और कल्याण' },
-  { folder: 'Health and Physical Education', id: 'physical', en: 'Health and Physical Education', hi: 'स्वास्थ्य और शारीरिक शिक्षा' },
+  {
+    folder: 'Physical Education and Well Being',
+    id: 'physical',
+    en: 'Physical Education and Well-being',
+    hi: 'शारीरिक शिक्षा और कल्याण',
+  },
+  {
+    folder: 'Health and Physical Education',
+    id: 'physical',
+    en: 'Health and Physical Education',
+    hi: 'स्वास्थ्य और शारीरिक शिक्षा',
+  },
   { folder: 'Skill Education', id: 'skill', en: 'Skill Education', hi: 'कौशल शिक्षा' },
   { folder: 'The World Around Us', id: 'world', en: 'The World Around Us', hi: 'हमारे आसपास की दुनिया' },
   { folder: 'Vocational Education', id: 'vocational', en: 'Vocational Education', hi: 'व्यावसायिक शिक्षा' },

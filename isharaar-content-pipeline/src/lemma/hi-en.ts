@@ -13,7 +13,8 @@ import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 /** Where a pair came from, best first. The app prefers the lowest rank when a Hindi spelling has several. */
-export type HiEnSource = 'wiktionary-first-sense' | 'wiktionary-english' | 'wiktionary-any-sense' | 'generated';
+export type HiEnSource =
+  'wiktionary-first-sense' | 'wiktionary-english' | 'wiktionary-any-sense' | 'generated';
 export const SOURCE_RANK: Record<HiEnSource, number> = {
   'wiktionary-first-sense': 0,
   'wiktionary-english': 1,
@@ -59,7 +60,8 @@ function cleanGloss(part: string): string {
 /** The English sign title for one Wiktionary entry, or null. `titles` are lower-case. */
 export function englishFor(entry: Entry, titles: ReadonlySet<string>): HiEnPair | null {
   const hindi = entry.word?.normalize('NFC');
-  if (entry.lang_code !== 'hi' || !hindi || !DEVANAGARI_WORD.test(hindi) || !POS.has(entry.pos ?? '')) return null;
+  if (entry.lang_code !== 'hi' || !hindi || !DEVANAGARI_WORD.test(hindi) || !POS.has(entry.pos ?? ''))
+    return null;
   const sense = (entry.senses ?? []).find(
     (s) => (s.glosses?.length ?? 0) > 0 && !(s.tags ?? []).some((t) => SKIPPED_TAGS.has(t)),
   );
@@ -78,7 +80,8 @@ export interface HiEnResult {
 /** Every Hindi word with ANY sense or translation that is an English title: wide, and less exact. */
 export function anySenseFor(entry: Entry, titles: ReadonlySet<string>): HiEnPair[] {
   const hindi = entry.word?.normalize('NFC');
-  if (entry.lang_code !== 'hi' || !hindi || !DEVANAGARI_WORD.test(hindi) || !POS.has(entry.pos ?? '')) return [];
+  if (entry.lang_code !== 'hi' || !hindi || !DEVANAGARI_WORD.test(hindi) || !POS.has(entry.pos ?? ''))
+    return [];
   const found = new Set<string>();
   for (const sense of entry.senses ?? []) {
     if ((sense.tags ?? []).some((t) => SKIPPED_TAGS.has(t))) continue;
@@ -110,7 +113,9 @@ export function translationsFor(entry: EnglishEntry, titles: ReadonlySet<string>
     const word = t.word?.normalize('NFC');
     if (t.lang_code === 'hi' && word && HINDI_PHRASE.test(word)) hindi.add(word);
   }
-  return [...hindi].slice(0, MAX_TRANSLATIONS).map((h) => ({ hindi: h, english, source: 'wiktionary-english' as const }));
+  return [...hindi]
+    .slice(0, MAX_TRANSLATIONS)
+    .map((h) => ({ hindi: h, english, source: 'wiktionary-english' as const }));
 }
 
 /** Pairs from a TSV of `english<TAB>hindi` lines (generated translations awaiting review). */
@@ -133,7 +138,9 @@ export function mergePairs(...groups: HiEnPair[][]): HiEnPair[] {
     const have = best.get(key);
     if (!have || SOURCE_RANK[pair.source] < SOURCE_RANK[have.source]) best.set(key, pair);
   }
-  return [...best.values()].sort((a, b) => (a.hindi === b.hindi ? SOURCE_RANK[a.source] - SOURCE_RANK[b.source] : a.hindi < b.hindi ? -1 : 1));
+  return [...best.values()].sort((a, b) =>
+    a.hindi === b.hindi ? SOURCE_RANK[a.source] - SOURCE_RANK[b.source] : a.hindi < b.hindi ? -1 : 1,
+  );
 }
 
 /** English titles that no pair reaches yet: the list to generate Hindi for. */
@@ -143,7 +150,10 @@ export function uncoveredTitles(titles: ReadonlySet<string>, pairs: readonly HiE
 }
 
 /** Streams every Hindi Wiktionary entry through both the strict and the wide extractor. */
-export async function extractWiktionaryHindi(lines: AsyncIterable<string>, titles: ReadonlySet<string>): Promise<{ entries: number; strict: HiEnPair[]; wide: HiEnPair[] }> {
+export async function extractWiktionaryHindi(
+  lines: AsyncIterable<string>,
+  titles: ReadonlySet<string>,
+): Promise<{ entries: number; strict: HiEnPair[]; wide: HiEnPair[] }> {
   const strict = new Map<string, HiEnPair>();
   const wide: HiEnPair[] = [];
   let entries = 0;
@@ -160,7 +170,10 @@ export async function extractWiktionaryHindi(lines: AsyncIterable<string>, title
 }
 
 /** The 3 GB English dump: only lines that mention a Hindi translation are parsed. */
-export async function extractWiktionaryEnglish(lines: AsyncIterable<string>, titles: ReadonlySet<string>): Promise<HiEnPair[]> {
+export async function extractWiktionaryEnglish(
+  lines: AsyncIterable<string>,
+  titles: ReadonlySet<string>,
+): Promise<HiEnPair[]> {
   const out: HiEnPair[] = [];
   for await (const line of lines) {
     if (!line.includes('"lang_code": "hi"')) continue;
@@ -170,7 +183,10 @@ export async function extractWiktionaryEnglish(lines: AsyncIterable<string>, tit
 }
 
 /** The strict first-sense pairs only (the first import). */
-export async function extractHiEn(lines: AsyncIterable<string>, titles: ReadonlySet<string>): Promise<HiEnResult> {
+export async function extractHiEn(
+  lines: AsyncIterable<string>,
+  titles: ReadonlySet<string>,
+): Promise<HiEnResult> {
   const { entries, strict } = await extractWiktionaryHindi(lines, titles);
   return { entries, pairs: strict.sort((a, b) => (a.hindi < b.hindi ? -1 : 1)) };
 }

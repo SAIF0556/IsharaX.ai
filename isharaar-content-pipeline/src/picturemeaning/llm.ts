@@ -24,7 +24,7 @@ export interface CliOptions {
 }
 
 const LIMIT_RE =
-  /(usage limit|rate limit|limit reached|too many requests|overloaded|quota|resets? at|try again later|529|429)/i;
+  /(usage limit|rate limit|limit reached|too many requests|overloaded|quota|resets? at|try again later|\b(?:529|429)\b)/i;
 
 /** Pull the reply text out of `--output-format json` output; throw RateLimited on a limit message. */
 export function readCliOutput(stdout: string, stderr: string, code: number | null): string {
@@ -36,8 +36,10 @@ export function readCliOutput(stdout: string, stderr: string, code: number | nul
   }
   const result = typeof parsed?.result === 'string' ? parsed.result : '';
   if (parsed?.is_error || code !== 0 || !parsed) {
-    const detail = `${result} ${stderr} ${stdout.slice(0, 300)}`;
-    if (LIMIT_RE.test(detail)) throw new RateLimited(detail.trim().slice(0, 300));
+    const target = parsed ? `${result} ${stderr}` : `${stderr} ${stdout.slice(0, 300)}`;
+    const timeoutNote = code === null ? 'killed (timeout or signal) ' : '';
+    const detail = `${timeoutNote}${result} ${stderr} ${stdout.slice(0, 300)}`;
+    if (LIMIT_RE.test(target)) throw new RateLimited(detail.trim().slice(0, 300));
     throw new Error(`claude failed (exit ${code}): ${detail.trim().slice(0, 300)}`);
   }
   return result;
@@ -82,6 +84,7 @@ export function claudeCli(opts: CliOptions): Complete {
           reject(e instanceof Error ? e : new Error(String(e)));
         }
       });
+      child.stdin.on('error', () => {});
       child.stdin.end(prompt);
     });
 }

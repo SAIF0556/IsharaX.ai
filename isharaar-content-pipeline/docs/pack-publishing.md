@@ -19,19 +19,17 @@ npm run cli -- pack:upload-plan --dir out/site        # human-readable dry run
 npm run cli -- pack:upload --dir out/site --confirm
 ```
 
-`pack:publish` (older, BE-2.8 first cut) uploads straight to the packs store using the layout
-`packs/<id>/<version>/`. It is unchanged. The staged layout below is the one the mobile
-`httpPackSource` actually requests, so prefer `pack:stage` + `pack:upload`.
+Publishing uses `pack:stage` + `pack:upload` exclusively, writing the layout below that the mobile `httpPackSource` requests.
 
 ## Staged layout (object keys, relative to the CDN base URL)
 
-| Key                                      | Cache      | Notes                                            |
-| ---------------------------------------- | ---------- | ------------------------------------------------ |
-| `<id>/v<N>/pack.db`, `<id>/v<N>/m/<sha256>.<ext>` | immutable | never overwritten                         |
-| `<id>/v<N>/delta-from-v<M>.json` + `.sig`| immutable  | signed delta (below)                             |
-| `<id>/v<N>/manifest.json` + `.sig`       | immutable  | per-version copy                                 |
-| `<id>/manifest.json` + `.sig`            | 5 min      | latest version; the app fetches this first       |
-| `index.json` + `index.sig`               | 5 min      | signed catalog                                   |
+| Key                                               | Cache     | Notes                                      |
+| ------------------------------------------------- | --------- | ------------------------------------------ |
+| `<id>/v<N>/pack.db`, `<id>/v<N>/m/<sha256>.<ext>` | immutable | never overwritten                          |
+| `<id>/v<N>/delta-from-v<M>.json` + `.sig`         | immutable | signed delta (below)                       |
+| `<id>/v<N>/manifest.json` + `.sig`                | immutable | per-version copy                           |
+| `<id>/manifest.json` + `.sig`                     | 5 min     | latest version; the app fetches this first |
+| `index.json` + `index.sig`                        | 5 min     | signed catalog                             |
 
 `upload-plan.json` lists every object in the order it must be uploaded (payload, deltas, version
 manifests, latest pointers, catalog last) so a version is never discoverable half-uploaded.

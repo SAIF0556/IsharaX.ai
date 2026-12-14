@@ -233,6 +233,17 @@ export interface RunResult {
 }
 
 export async function extractAll(sentences: BookSentence[], opts: RunOptions): Promise<RunResult> {
+  const size = opts.batchSize ?? 12;
+  const concurrency = opts.concurrency ?? 3;
+  if (!Number.isSafeInteger(size) || size < 1) {
+    throw new Error(`batchSize must be a positive integer, got ${size}`);
+  }
+  if (!Number.isSafeInteger(concurrency) || concurrency < 1) {
+    throw new Error(`concurrency must be a positive integer, got ${concurrency}`);
+  }
+  if (opts.limit !== undefined && (!Number.isSafeInteger(opts.limit) || opts.limit < 0)) {
+    throw new Error(`limit must be a non-negative integer, got ${opts.limit}`);
+  }
   const cache = await readCache(opts.cacheFile);
   const vocab = vocabHash();
   const pending = sentences
@@ -245,7 +256,6 @@ export async function extractAll(sentences: BookSentence[], opts: RunOptions): P
     invalid: 0,
     skippedCached: sentences.length - pending.length,
   };
-  const size = opts.batchSize ?? 12;
   const batches: BookSentence[][] = [];
   for (let i = 0; i < pending.length; i += size) batches.push(pending.slice(i, i + size));
   await mkdir(path.dirname(opts.cacheFile), { recursive: true });

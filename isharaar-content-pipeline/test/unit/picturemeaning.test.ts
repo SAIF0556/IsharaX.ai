@@ -14,7 +14,7 @@ import {
   vocabHash,
   type Entry,
 } from '../../src/picturemeaning/extract.ts';
-import { RateLimited, readCliOutput, withPatience } from '../../src/picturemeaning/llm.ts';
+import { RateLimited, claudeCli, readCliOutput, withPatience } from '../../src/picturemeaning/llm.ts';
 import { backlog, coverageMarkdown, exportToApp, unlockCurve } from '../../src/picturemeaning/report.ts';
 import {
   cleanLines,
@@ -459,6 +459,23 @@ describe('llm backend', () => {
         1,
       ),
     ).toThrow(RateLimited);
+    expect(() =>
+      readCliOutput(
+        JSON.stringify({ is_error: true, duration_ms: 1429, result: 'Prompt is too long' }),
+        '',
+        1,
+      ),
+    ).toThrow(/claude failed.*Prompt is too long/);
+    expect(() =>
+      readCliOutput(
+        JSON.stringify({ is_error: true, duration_ms: 1429, result: 'Prompt is too long' }),
+        '',
+        1,
+      ),
+    ).not.toThrow(RateLimited);
+    expect(() =>
+      readCliOutput(JSON.stringify({ is_error: true, result: 'API Error: 429 rate_limit_error' }), '', 1),
+    ).toThrow(RateLimited);
     expect(() => readCliOutput('', 'boom', 1)).toThrow(/claude failed/);
   });
 
@@ -576,5 +593,77 @@ describe('report and export', () => {
     expect(out.scenes.map((s) => s.text)).toEqual(['Ram runs fast.']);
     expect(out.unsupported).toEqual({}); // the app never reads them, so book sentences are not copied into it
     expect(out.model).toBe('m');
+  });
+
+  it('replaces invalid stored scenes and filters stale unsupported backlog entries', async () => {
+    const dir = await tmp();
+    const file = path.join(dir, 'extracted.json');
+    const invalidStored = { ...scene, text: 'Ram runs fast.', action: 'teleport' };
+    await writeFile(
+      file,
+      JSON.stringify({ version: 1, note: '', model: 'old', scenes: [invalidStored], unsupported: {} }),
+    );
+
+    const validReplacement = entry('Ram runs fast.', mkScene('Ram runs fast.'));
+    expect(await exportToApp([validReplacement], file)).toBe(1);
+    const exported = JSON.parse(await readFile(file, 'utf8')) as {
+      scenes: Array<{ text: string; action: string }>;
+      model: string;
+    };
+    expect(exported.scenes).toHaveLength(1);
+    expect(exported.scenes[0]).toMatchObject({ text: 'Ram runs fast.', action: 'run' });
+    expect(exported.model).toBe('m');
+
+    const staleEntries: Entry[] = [
+      {
+        ...entry('Old sentence.', {
+          status: 'unsupported',
+          reason: 'stale',
+          needs: [{ kind: 'figure', word: 'unicorn' }],
+        }),
+      },
+      {
+        ...entry('Ram sits.', {
+          status: 'unsupported',
+          reason: 'old vocab',
+          needs: [{ kind: 'figure', word: 'dragon' }],
+        }),
+        vocab: 'stale-vocab-hash',
+      },
+    ];
+    const report = coverageMarkdown(['Ram sits.'].map(sent), staleEntries, 'T');
+    expect(report).not.toContain('unicorn');
+    expect(report).not.toContain('dragon');
+  });
+
+  it('validates numeric extractAll options and handles stdin EPIPE cleanly in claudeCli', async () => {
+    const dir = await tmp();
+    const baseOpts = {
+      model: 'm',
+      cacheFile: path.join(dir, 'cache.jsonl'),
+      complete: () => Promise.resolve('[]'),
+    };
+    await expect(extractAll([sent('Ram runs.')], { ...baseOpts, batchSize: 0 })).rejects.toThrow(/batchSize/);
+    await expect(extractAll([sent('Ram runs.')], { ...baseOpts, concurrency: 0 })).rejects.toThrow(
+      /concurrency/,
+    );
+    await expect(extractAll([sent('Ram runs.')], { ...baseOpts, limit: Number.NaN })).rejects.toThrow(
+      /limit/,
+    );
+
+    let uncaught = false;
+    const onUncaught = () => {
+      uncaught = true;
+    };
+    process.once('uncaughtException', onUncaught);
+    try {
+      await expect(claudeCli({ model: 'x', bin: '/usr/bin/true' })('p'.repeat(2_000_000))).rejects.toThrow(
+        /claude failed/,
+      );
+      await new Promise((r) => setTimeout(r, 30));
+      expect(uncaught).toBe(false);
+    } finally {
+      process.off('uncaughtException', onUncaught);
+    }
   });
 });

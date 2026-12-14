@@ -42,16 +42,30 @@ async function exists(file: string): Promise<boolean> {
  * One frame: skip the first second (many clips open on a blank or title frame), look at the next
  * 30 frames, and keep the most representative one (ffmpeg's `thumbnail` filter), scaled small.
  */
-export async function makeThumbnail(driveId: string, dir: string, ffmpeg = 'ffmpeg', timeoutMs = 90_000): Promise<void> {
+export async function makeThumbnail(
+  driveId: string,
+  dir: string,
+  ffmpeg = 'ffmpeg',
+  timeoutMs = 90_000,
+): Promise<void> {
   const out = thumbPath(dir, driveId);
   await run(
     ffmpeg,
     [
-      '-nostdin', '-y', '-loglevel', 'error',
-      '-ss', '1',
-      '-i', `https://drive.google.com/uc?export=download&id=${driveId}`,
-      '-vf', `thumbnail=30,scale=${THUMB_WIDTH}:-2`,
-      '-frames:v', '1', '-q:v', '8',
+      '-nostdin',
+      '-y',
+      '-loglevel',
+      'error',
+      '-ss',
+      '1',
+      '-i',
+      `https://drive.google.com/uc?export=download&id=${driveId}`,
+      '-vf',
+      `thumbnail=30,scale=${THUMB_WIDTH}:-2`,
+      '-frames:v',
+      '1',
+      '-q:v',
+      '8',
       out,
     ],
     { timeout: timeoutMs },
@@ -60,7 +74,12 @@ export async function makeThumbnail(driveId: string, dir: string, ffmpeg = 'ffmp
 
 export async function makeThumbnails(
   jobs: readonly ThumbJob[],
-  options: { dir: string; concurrency: number; ffmpeg?: string; onProgress?: (done: number, total: number) => void },
+  options: {
+    dir: string;
+    concurrency: number;
+    ffmpeg?: string;
+    onProgress?: (done: number, total: number) => void;
+  },
 ): Promise<ThumbResult> {
   await mkdir(options.dir, { recursive: true });
   const result: ThumbResult = { made: 0, skipped: 0, failed: [] };
@@ -79,7 +98,7 @@ export async function makeThumbnails(
           result.made++;
         }
       } catch (error) {
-        const reason = error instanceof Error ? error.message.split('\n')[0] ?? 'failed' : 'failed';
+        const reason = error instanceof Error ? (error.message.split('\n')[0] ?? 'failed') : 'failed';
         result.failed.push({ driveId: job.driveId, title: job.title, reason });
       }
       options.onProgress?.(++done, jobs.length);
@@ -92,5 +111,8 @@ export async function makeThumbnails(
 
 export async function writeFailures(file: string, failed: ThumbResult['failed']): Promise<void> {
   const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  await writeFile(file, `drive_id,title,reason\n${failed.map((f) => [f.driveId, f.title, f.reason].map(cell).join(',')).join('\n')}\n`);
+  await writeFile(
+    file,
+    `drive_id,title,reason\n${failed.map((f) => [f.driveId, f.title, f.reason].map(cell).join(',')).join('\n')}\n`,
+  );
 }

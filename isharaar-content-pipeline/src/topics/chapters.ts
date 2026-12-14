@@ -59,7 +59,8 @@ export interface ChapterRef {
 }
 
 export const subjectTopicId = (klass: number, subjectId: string) => `class${klass}.${subjectId}`;
-export const chapterTopicId = (klass: number, subjectId: string, n: number) => `class${klass}.${subjectId}.${n}`;
+export const chapterTopicId = (klass: number, subjectId: string, n: number) =>
+  `class${klass}.${subjectId}.${n}`;
 
 interface Part {
   partKey: string;
@@ -82,7 +83,13 @@ export function numberChapters(files: readonly ChapterFile[]): ChapterRef[] {
     const gk = `${f.klass}/${subject.id}`;
     const g = groups.get(gk) ?? { klass: f.klass, subject, parts: new Map<string, Part>() };
     groups.set(gk, g);
-    const p = g.parts.get(code.partKey) ?? { partKey: code.partKey, part: code.part, max: 0, chapters: new Map<number, ChapterRef>(), book: {} };
+    const p = g.parts.get(code.partKey) ?? {
+      partKey: code.partKey,
+      part: code.part,
+      max: 0,
+      chapters: new Map<number, ChapterRef>(),
+      book: {},
+    };
     g.parts.set(code.partKey, p);
     p.book[f.medium] ??= f.book;
     if (code.chapter === null) continue;
@@ -101,7 +108,9 @@ export function numberChapters(files: readonly ChapterFile[]): ChapterRef[] {
     p.chapters.set(code.chapter, ref);
   }
   const out: ChapterRef[] = [];
-  for (const g of [...groups.values()].sort((a, b) => a.klass - b.klass || a.subject.id.localeCompare(b.subject.id))) {
+  for (const g of [...groups.values()].sort(
+    (a, b) => a.klass - b.klass || a.subject.id.localeCompare(b.subject.id),
+  )) {
     // Folders that share one subject id (physical education has two spellings) are one subject.
     let offset = 0;
     const parts = [...g.parts.values()].sort((a, b) => a.part - b.part || a.partKey.localeCompare(b.partKey));
@@ -120,14 +129,25 @@ export function numberChapters(files: readonly ChapterFile[]): ChapterRef[] {
 
 /** True when the subject of this class has more than one part or book. */
 export function isMultiPart(refs: readonly ChapterRef[], klass: number, subjectId: string): boolean {
-  return new Set(refs.filter((r) => r.klass === klass && r.subject.id === subjectId).map((r) => r.partKey)).size > 1;
+  return (
+    new Set(refs.filter((r) => r.klass === klass && r.subject.id === subjectId).map((r) => r.partKey)).size >
+    1
+  );
 }
 
 /** "Social Science jess1" -> null (a code is not a title); "Ganita Prakash II" -> as is. */
 export function bookLabel(book: string | undefined, subject: SubjectDef): string | null {
   if (!book) return null;
-  const clean = book.replace(/\b[a-z]{4}\d\b/gi, '').replace(/\s+/g, ' ').trim();
-  if (!clean || clean.toLowerCase() === subject.en.toLowerCase() || clean.toLowerCase() === subject.folder.toLowerCase()) return null;
+  const clean = book
+    .replace(/\b[a-z]{4}\d\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (
+    !clean ||
+    clean.toLowerCase() === subject.en.toLowerCase() ||
+    clean.toLowerCase() === subject.folder.toLowerCase()
+  )
+    return null;
   return clean;
 }
 

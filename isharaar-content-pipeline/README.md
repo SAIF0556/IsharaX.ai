@@ -2,16 +2,16 @@
 
 This repo is the IsharaAR **content plane** (Backend Technical Document §5). It holds the content database, the Deaf Content Review Board rules, media ingest and transcode, English lemma maps, and signed pack builds. **It never touches learner data.** Learner data lives in the learner plane (`isharaar-backend`, Phase 2), which has separate credentials and no network path to this one ([ADR-0001](../isharaar-infra/docs/adr/0001-two-plane-architecture.md)).
 
-| Task                                         | Status                                                       | Where                                                              |
-| -------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------ |
-| BE-2.1 Content schema, provenance           | Done                                                         | [`db/migrations/0002`](db/migrations/0002_content_schema.sql)      |
-| BE-2.2 Ingest and transcode, automated QC    | Done, except the pose-based framing check (a pluggable hook) | [`src/ingest`](src/ingest), [`src/media`](src/media)               |
-| BE-2.4 Review Board workflow, enforced in DB | Done                                                         | [`db/migrations/0003`](db/migrations/0003_review_rules.sql)        |
-| BE-2.5 Source and credit tracking            | Done (records and credits only; licences never block a build)| [`src/packbuilder/licences.ts`](src/packbuilder/licences.ts)       |
-| BE-2.6 Starter pack build                    | Done (needs real content)                                    | `pack:build`                                                       |
-| BE-2.7 Signed manifests, reproducible builds | Done, except the KMS signer                                  | [`src/packbuilder`](src/packbuilder), [`src/signing`](src/signing) |
-| BE-2.9 English lemma map and hit-rate report | Done                                                         | [`src/lemma`](src/lemma)                                           |
-| BE-1.1 IaC and environments                  | Done, not yet validated by `tofu`                            | [`../isharaar-infra`](../isharaar-infra)                           |
+| Task                                         | Status                                                        | Where                                                              |
+| -------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |
+| BE-2.1 Content schema, provenance            | Done                                                          | [`db/migrations/0002`](db/migrations/0002_content_schema.sql)      |
+| BE-2.2 Ingest and transcode, automated QC    | Done, except the pose-based framing check (a pluggable hook)  | [`src/ingest`](src/ingest), [`src/media`](src/media)               |
+| BE-2.4 Review Board workflow, enforced in DB | Done                                                          | [`db/migrations/0003`](db/migrations/0003_review_rules.sql)        |
+| BE-2.5 Source and credit tracking            | Done (records and credits only; licences never block a build) | [`src/packbuilder/licences.ts`](src/packbuilder/licences.ts)       |
+| BE-2.6 Starter pack build                    | Done (needs real content)                                     | `pack:build`                                                       |
+| BE-2.7 Signed manifests, reproducible builds | Done, except the KMS signer                                   | [`src/packbuilder`](src/packbuilder), [`src/signing`](src/signing) |
+| BE-2.9 English lemma map and hit-rate report | Done                                                          | [`src/lemma`](src/lemma)                                           |
+| BE-1.1 IaC and environments                  | Done, not yet validated by `tofu`                             | [`../isharaar-infra`](../isharaar-infra)                           |
 
 The app-facing contract (pack layout, verification, lookup) is in **[docs/pack-format.md](docs/pack-format.md)**.
 
@@ -28,10 +28,10 @@ npm run cli -- lemma:generate
 npm run cli -- keys:generate-dev --out .local/dev-pack-key.pem
 npm run cli -- pack:build --pack-id starter --version 1 --out out/starter-1 --record
 npm run cli -- pack:verify --dir out/starter-1/pack --key isharaar-dev-2026a=<public key printed above>
-npm run cli -- pack:export-app-db --dir out/starter-1/pack --out out/starter-1/app   # starter.db + media for the Android app
-npm run cli -- pack:publish --dir out/starter-1/pack   # upload to the packs store and update the signed catalog
+npm run cli -- pack:export-app-db --dir out/starter-1/pack --out out/starter-1/app --key isharaar-dev-2026a=<public key>   # starter.db + media for the Android app
 npm run cli -- pack:build-chapter --pack-id <chapter-id> --version 1 --out out/<chapter>-1   # per-chapter pack
 npm run cli -- pack:stage --dir out/<chapter>-1/pack --out out/site [--previous <old pack dir>]   # offline publish: static tree, signed index, signed delta, dry-run upload plan
+npm run cli -- pack:upload --dir out/site --confirm                                            # upload staged pack tree to R2
 npm run cli -- lemma:hit-rate --pack out/starter-1/pack --corpus ncert-class6.txt
 npm run cli -- media:ingest --file master.mov --kind sign --word w12 --signer <uuid> --licence <uuid> --now
 ```
@@ -102,7 +102,7 @@ The DB suite migrates a template database once and clones it for each file. It c
 ## Not done yet (next steps)
 
 - **KMS signer (BE-SEC.3).** Staging and prod refuse file keys, so release signing is blocked until this exists. Also needed: the protected release workflow.
-- **Delta manifests (BE-2.8, Phase 3).** `pack:publish` uploads a pack and the signed `catalog/index.json`; deltas between versions are not built.
+- **Delta manifests (BE-2.8, Phase 3).** Supported via `pack:stage --previous <old pack dir>` + `pack:upload --confirm`.
 - **Pose-based framing checker** (MediaPipe) behind `FRAMING_CHECK_COMMAND`.
 - **Portal APIs for FE-WEB.2**, for example signed playback URLs for reviewers. The DB side is ready: `review_queue` and RLS work with Supabase JS directly.
 - **CSV import for the teacher-selected 200-word starter list**, plus the real content itself.

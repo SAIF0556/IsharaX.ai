@@ -129,7 +129,9 @@ describe('build gates', () => {
       );
       await expect(resolvePackInputs(pipelineDb, spec())).resolves.toBeDefined();
       const report = await provenanceReport(pipelineDb);
-      expect(report.byLicence.find((l) => l.licence_id === seed.licenceId)).toMatchObject({ status: 'refused' });
+      expect(report.byLicence.find((l) => l.licence_id === seed.licenceId)).toMatchObject({
+        status: 'refused',
+      });
     } finally {
       await t.db.query(
         `update public.licences set status = 'dev_only', redistribution_offline = true, attribution = 'Test attribution' where id = $1`,
@@ -206,5 +208,9 @@ describe('lemma map sync (BE-2.9)', () => {
       { surface_form: 'cows', origin: 'rule', rejected: false },
       { surface_form: 'kitty', origin: 'manual', rejected: false },
     ]);
+  });
+
+  it('refuses a second seedDev run with a clear message', async () => {
+    await expect(seedDev(t.db, derived, { env: 'test' })).rejects.toThrow(/already seeded/);
   });
 });

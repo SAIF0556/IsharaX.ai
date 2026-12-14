@@ -2,6 +2,8 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { CommandError, runCommand } from '../../src/media/run.ts';
+import { framingChecker } from '../../src/media/framing.ts';
 import { isFastStart, topLevelBoxes } from '../../src/media/mp4.ts';
 import { parseProbe } from '../../src/media/probe.ts';
 import { checkMaster, checkRendition, summarise } from '../../src/media/qc.ts';
@@ -190,5 +192,62 @@ describe('container parsing', () => {
     expect(parseWebpHeader(fakeWebp(640, 360, true))).toEqual({ width: 640, height: 360, animated: true });
     expect(parseWebpHeader(fakeWebp(240, 240, false))).toEqual({ width: 240, height: 240, animated: false });
     expect(() => parseWebpHeader(Buffer.alloc(40))).toThrow(/not a WebP/);
+
+    const vp8 = Buffer.alloc(32);
+    vp8.write('RIFF', 0, 'latin1');
+    vp8.write('WEBP', 8, 'latin1');
+    vp8.write('VP8 ', 12, 'latin1');
+    vp8[23] = 0x9d;
+    vp8[24] = 0x01;
+    vp8[25] = 0x2a;
+    vp8.writeUInt16LE(320, 26);
+    vp8.writeUInt16LE(240, 28);
+    expect(parseWebpHeader(vp8)).toEqual({ animated: false, width: 320, height: 240 });
+
+    const vp8l = Buffer.alloc(32);
+    vp8l.write('RIFF', 0, 'latin1');
+    vp8l.write('WEBP', 8, 'latin1');
+    vp8l.write('VP8L', 12, 'latin1');
+    vp8l[20] = 0x2f;
+    vp8l.writeUInt32LE((319 & 0x3fff) | ((239 & 0x3fff) << 14), 21);
+    expect(parseWebpHeader(vp8l)).toEqual({ animated: false, width: 320, height: 240 });
+  });
+});
+
+describe('runCommand and framingChecker', () => {
+  const binDir = path.resolve(import.meta.dirname, '../support/fake-bin');
+
+  it('captures stderrTail on non-zero exit, missing binaries, timeouts and aborts', async () => {
+    await expect(
+      runCommand(process.execPath, ['-e', 'process.stderr.write("oops"); process.exit(1)']),
+    ).rejects.toMatchObject({ name: 'CommandError', stderrTail: 'oops' });
+
+    await expect(runCommand('definitely-not-a-real-binary-xyz', [])).rejects.toThrow(/could not be started/);
+    await expect(runCommand(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], 50)).rejects.toThrow(
+      /timed out/,
+    );
+
+    const controller = new AbortController();
+    const pending = runCommand(
+      process.execPath,
+      ['-e', 'setTimeout(() => {}, 5000)'],
+      5000,
+      controller.signal,
+    );
+    setTimeout(() => controller.abort(), 30);
+    await expect(pending).rejects.toBeInstanceOf(CommandError);
+    await expect(pending).rejects.toThrow(/aborted/);
+  });
+
+  it('runs configured framing checkers for ok, cropped and invalid JSON outputs', async () => {
+    expect(await framingChecker(path.join(binDir, 'framing-ok')).check('clip.mp4', 'sign_480')).toBeNull();
+    expect(await framingChecker(path.join(binDir, 'framing-cropped')).check('clip.mp4', 'sign_480')).toEqual({
+      level: 'error',
+      check: 'sign_480.framing',
+      detail: 'left wrist out',
+    });
+    await expect(
+      framingChecker(path.join(binDir, 'framing-garbage')).check('clip.mp4', 'sign_480'),
+    ).rejects.toThrow(/framing-garbage/);
   });
 });

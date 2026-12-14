@@ -30,14 +30,17 @@ export function parsePdfFonts(output: string): string[] {
 
 // Consonants. A "half" form (no inherent vowel) is the legacy letter alone; the same letter with
 // `k` after it is the full consonant. Chanakya differs from Kruti Dev for dha: `/` is ध and `/k` is धा, the half form is `è`. Letters whose full form has its own code are listed directly.
+// prettier-ignore
 const FULL: Record<string, string> = {
   d: 'क', x: 'ग', p: 'च', N: 'छ', t: 'ज', '>': 'झ', '¥': 'ञ', V: 'ट', B: 'ठ', M: 'ड', '<': 'ढ', r: 'त', n: 'द', u: 'न', i: 'प',
   Q: 'फ', '/': 'ध', c: 'ब', e: 'म', ';': 'य', j: 'र', y: 'ल', o: 'व', l: 'स', g: 'ह',
 };
+// prettier-ignore
 const HALF: Record<string, string> = {
   D: 'क', '[': 'ख', X: 'ग', '?': 'घ', P: 'च', T: 'ज', '.': 'ण', R: 'त', F: 'थ', 'è': 'ध', U: 'न', I: 'प', '¶': 'फ',
   C: 'ब', H: 'भ', E: 'म', '¸': 'य', Y: 'ल', O: 'व', "'": 'श', '"': 'ष', L: 'स',
 };
+// prettier-ignore
 const SPECIAL: [string, string][] = [
   // vowels
   ['v¡', 'आँ'], ['vkS', 'औ'], ['vks', 'ओ'], ['vk', 'आ'], ['v', 'अ'], ['bZ', 'ई'], ['b', 'इ'], ['m', 'उ'], ['Å', 'ऊ'], [',s', 'ऐ'], [',', 'ए'], ['_', 'ऋ'],
@@ -76,7 +79,7 @@ function chanakyaQuirks(text: string): string {
 export function convertLegacy(text: string, family: LegacyFamily = 'chanakya'): string {
   const src = family === 'chanakya' ? chanakyaQuirks(text) : text;
   let out = '';
-  for (let i = 0; i < src.length; ) {
+  for (let i = 0; i < src.length;) {
     let hit = '';
     let uni: string | undefined;
     for (let len = Math.min(MAX, src.length - i); len >= 1; len--) {

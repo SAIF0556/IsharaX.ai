@@ -21,7 +21,10 @@ describe('parseVideoName', () => {
     expect(parseVideoName('Reservation_(Sign_2).mp4')).toMatchObject({ title: 'Reservation', variant: 2 });
     expect(parseVideoName('Skate_1.mp4')).toMatchObject({ title: 'Skate', variant: 1 });
     expect(parseVideoName('Skate_2.mp4')).toMatchObject({ title: 'Skate', variant: 2 });
-    expect(parseVideoName('Cartoon_(Explantion).mp4')).toMatchObject({ title: 'Cartoon', note: 'Explantion' });
+    expect(parseVideoName('Cartoon_(Explantion).mp4')).toMatchObject({
+      title: 'Cartoon',
+      note: 'Explantion',
+    });
   });
 
   it('keeps a leading number as part of the word and detects Hindi names', () => {
@@ -67,7 +70,6 @@ describe('parseInventory', () => {
   });
 });
 
-
 describe('curriculum navigation', () => {
   const curriculum: Curriculum = {
     class: 6,
@@ -92,7 +94,10 @@ describe('curriculum navigation', () => {
 
   it('builds class → subject → chapter topics and links the listed signs, all variants of a word included', async () => {
     const out = await tempDir();
-    const extra = [...inventory, { folder: 'B', file: 'Magnet_(Sign_2).mp4', bytes: 10, driveId: 'drive-id-9-xxxxxxxx' }];
+    const extra = [
+      ...inventory,
+      { folder: 'B', file: 'Magnet_(Sign_2).mp4', bytes: 10, driveId: 'drive-id-9-xxxxxxxx' },
+    ];
     await buildTopicDb({
       inventory: extra,
       textbooks: null,
@@ -102,7 +107,13 @@ describe('curriculum navigation', () => {
     });
     const db = new Database(path.join(out, 'isl-topics.db'), { readonly: true });
     const titles = (topic: string) =>
-      (db.prepare('SELECT v.title FROM video_topics vt JOIN videos v ON v.id = vt.video_id WHERE vt.topic_id = ? ORDER BY v.id').all(topic) as { title: string }[]).map(r => r.title);
+      (
+        db
+          .prepare(
+            'SELECT v.title FROM video_topics vt JOIN videos v ON v.id = vt.video_id WHERE vt.topic_id = ? ORDER BY v.id',
+          )
+          .all(topic) as { title: string }[]
+      ).map((r) => r.title);
     expect(titles('class6.science.1')).toEqual(['Magnet', 'Iron', 'Magnet']);
     expect(titles('class6.science.2')).toEqual(['Iron', 'Wood']);
     // The subject lists everything its chapters use.
@@ -114,7 +125,9 @@ describe('curriculum navigation', () => {
     // The app's library keeps the chapters and their counts.
     exportAppLibrary(path.join(out, 'isl-topics.db'), path.join(out, 'library.db'));
     const lib = new Database(path.join(out, 'library.db'), { readonly: true });
-    expect(lib.prepare("SELECT video_count FROM lib_topics WHERE id = 'class6.science.1'").get()).toEqual({ video_count: 3 });
+    expect(lib.prepare("SELECT video_count FROM lib_topics WHERE id = 'class6.science.1'").get()).toEqual({
+      video_count: 3,
+    });
     lib.close();
   });
 });

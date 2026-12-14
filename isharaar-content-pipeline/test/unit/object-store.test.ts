@@ -26,7 +26,10 @@ describe('LocalObjectStore', () => {
     await expect(
       store.putFile('packs/p/1/pack.db', file, { contentType: 'x', noOverwrite: true }),
     ).rejects.toBeInstanceOf(ObjectExistsError);
-    expect(await store.head('packs/p/1/pack.db')).toEqual({ bytes: 1 });
+    expect(await store.head('packs/p/1/pack.db')).toMatchObject({
+      bytes: 1,
+      sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+    });
     expect(await store.head('packs/p/2/pack.db')).toBeNull();
   });
 });

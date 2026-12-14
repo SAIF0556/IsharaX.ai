@@ -14,7 +14,13 @@ export interface LicenceRow {
 export interface ProvenanceReport {
   assetsTotal: number;
   /** Attached assets per licence, for knowing where content came from. Informational only. */
-  byLicence: { licence_id: string; kind: string; status: string; attribution: string | null; assets: number }[];
+  byLicence: {
+    licence_id: string;
+    kind: string;
+    status: string;
+    attribution: string | null;
+    assets: number;
+  }[];
 }
 
 /**

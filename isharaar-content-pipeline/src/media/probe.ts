@@ -94,15 +94,12 @@ export function parseProbe(json: string): ProbeResult {
   };
 }
 
-export async function probe(ffprobePath: string, file: string): Promise<ProbeResult> {
-  const json = await runCommand(ffprobePath, [
-    '-v',
-    'error',
-    '-print_format',
-    'json',
-    '-show_format',
-    '-show_streams',
-    file,
-  ]);
+export async function probe(ffprobePath: string, file: string, signal?: AbortSignal): Promise<ProbeResult> {
+  const json = await runCommand(
+    ffprobePath,
+    ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file],
+    120_000,
+    signal,
+  );
   return parseProbe(json);
 }

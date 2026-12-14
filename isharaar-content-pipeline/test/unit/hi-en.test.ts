@@ -15,7 +15,12 @@ import {
 } from '../../src/lemma/hi-en.ts';
 
 const TITLES = new Set(['dog', 'tree', 'run', 'god', 'universe', 'universal']);
-const entry = (word: string, glosses: string[], extra: Record<string, unknown> = {}, tags: string[] = []) => ({
+const entry = (
+  word: string,
+  glosses: string[],
+  extra: Record<string, unknown> = {},
+  tags: string[] = [],
+) => ({
   word,
   lang_code: 'hi',
   pos: 'noun',
@@ -23,13 +28,22 @@ const entry = (word: string, glosses: string[], extra: Record<string, unknown> =
   ...extra,
 });
 async function* lines(...entries: unknown[]) {
+  await Promise.resolve();
   for (const e of entries) yield JSON.stringify(e);
 }
 
 describe('englishFor', () => {
   it('takes a first-sense translation that is a sign title', () => {
-    expect(englishFor(entry('कुत्ता', ['dog']), TITLES)).toEqual({ hindi: 'कुत्ता', english: 'dog', source: 'wiktionary-first-sense' });
-    expect(englishFor(entry('दौड़ना', ['to run']), TITLES)).toEqual({ hindi: 'दौड़ना', english: 'run', source: 'wiktionary-first-sense' });
+    expect(englishFor(entry('कुत्ता', ['dog']), TITLES)).toEqual({
+      hindi: 'कुत्ता',
+      english: 'dog',
+      source: 'wiktionary-first-sense',
+    });
+    expect(englishFor(entry('दौड़ना', ['to run']), TITLES)).toEqual({
+      hindi: 'दौड़ना',
+      english: 'run',
+      source: 'wiktionary-first-sense',
+    });
     expect(englishFor(entry('वृक्ष', ['(botany) a tree']), TITLES)?.english).toBe('tree');
   });
 
@@ -42,7 +56,10 @@ describe('englishFor', () => {
     const twoSenses = { ...entry('शब्द', ['word']), senses: [{ glosses: ['word'] }, { glosses: ['dog'] }] };
     expect(englishFor(twoSenses, TITLES)).toBeNull();
     expect(englishFor(entry('कुत्ते', ['dog'], {}, ['form-of']), TITLES)).toBeNull();
-    const skipped = { ...entry('ईश', ['x']), senses: [{ glosses: ['god'], tags: ['archaic'] }, { glosses: ['tree'] }] };
+    const skipped = {
+      ...entry('ईश', ['x']),
+      senses: [{ glosses: ['god'], tags: ['archaic'] }, { glosses: ['tree'] }],
+    };
     expect(englishFor(skipped, TITLES)?.english).toBe('tree');
   });
 
@@ -56,7 +73,12 @@ describe('englishFor', () => {
 describe('extractHiEn and writeHiEn', () => {
   it('keeps the first entry per spelling, sorted, and writes lib_hi_en with its source', async () => {
     const result = await extractHiEn(
-      lines(entry('पेड़', ['tree']), entry('कुत्ता', ['dog']), entry('पेड़', ['dog']), entry('बेकार', ['useless'])),
+      lines(
+        entry('पेड़', ['tree']),
+        entry('कुत्ता', ['dog']),
+        entry('पेड़', ['dog']),
+        entry('बेकार', ['useless']),
+      ),
       TITLES,
     );
     expect(result.entries).toBe(4);
@@ -70,8 +92,13 @@ describe('extractHiEn and writeHiEn', () => {
     writeHiEn(file, result.pairs, 'test source'); // re-running replaces, never duplicates
     const db = new Database(file, { readonly: true });
     expect(db.prepare('select count(*) as n from lib_hi_en').get()).toEqual({ n: 2 });
-    expect(db.prepare("select rank, source from lib_hi_en where hindi = 'पेड़'").get()).toEqual({ rank: 0, source: 'wiktionary-first-sense' });
-    expect(db.prepare("select value from lib_meta where key = 'hi_en_source'").get()).toEqual({ value: 'test source' });
+    expect(db.prepare("select rank, source from lib_hi_en where hindi = 'पेड़'").get()).toEqual({
+      rank: 0,
+      source: 'wiktionary-first-sense',
+    });
+    expect(db.prepare("select value from lib_meta where key = 'hi_en_source'").get()).toEqual({
+      value: 'test source',
+    });
     db.close();
   });
 });
@@ -87,16 +114,23 @@ describe('wider sources', () => {
     const page = (word: string, hi: string[]) => ({
       word,
       lang_code: 'en',
-      translations: hi.map((w) => ({ lang_code: 'hi', word: w })).concat([{ lang_code: 'fr', word: 'chien' }]),
+      translations: hi
+        .map((w) => ({ lang_code: 'hi', word: w }))
+        .concat([{ lang_code: 'fr', word: 'chien' }]),
     });
-    expect(translationsFor(page('Dog', ['कुत्ता', 'श्वान', 'कुकुर', 'डॉग']), TITLES).map((p) => p.hindi)).toEqual(['कुत्ता', 'श्वान', 'कुकुर']);
+    expect(
+      translationsFor(page('Dog', ['कुत्ता', 'श्वान', 'कुकुर', 'डॉग']), TITLES).map((p) => p.hindi),
+    ).toEqual(['कुत्ता', 'श्वान', 'कुकुर']);
     expect(translationsFor(page('cat', ['बिल्ली']), TITLES)).toEqual([]);
     expect(translationsFor(page('tree', ['tree', 'वृक्ष वन विशेष अधिक']), TITLES)).toEqual([]);
   });
 
   it('reads generated TSV lines and drops ones that are not titles or not Hindi', () => {
     const tsv = 'dog\tकुत्ता\ncat\tबिल्ली\ntree\ttree\nGod\tभगवान\n\n';
-    expect(parseGenerated(tsv, TITLES).map((p) => `${p.english}=${p.hindi}`)).toEqual(['dog=कुत्ता', 'god=भगवान']);
+    expect(parseGenerated(tsv, TITLES).map((p) => `${p.english}=${p.hindi}`)).toEqual([
+      'dog=कुत्ता',
+      'god=भगवान',
+    ]);
   });
 
   it('merges to one row per pair, keeps the best source and reports uncovered titles', () => {

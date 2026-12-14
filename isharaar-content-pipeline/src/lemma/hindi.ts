@@ -19,7 +19,10 @@ export function generateHindiLemmaMap(words: readonly HindiLemmaWord[]): LemmaRe
     if (!w.lemma_hi) continue;
     const surface = normaliseToken(w.lemma_hi, 'hi');
     if (surface === null) {
-      notes.push({ word_id: w.id, note: `Hindi lemma "${w.lemma_hi}" has nothing lookup-able after normalisation` });
+      notes.push({
+        word_id: w.id,
+        note: `Hindi lemma "${w.lemma_hi}" has nothing lookup-able after normalisation`,
+      });
       continue;
     }
     rows.push({ surface_form: surface, word_id: w.id, origin: 'lemma', rank: 0 });

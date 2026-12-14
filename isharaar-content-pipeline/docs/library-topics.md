@@ -33,9 +33,9 @@ class{N}.{subjectId}.{chapter}   chapter              e.g. class6.maths.7
 - **Multi-part subjects** (Mathematics I / II, Social Science parts, the Hindi readers, English
   with several books) are numbered continuously in one subject: part 2 starts after the highest
   chapter number of part 1 (gaps count, so numbers never collide). Parts are ordered by part digit,
-  then book code. The topic *name* shows the number printed in the book plus the book name:
+  then book code. The topic _name_ shows the number printed in the book plus the book name:
   `Chapter 3 · Ganita Prakash II`. When the Drive book folder is only a code (`Social Science
-  jess2`) the name uses `Part 2` / `भाग 2`.
+jess2`) the name uses `Part 2` / `भाग 2`.
 - Names: `name_en` / `name_hi`. Class 6 keeps the curated titles (`data/curriculum/class6.json`);
   every other chapter is `Chapter n · Book` / `अध्याय n · Book` (no chapter titles are read from
   the books). Book names are the Drive folder names (the Hindi-medium folder name for `name_hi`),
@@ -45,13 +45,13 @@ class{N}.{subjectId}.{chapter}   chapter              e.g. class6.maths.7
 `library_schema = 1`). The only change is **one additive column**, `lib_video_topics.basis`
 (default 0), which the app can ignore:
 
-| basis | meaning |
-|---|---|
-| 0 | curated list (Class 6) or keyword/AI topic |
-| 1 | English sign word found in English-medium text |
-| 2 | Hindi sign title found in Hindi-medium text |
-| 3 | Hindi word in Hindi-medium text, mapped to an English sign through a Wiktionary first-sense meaning (`lib_hi_en` rank 0-1) |
-| 4 | same, through a looser meaning: Wiktionary any-sense (rank 2) or model-generated (rank 3); **unreviewed** |
+| basis | meaning                                                                                                                    |
+| ----- | -------------------------------------------------------------------------------------------------------------------------- |
+| 0     | curated list (Class 6) or keyword/AI topic                                                                                 |
+| 1     | English sign word found in English-medium text                                                                             |
+| 2     | Hindi sign title found in Hindi-medium text                                                                                |
+| 3     | Hindi word in Hindi-medium text, mapped to an English sign through a Wiktionary first-sense meaning (`lib_hi_en` rank 0-1) |
+| 4     | same, through a looser meaning: Wiktionary any-sense (rank 2) or model-generated (rank 3); **unreviewed**                  |
 
 ## 2. Rerun
 
@@ -92,7 +92,7 @@ Backups: before replacing `.local/topics/library.db`, copy it (this run kept
 ## 3. How a chapter finds its signs
 
 1. **Curated (Class 6 only, basis 0):** `data/curriculum/class6-signs.json` lists signs per chapter.
-   English text of those subjects is *not* matched again, except the English subject.
+   English text of those subjects is _not_ matched again, except the English subject.
 2. **English text (basis 1):** an English sign headword (one word, or a phrase) that occurs in the
    chapter, at least twice for a single word. Words found in more than half of a class's chapters
    are ignored. Each sign goes to its best three chapters per class.
@@ -116,7 +116,7 @@ word: a Hindi sign title or a Hindi word of `lib_hi_en`. Everything else is drop
 
 - **Hindi accuracy.** Roughly a third to a half of Hindi tokens cannot be verified and are dropped,
   so Hindi chapters are matched on a subset of their words. A repair can in principle turn a damaged
-  word into a *different* known word; the "exactly one candidate" rule makes this rare, not
+  word into a _different_ known word; the "exactly one candidate" rule makes this rare, not
   impossible.
 - **Legacy-font Hindi books.** Some Hindi-medium PDFs are set in an old non-Unicode font; their text
   extracts as Latin-looking garbage (`ekrk dk v¡py` for `माता का आँचल`). They are listed in the

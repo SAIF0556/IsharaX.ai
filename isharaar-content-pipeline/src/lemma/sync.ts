@@ -16,20 +16,32 @@ export interface LemmaSyncResult extends LemmaReport {
 export async function syncEnglishLemmaMap(db: Db): Promise<LemmaSyncResult> {
   const { rows: words } = await db.query<{ id: string; lemma_en: string | null; pos: string[] }>(
     `select id, lemma_en, pos from public.words
-     where kind = 'lexical' and status <> 'retired' and lemma_en is not null
+     where kind = 'lexical' and status <> 'retired'
      order by id`,
   );
-  return writeLemmaMap(db, 'en', words, generateEnglishLemmaMap(words));
+  return writeLemmaMap(
+    db,
+    'en',
+    words,
+    generateEnglishLemmaMap(words),
+    words.filter((w) => w.lemma_en !== null).length,
+  );
 }
 
 /** Same as the English sync, for lang = 'hi': one row per word's Hindi lemma. */
 export async function syncHindiLemmaMap(db: Db): Promise<LemmaSyncResult> {
   const { rows: words } = await db.query<{ id: string; lemma_hi: string | null }>(
     `select id, lemma_hi from public.words
-     where kind = 'lexical' and status <> 'retired' and lemma_hi is not null
+     where kind = 'lexical' and status <> 'retired'
      order by id`,
   );
-  return writeLemmaMap(db, 'hi', words, generateHindiLemmaMap(words));
+  return writeLemmaMap(
+    db,
+    'hi',
+    words,
+    generateHindiLemmaMap(words),
+    words.filter((w) => w.lemma_hi !== null).length,
+  );
 }
 
 async function writeLemmaMap(
@@ -37,6 +49,7 @@ async function writeLemmaMap(
   lang: 'en' | 'hi',
   words: readonly { id: string }[],
   report: LemmaReport,
+  activeWords: number,
 ): Promise<LemmaSyncResult> {
   return withTransaction(db, async (client) => {
     let upserted = 0;
@@ -60,8 +73,13 @@ async function writeLemmaMap(
            select 1 from unnest($2::text[], $3::text[]) as g(surface_form, word_id)
            where g.surface_form = lm.surface_form and g.word_id = lm.word_id
          )`,
-      [words.map((w) => w.id), report.rows.map((r) => r.surface_form), report.rows.map((r) => r.word_id), lang],
+      [
+        words.map((w) => w.id),
+        report.rows.map((r) => r.surface_form),
+        report.rows.map((r) => r.word_id),
+        lang,
+      ],
     );
-    return { ...report, words: words.length, upserted, pruned: pruned.rowCount ?? 0 };
+    return { ...report, words: activeWords, upserted, pruned: pruned.rowCount ?? 0 };
   });
 }

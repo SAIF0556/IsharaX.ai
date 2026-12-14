@@ -110,7 +110,10 @@ export async function listFolder(id: string): Promise<DriveEntry[]> {
 }
 
 /** Walks NCERT/Class N/English|Hindi/<Subject>/<Book>/ and returns every PDF. Folders that do not fit are reported. */
-export async function crawl(rootId: string, only?: ReadonlySet<number>): Promise<{ files: BookFile[]; skipped: string[] }> {
+export async function crawl(
+  rootId: string,
+  only?: ReadonlySet<number>,
+): Promise<{ files: BookFile[]; skipped: string[] }> {
   const files: BookFile[] = [];
   const skipped: string[] = [];
   for (const cls of await listFolder(rootId)) {
@@ -124,9 +127,20 @@ export async function crawl(rootId: string, only?: ReadonlySet<number>): Promise
       }
       for (const subject of (await listFolder(med.id)).filter((e) => e.kind === FOLDER)) {
         for (const book of (await listFolder(subject.id)).filter((e) => e.kind === FOLDER)) {
-          const pdfs = (await listFolder(book.id)).filter((e) => e.kind === 'file' && /^[A-Za-z0-9_-]{1,40}\.pdf$/.test(e.name));
-          if (pdfs.length === 0) skipped.push(`Class ${klass}/${med.name}/${subject.name}/${book.name}: no PDF files`);
-          for (const p of pdfs) files.push({ klass, medium, subject: subject.name, book: book.name, file: p.name, driveId: p.id });
+          const pdfs = (await listFolder(book.id)).filter(
+            (e) => e.kind === 'file' && /^[A-Za-z0-9_-]{1,40}\.pdf$/.test(e.name),
+          );
+          if (pdfs.length === 0)
+            skipped.push(`Class ${klass}/${med.name}/${subject.name}/${book.name}: no PDF files`);
+          for (const p of pdfs)
+            files.push({
+              klass,
+              medium,
+              subject: subject.name,
+              book: book.name,
+              file: p.name,
+              driveId: p.id,
+            });
           await sleep(150);
         }
       }
@@ -137,11 +151,14 @@ export async function crawl(rootId: string, only?: ReadonlySet<number>): Promise
 
 async function download(id: string, dest: string): Promise<void> {
   await withRetry(async () => {
-    const res = await fetch(`https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`);
+    const res = await fetch(
+      `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`,
+    );
     if (res.status === 429 || res.status === 403) throw new DriveBlocked(`Drive answered ${res.status}`);
     if (!res.ok || !res.body) throw new Error(`Drive answered ${res.status} for file ${id}`);
     const type = res.headers.get('content-type') ?? '';
-    if (type.includes('text/html')) throw new DriveBlocked('Drive sent a web page instead of the PDF (quota or confirmation page)');
+    if (type.includes('text/html'))
+      throw new DriveBlocked('Drive sent a web page instead of the PDF (quota or confirmation page)');
     await pipeline(Readable.fromWeb(res.body as never), createWriteStream(dest));
   });
 }
@@ -158,7 +175,8 @@ export function devanagariShare(text: string): number {
   return deva + latin === 0 ? 0 : deva / (deva + latin);
 }
 
-export const LEGACY_FONT_NOTE = 'Hindi text is in a legacy (non-Unicode) font: extracted characters are not Devanagari; not converted';
+export const LEGACY_FONT_NOTE =
+  'Hindi text is in a legacy (non-Unicode) font: extracted characters are not Devanagari; not converted';
 
 /** A PDF whose text layer is empty or nearly so is a scan: it is listed, never guessed at. */
 export const MIN_WORDS = 40;
@@ -198,7 +216,11 @@ export async function extractAll(options: {
   }
   const todo = files.filter((f) => {
     const e = manifest.entries[fileKey(f)];
-    return !e || (e.status === 'failed' && options.retryFailed !== false) || (e.status === 'legacy-font' && e.fonts === undefined);
+    return (
+      !e ||
+      (e.status === 'failed' && options.retryFailed !== false) ||
+      (e.status === 'legacy-font' && e.fonts === undefined)
+    );
   });
   let next = 0;
   let done = 0;
@@ -225,7 +247,9 @@ export async function extractAll(options: {
         let raw = await readFile(txt, 'utf8');
         if (f.medium === 'hi' && devanagariShare(raw) < 0.3) {
           // Looks like legacy-font text: decide from the PDF's own font names, never from the text alone.
-          const names = parsePdfFonts((await run(path.join(path.dirname(bin), 'pdffonts'), [pdf], { timeout: 60_000 })).stdout);
+          const names = parsePdfFonts(
+            (await run(path.join(path.dirname(bin), 'pdffonts'), [pdf], { timeout: 60_000 })).stdout,
+          );
           fontList = [...new Set(names)].slice(0, 6).join(', ');
           const family = legacyFontFamily(names);
           if (family) {
@@ -237,11 +261,30 @@ export async function extractAll(options: {
         const words = countWords(raw);
         if (words < MIN_WORDS) {
           await rm(txt, { force: true });
-          entry = { ...f, status: 'empty', words, note: 'no usable text layer (scan or image-only); not guessed' };
+          entry = {
+            ...f,
+            status: 'empty',
+            words,
+            note: 'no usable text layer (scan or image-only); not guessed',
+          };
         } else if (f.medium === 'hi' && devanagariShare(raw) < 0.3) {
           await rm(txt, { force: true });
-          entry = { ...f, status: 'legacy-font', words, note: `${LEGACY_FONT_NOTE}; fonts: ${fontList || 'unknown'}`, fonts: fontList };
-        } else entry = { ...f, status: 'done', words, ...(converted ? { converted, fonts: fontList, note: `converted from legacy font (${converted}), unreviewed` } : {}) };
+          entry = {
+            ...f,
+            status: 'legacy-font',
+            words,
+            note: `${LEGACY_FONT_NOTE}; fonts: ${fontList || 'unknown'}`,
+            fonts: fontList,
+          };
+        } else
+          entry = {
+            ...f,
+            status: 'done',
+            words,
+            ...(converted
+              ? { converted, fonts: fontList, note: `converted from legacy font (${converted}), unreviewed` }
+              : {}),
+          };
       } catch (e) {
         if (e instanceof DriveBlocked) {
           blocked = e.message;

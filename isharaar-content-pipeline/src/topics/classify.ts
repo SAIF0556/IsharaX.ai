@@ -26,7 +26,15 @@ export function flattenTaxonomy(tree: readonly TopicNode[] = TAXONOMY): FlatTopi
   const out: FlatTopic[] = [];
   const walk = (nodes: readonly TopicNode[], parentId: string | null, depth: number) => {
     for (const n of nodes) {
-      out.push({ id: n.id, parentId, en: n.en, hi: n.hi, depth, sort: out.length, keywords: n.keywords ?? [] });
+      out.push({
+        id: n.id,
+        parentId,
+        en: n.en,
+        hi: n.hi,
+        depth,
+        sort: out.length,
+        keywords: n.keywords ?? [],
+      });
       if (n.children) walk(n.children, n.id, depth + 1);
     }
   };

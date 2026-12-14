@@ -54,7 +54,7 @@ export function hindiForms(word: string): string[] {
     add(word.slice(0, -2));
     add(`${word.slice(0, -2)}ा`);
   }
-  if (word.endsWith('ें') || word.endsWith('ें')) add(word.slice(0, -2));
+  if (word.endsWith('ें') || word.endsWith('\u0947\u0901')) add(word.slice(0, -2));
   if (word.endsWith('ओं')) add(word.slice(0, -2));
   if (word.endsWith('े') && word.length > 3) add(`${word.slice(0, -1)}ा`);
   if (word.endsWith('ाँ') || word.endsWith('ां')) add(word.slice(0, -2));
@@ -74,7 +74,8 @@ function* inserts(word: string): Generator<string> {
       yield [...chars.slice(0, i), ...chars.slice(i + 1)].join('');
     }
     if (CONSONANT.test(c) && i > 0 && chars.length >= 3 && next !== VIRAMA) {
-      for (const half of ['र', 'य', 'व', 'त']) yield [...chars.slice(0, i + 1), VIRAMA, half, ...chars.slice(i + 1)].join('');
+      for (const half of ['र', 'य', 'व', 'त'])
+        yield [...chars.slice(0, i + 1), VIRAMA, half, ...chars.slice(i + 1)].join('');
     }
   }
 }

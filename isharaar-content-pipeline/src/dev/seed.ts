@@ -115,6 +115,12 @@ export async function seedDev(db: Db, derived: ObjectStore, options: SeedOptions
   const work = await mkdtemp(path.join(tmpdir(), 'isharaar-seed-'));
   try {
     return await withTransaction(db, async (client) => {
+      const already = await client.query('select 1 from public.reviewers where id = $1', [
+        uuidFrom('reviewer:Dev Reviewer A'),
+      ]);
+      if (already.rows.length > 0) {
+        throw new Error('dev content already seeded; reset the database first');
+      }
       // Founding board: 3 Deaf reviewers (one a teacher of the deaf and chair) + a hearing ToD.
       const reviewers = [
         { name: 'Dev Reviewer A', deaf: true, tod: true, chair: true },

@@ -7,3 +7,5 @@ coverage/
 
 # Text extracted from copyrighted textbooks for lemma:gap. Never commit.
 book-text/
+__pycache__/
+*.pyc

@@ -11,17 +11,25 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import { requireSetting, type Env } from '../config/env.ts';
+import { sha256File } from './hash.ts';
 
 export interface PutOptions {
   contentType: string;
   cacheControl?: string;
   /** Refuse to overwrite an existing object (published pack versions, content-addressed media). */
   noOverwrite?: boolean;
+  /** SHA-256 hex digest persisted in object metadata so re-runs can verify content identity. */
+  sha256?: string;
+}
+
+export interface ObjectHead {
+  bytes: number;
+  sha256?: string;
 }
 
 export interface ObjectStore {
   readonly description: string;
-  head(key: string): Promise<{ bytes: number } | null>;
+  head(key: string): Promise<ObjectHead | null>;
   getToFile(key: string, file: string): Promise<void>;
   putFile(key: string, file: string, options: PutOptions): Promise<void>;
 }
@@ -60,10 +68,12 @@ export class LocalObjectStore implements ObjectStore {
     return path.join(this.#root, key);
   }
 
-  async head(key: string): Promise<{ bytes: number } | null> {
+  async head(key: string): Promise<ObjectHead | null> {
     try {
-      const s = await stat(this.#resolve(key));
-      return { bytes: s.size };
+      const target = this.#resolve(key);
+      const s = await stat(target);
+      const { sha256 } = await sha256File(target);
+      return { bytes: s.size, sha256 };
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
       throw error;
@@ -94,11 +104,12 @@ export class S3ObjectStore implements ObjectStore {
     this.description = `s3:${bucket}`;
   }
 
-  async head(key: string): Promise<{ bytes: number } | null> {
+  async head(key: string): Promise<ObjectHead | null> {
     assertSafeKey(key);
     try {
       const out = await this.#client.send(new HeadObjectCommand({ Bucket: this.#bucket, Key: key }));
-      return { bytes: out.ContentLength ?? 0 };
+      const sha256 = out.Metadata?.sha256;
+      return { bytes: out.ContentLength ?? 0, ...(sha256 ? { sha256 } : {}) };
     } catch (error) {
       if (error instanceof NotFound || (error as { name?: string }).name === 'NotFound') return null;
       throw error;
@@ -118,6 +129,7 @@ export class S3ObjectStore implements ObjectStore {
     // Best-effort guard; the hard guarantee for published packs is the R2 bucket lock rule.
     if (options.noOverwrite && (await this.head(key))) throw new ObjectExistsError(key);
     const { size } = await stat(file);
+    const sha256 = options.sha256 ?? (await sha256File(file)).sha256;
     await this.#client.send(
       new PutObjectCommand({
         Bucket: this.#bucket,
@@ -126,6 +138,8 @@ export class S3ObjectStore implements ObjectStore {
         ContentLength: size,
         ContentType: options.contentType,
         CacheControl: options.cacheControl,
+        Metadata: { sha256 },
+        ...(options.noOverwrite ? { IfNoneMatch: '*' } : {}),
       }),
     );
   }

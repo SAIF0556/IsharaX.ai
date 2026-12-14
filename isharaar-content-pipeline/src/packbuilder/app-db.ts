@@ -3,11 +3,12 @@
 // so the conversion lives here and the app schema stays unchanged. Input is a pack that has
 // already been built and verified, so approval and licence gates have already run.
 
+import type { KeyObject } from 'node:crypto';
 import { copyFile, mkdir, open, rm } from 'node:fs/promises';
 import path from 'node:path';
 import Database from 'better-sqlite3';
+import { verifyPackDir } from './verify.ts';
 
-/** Mirrors CONTENT_SCHEMA_SQL in the app. Bump together with the app's CONTENT_SCHEMA_VERSION. */
 export const APP_CONTENT_SCHEMA_VERSION = 1;
 
 const APP_SCHEMA: readonly string[] = [
@@ -80,9 +81,15 @@ export async function mp4DurationMs(file: string): Promise<number | null> {
     const version = body.readUInt8(0);
     if (version === 1) {
       if (bytesRead < 32) return null;
-      return Math.round((Number(body.readBigUInt64BE(24)) * 1000) / body.readUInt32BE(20));
+      const timescale = body.readUInt32BE(20);
+      if (timescale === 0) return null;
+      const ms = Math.round((Number(body.readBigUInt64BE(24)) * 1000) / timescale);
+      return Number.isFinite(ms) && ms > 0 ? ms : null;
     }
-    return Math.round((body.readUInt32BE(16) * 1000) / body.readUInt32BE(12));
+    const timescale = body.readUInt32BE(12);
+    if (timescale === 0) return null;
+    const ms = Math.round((body.readUInt32BE(16) * 1000) / timescale);
+    return Number.isFinite(ms) && ms > 0 ? ms : null;
   } finally {
     await handle.close();
   }
@@ -94,8 +101,15 @@ export interface AppDbResult {
   fsClips: number;
 }
 
-/** Writes `<outDir>/starter.db` from `<packDir>/pack.db`, and copies the media tree to `<outDir>/m`. */
-export async function exportAppDb(packDir: string, outDir: string): Promise<AppDbResult> {
+/** Writes `<outDir>/starter.db` from `<packDir>/pack.db`, verifying the pack when keys are supplied. */
+export async function exportAppDb(
+  packDir: string,
+  outDir: string,
+  trustedKeys?: ReadonlyMap<string, KeyObject>,
+): Promise<AppDbResult> {
+  if (trustedKeys) {
+    await verifyPackDir(packDir, trustedKeys);
+  }
   const outDb = path.join(outDir, 'starter.db');
   await mkdir(outDir, { recursive: true });
   await rm(outDb, { force: true });
@@ -121,8 +135,15 @@ export async function exportAppDb(packDir: string, outDir: string): Promise<AppD
     };
 
     type WordRow = {
-      id: string; lemma_en: string | null; lemma_hi: string | null; category: string; region_tag: string;
-      version: number; sign_video: string; sign_webp: string | null; picture: string | null;
+      id: string;
+      lemma_en: string | null;
+      lemma_hi: string | null;
+      category: string;
+      region_tag: string;
+      version: number;
+      sign_video: string;
+      sign_webp: string | null;
+      picture: string | null;
     };
     const words = src.prepare('SELECT * FROM words ORDER BY id').all() as WordRow[];
     const wordDurations = new Map<string, number | null>();
@@ -141,9 +162,15 @@ export async function exportAppDb(packDir: string, outDir: string): Promise<AppD
       putMeta.run('pack_id', packId);
       putMeta.run('version', version);
 
-      const cat = out.prepare('INSERT INTO categories(id, label_en, label_hi, picture, sort) VALUES (?, ?, ?, ?, ?)');
+      const cat = out.prepare(
+        'INSERT INTO categories(id, label_en, label_hi, picture, sort) VALUES (?, ?, ?, ?, ?)',
+      );
       for (const c of src.prepare('SELECT * FROM categories ORDER BY sort_order, id').all() as {
-        id: string; label_en: string; label_hi: string; picture: string | null; sort_order: number;
+        id: string;
+        label_en: string;
+        label_hi: string;
+        picture: string | null;
+        sort_order: number;
       }[]) {
         cat.run(c.id, c.label_en, c.label_hi, c.picture, c.sort_order);
       }
@@ -155,28 +182,53 @@ export async function exportAppDb(packDir: string, outDir: string): Promise<AppD
       for (const w of words) {
         // lemma_en is NOT NULL in the app; a Hindi-only word falls back to its Hindi lemma.
         word.run(
-          w.id, w.lemma_en ?? w.lemma_hi ?? w.id, w.lemma_hi, w.category, packId, w.sign_video, w.sign_webp,
-          wordDurations.get(w.id) ?? null, w.picture, w.region_tag, w.version,
+          w.id,
+          w.lemma_en ?? w.lemma_hi ?? w.id,
+          w.lemma_hi,
+          w.category,
+          packId,
+          w.sign_video,
+          w.sign_webp,
+          wordDurations.get(w.id) ?? null,
+          w.picture,
+          w.region_tag,
+          w.version,
         );
       }
 
       const review = out.prepare('INSERT INTO word_reviews(word_id, reviewer_id) VALUES (?, ?)');
       for (const r of src.prepare('SELECT word_id, reviewer_id FROM word_reviewers').all() as {
-        word_id: string; reviewer_id: string;
+        word_id: string;
+        reviewer_id: string;
       }[]) {
         review.run(r.word_id, r.reviewer_id);
       }
 
-      const lemma = out.prepare('INSERT OR IGNORE INTO lemma_map(surface_form, lang, word_id) VALUES (?, ?, ?)');
-      for (const l of src.prepare('SELECT surface_form, lang, word_id FROM lemma_map ORDER BY rank').all() as {
-        surface_form: string; lang: string; word_id: string;
-      }[]) {
+      const lemma = out.prepare(
+        'INSERT OR IGNORE INTO lemma_map(surface_form, lang, word_id) VALUES (?, ?, ?)',
+      );
+      for (const l of src
+        .prepare(
+          `SELECT l.surface_form, l.lang, l.word_id
+           FROM lemma_map l
+           WHERE l.rank = (SELECT min(rank) FROM lemma_map m WHERE m.lang = l.lang AND m.surface_form = l.surface_form)
+           ORDER BY l.word_id`,
+        )
+        .all() as { surface_form: string; lang: string; word_id: string }[]) {
         lemma.run(l.surface_form, l.lang, l.word_id);
       }
 
-      const fs = out.prepare('INSERT INTO fs_clips(symbol, kind, video, webp, duration_ms) VALUES (?, ?, ?, ?, ?)');
+      const fs = out.prepare(
+        'INSERT INTO fs_clips(symbol, kind, video, webp, duration_ms) VALUES (?, ?, ?, ?, ?)',
+      );
       for (const c of clips) {
-        fs.run(c.glyph, /^[0-9]$/.test(c.glyph) ? 'digit' : 'letter', c.video, c.webp, clipDurations.get(c.glyph) ?? FALLBACK_CLIP_MS);
+        fs.run(
+          c.glyph,
+          /^[0-9]$/.test(c.glyph) ? 'digit' : 'letter',
+          c.video,
+          c.webp,
+          clipDurations.get(c.glyph) ?? FALLBACK_CLIP_MS,
+        );
       }
 
       // On-screen credit only for signers who consented, which is who pack.db's signers table holds.

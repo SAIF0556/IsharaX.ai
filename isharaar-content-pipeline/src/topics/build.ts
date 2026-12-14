@@ -2,8 +2,9 @@
 // extracted NCERT textbooks (Classes 1-10, English and Hindi medium). The inventory is a list of names and sizes only: the videos
 // themselves are never read here.
 
-import { rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import Database from 'better-sqlite3';
 import { createClassifier, flattenTaxonomy, primaryTopic, type FlatTopic } from './classify.ts';
@@ -55,7 +56,10 @@ export async function loadChapterSigns(file: string): Promise<ChapterSigns> {
 
 export const labelKey = (lang: string, headword: string) => `${lang}|${headword}`;
 
-export async function loadAiLabels(file: string, knownTopics: ReadonlySet<string>): Promise<Map<string, AiLabel>> {
+export async function loadAiLabels(
+  file: string,
+  knownTopics: ReadonlySet<string>,
+): Promise<Map<string, AiLabel>> {
   const raw = JSON.parse(await readFile(file, 'utf8')) as AiLabel[];
   const out = new Map<string, AiLabel>();
   for (const l of raw) {
@@ -119,11 +123,14 @@ export function parseInventory(csv: string): InventoryRow[] {
   }));
 }
 
-const csvCell = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+const csvCell = (v: string | number) =>
+  /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
 
 /** Words that fill exercise pages ("listen", "sentence") and say nothing about a chapter's subject. */
 const INSTRUCTION = new Set(
-  'word words sentence sentences listen read write answer column give call noting tick circle match unit story chapter page his her she he they them their this that with from have been were what when which'.split(' '),
+  'word words sentence sentences listen read write answer column give call noting tick circle match unit story chapter page his her she he they them their this that with from have been were what when which'.split(
+    ' ',
+  ),
 );
 
 /** At most this many distinct words per chapter come from the textbook text; curated lists are not capped. */
@@ -135,11 +142,17 @@ const MAX_TEXT_WORDS_PER_CHAPTER = 40;
  */
 export function curatedRules(curriculum?: Curriculum) {
   const curated = new Set((curriculum?.subjects ?? []).map((s) => `${curriculum?.class}.${s.id}`));
-  const chapters = new Set((curriculum?.subjects ?? []).flatMap((s) => s.chapters.map((c) => chapterTopicId(curriculum?.class ?? 0, s.id, c.n))));
+  const chapters = new Set(
+    (curriculum?.subjects ?? []).flatMap((s) =>
+      s.chapters.map((c) => chapterTopicId(curriculum?.class ?? 0, s.id, c.n)),
+    ),
+  );
   return {
-    skipEnglish: (klass: number, subjectId: string) => curated.has(`${klass}.${subjectId}`) && subjectId !== 'english',
+    skipEnglish: (klass: number, subjectId: string) =>
+      curated.has(`${klass}.${subjectId}`) && subjectId !== 'english',
     /** The curated English subject is ranked among its own chapters, as it was before other classes existed. */
-    ownRanking: (klass: number, subjectId: string) => curated.has(`${klass}.${subjectId}`) && subjectId === 'english',
+    ownRanking: (klass: number, subjectId: string) =>
+      curated.has(`${klass}.${subjectId}`) && subjectId === 'english',
     /** A curated subject only takes the chapters its curriculum lists. */
     include: (ref: ChapterRef) => !curated.has(`${ref.klass}.${ref.subject.id}`) || chapters.has(ref.topicId),
   };
@@ -150,28 +163,48 @@ export function curatedRules(curriculum?: Curriculum) {
  * chapters. Ids are `class{N}`, `class{N}.{subjectId}`, `class{N}.{subjectId}.{chapterNumber}`.
  * A curated curriculum (Class 6) supplies its own chapters and titles for the subjects it lists.
  */
-export function buildTopicTree(chapters: readonly ChapterRef[], curriculum: Curriculum | undefined, firstSort: number): FlatTopic[] {
+export function buildTopicTree(
+  chapters: readonly ChapterRef[],
+  curriculum: Curriculum | undefined,
+  firstSort: number,
+): FlatTopic[] {
   const out: FlatTopic[] = [];
-  const push = (t: Omit<FlatTopic, 'sort' | 'keywords'>) => out.push({ ...t, sort: firstSort + out.length, keywords: [] });
+  const push = (t: Omit<FlatTopic, 'sort' | 'keywords'>) =>
+    out.push({ ...t, sort: firstSort + out.length, keywords: [] });
   const classes = new Set(chapters.map((c) => c.klass));
   if (curriculum) classes.add(curriculum.class);
   for (const klass of [...classes].sort((a, b) => a - b)) {
     const ct = classTopic(klass);
     push({ id: ct.id, parentId: null, en: ct.en, hi: ct.hi, depth: 0 });
-    if (klass === 6) push({ id: 'class6.ncert', parentId: 'class6', en: 'NCERT key terms', hi: 'एनसीईआरटी के मुख्य शब्द', depth: 1 });
+    if (klass === 6)
+      push({
+        id: 'class6.ncert',
+        parentId: 'class6',
+        en: 'NCERT key terms',
+        hi: 'एनसीईआरटी के मुख्य शब्द',
+        depth: 1,
+      });
     const done = new Set<string>();
     if (curriculum && curriculum.class === klass) {
       for (const s of curriculum.subjects) {
         done.add(s.id);
         push({ id: subjectTopicId(klass, s.id), parentId: ct.id, en: s.en, hi: s.hi, depth: 1 });
         for (const c of s.chapters) {
-          push({ id: chapterTopicId(klass, s.id, c.n), parentId: subjectTopicId(klass, s.id), en: `Chapter ${c.n} · ${c.en}`, hi: `अध्याय ${c.n} · ${c.hi}`, depth: 2 });
+          push({
+            id: chapterTopicId(klass, s.id, c.n),
+            parentId: subjectTopicId(klass, s.id),
+            en: `Chapter ${c.n} · ${c.en}`,
+            hi: `अध्याय ${c.n} · ${c.hi}`,
+            depth: 2,
+          });
         }
       }
     }
     const mine = chapters.filter((c) => c.klass === klass && !done.has(c.subject.id));
     const subjects = [...new Set(mine.map((c) => c.subject.id))].sort(
-      (a, b) => SUBJECT_DEFS.findIndex((d) => d.id === a) - SUBJECT_DEFS.findIndex((d) => d.id === b) || a.localeCompare(b),
+      (a, b) =>
+        SUBJECT_DEFS.findIndex((d) => d.id === a) - SUBJECT_DEFS.findIndex((d) => d.id === b) ||
+        a.localeCompare(b),
     );
     for (const id of subjects) {
       const refs = mine.filter((c) => c.subject.id === id).sort((a, b) => a.n - b.n);
@@ -251,7 +284,15 @@ export async function buildTopicDb(options: {
          score = max(score, excluded.score), basis = min(basis, excluded.basis)`,
     );
 
-    interface Pending { videoId: number; topicId: string; score: number; matched: string; basis: number; headword: string; lang: string }
+    interface Pending {
+      videoId: number;
+      topicId: string;
+      score: number;
+      matched: string;
+      basis: number;
+      headword: string;
+      lang: string;
+    }
     const pending: Pending[] = [];
 
     db.transaction(() => {
@@ -270,7 +311,12 @@ export async function buildTopicDb(options: {
         const matches = label
           ? [
               ...keywordMatches.filter((m) => m.kind === 'folder'),
-              ...label.topics.map((topicId, n) => ({ topicId, kind: 'ai' as const, score: 4 - n, matched: 'ai' })),
+              ...label.topics.map((topicId, n) => ({
+                topicId,
+                kind: 'ai' as const,
+                score: 4 - n,
+                matched: 'ai',
+              })),
             ]
           : keywordMatches;
         const books = (textbooks?.find(parsed) ?? []).filter((b) => topicIds.has(b.topicId));
@@ -279,13 +325,33 @@ export async function buildTopicDb(options: {
         const inBook = books.length > 0 || isNcert;
         const id = Number(
           videoIns.run(
-            path.posix.join(row.folder, row.file), row.folder, row.file, parsed.title, parsed.phrase || parsed.title, label?.gloss ?? '',
-            parsed.lang, parsed.variant, parsed.note, row.bytes, row.driveId, source, inBook ? 1 : 0, primary,
+            path.posix.join(row.folder, row.file),
+            row.folder,
+            row.file,
+            parsed.title,
+            parsed.phrase || parsed.title,
+            label?.gloss ?? '',
+            parsed.lang,
+            parsed.variant,
+            parsed.note,
+            row.bytes,
+            row.driveId,
+            source,
+            inBook ? 1 : 0,
+            primary,
           ).lastInsertRowid,
         );
         for (const m of matches) linkIns.run(id, m.topicId, m.kind, m.score, m.matched, 0);
         for (const b of books) {
-          pending.push({ videoId: id, topicId: b.topicId, score: b.count, matched: parsed.phrase || parsed.title, basis: b.basis, headword: parsed.phrase, lang: parsed.lang });
+          pending.push({
+            videoId: id,
+            topicId: b.topicId,
+            score: b.count,
+            matched: parsed.phrase || parsed.title,
+            basis: b.basis,
+            headword: parsed.phrase,
+            lang: parsed.lang,
+          });
         }
         if (isNcert) linkIns.run(id, 'class6.ncert', 'folder', 5, 'NCERT 156 new', 0);
 
@@ -306,11 +372,23 @@ export async function buildTopicDb(options: {
           if (p.lang === 'en' && (INSTRUCTION.has(p.headword) || p.headword.length < 4)) continue;
           best.set(key, Math.max(best.get(key) ?? 0, p.score));
         }
-        const keep = new Set([...best.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, MAX_TEXT_WORDS_PER_CHAPTER).map(([k]) => k));
+        const keep = new Set(
+          [...best.entries()]
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+            .slice(0, MAX_TEXT_WORDS_PER_CHAPTER)
+            .map(([k]) => k),
+        );
         for (const p of list) {
           if (!keep.has(`${p.lang}|${p.headword}`)) continue;
           linkIns.run(p.videoId, topicId, 'textbook', p.score, p.matched, p.basis);
-          linkIns.run(p.videoId, topicId.split('.').slice(0, 2).join('.'), 'textbook', p.score, p.matched, p.basis);
+          linkIns.run(
+            p.videoId,
+            topicId.split('.').slice(0, 2).join('.'),
+            'textbook',
+            p.score,
+            p.matched,
+            p.basis,
+          );
         }
       }
     })();
@@ -345,8 +423,13 @@ export async function buildTopicDb(options: {
     const byTopic = counts.filter((r) => !isChapter(r.id));
     const bySubject = counts
       .filter((r) => /^class\d+\.[^.]+$/.test(r.id))
-      .map((r) => ({ ...r, chapters: counts.filter((c) => c.id.startsWith(`${r.id}.`) && isChapter(c.id)).length }));
-    const classVideos = db.prepare("SELECT count(DISTINCT video_id) AS n FROM video_topics WHERE topic_id = ? OR topic_id LIKE ? || '.%'");
+      .map((r) => ({
+        ...r,
+        chapters: counts.filter((c) => c.id.startsWith(`${r.id}.`) && isChapter(c.id)).length,
+      }));
+    const classVideos = db.prepare(
+      "SELECT count(DISTINCT video_id) AS n FROM video_topics WHERE topic_id = ? OR topic_id LIKE ? || '.%'",
+    );
     const byClass = counts
       .filter((r) => /^class\d+$/.test(r.id))
       .map((r) => ({
@@ -386,15 +469,22 @@ export interface LibraryExport {
  * English titles are unchanged by a topic rebuild, so the pairs stay valid.
  */
 function keepHindiMeanings(out: Database.Database, from: string): void {
+  if (!existsSync(from)) {
+    throw new Error(`--keep-from database not found: ${from}`);
+  }
   out.exec(`ATTACH DATABASE '${from.replace(/'/g, "''")}' AS old`);
   try {
-    const has = (t: string) => out.prepare("SELECT 1 FROM old.sqlite_master WHERE type = 'table' AND name = ?").get(t) !== undefined;
-    if (has('lib_hi_en')) {
-      out.exec(`CREATE TABLE lib_hi_en (hindi TEXT NOT NULL, english TEXT NOT NULL, rank INTEGER NOT NULL, source TEXT NOT NULL, PRIMARY KEY (hindi, english)) WITHOUT ROWID;
-        INSERT INTO lib_hi_en SELECT hindi, english, rank, source FROM old.lib_hi_en;`);
+    const has = (t: string) =>
+      out.prepare("SELECT 1 FROM old.sqlite_master WHERE type = 'table' AND name = ?").get(t) !== undefined;
+    if (!has('lib_hi_en')) {
+      throw new Error(`--keep-from database has no lib_hi_en table: ${from}`);
     }
+    out.exec(`CREATE TABLE lib_hi_en (hindi TEXT NOT NULL, english TEXT NOT NULL, rank INTEGER NOT NULL, source TEXT NOT NULL, PRIMARY KEY (hindi, english)) WITHOUT ROWID;
+      INSERT INTO lib_hi_en SELECT hindi, english, rank, source FROM old.lib_hi_en;`);
     if (has('lib_meta')) {
-      out.exec('CREATE TABLE lib_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO lib_meta SELECT key, value FROM old.lib_meta;');
+      out.exec(
+        'CREATE TABLE lib_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO lib_meta SELECT key, value FROM old.lib_meta;',
+      );
     }
   } finally {
     out.exec('DETACH DATABASE old');
@@ -405,8 +495,26 @@ function keepHindiMeanings(out: Database.Database, from: string): void {
  * The small database the app bundles: topic tree, one row per video (title and Drive file id
  * only, never the video), and which topics each video belongs to. Topics with no videos are left out.
  */
-export function exportAppLibrary(topicDbFile: string, outFile: string, options: { keepFrom?: string } = {}): LibraryExport {
+export function exportAppLibrary(
+  topicDbFile: string,
+  outFile: string,
+  options: { keepFrom?: string } = {},
+): LibraryExport {
   const src = new Database(topicDbFile, { readonly: true });
+  let keepPath = options.keepFrom;
+  let tempKeepDir: string | undefined;
+  if (keepPath) {
+    if (!existsSync(keepPath)) {
+      src.close();
+      throw new Error(`--keep-from database not found: ${keepPath}`);
+    }
+    if (path.resolve(keepPath) === path.resolve(outFile)) {
+      tempKeepDir = mkdtempSync(path.join(tmpdir(), 'isharaar-keep-'));
+      const tempKeep = path.join(tempKeepDir, 'old-library.db');
+      copyFileSync(keepPath, tempKeep);
+      keepPath = tempKeep;
+    }
+  }
   rmSync(outFile, { force: true });
   const out = new Database(outFile);
   try {
@@ -429,13 +537,26 @@ export function exportAppLibrary(topicDbFile: string, outFile: string, options: 
         PRIMARY KEY (topic_id, video_id)
       ) WITHOUT ROWID;
       CREATE INDEX lib_videos_title ON lib_videos(title COLLATE NOCASE);
+      CREATE INDEX lib_videos_drive ON lib_videos(drive_id);
     `);
 
     const topics = src.prepare('SELECT * FROM topics ORDER BY sort').all() as {
-      id: string; parent_id: string | null; name_en: string; name_hi: string; depth: number; sort: number;
+      id: string;
+      parent_id: string | null;
+      name_en: string;
+      name_hi: string;
+      depth: number;
+      sort: number;
     }[];
-    const links = src.prepare('SELECT topic_id, video_id, max(score) AS score, min(basis) AS basis FROM video_topics GROUP BY topic_id, video_id').all() as {
-      topic_id: string; video_id: number; score: number; basis: number;
+    const links = src
+      .prepare(
+        'SELECT topic_id, video_id, max(score) AS score, min(basis) AS basis FROM video_topics GROUP BY topic_id, video_id',
+      )
+      .all() as {
+      topic_id: string;
+      video_id: number;
+      score: number;
+      basis: number;
     }[];
 
     // A topic lists its own videos and everything under its sub-topics, so "Science" is never empty.
@@ -453,8 +574,19 @@ export function exportAppLibrary(topicDbFile: string, outFile: string, options: 
     for (const root of children.get(null) ?? []) collect(root);
 
     const videos = src
-      .prepare('SELECT id, title, lang, variant, drive_id, bytes, in_books, gloss FROM videos WHERE drive_id <> \'\' ORDER BY id')
-      .all() as { id: number; title: string; lang: string; variant: number; drive_id: string; bytes: number; in_books: number; gloss: string }[];
+      .prepare(
+        "SELECT id, title, lang, variant, drive_id, bytes, in_books, gloss FROM videos WHERE drive_id <> '' ORDER BY id",
+      )
+      .all() as {
+      id: number;
+      title: string;
+      lang: string;
+      variant: number;
+      drive_id: string;
+      bytes: number;
+      in_books: number;
+      gloss: string;
+    }[];
 
     out.transaction(() => {
       const putTopic = out.prepare('INSERT INTO lib_topics VALUES (?, ?, ?, ?, ?, ?, ?)');
@@ -463,16 +595,20 @@ export function exportAppLibrary(topicDbFile: string, outFile: string, options: 
         if (count > 0) putTopic.run(t.id, t.parent_id, t.name_en, t.name_hi, t.depth, t.sort, count);
       }
       const putVideo = out.prepare('INSERT INTO lib_videos VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-      for (const v of videos) putVideo.run(v.id, v.title, v.lang, v.variant, v.drive_id, v.bytes, v.in_books, v.gloss);
+      for (const v of videos)
+        putVideo.run(v.id, v.title, v.lang, v.variant, v.drive_id, v.bytes, v.in_books, v.gloss);
       const known = new Set(videos.map((v) => v.id));
-      const putLink = out.prepare('INSERT INTO lib_video_topics (topic_id, video_id, score, basis) VALUES (?, ?, ?, ?)');
+      const putLink = out.prepare(
+        'INSERT INTO lib_video_topics (topic_id, video_id, score, basis) VALUES (?, ?, ?, ?)',
+      );
       for (const l of links) {
-        if (known.has(l.video_id) && (all.get(l.topic_id)?.size ?? 0) > 0) putLink.run(l.topic_id, l.video_id, l.score, l.basis);
+        if (known.has(l.video_id) && (all.get(l.topic_id)?.size ?? 0) > 0)
+          putLink.run(l.topic_id, l.video_id, l.score, l.basis);
       }
       out.prepare('INSERT INTO meta VALUES (?, ?)').run('library_schema', '1');
       out.prepare('INSERT INTO meta VALUES (?, ?)').run('built', new Date().toISOString().slice(0, 10));
     })();
-    if (options.keepFrom) keepHindiMeanings(out, options.keepFrom);
+    if (keepPath) keepHindiMeanings(out, keepPath);
     out.exec('VACUUM');
     const count = (sql: string) => (out.prepare(sql).get() as { n: number }).n;
     return {
@@ -484,5 +620,6 @@ export function exportAppLibrary(topicDbFile: string, outFile: string, options: 
   } finally {
     src.close();
     out.close();
+    if (tempKeepDir) rmSync(tempKeepDir, { recursive: true, force: true });
   }
 }

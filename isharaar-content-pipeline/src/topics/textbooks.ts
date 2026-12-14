@@ -67,11 +67,18 @@ export const HINDI_STOP = new Set(
 );
 
 export function englishWords(text: string): string {
-  return ` ${text.toLowerCase().replace(/[^a-z0-9']+/g, ' ').replace(/ ' | '/g, ' ')} `;
+  return ` ${text
+    .toLowerCase()
+    .replace(/[^a-z0-9']+/g, ' ')
+    .replace(/ ' | '/g, ' ')} `;
 }
 
 /** Key for matching an English title against `lib_hi_en.english`: lower case, words only. */
-export const englishKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
+export const englishKey = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9']+/g, ' ')
+    .trim();
 
 function countWords(words: Iterable<string>): Map<string, number> {
   const counts = new Map<string, number>();
@@ -80,7 +87,10 @@ function countWords(words: Iterable<string>): Map<string, number> {
 }
 
 /** Builds the Hindi word list the normaliser and the matcher trust. */
-export function hindiLexicon(hindiTitles: Iterable<string>, hiEn: readonly HiEnRow[]): { lexicon: Lexicon; known: Set<string> } {
+export function hindiLexicon(
+  hindiTitles: Iterable<string>,
+  hiEn: readonly HiEnRow[],
+): { lexicon: Lexicon; known: Set<string> } {
   const known = new Set<string>();
   const add = (phrase: string) => {
     for (const w of phrase.normalize('NFC').split(/[\s\-/,]+/)) if (/^[ऀ-ॿ]{2,}$/.test(w)) known.add(w);
@@ -114,10 +124,18 @@ export interface LoadOptions {
 export async function loadTextbooks(root: string, options: LoadOptions): Promise<TextbookIndex> {
   const manifest = await loadManifest(path.join(root, 'manifest.json'));
   const entries = Object.values(manifest.entries);
-  const chapterFiles: ChapterFile[] = entries.map((e) => ({ klass: e.klass, medium: e.medium, subject: e.subject, book: e.book, file: e.file }));
+  const chapterFiles: ChapterFile[] = entries.map((e) => ({
+    klass: e.klass,
+    medium: e.medium,
+    subject: e.subject,
+    book: e.book,
+    file: e.file,
+  }));
   const refs = numberChapters(chapterFiles);
   const refByFile = new Map<string, ChapterRef>();
-  for (const r of refs) for (const m of ['en', 'hi'] as const) if (r.files[m]) refByFile.set(`${r.klass}/${m}/${r.subject.id}/${r.files[m]}`, r);
+  for (const r of refs)
+    for (const m of ['en', 'hi'] as const)
+      if (r.files[m]) refByFile.set(`${r.klass}/${m}/${r.subject.id}/${r.files[m]}`, r);
 
   const { lexicon } = hindiLexicon(options.hindiTitles, options.hiEn);
   const docs: Doc[] = [];
@@ -155,7 +173,11 @@ export async function loadTextbooks(root: string, options: LoadOptions): Promise
 
   // Postings: word -> docs, to avoid scanning every chapter for every video.
   const postings = new Map<string, Doc[]>();
-  for (const d of docs) for (const w of d.counts.keys()) (postings.get(`${d.medium}/${w}`) ?? postings.set(`${d.medium}/${w}`, []).get(`${d.medium}/${w}`)!).push(d);
+  for (const d of docs)
+    for (const w of d.counts.keys())
+      (
+        postings.get(`${d.medium}/${w}`) ?? postings.set(`${d.medium}/${w}`, []).get(`${d.medium}/${w}`)!
+      ).push(d);
 
   const perClass = options.perClass ?? 3;
   const pick = (hits: TextLink[]): TextLink[] => {
@@ -163,9 +185,13 @@ export async function loadTextbooks(root: string, options: LoadOptions): Promise
     const byTopic = new Map<string, TextLink>();
     for (const h of hits) {
       const prev = byTopic.get(h.topicId);
-      byTopic.set(h.topicId, prev ? { ...prev, count: prev.count + h.count, basis: Math.min(prev.basis, h.basis) as Basis } : h);
+      byTopic.set(
+        h.topicId,
+        prev ? { ...prev, count: prev.count + h.count, basis: Math.min(prev.basis, h.basis) as Basis } : h,
+      );
     }
-    const rank = (l: TextLink[]) => l.sort((a, b) => b.count - a.count || a.topicId.localeCompare(b.topicId)).slice(0, perClass);
+    const rank = (l: TextLink[]) =>
+      l.sort((a, b) => b.count - a.count || a.topicId.localeCompare(b.topicId)).slice(0, perClass);
     const subjectOf = (h: TextLink) => h.topicId.split('.')[1] as string;
     const own = new Map<string, TextLink[]>();
     const perKlass = new Map<number, TextLink[]>();
@@ -177,7 +203,8 @@ export async function loadTextbooks(root: string, options: LoadOptions): Promise
       }
     }
     const chosen = new Map<string, TextLink>();
-    for (const l of [...perKlass.values(), ...own.values()]) for (const h of rank(l)) chosen.set(h.topicId, h);
+    for (const l of [...perKlass.values(), ...own.values()])
+      for (const h of rank(l)) chosen.set(h.topicId, h);
     return [...chosen.values()];
   };
 
@@ -202,7 +229,12 @@ export async function loadTextbooks(root: string, options: LoadOptions): Promise
     if (count < (basis === BASIS.hindiMeaningGenerated ? 3 : 2)) return;
     for (const m of list) {
       if (m.rank !== best) continue;
-      (viaHindi.get(m.english) ?? viaHindi.set(m.english, []).get(m.english)!).push({ topicId: d.ref.topicId, klass: d.ref.klass, count, basis });
+      (viaHindi.get(m.english) ?? viaHindi.set(m.english, []).get(m.english)!).push({
+        topicId: d.ref.topicId,
+        klass: d.ref.klass,
+        count,
+        basis,
+      });
     }
   };
   for (const d of docs) {
@@ -215,7 +247,8 @@ export async function loadTextbooks(root: string, options: LoadOptions): Promise
       for (const phrase of phrasesByFirst.get(w) ?? []) {
         let n = 0;
         const needle = ` ${phrase} `;
-        for (let at = d.text.indexOf(needle); at !== -1; at = d.text.indexOf(needle, at + needle.length - 1)) n++;
+        for (let at = d.text.indexOf(needle); at !== -1; at = d.text.indexOf(needle, at + needle.length - 1))
+          n++;
         if (n > 0) addVia(d, phrase, n);
       }
     }
@@ -229,14 +262,19 @@ export async function loadTextbooks(root: string, options: LoadOptions): Promise
       const forms = tokenForms(parsed.tokens[0] as string);
       const klasses = new Set<number>();
       for (const f of forms) for (const d of postings.get(`en/${f}`) ?? []) klasses.add(d.ref.klass);
-      const skip = new Set([...klasses].filter((k) => forms.every((f) => common(k, 'en', f)) && forms.some((f) => common(k, 'en', f))));
+      const skip = new Set(
+        [...klasses].filter(
+          (k) => forms.every((f) => common(k, 'en', f)) && forms.some((f) => common(k, 'en', f)),
+        ),
+      );
       const seen = new Set<Doc>();
       for (const f of forms) {
         for (const d of postings.get(`en/${f}`) ?? []) {
           if (skip.has(d.ref.klass) || seen.has(d)) continue;
           seen.add(d);
           const count = forms.reduce((n, g) => n + (d.counts.get(g) ?? 0), 0);
-          if (count >= 2) hits.push({ topicId: d.ref.topicId, klass: d.ref.klass, count, basis: BASIS.englishText });
+          if (count >= 2)
+            hits.push({ topicId: d.ref.topicId, klass: d.ref.klass, count, basis: BASIS.englishText });
         }
       }
     } else {
@@ -249,9 +287,15 @@ export async function loadTextbooks(root: string, options: LoadOptions): Promise
       for (const d of candidates) {
         let count = 0;
         for (const needle of needles) {
-          for (let at = d.text.indexOf(needle); at !== -1; at = d.text.indexOf(needle, at + needle.length - 1)) count++;
+          for (
+            let at = d.text.indexOf(needle);
+            at !== -1;
+            at = d.text.indexOf(needle, at + needle.length - 1)
+          )
+            count++;
         }
-        if (count >= 1) hits.push({ topicId: d.ref.topicId, klass: d.ref.klass, count, basis: BASIS.englishText });
+        if (count >= 1)
+          hits.push({ topicId: d.ref.topicId, klass: d.ref.klass, count, basis: BASIS.englishText });
       }
     }
     return hits;
@@ -271,15 +315,18 @@ export async function loadTextbooks(root: string, options: LoadOptions): Promise
           if (seen.has(d) || common(d.ref.klass, 'hi', f)) continue;
           seen.add(d);
           const count = forms.reduce((n, g) => n + (d.counts.get(g) ?? 0), 0);
-          if (count >= 2) hits.push({ topicId: d.ref.topicId, klass: d.ref.klass, count, basis: BASIS.hindiTitle });
+          if (count >= 2)
+            hits.push({ topicId: d.ref.topicId, klass: d.ref.klass, count, basis: BASIS.hindiTitle });
         }
       }
     } else {
       const needle = ` ${words.join(' ')} `;
       for (const d of postings.get(`hi/${words[0]}`) ?? []) {
         let count = 0;
-        for (let at = d.text.indexOf(needle); at !== -1; at = d.text.indexOf(needle, at + needle.length - 1)) count++;
-        if (count >= 1) hits.push({ topicId: d.ref.topicId, klass: d.ref.klass, count, basis: BASIS.hindiTitle });
+        for (let at = d.text.indexOf(needle); at !== -1; at = d.text.indexOf(needle, at + needle.length - 1))
+          count++;
+        if (count >= 1)
+          hits.push({ topicId: d.ref.topicId, klass: d.ref.klass, count, basis: BASIS.hindiTitle });
       }
     }
     return hits;

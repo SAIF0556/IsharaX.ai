@@ -4,10 +4,10 @@
  * the app's `extracted.json`, the file the phone reads.
  */
 import { readFile, writeFile } from 'node:fs/promises';
-import type { AnyScene } from './vendor/schema.ts';
+import { validateScene } from './vendor/schema.ts';
 import type { Entry, Need } from './extract.ts';
-import { vocabHash } from './extract.ts';
-import { eligible, type BookSentence } from './sentences.ts';
+import { reusable, vocabHash } from './extract.ts';
+import { eligible, sentenceKey, type BookSentence } from './sentences.ts';
 
 export interface Backlog {
   need: string;
@@ -65,8 +65,9 @@ export function coverageMarkdown(sentences: BookSentence[], entries: Entry[], ti
         : '';
     reasons.set(r, (reasons.get(r) ?? 0) + 1);
   }
-  const ranked = backlog(entries);
-  const curve = unlockCurve(entries, [5, 10, 20, 40, 80]);
+  const current = tried.filter((e) => e.outcome.status !== 'unsupported' || reusable(e));
+  const ranked = backlog(current);
+  const curve = unlockCurve(current, [5, 10, 20, 40, 80]);
   return [
     `# ${title}`,
     '',
@@ -106,25 +107,50 @@ interface ExtractedFile {
   unsupported: Record<string, string>;
 }
 
-/** Merge drawable scenes into the app's extracted.json (keyed by sentence, existing scenes win). Returns the count added. */
+/** Merge drawable scenes into the app's extracted.json (keyed by normalised sentence, valid cache scenes replace invalid stored ones). */
 export async function exportToApp(
   entries: Entry[],
   appFile: string,
   onlyKeys?: ReadonlySet<string>,
 ): Promise<number> {
   const store = JSON.parse(await readFile(appFile, 'utf8')) as ExtractedFile;
-  const have = new Set(store.scenes.map((s) => (s as AnyScene).text.toLowerCase()));
-  let added = 0;
+  const cacheByKey = new Map<string, Entry>();
   for (const e of entries) {
-    // Cache entries for sentences no longer in the corpus (after a cleaning change) are not exported.
     if (onlyKeys && !onlyKeys.has(e.key)) continue;
-    if (e.outcome.status === 'scene' && !have.has(e.outcome.scene.text.toLowerCase())) {
-      store.scenes.push(e.outcome.scene);
-      have.add(e.outcome.scene.text.toLowerCase());
-      added += 1;
+    if (e.outcome.status === 'scene' && validateScene(e.outcome.scene).ok) {
+      cacheByKey.set(sentenceKey(e.outcome.scene.text), e);
     }
   }
-  store.model = entries.find((e) => e.outcome.status === 'scene')?.model ?? store.model;
+  // Drop invalid stored scenes when a valid replacement exists in the cache; keep valid ones untouched.
+  const kept: unknown[] = [];
+  const have = new Set<string>();
+  for (const raw of store.scenes) {
+    const rawText = typeof raw === 'object' && raw !== null ? (raw as { text?: unknown }).text : undefined;
+    if (typeof rawText !== 'string') {
+      continue;
+    }
+    const key = sentenceKey(rawText);
+    if (!validateScene(raw).ok && cacheByKey.has(key)) {
+      continue;
+    }
+    kept.push(raw);
+    have.add(key);
+  }
+  store.scenes = kept;
+
+  let added = 0;
+  let lastModel: string | null = null;
+  for (const [key, e] of cacheByKey) {
+    if (!have.has(key) && e.outcome.status === 'scene') {
+      store.scenes.push(e.outcome.scene);
+      have.add(key);
+      added += 1;
+      lastModel = e.model;
+    }
+  }
+  if (lastModel !== null) {
+    store.model = lastModel;
+  }
   store.note =
     'Written by isharaar-content picturemeaning:export. Scenes the model produced and the validator accepted; unsupported sentences are counted, never drawn.';
   await writeFile(appFile, `${JSON.stringify(store, null, 2)}\n`);

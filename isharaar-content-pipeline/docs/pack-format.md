@@ -37,7 +37,7 @@ The DDL is `PACK_DB_SCHEMA` in [`pack-db-schema.ts`](../src/pack-format/pack-db-
 | `lemma_map(lang, surface_form, word_id, rank)`            | The primary key doubles as the `(lang, surface_form)` lookup index. When several words match, the **lowest `rank`** wins.                       |
 | `fs_clips(glyph, video, webp)`                            | Letters a–z and digits 0–9 for runtime fingerspelling (FE-1.8). Only the starter pack ships these.                                              |
 | `categories`                                              | Browse tiles (FE-1.14), with Hindi and English labels and an icon                                                                               |
-| `media(path, sha256, bytes, mime, licence_id, signer_id)` | Every file, with its source record and, only if the signer consented, its signer                                                                      |
+| `media(path, sha256, bytes, mime, licence_id, signer_id)` | Every file, with its source record and, only if the signer consented, its signer                                                                |
 | `signers`, `licences`                                     | Credits screen (BE-2.3, BE-2.5)                                                                                                                 |
 | `word_reviewers`                                          | The approving Board members for every word and letter (PRD §9)                                                                                  |
 | `pack_meta`                                               | `pack_id`, `version`, `kind`, `created`, `min_app`, `format`                                                                                    |

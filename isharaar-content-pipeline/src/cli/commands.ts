@@ -27,12 +27,20 @@ import { framingChecker } from '../media/framing.ts';
 import { PICTURE_COMMANDS } from '../picturemeaning/commands.ts';
 import { exportAppDb } from '../packbuilder/app-db.ts';
 import { buildPack } from '../packbuilder/build.ts';
-import { publishPack } from '../packbuilder/publish.ts';
 import { stagePack, writeUploadPlan, planUpload } from '../packbuilder/stage.ts';
 import { executeUploadPlan } from '../packbuilder/upload.ts';
 import { resolvePackInputs, type PackSpec } from '../packbuilder/inputs.ts';
 import { provenanceReport } from '../packbuilder/licences.ts';
-import { buildTopicDb, curatedRules, exportAppLibrary, loadAiLabels, loadChapterSigns, loadCurriculum, loadInventory, loadTextbooks } from '../topics/build.ts';
+import {
+  buildTopicDb,
+  curatedRules,
+  exportAppLibrary,
+  loadAiLabels,
+  loadChapterSigns,
+  loadCurriculum,
+  loadInventory,
+  loadTextbooks,
+} from '../topics/build.ts';
 import { crawl, extractAll, type BookFile } from '../topics/books.ts';
 import { flattenTaxonomy } from '../topics/classify.ts';
 import { parseVideoName } from '../topics/parse.ts';
@@ -140,7 +148,10 @@ export const COMMANDS: Record<string, Command> = {
         await syncEnglishLemmaMap(db),
         await syncHindiLemmaMap(db),
       ]);
-      for (const [lang, result] of [['en', en], ['hi', hi]] as const) {
+      for (const [lang, result] of [
+        ['en', en],
+        ['hi', hi],
+      ] as const) {
         print({
           lang,
           words: result.words,
@@ -179,15 +190,24 @@ export const COMMANDS: Record<string, Command> = {
       const library = str(values, 'library');
       const titles = englishTitles(library);
       const hi = await extractWiktionaryHindi(readLines(str(values, 'wiktionary-hi')), titles);
-      const en = typeof values['wiktionary-en'] === 'string' ? await extractWiktionaryEnglish(readLines(values['wiktionary-en']), titles) : [];
+      const en =
+        typeof values['wiktionary-en'] === 'string'
+          ? await extractWiktionaryEnglish(readLines(values['wiktionary-en']), titles)
+          : [];
       const generated: HiEnPair[] = [];
       if (typeof values.generated === 'string') {
         for (const name of (await readdir(values.generated)).filter((f) => f.endsWith('.tsv')).sort()) {
-          generated.push(...parseGenerated(await readFile(path.join(values.generated, name), 'utf8'), titles));
+          generated.push(
+            ...parseGenerated(await readFile(path.join(values.generated, name), 'utf8'), titles),
+          );
         }
       }
       const pairs = mergePairs(hi.strict, en, hi.wide, generated);
-      writeHiEn(library, pairs, 'Wiktionary (CC BY-SA 4.0) via kaikki.org; some pairs generated and unreviewed');
+      writeHiEn(
+        library,
+        pairs,
+        'Wiktionary (CC BY-SA 4.0) via kaikki.org; some pairs generated and unreviewed',
+      );
       const todo = uncoveredTitles(titles, pairs);
       if (typeof values['todo-out'] === 'string') await writeFile(values['todo-out'], todo.join('\n') + '\n');
       print({
@@ -214,7 +234,10 @@ export const COMMANDS: Record<string, Command> = {
       const names = (await readdir(dir)).filter((f) => f.endsWith('.txt')).sort();
       if (names.length === 0) throw new Error(`no .txt files in ${dir}`);
       const docs = await Promise.all(
-        names.map(async (name) => ({ name: name.replace(/\.txt$/, ''), text: await readFile(path.join(dir, name), 'utf8') })),
+        names.map(async (name) => ({
+          name: name.replace(/\.txt$/, ''),
+          text: await readFile(path.join(dir, name), 'utf8'),
+        })),
       );
       const report = buildGapReport(path.join(str(values, 'pack'), 'pack.db'), docs);
       if (typeof values.csv === 'string') await writeFile(values.csv, missingToCsv(report.missing));
@@ -244,13 +267,16 @@ export const COMMANDS: Record<string, Command> = {
       now: { type: 'boolean', default: false },
     },
     async run(values) {
+      const trimStart = optStr(values, 'trim-start-ms');
+      const trimEnd = optStr(values, 'trim-end-ms');
+      if ((trimStart === undefined) !== (trimEnd === undefined)) {
+        throw new Error('--trim-start-ms and --trim-end-ms must be given together');
+      }
       const env = loadEnv();
       const file = str(values, 'file');
       const ext = path.extname(file).slice(1).toLowerCase();
       const masterKey = `masters/${randomUUID()}.${ext}`;
       const word = optStr(values, 'word');
-      const trimStart = optStr(values, 'trim-start-ms');
-      const trimEnd = optStr(values, 'trim-end-ms');
       const data = TranscodeJobData.parse({
         masterKey,
         kind: str(values, 'kind'),
@@ -371,7 +397,9 @@ export const COMMANDS: Record<string, Command> = {
     },
     async run(values) {
       const out = str(values, 'out');
-      const only = optStr(values, 'classes') ? new Set(str(values, 'classes').split(',').map(Number)) : undefined;
+      const only = optStr(values, 'classes')
+        ? new Set(str(values, 'classes').split(',').map(Number))
+        : undefined;
       await mkdir(out, { recursive: true });
       const planFile = path.join(out, 'plan.json');
       let files: BookFile[];
@@ -384,7 +412,8 @@ export const COMMANDS: Record<string, Command> = {
         const found = await crawl(str(values, 'folder'), only);
         files = found.files;
         skipped = found.skipped;
-        if (!only) await writeFile(planFile, JSON.stringify({ made: new Date().toISOString(), skipped, files }));
+        if (!only)
+          await writeFile(planFile, JSON.stringify({ made: new Date().toISOString(), skipped, files }));
       }
       if (values['plan-only']) {
         print({ pdfs: files.length, skipped });
@@ -395,7 +424,8 @@ export const COMMANDS: Record<string, Command> = {
         out,
         concurrency: int(values, 'concurrency'),
         onProgress: (done, total, e) => {
-          if (done % 25 === 0 || e.status !== 'done') console.log(`${done} / ${total} ${e.status} ${e.klass}/${e.medium}/${e.subject}/${e.file}`);
+          if (done % 25 === 0 || e.status !== 'done')
+            console.log(`${done} / ${total} ${e.status} ${e.klass}/${e.medium}/${e.subject}/${e.file}`);
         },
       });
       const all = Object.values(result.manifest.entries);
@@ -426,11 +456,15 @@ export const COMMANDS: Record<string, Command> = {
     },
     async run(values) {
       const textbooksDir = optStr(values, 'textbooks');
-      const curriculum = optStr(values, 'curriculum') ? await loadCurriculum(str(values, 'curriculum')) : undefined;
+      const curriculum = optStr(values, 'curriculum')
+        ? await loadCurriculum(str(values, 'curriculum'))
+        : undefined;
       const inventory = await loadInventory(str(values, 'inventory'));
       // Hindi matching needs the Hindi sign titles and the Hindi->English meaning table (lib_hi_en
       // of an earlier library.db). Without them only English text is matched.
-      const hindiTitles = inventory.filter((r) => /[ऀ-ॿ]/.test(r.file)).map((r) => parseVideoName(r.file).phrase);
+      const hindiTitles = inventory
+        .filter((r) => /[ऀ-ॿ]/.test(r.file))
+        .map((r) => parseVideoName(r.file).phrase);
       const hiEn = optStr(values, 'hi-en') ? readHiEn(str(values, 'hi-en')) : [];
       const rules = curatedRules(curriculum);
       const index = textbooksDir ? await loadTextbooks(textbooksDir, { hindiTitles, hiEn, ...rules }) : null;
@@ -439,7 +473,9 @@ export const COMMANDS: Record<string, Command> = {
         textbooks: index,
         outDir: str(values, 'out'),
         curriculum,
-        chapterSigns: optStr(values, 'chapter-signs') ? await loadChapterSigns(str(values, 'chapter-signs')) : undefined,
+        chapterSigns: optStr(values, 'chapter-signs')
+          ? await loadChapterSigns(str(values, 'chapter-signs'))
+          : undefined,
         labels: optStr(values, 'labels')
           ? await loadAiLabels(str(values, 'labels'), new Set(flattenTaxonomy().map((t) => t.id)))
           : undefined,
@@ -448,7 +484,12 @@ export const COMMANDS: Record<string, Command> = {
         ...stats,
         byTopic: stats.byTopic.filter((t) => t.videos > 0).slice(0, 80),
         hindiText: index?.quality,
-        chapterDocs: index ? { english: index.docs.filter((d) => d.medium === 'en').length, hindi: index.docs.filter((d) => d.medium === 'hi').length } : null,
+        chapterDocs: index
+          ? {
+              english: index.docs.filter((d) => d.medium === 'en').length,
+              hindi: index.docs.filter((d) => d.medium === 'hi').length,
+            }
+          : null,
       });
       return 0;
     },
@@ -500,22 +541,11 @@ export const COMMANDS: Record<string, Command> = {
     options: { db: { type: 'string' }, out: { type: 'string' }, 'keep-from': { type: 'string' } },
     async run(values) {
       // --keep-from: an earlier library.db whose lib_hi_en / lib_meta (Hindi sign fallback) are carried over.
-      const result = exportAppLibrary(str(values, 'db'), str(values, 'out'), { keepFrom: optStr(values, 'keep-from') });
+      const result = exportAppLibrary(str(values, 'db'), str(values, 'out'), {
+        keepFrom: optStr(values, 'keep-from'),
+      });
       const { size } = await stat(str(values, 'out'));
       print({ ...result, bytes: size });
-      return 0;
-    },
-  },
-
-  'pack:publish': {
-    summary: 'Upload a built pack to the packs bucket and update the signed catalog (BE-2.8)',
-    options: { dir: { type: 'string' } },
-    async run(values) {
-      const env = loadEnv();
-      const signer = await signerFromEnv(env);
-      const store = storesFromEnv(env).packs;
-      const result = await publishPack(str(values, 'dir'), store, signer);
-      print({ store: store.description, ...result });
       return 0;
     },
   },
@@ -571,8 +601,11 @@ export const COMMANDS: Record<string, Command> = {
     options: { dir: { type: 'string' } },
     async run(values) {
       const plan = await planUpload(str(values, 'dir'));
-      for (const i of plan.items) console.log(`${i.overwrite ? 'PUT*' : 'PUT '} ${i.key}  ${i.bytes} B  ${i.cacheControl}`);
-      console.log(`${plan.totals.objects} objects, ${plan.totals.bytes} bytes (PUT* = mutable, replaced in place)`);
+      for (const i of plan.items)
+        console.log(`${i.overwrite ? 'PUT*' : 'PUT '} ${i.key}  ${i.bytes} B  ${i.cacheControl}`);
+      console.log(
+        `${plan.totals.objects} objects, ${plan.totals.bytes} bytes (PUT* = mutable, replaced in place)`,
+      );
       return 0;
     },
   },
@@ -581,7 +614,8 @@ export const COMMANDS: Record<string, Command> = {
     summary: 'UPLOADS a staged directory to the packs bucket (R2). Never run by tests or CI by default.',
     options: { dir: { type: 'string' }, confirm: { type: 'boolean', default: false } },
     async run(values) {
-      if (values.confirm !== true) throw new Error('refusing to upload without --confirm (use pack:upload-plan to preview)');
+      if (values.confirm !== true)
+        throw new Error('refusing to upload without --confirm (use pack:upload-plan to preview)');
       const env = loadEnv();
       const plan = await planUpload(str(values, 'dir'));
       const store = storesFromEnv(env).packs;
@@ -612,9 +646,19 @@ export const COMMANDS: Record<string, Command> = {
 
   'pack:export-app-db': {
     summary: 'Convert a verified starter pack into the starter.db + media tree the Android app bundles',
-    options: { dir: { type: 'string' }, out: { type: 'string' } },
+    options: { dir: { type: 'string' }, out: { type: 'string' }, key: { type: 'string', multiple: true } },
     async run(values) {
-      const result = await exportAppDb(str(values, 'dir'), str(values, 'out'));
+      const explicit = ((values.key as string[] | undefined) ?? []).map((spec) => {
+        const [id, b64] = spec.split('=', 2);
+        if (!id || !b64) throw new Error('--key must be <key_id>=<base64 raw public key>');
+        return [id, publicKeyFromRaw(Buffer.from(b64, 'base64'))] as const;
+      });
+      const keys = new Map(explicit);
+      if (keys.size === 0) {
+        const signer = await signerFromEnv(loadEnv());
+        keys.set(signer.keyId, publicKeyFromRaw(await signer.publicKeyRaw()));
+      }
+      const result = await exportAppDb(str(values, 'dir'), str(values, 'out'), keys);
       console.log(`Wrote ${result.outDb}: ${result.words} words, ${result.fsClips} fingerspelling clips`);
       return 0;
     },

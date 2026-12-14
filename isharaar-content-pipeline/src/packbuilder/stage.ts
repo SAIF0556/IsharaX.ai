@@ -40,7 +40,7 @@ import {
   verifyCatalog,
   type Catalog,
   type CatalogEntry,
-} from './publish.ts';
+} from './catalog.ts';
 import { verifyPackDir } from './verify.ts';
 
 export interface StageOptions {
@@ -136,6 +136,12 @@ export async function stagePack(opts: StageOptions): Promise<StageResult> {
   const previous = await readStagedCatalog(outDir, keys);
   const current = previous?.packs.find((p) => p.pack_id === manifest.pack_id);
   const sameVersion = current?.version === manifest.version;
+  const mergedDeltas = new Map<number, NonNullable<CatalogEntry['deltas']>[number]>();
+  if (sameVersion && current?.deltas) {
+    for (const d of current.deltas) mergedDeltas.set(d.from_version, d);
+  }
+  for (const d of deltas) mergedDeltas.set(d.from_version, d);
+  const sortedDeltas = [...mergedDeltas.values()].sort((a, b) => a.from_version - b.from_version);
   const entry: CatalogEntry = {
     pack_id: manifest.pack_id,
     kind: manifest.kind,
@@ -143,9 +149,7 @@ export async function stagePack(opts: StageOptions): Promise<StageResult> {
     min_app: manifest.min_app,
     total_bytes: manifest.total_bytes,
     manifest_sha256: manifestSha,
-    ...(deltas.length || (sameVersion && current?.deltas)
-      ? { deltas: [...(sameVersion ? (current?.deltas ?? []) : []), ...deltas] }
-      : {}),
+    ...(sortedDeltas.length ? { deltas: sortedDeltas } : {}),
   };
   // Never move a pack backwards: rollback is a signed revocation, not a downgrade.
   const isLatest = !current || current.version <= entry.version;
