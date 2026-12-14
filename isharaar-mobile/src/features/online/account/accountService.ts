@@ -1,5 +1,5 @@
 /**
- * The phone's side of an IsharaAR account (the `isharaar-learner-api` server).
+ * The phone's side of an IsharaX.ai account (the `isharaar-learner-api` server).
  *
  * Nothing here is written to storage. The server session lives in memory and is rebuilt when needed from a
  * fresh Google ID token (the app already keeps Google's tokens out of its own storage, and so does this).

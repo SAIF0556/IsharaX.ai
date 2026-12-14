@@ -2,7 +2,7 @@
   "name": "@isharaar/content-pipeline",
   "version": "0.1.0",
   "private": true,
-  "description": "IsharaAR content plane: content DB, review rules, media ingest/transcode, lemma maps and signed pack builds. Never touches learner data.",
+  "description": "IsharaX.ai content plane: content DB, review rules, media ingest/transcode, lemma maps and signed pack builds. Never touches learner data.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {

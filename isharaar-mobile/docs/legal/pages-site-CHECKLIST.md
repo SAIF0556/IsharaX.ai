@@ -1,4 +1,4 @@
-# Publishing the IsharaAR pages (keep this file OUT of the GitHub repo)
+# Publishing the IsharaX.ai pages (keep this file OUT of the GitHub repo)
 
 **Live host (decided 11 Nov 2026): `https://saif-in-the-showcase.lovable.app/`** (Lovable). Privacy: `/isharaAR/privacy`, delete data: `/isharaAR/delete-account`, support: `/isharaAR/support`. The GitHub Pages steps below are the unused fallback (that site never built).
 
@@ -14,7 +14,7 @@ URL paths on GitHub Pages are **case-sensitive**: it is `isharaAR` (capital A, R
    cd isharaar-mobile/pages-site
    git init -b main
    git add -A
-   git commit -m "Add IsharaAR pages"
+   git commit -m "Add IsharaX.ai pages"
    git remote add origin https://github.com/SAIF0556/saif0556.github.io.git
    git push -u origin main
    ```

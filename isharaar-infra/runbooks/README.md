@@ -1,6 +1,6 @@
 # Runbooks
 
-Index of operational runbooks for IsharaAR. **None are written yet.** Each entry lists what the runbook must cover, taken from the Backend Technical Document. Learner-plane runbooks must be written and rehearsed before any learner root is applied (see `terraform/envs/learner-*/README.md`).
+Index of operational runbooks for IsharaX.ai. **None are written yet.** Each entry lists what the runbook must cover, taken from the Backend Technical Document. Learner-plane runbooks must be written and rehearsed before any learner root is applied (see `terraform/envs/learner-*/README.md`).
 
 | Runbook | Task | Status | Must cover |
 |---|---|---|---|

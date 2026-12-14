@@ -1,6 +1,6 @@
 /**
  * Feedback and inquiry forms. The message goes out through the person's own email app: nothing is sent by
- * IsharaAR itself and nothing is kept. Reached from the Parent Area, so it is for parents and adult learners.
+ * IsharaX.ai itself and nothing is kept. Reached from the Parent Area, so it is for parents and adult learners.
  */
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';

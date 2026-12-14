@@ -1,6 +1,6 @@
-# IsharaAR Architecture
+# IsharaX.ai Architecture
 
-IsharaAR is an Android-first, offline-first learning app for deaf students. The learner points the camera at a textbook word, on-device OCR reads it, and the app shows a Chain Card: sign video, fingerspelling, print, picture, then sign again. Saved words go into an on-device journal.
+IsharaX.ai is an Android-first, offline-first learning app for deaf students. The learner points the camera at a textbook word, on-device OCR reads it, and the app shows a Chain Card: sign video, fingerspelling, print, picture, then sign again. Saved words go into an on-device journal.
 
 ```mermaid
 flowchart TB

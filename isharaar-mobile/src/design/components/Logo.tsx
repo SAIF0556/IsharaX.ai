@@ -4,7 +4,7 @@ import type { StyleProp, ImageStyle } from 'react-native';
 
 const LOGO = require('../../assets/brand/logo.png');
 
-/** The IsharaAR app logo. Decorative: screens carry their own titles and labels. */
+/** The IsharaX.ai app logo. Decorative: screens carry their own titles and labels. */
 export function Logo({ size = 128, style }: { size?: number; style?: StyleProp<ImageStyle> }) {
   return (
     <Image

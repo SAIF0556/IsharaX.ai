@@ -4,7 +4,7 @@ import type { LogEntry } from '@/lib/logger';
 /** Header line plus one line per entry: `ISO-time level event key=value ...`. Re-scrubbed, so it is safe even if an old entry was not. */
 export function formatLog(entries: readonly LogEntry[], info: { version: string; android: string; device: string }, now: number): string {
   const lines = [
-    'IsharaAR diagnostic log',
+    'IsharaX.ai diagnostic log',
     `Exported: ${new Date(now).toISOString()}`,
     `App version: ${info.version}`,
     `Android: ${info.android}`,

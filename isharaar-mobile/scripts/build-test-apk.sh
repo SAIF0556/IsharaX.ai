@@ -27,7 +27,7 @@ export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 (cd "$ROOT/android" && ./gradlew assembleDevRelease --console=plain)
 
 VERSION="$(node -p "require('$ROOT/package.json').version")"
-OUT="$ROOT/dist/IsharaAR-test-v$VERSION.apk"
+OUT="$ROOT/dist/IsharaX.ai-test-v$VERSION.apk"
 mkdir -p "$ROOT/dist"
 cp "$ROOT/android/app/build/outputs/apk/dev/release/app-dev-release.apk" "$OUT"
 

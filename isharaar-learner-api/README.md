@@ -1,6 +1,6 @@
 # isharaar-learner-api
 
-Learner-plane API for IsharaAR: accounts, roles, parent / student / teacher details and the consent ledger.
+Learner-plane API for IsharaX.ai: accounts, roles, parent / student / teacher details and the consent ledger.
 It is a separate package on purpose. Under [ADR-0001](../isharaar-infra/docs/adr/0001-two-plane-architecture.md)
 it must never share code, a database or credentials with `isharaar-content-pipeline`, and it is deployed to
 India (`ap-south-1`) only. **Nothing here is deployed**, and the `learner-*` infra roots must not be applied
@@ -76,7 +76,7 @@ extra fields are optional. The limits are deliberate (DPDP Act s.9: no tracking,
 advertising aimed at children; consent per purpose; withdrawal as easy as giving):
 
 - **Parents and teachers (adults):** contact details, WhatsApp opt-in, preferred contact channel and time, location,
-  age range, occupation, how they heard about IsharaAR, their goal. Being contacted later needs the separate
+  age range, occupation, how they heard about IsharaX.ai, their goal. Being contacted later needs the separate
   `marketing_contact` consent, and it can be withdrawn at any time.
 - **Students:** profile facts only (class, medium, school type, ISL level, interests, goal, birth year). No behavioural
   tracking, and students never appear in contact lists or in any marketing consent.

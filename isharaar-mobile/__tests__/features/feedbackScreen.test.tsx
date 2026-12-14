@@ -39,7 +39,7 @@ describe('FeedbackScreen', () => {
     await act(async () => {});
     const url = (Linking.openURL as jest.Mock).mock.calls[0][0] as string;
     expect(url.startsWith('mailto:help@example.org?subject=')).toBe(true);
-    expect(decodeURIComponent(url)).toContain('[IsharaAR feedback] Great - Books');
+    expect(decodeURIComponent(url)).toContain('[IsharaX.ai feedback] Great - Books');
     expect(decodeURIComponent(url)).toContain('Loved the pictures');
     expect(decodeURIComponent(url)).toContain('App version: 0.1.0');
     expect(screen.getByTestId('feedback-opened')).toBeTruthy();
@@ -61,7 +61,7 @@ describe('FeedbackScreen', () => {
     await fireEvent.press(screen.getByTestId('feedback-send'));
     await act(async () => {});
     const body = decodeURIComponent((Linking.openURL as jest.Mock).mock.calls[0][0] as string);
-    expect(body).toContain('[IsharaAR inquiry] Privacy');
+    expect(body).toContain('[IsharaX.ai inquiry] Privacy');
     expect(body).toContain('Reply to: parent@example.org');
   });
 

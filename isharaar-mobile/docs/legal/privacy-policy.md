@@ -1,6 +1,6 @@
-# IsharaAR Privacy Policy
+# IsharaX.ai Privacy Policy
 
-**Last updated:** 1 November 2026 · **Applies to:** the IsharaAR app for Android (version 1)
+**Last updated:** 1 November 2026 · **Applies to:** the IsharaX.ai app for Android (version 1)
 
 > **Before you publish this:** fill in every `[IN SQUARE BRACKETS]`, host it at a public web address (a free
 > GitHub Pages or Google Sites page works), and paste that address into Google Play Console and into the app.
@@ -9,7 +9,7 @@
 
 ## In short
 
-- IsharaAR helps deaf learners learn Indian Sign Language alongside their school books.
+- IsharaX.ai helps deaf learners learn Indian Sign Language alongside their school books.
 - **We do not have a server, an account system, or a database of learners.** What the app knows about a
   learner stays **on that learner's phone**.
 - **No ads, no trackers, no analytics, no selling of data.** We do not know who uses the app.
@@ -21,7 +21,7 @@
 
 ## Who we are
 
-IsharaAR is a personal, non-commercial project made for student welfare, by **[YOUR FULL NAME]** ("we").
+IsharaX.ai is a personal, non-commercial project made for student welfare, by **[YOUR FULL NAME]** ("we").
 Contact: **[CONTACT EMAIL]**. This is also the address for questions about this policy and for complaints
 about how data is handled (see "Your rights").
 

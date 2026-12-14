@@ -12,7 +12,7 @@ The app stores only the account id and email, never the ID token.
 
 1. Open <https://console.cloud.google.com/> and create a project (for example `isharaar`). Use a company Google account
    you will keep: the project and its OAuth clients belong to it.
-2. **APIs & Services > OAuth consent screen** (now "Google Auth Platform"): user type **External**; app name `IsharaAR`;
+2. **APIs & Services > OAuth consent screen** (now "Google Auth Platform"): user type **External**; app name `IsharaX.ai`;
    user support email; developer contact email. Add the app logo if you have one.
 3. Scopes: leave the defaults (`openid`, `email`, `profile`). These are non-sensitive scopes; Google normally does not run
    the sensitive-scope review for them (check Google's current scope policy to be sure).
@@ -24,7 +24,7 @@ The app stores only the account id and email, never the ID token.
 
 **A. Web application** (this is the one the app needs):
 
-- Name: `IsharaAR web (token verification)`. No redirect URIs are needed.
+- Name: `IsharaX.ai web (token verification)`. No redirect URIs are needed.
 - Copy its **Client ID** (`123456789-abc….apps.googleusercontent.com`) into `GOOGLE_WEB_CLIENT_ID` in
   `src/features/auth/config.ts`. It is not secret.
 

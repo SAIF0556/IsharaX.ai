@@ -14,7 +14,7 @@ import { useTranslation } from '@/i18n';
 const PIN_LENGTH = 6;
 
 /**
- * A parent's or teacher's 6-digit PIN for their IsharaAR account. A new account creates it (typed twice); a
+ * A parent's or teacher's 6-digit PIN for their IsharaX.ai account. A new account creates it (typed twice); a
  * returning one enters it. A forgotten PIN is replaced after Google confirms it is the same person. The PIN
  * opens the Parent area and teacher tools; a learner never needs it. It is held in memory only.
  */

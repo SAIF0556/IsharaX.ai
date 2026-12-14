@@ -124,7 +124,7 @@
     "resetTitle": "Choose a new 6-digit PIN",
     "resetBody": "We check it is you through Google, then save your new PIN.",
     "offline": "No internet connection. Try again, or continue without saving online.",
-    "failed": "IsharaAR could not be reached just now. Try again, or continue without saving online.",
+    "failed": "IsharaX.ai could not be reached just now. Try again, or continue without saving online.",
     "continueOffline": "Continue without saving online"
   },
   "parent": {
@@ -324,7 +324,7 @@
     "earlier": "Earlier",
     "later": "Later",
     "denied": "Notifications are turned off for this app. Turn them on in phone settings.",
-    "notifTitle": "IsharaAR",
+    "notifTitle": "IsharaX.ai",
     "notifBody": "Your words are ready to play.",
     "failed": "The reminder could not be set. Please try again."
   },
@@ -464,7 +464,7 @@
   },
   "share": {
     "word": "Share this word",
-    "message": "Learn the sign for \"{{word}}\" in Indian Sign Language with IsharaAR."
+    "message": "Learn the sign for \"{{word}}\" in Indian Sign Language with IsharaX.ai."
   },
   "concepts": {
     "title": "Picture lessons",
@@ -674,7 +674,7 @@
     "adultOnly": "Tutor mode is for adults (18+)."
   },
   "onboarding": {
-    "roleTitle": "Who is using IsharaAR?",
+    "roleTitle": "Who is using IsharaX.ai?",
     "student": "Student",
     "studentBody": "I am learning",
     "parent": "Parent",
@@ -714,7 +714,7 @@
     "ageTitleLearner": "How old is the learner?",
     "avatarTitleLearner": "Choose a picture for the learner",
     "accountOffline": "No internet connection, so this was not saved online. You can try again or continue without saving online.",
-    "accountFailed": "IsharaAR could not save this just now. You can try again or continue without saving online.",
+    "accountFailed": "IsharaX.ai could not save this just now. You can try again or continue without saving online.",
     "continueOffline": "Continue without saving online",
     "settingUp": "Setting up your account…",
     "nameRequiredLabel": "Your name",
@@ -722,7 +722,7 @@
     "phoneInvalid": "Enter a phone number of 10 to 13 digits.",
     "cityLabel": "City (optional)",
     "stateLabel": "State (optional)",
-    "sourceTitle": "How did you hear about IsharaAR? (optional)",
+    "sourceTitle": "How did you hear about IsharaX.ai? (optional)",
     "source": {
       "friend": "A friend or family",
       "school": "School",
@@ -732,7 +732,7 @@
       "event": "An event",
       "other": "Other"
     },
-    "contactOk": "You may contact me about IsharaAR",
+    "contactOk": "You may contact me about IsharaX.ai",
     "nicknameLabel": "What should we call the learner? (optional)",
     "nicknamePlaceholder": "Nickname"
   },
@@ -775,7 +775,7 @@
     "replyTo": "Your email, if you want a reply (optional)",
     "includeInfo": "Add app and phone details",
     "send": "Write the email",
-    "howSent": "This opens your email app. Check the message and press Send there. IsharaAR does not send it or keep it.",
+    "howSent": "This opens your email app. Check the message and press Send there. IsharaX.ai does not send it or keep it.",
     "opened": "Your email app opened. Press Send there to finish.",
     "noEmailApp": "No email app was found. You can write to:",
     "notSetUp": "The support email address is not set up in this build.",
@@ -801,7 +801,7 @@
     "count": "{{count}} saved entries",
     "share": "Share the log",
     "clear": "Delete the saved log",
-    "subject": "IsharaAR problem log",
+    "subject": "IsharaX.ai problem log",
     "status": {
       "shared": "Shared.",
       "failed": "Could not open the share menu.",

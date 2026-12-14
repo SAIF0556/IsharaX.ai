@@ -26,7 +26,7 @@ describe('checkForm', () => {
 describe('buildEmail', () => {
   it('writes feedback with the choices, the message, the reply address and the phone details', () => {
     const mail = buildEmail(form({ rating: 'poor', area: 'books', message: ' Pages load slowly. ', replyTo: 'a@b.co' }), info);
-    expect(mail.subject).toBe('[IsharaAR feedback] Not good - Books');
+    expect(mail.subject).toBe('[IsharaX.ai feedback] Not good - Books');
     expect(mail.body).toBe(
       ['How is the app: Not good', 'About: Books', '', 'Pages load slowly.', '', 'Reply to: a@b.co', '', '---', 'App version: 0.1.0', 'Android: 15', 'Phone: Google Pixel 7'].join('\n'),
     );
@@ -34,7 +34,7 @@ describe('buildEmail', () => {
 
   it('writes an inquiry, and leaves out the phone details when the person says so', () => {
     const mail = buildEmail(form({ kind: 'inquiry', topic: 'content', message: 'Can I use the videos in class?', includeInfo: false }), info);
-    expect(mail.subject).toBe('[IsharaAR inquiry] Content and signs');
+    expect(mail.subject).toBe('[IsharaX.ai inquiry] Content and signs');
     expect(mail.body).toBe(['Topic: Content and signs', '', 'Can I use the videos in class?', ''].join('\n'));
     expect(mail.body).not.toContain('Android');
   });

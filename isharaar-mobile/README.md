@@ -1,6 +1,6 @@
 # isharaar-mobile
 
-IsharaAR Android app: point the camera at a textbook word and see its Indian Sign Language
+IsharaX.ai Android app: point the camera at a textbook word and see its Indian Sign Language
 sign as a **Chain Card** (sign → fingerspelling → print → picture → sign), save it to an
 on-device journal, and learn it offline. Built to *Frontend Technical Document v1.0
 (26 Sep 2026)*. This repo currently covers **Phase 1, "Scan, See, Save"**.
@@ -33,7 +33,7 @@ real starter pack.
 ## Shareable test APK
 
 ```bash
-scripts/build-test-apk.sh        # → dist/IsharaAR-test-v<version>.apk
+scripts/build-test-apk.sh        # → dist/IsharaX.ai-test-v<version>.apk
 ```
 
 This builds a standalone APK (dev flavour, release build type): the JavaScript is bundled in,

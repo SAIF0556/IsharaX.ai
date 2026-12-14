@@ -8,7 +8,7 @@ avatar, age, consent, personalise). Not tried on a real phone. **Google sign-in 
 
 ```
 Language (existing)
-  └─ Who is using IsharaAR?  [Student | Parent | Teacher]            (shown on first run, and by "+" in the picker)
+  └─ Who is using IsharaX.ai?  [Student | Parent | Teacher]            (shown on first run, and by "+" in the picker)
        ├─ Student ── avatar ── age
        │               ├─ 18 or older ── "18 or older" check ── sign in (optional) ── consent (self) ──┐
        │               └─ under 18 / not sure ── "Please ask a parent"                                │

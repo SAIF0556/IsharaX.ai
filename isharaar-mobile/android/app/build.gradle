@@ -29,18 +29,18 @@ android {
             applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
             buildConfigField "String", "ISHARA_ENV", "\"dev\""
-            resValue "string", "app_name", "IsharaAR Dev"
+            resValue "string", "app_name", "IsharaX.ai Dev"
         }
         pilot {
             dimension "env"
             applicationIdSuffix ".pilot"
             buildConfigField "String", "ISHARA_ENV", "\"pilot\""
-            resValue "string", "app_name", "IsharaAR Pilot"
+            resValue "string", "app_name", "IsharaX.ai Pilot"
         }
         prod {
             dimension "env"
             buildConfigField "String", "ISHARA_ENV", "\"prod\""
-            resValue "string", "app_name", "IsharaAR"
+            resValue "string", "app_name", "IsharaX.ai"
         }
     }
 

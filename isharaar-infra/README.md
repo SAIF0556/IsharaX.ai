@@ -1,6 +1,6 @@
 # isharaar-infra
 
-OpenTofu (Terraform-compatible) infrastructure for the IsharaAR backend, task **BE-1.1 "Two-plane architecture, IaC and environments"**.
+OpenTofu (Terraform-compatible) infrastructure for the IsharaX.ai backend, task **BE-1.1 "Two-plane architecture, IaC and environments"**.
 
 The backend is split into two planes that share no accounts, credentials, state or network (see [ADR-0001](docs/adr/0001-two-plane-architecture.md)):
 

@@ -1,6 +1,6 @@
 # isharaar-content-pipeline
 
-This repo is the IsharaAR **content plane** (Backend Technical Document §5). It holds the content database, the Deaf Content Review Board rules, media ingest and transcode, English lemma maps, and signed pack builds. **It never touches learner data.** Learner data lives in the learner plane (`isharaar-backend`, Phase 2), which has separate credentials and no network path to this one ([ADR-0001](../isharaar-infra/docs/adr/0001-two-plane-architecture.md)).
+This repo is the IsharaX.ai **content plane** (Backend Technical Document §5). It holds the content database, the Deaf Content Review Board rules, media ingest and transcode, English lemma maps, and signed pack builds. **It never touches learner data.** Learner data lives in the learner plane (`isharaar-backend`, Phase 2), which has separate credentials and no network path to this one ([ADR-0001](../isharaar-infra/docs/adr/0001-two-plane-architecture.md)).
 
 | Task                                         | Status                                                        | Where                                                              |
 | -------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------ |

@@ -8,7 +8,7 @@
 
 ## Context
 
-IsharaAR is offline-first. The Phase 1–4 core (scan, see, save, review, play, packs, Mirror Mode) runs on the device with no account. Two kinds of backend data exist:
+IsharaX.ai is offline-first. The Phase 1–4 core (scan, see, save, review, play, packs, Mirror Mode) runs on the device with no account. Two kinds of backend data exist:
 
 1. **Public content.** Sign videos, words, lemma maps, pack manifests and the signed catalog. The Deaf Content Review Board, signers and contributors (all adults) produce it and the app downloads it. It is not personal data about learners.
 2. **Learner data (Online Plus, opt-in, Phase 2+).** Accounts, consent ledger, sync, homework, live-session tokens, safeguarding cases. Much of it concerns children. It falls under the DPDP Act and Rules 2025: Rule 10 verifiable parental consent, and Rule 7 breach notice "without delay" plus a detailed report "within seventy-two hours". Core obligations apply from 13 May 2027. It also falls under the CERT-In Directions of 28 April 2022: 6-hour incident reporting, and 180-day ICT logs kept within Indian jurisdiction.

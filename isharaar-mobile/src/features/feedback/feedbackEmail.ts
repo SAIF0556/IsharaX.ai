@@ -73,7 +73,7 @@ export function infoLines(info: AppInfo): string[] {
 
 export function buildEmail(v: FormValues, info: AppInfo): { subject: string; body: string } {
   const tag = v.kind === 'feedback' ? [v.rating ? RATING_TEXT[v.rating] : null, v.area ? AREA_TEXT[v.area] : null] : [v.topic ? TOPIC_TEXT[v.topic] : null];
-  const subject = `[IsharaAR ${v.kind}] ${tag.filter(Boolean).join(' - ')}`.trim();
+  const subject = `[IsharaX.ai ${v.kind}] ${tag.filter(Boolean).join(' - ')}`.trim();
   const lines: string[] = [];
   if (v.kind === 'feedback') {
     lines.push(`How is the app: ${v.rating ? RATING_TEXT[v.rating] : '-'}`, `About: ${v.area ? AREA_TEXT[v.area] : '-'}`);

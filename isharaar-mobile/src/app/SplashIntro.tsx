@@ -1,5 +1,5 @@
 /**
- * The opening animation: a short, silent clip with the IsharaAR title at the end. It plays while
+ * The opening animation: a short, silent clip with the IsharaX.ai title at the end. It plays while
  * the databases open. It is silent on purpose (the learners are Deaf, and a shared classroom
  * phone should not start with sound), it can always be skipped, and after the first launch it
  * is cut short so a returning learner is never kept waiting.
@@ -48,7 +48,7 @@ export function SplashIntro({ maxMs, onDone }: { /** Cut the clip short after th
 
   return (
     <Animated.View style={[styles.root, { opacity }]} testID="splash-intro">
-      <Pressable style={StyleSheet.absoluteFill} onPress={canSkip ? finish : undefined} accessibilityRole="image" accessibilityLabel="IsharaAR">
+      <Pressable style={StyleSheet.absoluteFill} onPress={canSkip ? finish : undefined} accessibilityRole="image" accessibilityLabel="IsharaX.ai">
         <Video
           source={INTRO}
           style={StyleSheet.absoluteFill}
