@@ -1,8 +1,11 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { balance, parseFormula } from '../src/verify/chemistry.ts';
 import { solvePhysics } from '../src/verify/physics.ts';
-import { solvePythagoras } from '../src/verify/maths.ts';
+import { pythagorasEquationText, solvePythagoras } from '../src/verify/maths.ts';
 import { verifyStoryboard } from '../src/verify/storyboard.ts';
+import { wrapLabel } from '../src/render/scenes/ProcessLoop.tsx';
 import { timeline, toWebVtt } from '../src/timeline.ts';
 import { releaseBlockers } from '../src/release.ts';
 
@@ -38,6 +41,8 @@ describe('chemistry', () => {
     expect(balance(['H2', 'Xx'], ['H2O']).ok).toBe(false);
     expect(balance(['h2'], ['H2']).ok).toBe(false); // bad case
     expect(balance(['H2('], ['H2']).ok).toBe(false);
+    expect(balance(['Qz', 'Cl2'], ['QzCl']).ok).toBe(false);
+    expect(() => parseFormula('H2O0')).toThrow();
   });
 });
 
@@ -56,6 +61,7 @@ describe('physics', () => {
     expect(solvePhysics('v=u+at', 'v', { u: 1, a: 1, t: -2 }).ok).toBe(false); // negative time
     expect(solvePhysics('v^2=u^2+2as', 'v', { u: 0, a: -1, s: 5 }).ok).toBe(false); // negative root
     expect(solvePhysics('E=mc^2', 'E', {}).ok).toBe(false);
+    expect(solvePhysics('F=ma', 'm', { F: 1e-7, a: 1 }).ok).toBe(false);
   });
 });
 
@@ -63,6 +69,8 @@ describe('maths', () => {
   it('finds the hypotenuse and flags triples', () => {
     expect(solvePythagoras(3, 4)).toMatchObject({ c: 5, isTriple: true });
     expect(solvePythagoras(1, 1)).toMatchObject({ c: 1.4142, isTriple: false });
+    expect(pythagorasEquationText(solvePythagoras(0.15, 0.15))).toContain('0.0225 + 0.0225 = 0.045');
+    expect(pythagorasEquationText(solvePythagoras(3, 4))).toBe('3² + 4² = 5²   (9 + 16 = 25)');
   });
 });
 
@@ -117,6 +125,57 @@ describe('storyboard', () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.problems.length).toBeGreaterThanOrEqual(2);
   });
+
+  it('rejects captions with numbers not in the scene inputs, while allowing inputs and chemical subscripts', () => {
+    expect(
+      verifyStoryboard({
+        ...good,
+        scenes: [{ kind: 'pythagoras', caption: 'A right triangle with sides 3 and 4.', a: 3, b: 4 }],
+      }).ok,
+    ).toBe(true);
+    expect(
+      verifyStoryboard({
+        ...good,
+        scenes: [{ kind: 'pythagoras', caption: 'Side lengths 3.0 and 4.', a: 3, b: 4 }],
+      }).ok,
+    ).toBe(true);
+    expect(
+      verifyStoryboard({
+        ...good,
+        scenes: [{ kind: 'pythagoras', caption: 'The long side is 6.', a: 3, b: 4 }],
+      }),
+    ).toMatchObject({ ok: false });
+    expect(
+      verifyStoryboard({
+        ...good,
+        subject: 'physics',
+        scenes: [{ kind: 'physicsLaw', caption: 'It reaches 99 m/s.', law: 'v=u+at', solveFor: 'v', given: { u: 0, a: 2, t: 5 } }],
+      }),
+    ).toMatchObject({ ok: false });
+    expect(
+      verifyStoryboard({
+        ...good,
+        subject: 'chemistry',
+        scenes: [{ kind: 'chemEquation', caption: 'CH4 burns to form CO2 and H2O.', reactants: ['CH4', 'O2'], products: ['CO2', 'H2O'] }],
+      }).ok,
+    ).toBe(true);
+    expect(
+      verifyStoryboard({
+        ...good,
+        subject: 'chemistry',
+        scenes: [{ kind: 'chemEquation', caption: '2 H2O molecules form.', reactants: ['H2', 'O2'], products: ['H2O'] }],
+      }),
+    ).toMatchObject({ ok: false });
+  });
+
+  it('verifies every bundled sample storyboard', () => {
+    const dir = join(__dirname, '../samples');
+    for (const file of readdirSync(dir)) {
+      if (!file.endsWith('.json')) continue;
+      const raw = JSON.parse(readFileSync(join(dir, file), 'utf8'));
+      expect(verifyStoryboard(raw)).toMatchObject({ ok: true });
+    }
+  });
 });
 
 describe('timeline and captions', () => {
@@ -134,6 +193,38 @@ describe('timeline and captions', () => {
     expect(t[1]!.endMs - t[1]!.startMs).toBe(9500);
     expect(t[1]!.startMs).toBe(t[0]!.endMs);
     expect(toWebVtt(r.storyboard)).toMatch(/^WEBVTT\n\n1\n00:00:00.000 --> 00:00:07.200\nShort one\./);
+  });
+
+  it('escapes WebVTT captions, rejects newlines/arrows in schema, and wraps processLoop labels cleanly', () => {
+    const htmlCaption = verifyStoryboard({
+      ...good,
+      scenes: [{ kind: 'pythagoras', caption: 'a < b & c', a: 3, b: 4 }],
+    });
+    expect(htmlCaption.ok).toBe(true);
+    if (htmlCaption.ok) {
+      expect(toWebVtt(htmlCaption.storyboard)).toContain('a &lt; b &amp; c');
+    }
+    expect(
+      verifyStoryboard({ ...good, scenes: [{ kind: 'pythagoras', caption: 'line1\nline2', a: 3, b: 4 }] }).ok,
+    ).toBe(false);
+    expect(
+      verifyStoryboard({ ...good, scenes: [{ kind: 'pythagoras', caption: 'a --> b', a: 3, b: 4 }] }).ok,
+    ).toBe(false);
+    expect(wrapLabel('1. Water vapour condenses into clouds')).toEqual(['1. Water vapour', 'condenses into']);
+    expect(wrapLabel('1. Short')).toEqual(['1. Short']);
+    expect(
+      verifyStoryboard({
+        ...good,
+        subject: 'biology',
+        scenes: [
+          {
+            kind: 'processLoop',
+            caption: 'Cycle.',
+            steps: ['a'.repeat(37), 'Clouds form', 'Rain falls'],
+          },
+        ],
+      }).ok,
+    ).toBe(false);
   });
 });
 

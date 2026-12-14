@@ -20,7 +20,7 @@ Scene kinds (use only these; every scene has a "caption"):
 - {"kind":"pythagoras","caption":...,"a":<leg>,"b":<leg>}                      maths only
 - {"kind":"chemEquation","caption":...,"reactants":["CH4","O2"],"products":["CO2","H2O"]}   chemistry only
 - {"kind":"physicsLaw","caption":...,"law":"v=u+at"|"F=ma"|"s=ut+1/2at^2"|"v^2=u^2+2as","solveFor":"v","given":{"u":10,"a":2,"t":5}}   physics only; SI units
-- {"kind":"processLoop","caption":...,"steps":["Evaporation","Clouds form","Rain falls"]}   3-6 steps, for cycles and ordered processes
+- {"kind":"processLoop","caption":...,"steps":["Evaporation","Clouds form","Rain falls"]}   3-6 short steps (max 36 chars each), for cycles and ordered processes
 
 Hard rules:
 1. Give INPUTS only. Never state a result, a coefficient, a hypotenuse or an answer anywhere, including captions: software computes and shows every number. Captions may describe what the picture is about, not the value it shows.

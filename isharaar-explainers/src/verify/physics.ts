@@ -70,11 +70,15 @@ export function solvePhysics(law: string, solveFor: string, given: Record<string
   const value = solver(given);
   if (!Number.isFinite(value))
     return { ok: false, error: 'result is not a finite number (division by zero or negative root)' };
-  if (POSITIVE.has(solveFor) && value <= 0)
-    return { ok: false, error: `${solveFor} came out non-positive (${value})` };
+  const rounded = Math.round(value * 1e6) / 1e6;
+  const normalized = Object.is(rounded, -0) ? 0 : rounded;
+  if (POSITIVE.has(solveFor) && normalized <= 0)
+    return { ok: false, error: `${solveFor} came out non-positive (${normalized})` };
+  if (value !== 0 && normalized === 0)
+    return { ok: false, error: `${solveFor} is too small to show (${value})` };
   return {
     ok: true,
-    value: Math.round(value * 1e6) / 1e6,
+    value: normalized,
     unit: def.vars[solveFor]!,
     law: def.display(given),
     given: need.map((s) => [s, given[s]!, def.vars[s]!]),

@@ -45,7 +45,7 @@ export type GenerateResult =
   | { ok: true; storyboard: ResolvedStoryboard; proposal: unknown; attempts: number; costUsd: number }
   | {
       ok: false;
-      reason: 'rejected' | 'refused' | 'declined' | 'malformed';
+      reason: 'rejected' | 'refused' | 'declined' | 'malformed' | 'truncated';
       problems: string[];
       attempts: number;
       costUsd: number;
@@ -70,7 +70,12 @@ export async function generateStoryboard(
   let reason: 'rejected' | 'malformed' = 'rejected';
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const res = await llm.create({ model: MODEL, max_tokens: 16000, system: SYSTEM_PROMPT, messages });
+    let res;
+    try {
+      res = await llm.create({ model: MODEL, max_tokens: 16000, system: SYSTEM_PROMPT, messages });
+    } catch (error) {
+      throw Object.assign(error instanceof Error ? error : new Error(String(error)), { costUsd: cost });
+    }
     cost += (res.usage.input_tokens * PRICE_IN + res.usage.output_tokens * PRICE_OUT) / 1_000_000;
     const done = (
       r: Omit<Extract<GenerateResult, { ok: false }>, 'attempts' | 'costUsd' | 'ok'>,
@@ -84,6 +89,8 @@ export async function generateStoryboard(
     // Safety classifiers can decline; a retry of the same request would not change that.
     if (res.stop_reason === 'refusal')
       return done({ reason: 'refused', problems: ['the model declined the request'] });
+    if (res.stop_reason === 'max_tokens')
+      return done({ reason: 'truncated', problems: ['reply hit max_tokens'] });
 
     const text = res.content.map((b) => (b.type === 'text' ? (b.text ?? '') : '')).join('');
     let parsed: unknown;
@@ -116,7 +123,17 @@ export async function generateStoryboard(
       }
     }
 
-    messages.push({ role: 'assistant', content: text }, { role: 'user', content: repairMessage(problems) });
+    const repair = repairMessage(problems);
+    if (text.trim() === '') {
+      const last = messages.at(-1);
+      if (last?.role === 'user') {
+        last.content = `${last.content}\n\n${repair}`;
+      } else {
+        messages.push({ role: 'user', content: repair });
+      }
+    } else {
+      messages.push({ role: 'assistant', content: text }, { role: 'user', content: repair });
+    }
   }
   return { ok: false, reason, problems, attempts: maxAttempts, costUsd: cost };
 }

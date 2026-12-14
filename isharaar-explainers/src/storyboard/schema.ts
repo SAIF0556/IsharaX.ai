@@ -2,15 +2,22 @@
  * The only thing an LLM is allowed to produce: a declarative storyboard.
  *
  * Scenes carry INPUTS (side lengths, formulas, given values), never results. Every number shown
- * on screen is computed by code in src/verify, so the model cannot state a wrong answer. There is
- * no free-form code and no free-form drawing: each scene kind maps to a vetted render template.
+ * on screen is computed by code in src/verify (and captions are checked there so ungrounded digits
+ * matching results cannot slip into on-screen text). There is no free-form code and no free-form
+ * drawing: each scene kind maps to a vetted render template.
  */
 import { z } from 'zod';
 
 export const SUBJECTS = ['maths', 'physics', 'chemistry', 'biology'] as const;
 
 /** A short on-screen caption. Silent video: the caption is the language channel. */
-const caption = z.string().trim().min(1).max(160);
+const caption = z
+  .string()
+  .trim()
+  .min(1)
+  .max(160)
+  .regex(/^[^\r\n]*$/, 'caption must be a single line')
+  .refine((s) => !s.includes('-->'), 'caption must not contain -->');
 
 const pythagoras = z.object({
   kind: z.literal('pythagoras'),
@@ -41,7 +48,7 @@ const processLoop = z.object({
   kind: z.literal('processLoop'),
   caption,
   /** Ordered steps of a cycle or process (e.g. water cycle). Labels only, no claims to verify. */
-  steps: z.array(z.string().trim().min(1).max(40)).min(3).max(6),
+  steps: z.array(z.string().trim().min(1).max(36)).min(3).max(6),
 });
 
 export const sceneSchema = z.discriminatedUnion('kind', [pythagoras, chemEquation, physicsLaw, processLoop]);

@@ -5,6 +5,21 @@
 
 export type Composition = Map<string, number>;
 
+const ELEMENTS = new Set([
+  'H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne',
+  'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca',
+  'Sc', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn',
+  'Ga', 'Ge', 'As', 'Se', 'Br', 'Kr', 'Rb', 'Sr', 'Y', 'Zr',
+  'Nb', 'Mo', 'Tc', 'Ru', 'Rh', 'Pd', 'Ag', 'Cd', 'In', 'Sn',
+  'Sb', 'Te', 'I', 'Xe', 'Cs', 'Ba', 'La', 'Ce', 'Pr', 'Nd',
+  'Pm', 'Sm', 'Eu', 'Gd', 'Tb', 'Dy', 'Ho', 'Er', 'Tm', 'Yb',
+  'Lu', 'Hf', 'Ta', 'W', 'Re', 'Os', 'Ir', 'Pt', 'Au', 'Hg',
+  'Tl', 'Pb', 'Bi', 'Po', 'At', 'Rn', 'Fr', 'Ra', 'Ac', 'Th',
+  'Pa', 'U', 'Np', 'Pu', 'Am', 'Cm', 'Bk', 'Cf', 'Es', 'Fm',
+  'Md', 'No', 'Lr', 'Rf', 'Db', 'Sg', 'Bh', 'Hs', 'Mt', 'Ds',
+  'Rg', 'Cn', 'Nh', 'Fl', 'Mc', 'Lv', 'Ts', 'Og',
+]);
+
 /** "Ca(OH)2" → {Ca:1, O:2, H:2}. Throws on anything that is not a plain formula. */
 export function parseFormula(formula: string): Composition {
   let i = 0;
@@ -15,7 +30,11 @@ export function parseFormula(formula: string): Composition {
       const m = /^\d+/.exec(formula.slice(i));
       if (!m) return 1;
       i += m[0].length;
-      return Number(m[0]);
+      const n = Number(m[0]);
+      if (n <= 0 || m[0].startsWith('0')) {
+        throw new Error(`invalid subscript "${m[0]}" in "${formula}"`);
+      }
+      return n;
     };
     while (i < formula.length) {
       const ch = formula[i]!;
@@ -31,6 +50,7 @@ export function parseFormula(formula: string): Composition {
       } else {
         const m = /^[A-Z][a-z]?/.exec(formula.slice(i));
         if (!m) throw new Error(`unexpected "${ch}" in "${formula}"`);
+        if (!ELEMENTS.has(m[0])) throw new Error(`unknown element "${m[0]}" in "${formula}"`);
         i += m[0].length;
         add(m[0], count());
       }

@@ -34,12 +34,23 @@ if (
   process.exit(2);
 }
 
-const result = await generateStoryboard(fromAnthropic(new Anthropic()), {
-  topic: values.topic,
-  subject,
-  classLevel,
-  sources: [{ label: values['source-label'], text: await readFile(values['source-file'], 'utf8') }],
-});
+let result;
+try {
+  result = await generateStoryboard(fromAnthropic(new Anthropic()), {
+    topic: values.topic,
+    subject,
+    classLevel,
+    sources: [{ label: values['source-label'], text: await readFile(values['source-file'], 'utf8') }],
+  });
+} catch (error) {
+  const err = error instanceof Error ? error : new Error(String(error));
+  const spent = (error as { costUsd?: unknown })?.costUsd;
+  if (typeof spent === 'number') {
+    console.error(`cost before error: $${spent.toFixed(3)}`);
+  }
+  console.error(`${err.name}: ${err.message}`);
+  process.exit(1);
+}
 console.error(`attempts: ${result.attempts}, cost: $${result.costUsd.toFixed(3)}`);
 if (!result.ok) {
   console.error(`${result.reason}:\n${result.problems.map((p) => `  - ${p}`).join('\n')}`);

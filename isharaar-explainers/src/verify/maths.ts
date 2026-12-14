@@ -20,3 +20,13 @@ export function solvePythagoras(a: number, b: number): PythagorasResult {
     areas: { a2: round(a * a), b2: round(b * b), c2 },
   };
 }
+
+const fmtSide = (n: number) => String(Math.round(n * 100) / 100);
+
+/** Formats the Pythagoras equation using exact 4 dp solver areas so sums match what is drawn. */
+export function pythagorasEquationText(r: PythagorasResult): string {
+  const rhs = `${r.areas.a2} + ${r.areas.b2} = ${r.areas.c2}`;
+  return r.isTriple
+    ? `${fmtSide(r.a)}² + ${fmtSide(r.b)}² = ${fmtSide(r.c)}²   (${rhs})`
+    : `a² + b² = c²   (${rhs})`;
+}

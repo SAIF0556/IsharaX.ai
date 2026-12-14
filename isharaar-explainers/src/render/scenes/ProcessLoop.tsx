@@ -8,6 +8,30 @@ import { colors, font } from '../theme.ts';
 const BOX_W = 170;
 type Props = Extract<ResolvedScene, { kind: 'processLoop' }>;
 
+/** Wraps a step label onto at most 2 lines of `maxChars`, keeping box text inside `BOX_W`. */
+export function wrapLabel(label: string, maxChars = 18): string[] {
+  const lines: string[] = [];
+  let current = '';
+  for (const raw of label.trim().split(/\s+/)) {
+    for (let i = 0; i < raw.length; i += maxChars) {
+      const part = raw.slice(i, i + maxChars);
+      if (!current) {
+        current = part;
+      } else if (current.length + 1 + part.length <= maxChars) {
+        current = `${current} ${part}`;
+      } else {
+        lines.push(current);
+        current = part;
+      }
+      if (lines.length === 2) {
+        return lines;
+      }
+    }
+  }
+  if (current) lines.push(current);
+  return lines.slice(0, 2);
+}
+
 export function ProcessLoop({ steps }: Props) {
   const frame = useCurrentFrame();
   const n = steps.length;
@@ -68,13 +92,15 @@ export function ProcessLoop({ steps }: Props) {
         const [x, y] = at(i);
         const on = frame >= i * perStep + 0 && i === active && frame >= n * 10;
         const t = ramp(frame, i * 10, i * 10 + 14);
+        const lines = wrapLabel(`${i + 1}. ${label}`);
+        const boxH = lines.length > 1 ? 56 : 48;
         return (
           <g key={i} opacity={t}>
             <rect
               x={x - BOX_W / 2}
-              y={y - 24}
+              y={y - boxH / 2}
               width={BOX_W}
-              height={48}
+              height={boxH}
               rx={14}
               fill={on ? colors.orange : colors.soft}
               stroke={colors.ink}
@@ -82,13 +108,17 @@ export function ProcessLoop({ steps }: Props) {
             />
             <text
               x={x}
-              y={y + 6}
+              y={lines.length > 1 ? y - 4 : y + 6}
               fontSize={17}
               fontWeight={700}
               fill={on ? '#fff' : colors.ink}
               textAnchor="middle"
             >
-              {`${i + 1}. ${label}`}
+              {lines.map((line, k) => (
+                <tspan key={k} x={x} dy={k === 0 ? 0 : 19}>
+                  {line}
+                </tspan>
+              ))}
             </text>
           </g>
         );

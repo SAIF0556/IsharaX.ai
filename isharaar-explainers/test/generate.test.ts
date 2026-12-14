@@ -116,6 +116,23 @@ describe('generateStoryboard', () => {
     const r = await generateStoryboard(llm, { ...req, subject: 'maths' });
     expect(r.ok && r.storyboard.scenes[0]).toMatchObject({ result: { c: 5 } });
   });
+  it('stops on max_tokens truncation and never sends an empty assistant message on retry', async () => {
+    const truncated = fake([{ stop_reason: 'max_tokens' }]);
+    expect(await generateStoryboard(truncated.llm, req)).toMatchObject({
+      ok: false,
+      reason: 'truncated',
+      attempts: 1,
+    });
+
+    const emptyFirst = fake([{ stop_reason: 'end_turn' }, JSON.stringify(good)]);
+    const repaired = await generateStoryboard(emptyFirst.llm, req);
+    expect(repaired).toMatchObject({ ok: true, attempts: 2 });
+    for (const callMessages of emptyFirst.sent) {
+      for (const msg of callMessages) {
+        expect(msg.content.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
 });
 
 describe('grounding', () => {
@@ -123,5 +140,15 @@ describe('grounding', () => {
     const v = verifyStoryboard(good);
     if (!v.ok) throw new Error(v.problems.join());
     expect(groundingProblems(v.storyboard, SRC)).toEqual([]);
+  });
+
+  it('catches ungrounded short-word process steps', () => {
+    const v = verifyStoryboard({
+      ...good,
+      scenes: [{ kind: 'processLoop', caption: 'Water cycle.', steps: ['Evaporation', 'Clouds form', 'Fog'] }],
+    });
+    if (!v.ok) throw new Error(v.problems.join());
+    const problems = groundingProblems(v.storyboard, SRC);
+    expect(problems.some((p) => p.includes('scenes.0.steps.2'))).toBe(true);
   });
 });

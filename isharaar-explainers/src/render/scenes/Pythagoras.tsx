@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
+import { pythagorasEquationText } from '../../verify/maths.ts';
 import type { ResolvedScene } from '../../verify/storyboard.ts';
 import { ramp } from '../anim.ts';
 import { colors, font } from '../theme.ts';
@@ -76,9 +77,7 @@ export function Pythagoras({ result: r }: Props) {
 
   const tri = ramp(frame, 0, 30);
   const eq = ramp(frame, 100, 124);
-  const eqText = r.isTriple
-    ? `${fmt(a)}² + ${fmt(b)}² = ${fmt(r.c)}²   (${fmt(r.areas.a2)} + ${fmt(r.areas.b2)} = ${fmt(r.areas.c2)})`
-    : `a² + b² = c²   (${fmt(r.areas.a2)} + ${fmt(r.areas.b2)} = ${fmt(r.areas.c2)})`;
+  const eqText = pythagorasEquationText(r);
 
   return (
     <div

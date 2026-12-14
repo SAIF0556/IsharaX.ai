@@ -54,9 +54,11 @@ const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 const stamp = (ms: number) =>
   `${pad(Math.floor(ms / 3_600_000))}:${pad(Math.floor(ms / 60_000) % 60)}:${pad(Math.floor(ms / 1000) % 60)}.${pad(ms % 1000, 3)}`;
 
+const escapeVtt = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export function toWebVtt(sb: ResolvedStoryboard, times = timeline(sb)): string {
   const cues = sb.scenes.map(
-    (s, i) => `${i + 1}\n${stamp(times[i]!.startMs)} --> ${stamp(times[i]!.endMs)}\n${s.caption}`,
+    (s, i) => `${i + 1}\n${stamp(times[i]!.startMs)} --> ${stamp(times[i]!.endMs)}\n${escapeVtt(s.caption)}`,
   );
   return `WEBVTT\n\n${cues.join('\n\n')}\n`;
 }

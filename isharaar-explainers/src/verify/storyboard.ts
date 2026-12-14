@@ -33,6 +33,35 @@ export const MAX_CAPTION_WORDS = 18;
 
 export const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
+function allowedCaptionNumbers(scene: Scene): number[] {
+  switch (scene.kind) {
+    case 'pythagoras':
+      return [scene.a, scene.b];
+    case 'physicsLaw':
+      return Object.values(scene.given);
+    case 'chemEquation':
+    case 'processLoop':
+      return [];
+  }
+}
+
+/**
+ * Extracts digit tokens from a caption that are not allowed scene inputs.
+ * Note: number words (e.g. "six") are not caught by this check.
+ */
+function unexpectedCaptionNumbers(scene: Scene): string[] {
+  let text = scene.caption;
+  if (scene.kind === 'chemEquation') {
+    for (const formula of [...scene.reactants, ...scene.products]) {
+      text = text.split(formula).join(' ');
+    }
+    text = text.replace(/[A-Z][a-z]?\d+/g, ' ');
+  }
+  const allowed = allowedCaptionNumbers(scene);
+  const matches = text.match(/\d+(?:\.\d+)?/g) ?? [];
+  return matches.filter((tok) => !allowed.includes(Number(tok)));
+}
+
 export type VerifyResult = { ok: true; storyboard: ResolvedStoryboard } | { ok: false; problems: string[] };
 
 export function verifyStoryboard(input: unknown): VerifyResult {
@@ -54,6 +83,10 @@ export function verifyStoryboard(input: unknown): VerifyResult {
     }
     if (wordCount(scene.caption) > MAX_CAPTION_WORDS) {
       problems.push(`${at}: caption has more than ${MAX_CAPTION_WORDS} words`);
+    }
+    const extraNumbers = unexpectedCaptionNumbers(scene);
+    if (extraNumbers.length > 0) {
+      problems.push(`${at}: caption contains ungrounded number(s): ${extraNumbers.join(', ')}`);
     }
     switch (scene.kind) {
       case 'pythagoras':
