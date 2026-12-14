@@ -49,6 +49,7 @@ export interface SignatureEnvelope {
 export const SIGNING_CONTEXT = {
   manifest: 'isharaar/pack-manifest/v1\n',
   catalog: 'isharaar/catalog/v1\n',
+  delta: 'isharaar/pack-delta/v1\n',
 } as const;
 
 export function signingInput(context: keyof typeof SIGNING_CONTEXT, documentBytes: Uint8Array): Uint8Array {

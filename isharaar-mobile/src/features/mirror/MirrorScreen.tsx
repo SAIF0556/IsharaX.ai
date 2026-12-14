@@ -4,7 +4,7 @@
  * own try. Nothing from the camera is stored or leaves the phone; only the outcome is saved.
  */
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { Camera, useCameraPermission } from 'react-native-vision-camera';
 import Video, { ViewType } from 'react-native-video';
 import { useIsFocused } from '@react-navigation/native';
@@ -34,7 +34,7 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
   const language = useSession(s => s.language);
   const showToast = useToast(s => s.show);
   const focused = useIsFocused();
-  const { hasPermission, requestPermission } = useCameraPermission();
+  const { hasPermission, requestPermission, status } = useCameraPermission();
   const [rate, setRate] = useState<VideoSpeed>(0.75);
   const [paused, setPaused] = useState(false);
   const [clipFailed, setClipFailed] = useState(false);
@@ -92,15 +92,27 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
           ) : (
             <View style={styles.permission}>
               <AppText center>{t('mirror.cameraWhy')}</AppText>
-              <IconButton
-                testID="mirror-allow"
-                icon="camera"
-                layout="row"
-                variant="primary"
-                label={t('scanner.permissionAllow')}
-                accessibilityLabel={t('scanner.permissionAllow')}
-                onPress={() => requestPermission()}
-              />
+              {status === 'denied' || status === 'restricted' ? (
+                <IconButton
+                  testID="mirror-settings"
+                  icon="settings"
+                  layout="row"
+                  variant="primary"
+                  label={t('scanner.permissionSettings')}
+                  accessibilityLabel={t('scanner.permissionSettings')}
+                  onPress={() => Linking.openSettings()}
+                />
+              ) : (
+                <IconButton
+                  testID="mirror-allow"
+                  icon="camera"
+                  layout="row"
+                  variant="primary"
+                  label={t('scanner.permissionAllow')}
+                  accessibilityLabel={t('scanner.permissionAllow')}
+                  onPress={() => requestPermission()}
+                />
+              )}
             </View>
           )}
         </View>

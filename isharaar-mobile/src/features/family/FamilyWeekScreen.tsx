@@ -24,6 +24,7 @@ import { familyAccess, thisWeek, type FamilyAccess } from '@/features/family/fam
 import { ClipSequence } from '@/features/play/ClipSequence';
 import { signClip, wordLabel } from '@/features/play/clips';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 interface WeekData {
@@ -101,10 +102,16 @@ export function FamilyWeekScreen({ route }: ScreenProps<'FamilyWeek'>) {
               label={t('family.learned')}
               accessibilityLabel={t('family.learned')}
               onPress={async () => {
-                await repos().family.addMark(childId, current.id, 'parent_learned', Date.now());
-                showToast('check', t('family.learnedDone'));
-                reload();
-                setPractising(isLast ? null : (practising ?? 0) + 1);
+                try {
+                  await repos().family.addMark(childId, current.id, 'parent_learned', Date.now());
+                  showToast('check', t('family.learnedDone'));
+                  setPractising(isLast ? null : (practising ?? 0) + 1);
+                } catch (error) {
+                  log.error('family.write_failed', { error: errorField(error) });
+                  showToast('close', t('boot.fatal'));
+                } finally {
+                  reload();
+                }
               }}
             />
             <IconButton

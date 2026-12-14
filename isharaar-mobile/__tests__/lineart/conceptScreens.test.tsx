@@ -1,12 +1,16 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React, { type ComponentProps } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { useKeepAwake } from 'expo-keep-awake';
 import { ConceptLessonScreen } from '@/features/concepts/ConceptLessonScreen';
 import { ConceptListScreen } from '@/features/concepts/ConceptListScreen';
+import { LineArtView } from '@/features/concepts/LineArtView';
 import { PictureLessonsCard } from '@/features/concepts/PictureLessonsCard';
 import { rolePalette } from '@/features/concepts/palette';
 import { useSceneClock } from '@/features/concepts/useSceneClock';
 import { initI18n } from '@/i18n';
+import { Draw } from '@/lineart/draw';
+import { finalFrame } from '@/lineart/frame';
 import { CHAPTERS, CHAPTER_6, CHAPTER_6_TOPIC } from '@/lineart/lessons';
 
 const ALL_LESSONS = CHAPTERS.flatMap(c => c.lessons);
@@ -32,11 +36,14 @@ jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: mockBack }),
   useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));
+const defaultByLowerTitles = async (keys: string[]) =>
+  new Map(keys.filter(k => k === 'perimeter').map(k => [k, [{ id: 7, title: 'Perimeter', driveId: 'd', lang: 'en', variant: 1, bytes: 1, inBooks: false, gloss: '' }]]));
+const mockByLowerTitles = jest.fn(defaultByLowerTitles);
+
 jest.mock('@/data/repositories', () => ({
   repos: () => ({
     library: {
-      byLowerTitles: async (keys: string[]) =>
-        new Map(keys.filter(k => k === 'perimeter').map(k => [k, [{ id: 7, title: 'Perimeter', driveId: 'd', lang: 'en', variant: 1, bytes: 1, inBooks: false, gloss: '' }]])),
+      byLowerTitles: (keys: string[]) => mockByLowerTitles(keys),
     },
   }),
 }));
@@ -50,6 +57,7 @@ const lessonProps = (lessonId: string) =>
 beforeAll(() => initI18n('en'));
 beforeEach(() => {
   jest.clearAllMocks();
+  mockByLowerTitles.mockImplementation(defaultByLowerTitles);
   mockDone.clear();
   mockSession.language = 'en';
   mockSession.reducedMotion = true;
@@ -128,6 +136,46 @@ describe('ConceptLessonScreen', () => {
   it('says so for a lesson that does not exist', async () => {
     await render(<ConceptLessonScreen {...lessonProps('nope')} />);
     expect(screen.getByText('This lesson is not available.')).toBeTruthy();
+  });
+
+  it('clears previous step sign chips when moving to a step whose lookup fails', async () => {
+    mockByLowerTitles.mockImplementationOnce(defaultByLowerTitles).mockRejectedValueOnce(new Error('offline'));
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+      await act(async () => {});
+      expect(await screen.findByTestId('concept-sign-perimeter')).toBeTruthy();
+
+      await fireEvent.press(screen.getByTestId('concept-next'));
+      await waitFor(() => expect(screen.queryByTestId('concept-sign-perimeter')).toBeNull());
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+
+  it('skips lesson-finish confetti when system reduced motion is enabled', async () => {
+    mockSession.reducedMotion = false;
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValueOnce(true);
+    try {
+      await render(<ConceptLessonScreen {...lessonProps('perimeter-rectangle')} />);
+      await act(async () => {});
+      for (let i = 0; i < (lesson?.steps.length ?? 0); i++) {
+        await fireEvent.press(screen.getByTestId('concept-next'));
+      }
+      expect(screen.getByTestId('concept-finished')).toBeTruthy();
+      expect(screen.queryByTestId('confetti-overlay')).toBeNull();
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+});
+
+describe('LineArtView dashed circle', () => {
+  it('passes strokeDasharray to dashed Circle elements', async () => {
+    const d = new Draw(100, 100);
+    d.circle([50, 50], 20, { dash: true, dur: 0 });
+    await render(<LineArtView frame={finalFrame(d.build(), 'en')} palette={rolePalette(calmPalette, false)} label="dashed" />);
+    expect(JSON.stringify(screen.toJSON())).toContain('"strokeDasharray":["6","4"]');
   });
 });
 

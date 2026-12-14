@@ -13,12 +13,14 @@ import type { FamilyLink } from '@/data/repositories/familyRepo';
 import type { Profile } from '@/data/repositories/profilesRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
+import { useToast } from '@/design/components/Toast';
 import { Avatar } from '@/design/icons/avatars';
 import { Icon, type IconName } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { radius, space, touch } from '@/design/tokens';
 import { linkNeedsOwnConsent } from '@/features/family/familyAccess';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 const DISABLED_OPACITY = 0.5;
@@ -34,6 +36,7 @@ export function FamilySection() {
   const { t } = useTranslation();
   const me = useCurrentProfile();
   const navigation = useNavigation();
+  const showToast = useToast(s => s.show);
   const { data, reload } = useLocalQuery<FamilyData>(async () => {
     const r = repos();
     return {
@@ -50,11 +53,19 @@ export function FamilySection() {
   const adultsToLink = data.profiles.filter(p => p.ageBand === '18plus' && p.id !== me.id);
   const linkedParentIds = new Set(data.asChild.map(l => l.parentProfileId));
 
-  const link = (parent: Profile) => {
-    const create = async () => {
-      await repos().family.link(me.id, parent.id, Date.now(), true);
+  const run = async (op: () => Promise<unknown>) => {
+    try {
+      await op();
+    } catch (error) {
+      log.error('family.write_failed', { error: errorField(error) });
+      showToast('close', t('boot.fatal'));
+    } finally {
       reload();
-    };
+    }
+  };
+
+  const link = (parent: Profile) => {
+    const create = () => run(() => repos().family.link(me.id, parent.id, Date.now(), true));
     if (linkNeedsOwnConsent(me.ageBand)) {
       Alert.alert(t('family.allowTitle'), t('family.allowBody'), [
         { text: t('common.cancel'), style: 'cancel' },
@@ -65,10 +76,8 @@ export function FamilySection() {
     }
   };
 
-  const setAllows = async (parentId: string, allows: boolean) => {
-    await repos().family.setChildAllows(me.id, parentId, allows);
-    reload();
-  };
+  const setAllows = (parentId: string, allows: boolean) =>
+    run(() => repos().family.setChildAllows(me.id, parentId, allows));
 
   return (
     <View style={styles.root}>
@@ -120,10 +129,7 @@ export function FamilySection() {
                   avatar={p.avatar}
                   badge="close"
                   accessibilityLabel={t('family.unlink')}
-                  onPress={async () => {
-                    await repos().family.unlink(me.id, p.id);
-                    reload();
-                  }}
+                  onPress={() => run(() => repos().family.unlink(me.id, p.id))}
                 />
               ) : (
                 <AvatarButton

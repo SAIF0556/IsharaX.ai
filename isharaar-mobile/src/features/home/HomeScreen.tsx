@@ -13,10 +13,12 @@ import type { ScreenProps } from '@/app/navigation/types';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Avatar } from '@/design/icons/avatars';
+import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space, touch } from '@/design/tokens';
 import { Icon } from '@/design/icons/Icon';
 import { haptic } from '@/lib/haptics';
+import { errorField, log } from '@/lib/logger';
 import { BooksPane } from '@/features/books/BooksPane';
 import { BrowsePane } from '@/features/browse/BrowsePane';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
@@ -108,9 +110,16 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           <MyWordsPane
             onOpenWord={target => openWord(target, 'browse')}
             onOpenSign={async driveId => {
-              const sign = (await repos().library?.byDriveIds([driveId]))?.[0];
-              if (sign) {
-                navigation.navigate('LibraryVideo', { videoId: sign.id });
+              try {
+                const sign = (await repos().library?.byDriveIds([driveId]))?.[0];
+                if (sign) {
+                  navigation.navigate('LibraryVideo', { videoId: sign.id });
+                } else {
+                  useToast.getState().show('hand', t('library.playFailed'));
+                }
+              } catch (error) {
+                log.error('home.open_sign_failed', { error: errorField(error) });
+                useToast.getState().show('hand', t('library.playFailed'));
               }
             }}
           />

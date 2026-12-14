@@ -90,7 +90,7 @@ function poseOf(action: AnimalAction, manner: MannerName | null, t: number): Pos
     default: {
       const c = cues['animal.eat'];
       // Head goes down to the food, stays there a moment, comes up.
-      const x = (t % c.period) / c.period;
+      const x = (((t % c.period) + c.period) % c.period) / c.period;
       const dip = x < 0.25 ? x / 0.25 : x < 0.75 ? 1 : (1 - x) / 0.25;
       return { ...stand, dip: clamp01(dip), wag: c.wag * Math.sin(phase * 2) };
     }

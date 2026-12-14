@@ -27,6 +27,17 @@ export function SeekBar({
       testID="seek-bar"
       accessibilityRole="adjustable"
       accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max: Math.round(duration), now: Math.round(current) }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={e => {
+        if (duration <= 0) {
+          return;
+        }
+        const delta = e.nativeEvent.actionName === 'increment' ? 1 : e.nativeEvent.actionName === 'decrement' ? -1 : 0;
+        if (delta !== 0) {
+          onSeek(Math.min(duration, Math.max(0, current + delta)));
+        }
+      }}
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
       onPress={e => duration > 0 && onSeek(seekRatio(e.nativeEvent.locationX, width) * duration)}
       hitSlop={{ top: 12, bottom: 12 }}

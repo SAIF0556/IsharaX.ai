@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
+import { InvalidInputError } from '@/data/repositories/tutorsRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
@@ -17,6 +18,7 @@ import { TutorCard } from '@/features/tutors/TutorCard';
 import type { DirectoryFilter, TutorMode } from '@/features/tutors/tutorTypes';
 import { useActor } from '@/features/tutors/useActor';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 const CLASSES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -43,13 +45,23 @@ export function TutorDirectoryScreen({ navigation }: ScreenProps<'TutorDirectory
     () => (ready ? repos().tutors.listDirectory(actor, filter) : Promise.resolve([])),
     [ready, actor, classNumber, mode, maxFeeInr, acceptingOnly],
   );
-  const { data: requests = [], reload } = useLocalQuery(() => repos().tutors.listMyRequests(actor), [actor]);
-  const names = new Map(tutors.map(x => [x.id, x.displayName]));
+  const { data: requestRows = [], reload } = useLocalQuery(async () => {
+    const list = await repos().tutors.listMyRequests(actor);
+    const publicTutors = await Promise.all(list.map(r => repos().tutors.getPublic(actor, r.tutorId)));
+    return list.map((request, i) => ({ request, tutorName: publicTutors[i]?.displayName ?? null }));
+  }, [actor]);
   const hasDemo = tutors.some(x => x.isDemo);
 
   const withdraw = async (id: string) => {
-    await repos().tutors.withdrawRequest(actor, id);
-    reload();
+    try {
+      await repos().tutors.withdrawRequest(actor, id);
+    } catch (error) {
+      if (!(error instanceof InvalidInputError)) {
+        log.error('tutors.withdraw_failed', { error: errorField(error) });
+      }
+    } finally {
+      reload();
+    }
   };
 
   return (
@@ -99,13 +111,13 @@ export function TutorDirectoryScreen({ navigation }: ScreenProps<'TutorDirectory
         <AppText variant="title" accessibilityRole="header">
           {t('tutors.myRequests')}
         </AppText>
-        {requests.length === 0 ? (
+        {requestRows.length === 0 ? (
           <AppText muted>{t('tutors.noRequests')}</AppText>
         ) : (
-          requests.map(r => (
+          requestRows.map(({ request: r, tutorName }) => (
             <View key={r.id} testID={`my-request-${r.id}`} style={[styles.request, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <View style={styles.requestText}>
-                <AppText variant="body">{names.get(r.tutorId) ?? t('tutors.unavailable')}</AppText>
+                <AppText variant="body">{tutorName ?? t('tutors.unavailable')}</AppText>
                 <AppText variant="label" muted>
                   {t(`tutors.status.${r.status}`)}
                 </AppText>

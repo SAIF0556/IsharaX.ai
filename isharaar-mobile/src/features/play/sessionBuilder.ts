@@ -25,7 +25,7 @@ export const MAX_NEW_WORDS = 4;
 /** About five minutes at roughly 20 seconds a question. */
 export const MAX_SESSION_WORDS = 12;
 
-const CHOICE_MODES: ReadonlyArray<ChoiceQuestion['mode'] | 'build_word'> = [
+export const CHOICE_MODES: ReadonlyArray<ChoiceQuestion['mode'] | 'build_word'> = [
   'sign_picture',
   'print_sign',
   'fingerspell_catch',

@@ -423,6 +423,25 @@ describe('pairs and groups', () => {
     const one = validateFigureScene(make({ actor: { figure: 'boy', name: 'x', count: 1 } }));
     expect(one.ok && one.scene.actor.count).toBeFalsy();
   });
+
+  it('loops group throw and animal eat identically across negative start phases', () => {
+    const groupThrow = make({
+      actor: { figure: 'boy', name: 'x', count: 3 },
+      action: 'throw',
+      object: 'ball',
+    });
+    const dogEat = make({
+      actor: { figure: 'dog', name: 'x', count: 3 },
+      action: 'eat',
+      object: 'food',
+    });
+    for (const scene of [groupThrow, dogEat]) {
+      const period = periodOf(scene);
+      for (const t of [0, 0.05, 0.1, 0.2]) {
+        expect(toSvg(figureFrameAt(scene, t), COLORS)).toBe(toSvg(figureFrameAt(scene, t + period), COLORS));
+      }
+    }
+  });
 });
 
 describe('negation', () => {

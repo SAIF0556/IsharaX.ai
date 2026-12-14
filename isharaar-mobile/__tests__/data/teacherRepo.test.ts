@@ -75,6 +75,42 @@ describe('teacherRepo (FE-3.6)', () => {
     expect(await db.count('teacher_profile')).toBe(0);
     expect(await db.count('assignments')).toBe(0);
   });
+
+  it('keeps packs protected across late installation and multi-profile assignments, then clears when last assignee leaves', async () => {
+    const { teacher, packs, profiles } = await setup();
+    await profiles.create({
+      id: 'kid2',
+      avatar: 'leaf',
+      grade: 6,
+      ageBand: 'u18',
+      consentBy: 'parent',
+      consentAt: 1,
+      consentNotice: 'local-core-v1',
+      pin: { hash: 'h', salt: 's', iterations: 1 },
+      now: 1,
+    });
+    await teacher.receiveAssignment('kid', { packId: 'late-pack', wordIds: ['w1'] }, 100);
+    await teacher.receiveAssignment('kid2', { packId: 'late-pack', wordIds: ['w2'] }, 100);
+    await packs.register({
+      id: 'late-pack',
+      kind: 'chapter',
+      subject: 'Science',
+      chapter: 2,
+      version: 1,
+      sizeBytes: 100,
+      manifestSha256: 'abc',
+      now: 200,
+      words: ['w1'],
+      story: null,
+    });
+    expect((await packs.get('late-pack'))?.protected).toBe(true);
+
+    await profiles.deleteProfileData('kid');
+    expect((await packs.get('late-pack'))?.protected).toBe(true);
+
+    await profiles.deleteProfileData('kid2');
+    expect((await packs.get('late-pack'))?.protected).toBe(false);
+  });
 });
 
 describe('packsRepo', () => {

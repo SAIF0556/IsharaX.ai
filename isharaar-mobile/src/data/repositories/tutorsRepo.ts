@@ -287,6 +287,9 @@ export function createTutorsRepo(db: SqlDb, newId: () => string, now: () => numb
       if (!tutor.accepting) {
         throw new InvalidInputError(['notAccepting']);
       }
+      if (tutor.classes.length > 0 && !tutor.classes.includes(input.childClass)) {
+        throw new InvalidInputError(['class']);
+      }
       const { rows: open } = await db.execute(
         "SELECT tutor_id FROM tutor_requests WHERE from_profile_id = ? AND status IN ('pending','accepted')",
         [actor.profileId],

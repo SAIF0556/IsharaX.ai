@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import React, { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { useSession } from '@/app/session';
 import { textStyles } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { PinPad } from '@/design/components/PinPad';
 import { SignVideoFrame } from '@/design/components/SignVideoFrame';
+import { ToastHost, useToast } from '@/design/components/Toast';
 import { SIGN_VIDEO_MIN_WIDTH_RATIO, touch } from '@/design/tokens';
 import { initI18n } from '@/i18n';
 
@@ -84,5 +86,19 @@ describe('AppText', () => {
     for (const style of Object.values(textStyles)) {
       expect(style).not.toHaveProperty('lineHeight');
     }
+  });
+});
+
+describe('ToastHost', () => {
+  it('omits entering animation when reducedMotion is enabled in session', async () => {
+    useSession.setState({ reducedMotion: true });
+    useToast.getState().show('check', 'Saved');
+    const view = await render(<ToastHost />);
+    const alert = screen.getByTestId('toast-banner', { includeHiddenElements: true });
+    expect(alert.props.entering).toBeUndefined();
+    expect(alert.props.exiting).toBeUndefined();
+    view.unmount();
+    useToast.setState({ current: null });
+    useSession.setState({ reducedMotion: false });
   });
 });

@@ -6,9 +6,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!--
-      INTERNET is for the Signs Library only: its videos stream from Google Drive, or are saved
-      to the phone on request. Scanning, the journal, games and every learner record stay
-      offline, and the lint network ban still covers them. Traffic is HTTPS only in release.
+      INTERNET is used for the Signs Library (streaming/caching videos), online account and sync
+      (features/online), NCERT textbook downloads, chapter pack downloads (httpPackSource), and
+      opt-in Sentry crash reports (lib/crash). Scanning, the journal, games and every learner
+      record stay offline unless the user opts into online sync, and the lint network ban still
+      covers non-allowlisted modules. Cleartext HTTP traffic is banned in release builds.
 
       react-native-notify-kit's own manifest also asks for SCHEDULE_EXACT_ALARM. The daily
       reminder uses inexact scheduling, so it is stripped.

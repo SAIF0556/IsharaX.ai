@@ -1,5 +1,5 @@
 /** One teacher's profile for a parent: what they teach, fee, when they teach, and a request to get in touch. */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { settings } from '@/data/kv/settings';
@@ -38,7 +38,7 @@ export function TutorDetailScreen({ route }: ScreenProps<'TutorDetail'>) {
   const actor = useActor('parent');
   const showToast = useToast(s => s.show);
   const feeLabel = useFeeLabel();
-  const [childClass, setChildClass] = useState<number>(settings.getStudyClass() ?? 6);
+  const [childClass, setChildClass] = useState<number | null>(null);
   const [message, setMessage] = useState('');
   const [problem, setProblem] = useState<ErrorKey | null>(null);
 
@@ -48,6 +48,15 @@ export function TutorDetailScreen({ route }: ScreenProps<'TutorDetail'>) {
     const contact = mine?.status === 'accepted' ? await repos().tutors.contactFor(actor, mine.id) : null;
     return { tutor, mine, contact };
   }, [actor, tutorId]);
+
+  useEffect(() => {
+    const classes = data?.tutor?.classes;
+    if (!classes) {
+      return;
+    }
+    const preferred = settings.getStudyClass();
+    setChildClass(prev => (prev !== null && classes.includes(prev) ? prev : preferred !== null && classes.includes(preferred) ? preferred : null));
+  }, [data?.tutor]);
 
   if (!data?.tutor) {
     return (
@@ -61,6 +70,9 @@ export function TutorDetailScreen({ route }: ScreenProps<'TutorDetail'>) {
   const { tutor, mine, contact } = data;
 
   const send = async () => {
+    if (childClass === null) {
+      return;
+    }
     setProblem(null);
     try {
       await repos().tutors.createRequest(actor, { tutorId, childClass, message });
@@ -167,7 +179,7 @@ export function TutorDetailScreen({ route }: ScreenProps<'TutorDetail'>) {
                   {t(problem)}
                 </AppText>
               ) : null}
-              <IconButton testID="request-send" icon="check" layout="row" variant="primary" label={t('tutors.send')} accessibilityLabel={t('tutors.send')} onPress={send} />
+              <IconButton testID="request-send" icon="check" layout="row" variant="primary" disabled={childClass === null} label={t('tutors.send')} accessibilityLabel={t('tutors.send')} onPress={send} />
             </>
           ) : null}
         </ScrollView>

@@ -1,4 +1,4 @@
-import { planSlots } from '@/features/chaincard/playerSlots';
+import { needsRewind, planSlots } from '@/features/chaincard/playerSlots';
 
 describe('planSlots with a single player', () => {
   const clip = (name: string) => ({ mp4: `m/${name}.mp4`, webp: null, durationMs: 1000 });
@@ -21,5 +21,28 @@ describe('planSlots with a single player', () => {
   it('still alternates two players when asked to', () => {
     expect(planSlots(steps, 1, false, 2).active).toBe(1);
     expect(planSlots(steps, 2, false, 2).active).toBe(0);
+  });
+});
+
+describe('needsRewind for doubled letters and loops', () => {
+  const clip = (name: string) => ({ mp4: `fs/${name}.mp4`, webp: null, durationMs: 1000 });
+  const bookSteps = [
+    { kind: 'video', phase: 'sign', clip: clip('book') },
+    { kind: 'video', phase: 'fingerspell', clip: clip('b'), charIndex: 0 },
+    { kind: 'video', phase: 'fingerspell', clip: clip('o'), charIndex: 1 },
+    { kind: 'video', phase: 'fingerspell', clip: clip('o'), charIndex: 2 },
+    { kind: 'video', phase: 'fingerspell', clip: clip('k'), charIndex: 3 },
+  ] as const;
+
+  const at = (index: number) => {
+    const plan = planSlots(bookSteps, index, true, 1);
+    return { index, uri: plan.slots[plan.active!]!.uri };
+  };
+
+  it('rewinds on doubled letters (o -> o) and loop wraps, not on distinct forward letters (b -> o)', () => {
+    expect(needsRewind(null, at(0))).toBe(false);
+    expect(needsRewind(at(1), at(2))).toBe(false);
+    expect(needsRewind(at(2), at(3))).toBe(true);
+    expect(needsRewind(at(4), at(0))).toBe(true);
   });
 });

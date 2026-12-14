@@ -338,8 +338,9 @@ export function boxDigits(d: Draw, cs: readonly Pt[], from: number, to: number, 
 }
 
 /**
- * String art: n pegs round a circle (peg 1 at the top, numbered clockwise) and a thread tied to every
- * `gap`-th peg until it is back at the start. Returns how many different pegs the thread touched.
+ * String art: n pegs round a circle (pegs numbered clockwise like a clock face: n at the top,
+ * then 1, 2, ...) and a thread tied to every `gap`-th peg until it is back at the start.
+ * Returns how many different pegs the thread touched.
  */
 export function stringArt(d: Draw, c: Pt, r: number, n: number, gap: number, o: { at?: number; size?: number; labels?: boolean; every?: number } = {}): number {
   const at = o.at ?? d.t;

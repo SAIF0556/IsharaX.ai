@@ -34,6 +34,7 @@ import { ClipSequence } from '@/features/play/ClipSequence';
 import { fingerspellClips, signClip, wordLabel } from '@/features/play/clips';
 import { planAnswerLayout } from '@/features/play/answerLayout';
 import { levelForStreak, streakAfter } from '@/features/play/celebration';
+import { errorField, log } from '@/lib/logger';
 import { Confetti } from '@/features/play/Confetti';
 import { CyclingSigns } from '@/features/play/CyclingSigns';
 import { StarPop } from '@/features/play/StarPop';
@@ -113,9 +114,14 @@ export function ChoiceQuestionView({
       return;
     }
     let cancelled = false;
-    fingerspellClips(target.lemmaEn, repos().words).then(
-      clips => !cancelled && setLetters(clips),
-    );
+    fingerspellClips(target.lemmaEn, repos().words)
+      .then(clips => !cancelled && setLetters(clips))
+      .catch(error => {
+        log.warn('play.clips_failed', { error: errorField(error) });
+        if (!cancelled) {
+          setLetters([]);
+        }
+      });
     return () => {
       cancelled = true;
     };

@@ -3,7 +3,8 @@
  * through A–Z. Each sign opens in a player that streams from Google Drive.
  */
 import { FlashList } from '@shopify/flash-list';
-import React, { useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
 import { useCurrentProfile, useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
@@ -19,7 +20,7 @@ import { Icon } from '@/design/icons/Icon';
 import { chunky } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
-import { isSaved } from '@/features/library/libraryCache';
+import { savedIds } from '@/features/library/libraryCache';
 import { MyBooks } from '@/features/library/MyBooks';
 import { PictureLessonsCard } from '@/features/concepts/PictureLessonsCard';
 import { useAskNcertDownload } from '@/features/books/NcertDownloadCard';
@@ -33,6 +34,11 @@ import { useOnline } from '@/lib/useOnline';
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
 
 type Mode = { kind: 'topic' } | { kind: 'letters'; letter: string };
+
+export function appendPage(prev: readonly LibraryVideo[], next: readonly LibraryVideo[]): LibraryVideo[] {
+  const seen = new Set(prev.map(v => v.id));
+  return [...prev, ...next.filter(v => !seen.has(v.id))];
+}
 
 function topicLabel(topic: LibraryTopic, language: 'en' | 'hi', medium: StudyMedium | null): string {
   return topicName(topic, language, medium);
@@ -52,8 +58,11 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
   const [extra, setExtra] = useState<LibraryVideo[]>([]);
   const [exhausted, setExhausted] = useState(false);
   const [pulled, setPulled] = useState(false);
+  const [saved, setSaved] = useState<ReadonlySet<string>>(() => savedIds());
   const { online } = useOnline();
   const askNcert = useAskNcertDownload();
+  const loadingMore = useRef(false);
+  const loadIdRef = useRef(0);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(query.trim()), 250);
@@ -62,6 +71,15 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
 
   const searching = debounced.length > 0;
   const lettering = mode.kind === 'letters' && !searching;
+  const requestKey = `${topicId ?? ''}|${searching ? debounced : ''}|${mode.kind === 'letters' ? mode.letter : ''}`;
+  const requestKeyRef = useRef(requestKey);
+  requestKeyRef.current = requestKey;
+
+  useFocusEffect(
+    useCallback(() => {
+      setSaved(savedIds());
+    }, []),
+  );
 
   const { data, loading, reload } = useLocalQuery(async () => {
     if (!library) {
@@ -81,6 +99,8 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
 
   // A new query, letter or topic starts the list again from the first page.
   useEffect(() => {
+    loadIdRef.current += 1;
+    loadingMore.current = false;
     setExtra([]);
     setExhausted(false);
   }, [topicId, debounced, mode]);
@@ -93,7 +113,10 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
   }, [pulled, loading]);
 
   const refresh = () => {
+    loadIdRef.current += 1;
+    loadingMore.current = false;
     setPulled(true);
+    setSaved(savedIds());
     setExtra([]);
     setExhausted(false);
     reload();
@@ -103,21 +126,33 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
   const videos = [...first, ...extra];
 
   const loadMore = async () => {
-    if (!library || exhausted || first.length < LIBRARY_PAGE) {
+    if (loadingMore.current || !library || exhausted || first.length < LIBRARY_PAGE) {
       return;
     }
+    loadingMore.current = true;
+    const key = requestKey;
+    const loadId = loadIdRef.current;
     const offset = videos.length;
-    const next = searching
-      ? await library.search(debounced, offset)
-      : mode.kind === 'letters'
-        ? await library.byLetter(mode.letter, offset)
-        : topicId
-          ? await library.videos(topicId, offset)
-          : [];
-    if (next.length < LIBRARY_PAGE) {
-      setExhausted(true);
+    try {
+      const next = searching
+        ? await library.search(debounced, offset)
+        : mode.kind === 'letters'
+          ? await library.byLetter(mode.letter, offset)
+          : topicId
+            ? await library.videos(topicId, offset)
+            : [];
+      if (requestKeyRef.current !== key || loadIdRef.current !== loadId) {
+        return;
+      }
+      if (next.length < LIBRARY_PAGE) {
+        setExhausted(true);
+      }
+      setExtra(prev => appendPage(prev, next));
+    } finally {
+      if (loadIdRef.current === loadId) {
+        loadingMore.current = false;
+      }
     }
-    setExtra(prev => [...prev, ...next]);
   };
 
   if (!library) {
@@ -283,19 +318,24 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
             </AppText>
           ) : null
         }
-        renderItem={({ item }) => <VideoRow video={item} onOpen={() => navigation.navigate('LibraryVideo', { videoId: item.id })} />}
+        renderItem={({ item }) => (
+          <VideoRow
+            video={item}
+            saved={saved.has(item.driveId)}
+            onOpen={() => navigation.navigate('LibraryVideo', { videoId: item.id })}
+          />
+        )}
       />
       </KeyboardAvoidingView>
     </Screen>
   );
 }
 
-function VideoRow({ video, onOpen }: { video: LibraryVideo; onOpen: () => void }) {
+function VideoRow({ video, saved, onOpen }: { video: LibraryVideo; saved: boolean; onOpen: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
   const showToast = useToast(s => s.show);
-  const saved = isSaved(video.driveId);
   const label = video.variant > 1 ? `${video.title} (${video.variant})` : video.title;
   // Press and hold keeps the sign in My Words without opening it.
   const addToWords = () => {
@@ -356,7 +396,7 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 18, paddingVertical: space(1) },
   letters: { flexDirection: 'row', gap: space(1.5) },
   letterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space(0.75) },
-  letter: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 2 },
+  letter: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm, borderWidth: 2 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: '50%' },
   row: {

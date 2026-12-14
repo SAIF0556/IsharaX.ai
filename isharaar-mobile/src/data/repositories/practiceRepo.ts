@@ -48,8 +48,16 @@ export function createPracticeRepo(db: SqlDb) {
       return rows.map(r => ({ id: Number(r.id), filePath: String(r.file_path), ts: Number(r.ts) }));
     },
 
-    async deleteClip(id: number): Promise<void> {
-      await db.execute('DELETE FROM practice_clips WHERE id = ?', [id]);
+    async deleteClip(profileId: string, id: number): Promise<string | null> {
+      const { rows } = await db.execute('SELECT file_path FROM practice_clips WHERE id = ? AND profile_id = ?', [
+        id,
+        profileId,
+      ]);
+      if (!rows[0]) {
+        return null;
+      }
+      await db.execute('DELETE FROM practice_clips WHERE id = ? AND profile_id = ?', [id, profileId]);
+      return String(rows[0].file_path);
     },
 
     /** Removes expired rows and returns their file paths, so the caller can delete the files. */

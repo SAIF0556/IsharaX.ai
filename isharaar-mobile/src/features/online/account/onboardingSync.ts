@@ -17,7 +17,10 @@ export type SyncOutcome = 'synced' | 'skipped' | 'failed';
 
 export const DEFAULT_NICKNAME = 'Learner';
 
-type SyncSettings = Pick<Settings, 'getServerStudentId' | 'setServerStudentId' | 'getStudyClass' | 'getStudyMedium'>;
+type SyncSettings = Pick<
+  Settings,
+  'getServerStudentId' | 'setServerStudentId' | 'removeServerStudentId' | 'getStudyClass' | 'getStudyMedium'
+>;
 
 export async function syncAfterConsent(
   deps: { account: AccountService; settings: SyncSettings; timeoutMs?: number },
@@ -34,6 +37,7 @@ export async function syncAfterConsent(
       await account.recordConsent(role, { type: 'terms', version: CONSENT_NOTICE_VERSION, accepted: true });
       if (role === 'parent') {
         let serverId = settings.getServerStudentId(profile.id);
+        const createdHere = !serverId;
         if (!serverId) {
           serverId = await account.createStudent({
             nickname: DEFAULT_NICKNAME,
@@ -44,7 +48,15 @@ export async function syncAfterConsent(
           });
           settings.setServerStudentId(profile.id, serverId);
         }
-        await account.recordConsent('parent', { type: 'child_data', version: CONSENT_NOTICE_VERSION, accepted: true, studentId: serverId });
+        try {
+          await account.recordConsent('parent', { type: 'child_data', version: CONSENT_NOTICE_VERSION, accepted: true, studentId: serverId });
+        } catch (error) {
+          if (createdHere) {
+            await account.deleteStudent(serverId).catch(() => {});
+            settings.removeServerStudentId(profile.id);
+          }
+          throw error;
+        }
       }
       return 'synced';
     } catch (error) {

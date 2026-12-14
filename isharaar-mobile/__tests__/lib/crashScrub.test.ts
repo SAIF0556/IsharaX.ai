@@ -28,7 +28,7 @@ describe('scrubEvent', () => {
     extra: { word: 'पानी' },
     tags: { handled: 'no', locale: 'hi-IN' },
     contexts: {
-      app: { app_version: '0.1.0' },
+      app: { app_version: '0.1.0', device_app_hash: 'secret-hash', permissions: ['CAMERA'] },
       os: { name: 'Android', version: '15', kernel_version: 'x' },
       device: { model: 'Pixel 7', brand: 'Google', name: 'Saif phone', device_unique_identifier: 'zzz', timezone: 'Asia/Kolkata', locale: 'hi_IN', memory_size: 8000 },
       culture: { locale: 'hi-IN' },
@@ -38,7 +38,16 @@ describe('scrubEvent', () => {
         {
           type: 'Error',
           value: 'Failed to read /data/user/0/org.isharaar.app/files/books/My notes.pdf for a@b.co',
+          mechanism: { type: 'generic', handled: false, data: { file: '/data/user/0/secret.pdf' } },
           stacktrace: { frames: [{ filename: '/data/user/0/org.isharaar.app/files/x.js', abs_path: '/data/user/0/x', function: 'open', lineno: 4, vars: { word: 'पानी' } }] },
+        },
+      ],
+    },
+    threads: {
+      values: [
+        {
+          id: 1,
+          stacktrace: { frames: [{ filename: '/data/user/0/org.isharaar.app/files/y.js', abs_path: '/data/user/0/y', function: 'run', vars: { secret: 'पानी' } }] },
         },
       ],
     },
@@ -60,12 +69,17 @@ describe('scrubEvent', () => {
     expect(out.event_id).toBe('abc');
     const value = out.exception?.values?.[0];
     expect(value?.type).toBe('Error');
+    expect(value?.mechanism).toEqual({ type: 'generic', handled: false });
     // The path may contain spaces, so everything after it on the line is hidden too: private beats tidy.
     expect(value?.value).toBe('Failed to read [path]');
     const frame = value?.stacktrace?.frames?.[0];
     expect(frame).toMatchObject({ function: 'open', lineno: 4, filename: '[path]' });
     expect(frame).not.toHaveProperty('vars');
     expect(frame).not.toHaveProperty('abs_path');
+    const threadFrame = out.threads?.values?.[0]?.stacktrace?.frames?.[0];
+    expect(threadFrame).toMatchObject({ function: 'run', filename: '[path]' });
+    expect(threadFrame).not.toHaveProperty('vars');
+    expect(threadFrame).not.toHaveProperty('abs_path');
     expect(out.contexts?.app).toEqual({ app_version: '0.1.0' });
     expect(out.contexts?.os).toEqual({ name: 'Android', version: '15' });
     expect(out.contexts?.device).toEqual({ model: 'Pixel 7', brand: 'Google', memory_size: 8000 });
@@ -74,7 +88,7 @@ describe('scrubEvent', () => {
 
   it('contains nothing personal anywhere in the result', () => {
     const text = JSON.stringify(scrubEvent(event()));
-    for (const secret of ['पानी', 'Saif', '1.2.3.4', 'a@b.co', 'My notes', 'zzz', 'Asia/Kolkata', '/data/user']) {
+    for (const secret of ['पानी', 'Saif', '1.2.3.4', 'a@b.co', 'My notes', 'zzz', 'Asia/Kolkata', '/data/user', 'secret-hash', 'CAMERA', 'secret.pdf']) {
       expect(text).not.toContain(secret);
     }
   });

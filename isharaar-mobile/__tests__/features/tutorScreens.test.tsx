@@ -4,6 +4,8 @@ import { migrate } from '@/data/db/migrate';
 import { learnerMigrations } from '@/data/db/migrations/learner';
 import { createProfilesRepo } from '@/data/repositories/profilesRepo';
 import { createTutorsRepo, type TutorsRepo } from '@/data/repositories/tutorsRepo';
+import { TeacherScreen } from '@/features/teacher/TeacherScreen';
+import { AvailabilityGrid } from '@/features/tutors/AvailabilityGrid';
 import { TutorDetailScreen } from '@/features/tutors/TutorDetailScreen';
 import { TutorDirectoryScreen } from '@/features/tutors/TutorDirectoryScreen';
 import { TutorProfileScreen } from '@/features/tutors/TutorProfileScreen';
@@ -13,14 +15,31 @@ import { openTestDb } from '../../test/sqlite';
 
 let mockProfile = { id: 'child', ageBand: 'u18' as 'u18' | '18plus' };
 let mockTutors: TutorsRepo;
+let mockTeacherRepo: Record<string, jest.Mock> = {};
+let mockPinVerify = jest.fn();
 let counter = 0;
 
-jest.mock('@/app/session', () => ({ useCurrentProfile: () => mockProfile }));
+jest.mock('expo-image', () => ({
+  Image: (p: Record<string, unknown>) => require('react').createElement('Image', p),
+}));
+jest.mock('@/app/session', () => ({
+  useCurrentProfile: () => mockProfile,
+  useSession: (sel: (s: { language: 'en' }) => unknown) => sel({ language: 'en' }),
+}));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: jest.fn() }),
   useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));
-jest.mock('@/data/repositories', () => ({ repos: () => ({ tutors: mockTutors }) }));
+jest.mock('@/data/repositories', () => ({
+  repos: () => ({
+    tutors: mockTutors,
+    teacher: mockTeacherRepo,
+    packs: { list: jest.fn().mockResolvedValue([]) },
+  }),
+}));
+jest.mock('@/features/teacher/teacherPin', () => ({
+  teacherPinService: () => ({ verify: (...args: unknown[]) => mockPinVerify(...args) }),
+}));
 jest.mock('@/data/kv/settings', () => ({ settings: { getStudyClass: () => 6 } }));
 
 const admin = { role: 'admin' as const, profileId: 'admin', ageBand: '18plus' as const };
@@ -34,6 +53,8 @@ beforeEach(async () => {
     await profiles.create({ id, avatar: 'sun', grade: 6, ageBand, consentBy: ageBand === 'u18' ? 'parent' : 'self', consentAt: 1, consentNotice: 'v', pin: { hash: 'h', salt: 's', iterations: 1 }, now: 1 });
   }
   mockTutors = createTutorsRepo(db, () => `id${++counter}`, Date.now);
+  mockTeacherRepo = { get: jest.fn().mockResolvedValue({ profileId: 'teacherA', defaultRegion: 'standard' }) };
+  mockPinVerify = jest.fn();
   mockProfile = { id: 'child', ageBand: 'u18' };
 });
 
@@ -139,5 +160,106 @@ describe('request and answer, end to end', () => {
     await render(<TutorRequestsScreen {...props<ComponentProps<typeof TutorRequestsScreen>>()} />);
     await settle();
     expect(screen.getAllByText('Tutor mode is for adults (18+).').length).toBeGreaterThan(0);
+  });
+
+  it('keeps request tutor name visible even when the directory class filter hides that tutor', async () => {
+    const actor = { role: 'parent' as const, profileId: 'child', ageBand: 'u18' as const };
+    await mockTutors.seedDemo();
+    const req = await mockTutors.createRequest(actor, { tutorId: 'demo-tutor-2', childClass: 6, message: 'Hello' });
+
+    await render(<TutorDirectoryScreen {...props<ComponentProps<typeof TutorDirectoryScreen>>()} />);
+    await settle();
+    await fireEvent.press(screen.getByTestId('filter-class-8'));
+    await settle();
+
+    const row = screen.getByTestId(`my-request-${req.id}`);
+    expect(row).toBeTruthy();
+    expect(screen.getByText('Sample Teacher B')).toBeTruthy();
+  });
+
+  it('disables request send when tutor does not teach the study class until a chip is chosen', async () => {
+    mockProfile = { id: 'teacherA', ageBand: '18plus' };
+    const teacherActor = { role: 'teacher' as const, profileId: 'teacherA', ageBand: '18plus' as const };
+    await mockTutors.saveMyProfile(teacherActor, {
+      displayName: 'Primary Tutor',
+      bio: 'Classes one to three.',
+      subjects: ['ISL'],
+      classes: [1, 2, 3],
+      mode: 'online',
+      city: '',
+      monthlyFeeInr: 0,
+      experienceYears: 2,
+      availability: [{ day: 0, slots: ['morning'] }],
+      accepting: true,
+      contactMethod: 'phone',
+      contactValue: '9876543210',
+    });
+    const mine = await mockTutors.submitForReview(teacherActor);
+    await mockTutors.setStatus(admin, mine.id, 'verified');
+
+    mockProfile = { id: 'child', ageBand: 'u18' };
+    await render(<TutorDetailScreen {...props<ComponentProps<typeof TutorDetailScreen>>({ route: { params: { tutorId: mine.id } } })} />);
+    await settle();
+
+    expect(screen.getByTestId('request-send').props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(screen.getByTestId('request-class-2'));
+    expect(screen.getByTestId('request-send').props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('handles stale request responses without unhandled rejections and re-enables Teacher PIN pad on verify failure', async () => {
+    mockProfile = { id: 'teacherA', ageBand: '18plus' };
+    const teacherActor = { role: 'teacher' as const, profileId: 'teacherA', ageBand: '18plus' as const };
+    await mockTutors.saveMyProfile(teacherActor, {
+      displayName: 'Stale Guard Tutor',
+      bio: 'Teaches ISL.',
+      subjects: ['ISL'],
+      classes: [6],
+      mode: 'online',
+      city: '',
+      monthlyFeeInr: 0,
+      experienceYears: 2,
+      availability: [{ day: 0, slots: ['morning'] }],
+      accepting: true,
+      contactMethod: 'phone',
+      contactValue: '9876543210',
+    });
+    const mine = await mockTutors.submitForReview(teacherActor);
+    await mockTutors.setStatus(admin, mine.id, 'verified');
+    const req = await mockTutors.createRequest(
+      { role: 'parent', profileId: 'child', ageBand: 'u18' },
+      { tutorId: mine.id, childClass: 6, message: 'Please connect' },
+    );
+
+    await render(<TutorRequestsScreen {...props<ComponentProps<typeof TutorRequestsScreen>>()} />);
+    await settle();
+    const acceptBtn = screen.getByTestId(`accept-${req.id}`);
+    // Double-press before reload removes the button so the second call hits InvalidInputError cleanly.
+    await act(async () => {
+      fireEvent.press(acceptBtn);
+      fireEvent.press(acceptBtn);
+    });
+    await settle();
+    expect(screen.queryByTestId(`accept-${req.id}`)).toBeNull();
+
+    // TeacherScreen PinStep re-enables digits when verify rejects.
+    mockPinVerify.mockRejectedValueOnce(new Error('db failure'));
+    await render(<TeacherScreen {...props<ComponentProps<typeof TeacherScreen>>()} />);
+    await settle();
+    for (const d of ['1', '2', '3', '4']) {
+      await fireEvent.press(screen.getByLabelText(`Number ${d}`));
+    }
+    await fireEvent.press(screen.getByLabelText('Done'));
+    await settle();
+    expect(screen.getByLabelText('Number 1').props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('marks busy availability slots non-accessible in read-only mode and uses >=48dp editable slots', async () => {
+    const view = await render(<AvailabilityGrid value={[{ day: 0, slots: ['morning'] }]} />);
+    expect(screen.getByTestId('slot-0-morning').props.accessible).toBe(true);
+    expect(screen.getByTestId('slot-0-evening').props.accessible).toBe(false);
+
+    await view.rerender(<AvailabilityGrid value={[{ day: 0, slots: ['morning'] }]} onToggle={jest.fn()} />);
+    const styleProp = screen.getByTestId('slot-0-morning').props.style as Array<{ minHeight?: number }>;
+    expect(styleProp.find(s => typeof s?.minHeight === 'number')?.minHeight).toBeGreaterThanOrEqual(48);
   });
 });

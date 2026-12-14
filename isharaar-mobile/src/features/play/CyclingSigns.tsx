@@ -59,25 +59,35 @@ export function CyclingSigns({
   const { t } = useTranslation();
   const [active, setActive] = useState(0);
 
-  const next = useCallback(() => {
-    setActive(current => {
-      for (let step = 1; step <= choices.length; step += 1) {
-        const candidate = (current + step) % choices.length;
+  const firstAvailable = useCallback(
+    (start: number): number | null => {
+      for (let step = 0; step < choices.length; step += 1) {
+        const candidate = (start + step) % choices.length;
         const id = choices[candidate]?.id;
         if (id && !removedIds.has(id) && !wrongIds.has(id)) {
           return candidate;
         }
       }
-      return current;
+      return null;
+    },
+    [choices, removedIds, wrongIds],
+  );
+
+  const playing = firstAvailable(active);
+
+  const next = useCallback(() => {
+    setActive(current => {
+      const from = firstAvailable(current) ?? current;
+      return firstAvailable(from + 1) ?? from;
     });
-  }, [choices, removedIds, wrongIds]);
+  }, [firstAvailable]);
 
   return (
     <View style={[styles.grid, { gap }]}>
       {choices.map((choice, i) => {
         const removed = removedIds.has(choice.id);
         const wrong = wrongIds.has(choice.id);
-        const isActive = !removed && !wrong && (tier === 'C' || i === active);
+        const isActive = !removed && !wrong && (tier === 'C' || i === playing);
         return (
           <Pressable
             key={choice.id}

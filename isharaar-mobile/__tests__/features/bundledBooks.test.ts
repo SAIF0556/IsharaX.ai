@@ -100,4 +100,18 @@ describe('installBundledBooks', () => {
     const s = setup([]);
     expect(await installBundledBooks('p1', s.deps)).toBe(0);
   });
+
+  it('deduplicates concurrent runs for the same learner so no duplicate rows are created', async () => {
+    const s = setup(MATHS.slice(0, 2));
+    const origInstall = s.deps.native.installBundledBook;
+    s.deps.native.installBundledBook = async name => {
+      await new Promise(resolve => setTimeout(resolve, 10));
+      return origInstall(name);
+    };
+    const [a, b] = await Promise.all([installBundledBooks('p1', s.deps), installBundledBooks('p1', s.deps)]);
+    expect(a).toBe(2);
+    expect(b).toBe(2);
+    expect(s.installed).toHaveLength(2);
+    expect(s.rows).toHaveLength(2);
+  });
 });

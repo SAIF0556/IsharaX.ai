@@ -87,7 +87,8 @@ export function toSvg(frame: Frame, colors: Record<Role, string>): string {
       return `<text x="${f(x0)}" y="${f(y0)}" font-size="${i.size}" text-anchor="${i.anchor}" fill="${colors[i.role]}" opacity="${f(i.opacity)}">${esc(i.text)}</text>`;
     }
     if (i.kind === 'circle') {
-      return `<circle cx="${f(x0)}" cy="${f(y0)}" r="${f(i.r)}" fill="${fill}" fill-opacity="${f(i.fillOpacity)}" stroke="${stroke}" stroke-width="${i.stroke}" opacity="${f(i.opacity)}"/>`;
+      const dash = i.dash ? ' stroke-dasharray="6 4"' : '';
+      return `<circle cx="${f(x0)}" cy="${f(y0)}" r="${f(i.r)}" fill="${fill}" fill-opacity="${f(i.fillOpacity)}" stroke="${stroke}" stroke-width="${i.stroke}"${dash} opacity="${f(i.opacity)}"/>`;
     }
     const points = i.pts.map(p => `${f(p[0])},${f(p[1])}`).join(' ');
     const tag = i.closed ? 'polygon' : 'polyline';

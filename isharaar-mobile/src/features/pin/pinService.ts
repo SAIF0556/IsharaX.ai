@@ -68,7 +68,7 @@ export function createPinService(deps: PinDeps) {
 
     async verify(profileId: string, pin: string): Promise<VerifyResult> {
       const record = await deps.loadRecord(profileId);
-      if (!record) {
+      if (!record || record.hash === '-' || !record.salt || record.salt === '-' || record.iterations < 1) {
         return { kind: 'no-pin' };
       }
       const now = deps.now();

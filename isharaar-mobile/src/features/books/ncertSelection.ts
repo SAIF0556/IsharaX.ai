@@ -131,9 +131,3 @@ export function visibleRows(tree: readonly SubjectNode[], expanded: ReadonlySet<
   }
   return rows;
 }
-
-/** Drops ids that are no longer chosable (downloaded meanwhile, or gone from the catalog): for a remembered selection. */
-export function restoreSelection(tree: readonly SubjectNode[], ids: readonly string[]): Set<string> {
-  const ok = new Set(tree.flatMap(s => selectable(s)).map(c => c.key));
-  return new Set(ids.filter(id => ok.has(id)));
-}

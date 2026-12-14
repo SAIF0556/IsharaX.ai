@@ -13,6 +13,8 @@ class FakeServer implements ApiClient {
   pin: string | null = null;
   roles: string[] = [];
   logins = 0;
+  roleExpiresIn: number | undefined = 900;
+  serverClockOffsetMs = 0;
   private validAccess = new Set<string>();
   private validRoles = new Map<string, string>();
   private counter = 0;
@@ -41,7 +43,7 @@ class FakeServer implements ApiClient {
       this.logins++;
       const accessToken = `access-${++this.counter}`;
       this.validAccess.add(accessToken);
-      return { accessToken, accessTokenExpiresIn: 900, refreshToken: 'refresh-1', user: { id: 'u1', email: 'p@example.com', status: 'active', roles: [...this.roles], hasPin: this.pin !== null } } as T;
+      return { accessToken, accessTokenExpiresIn: 900, refreshToken: `refresh-${this.logins}`, user: { id: 'u1', email: 'p@example.com', status: 'active', roles: [...this.roles], hasPin: this.pin !== null } } as T;
     }
     if (path === '/v1/auth/logout') {
       return undefined as T;
@@ -78,7 +80,12 @@ class FakeServer implements ApiClient {
         }
         const token = `role-${body.role}-${++this.counter}`;
         this.validRoles.set(token, body.role ?? '');
-        return { roleToken: token, role: body.role, expiresAt: new Date(clock + 15 * 60_000).toISOString() } as T;
+        return {
+          roleToken: token,
+          role: body.role,
+          expiresAt: new Date(clock + this.serverClockOffsetMs + 15 * 60_000).toISOString(),
+          ...(this.roleExpiresIn === undefined ? {} : { expiresIn: this.roleExpiresIn }),
+        } as T;
       }
       case 'POST /v1/me/roles':
         if (this.roles.length > 0) {
@@ -98,6 +105,11 @@ class FakeServer implements ApiClient {
       case 'POST /v1/students':
         roleToken();
         return { id: 's-1' } as T;
+      case 'DELETE /v1/students/s-1':
+        if (roleToken() !== 'parent') {
+          throw fail(403, 'forbidden');
+        }
+        return undefined as T;
       case 'PUT /v1/teachers/me':
       case 'POST /v1/teachers/me/submit':
         if (roleToken() !== 'teacher') {
@@ -302,5 +314,61 @@ describe('signing out', () => {
     server.offline = true;
     await expect(service.signOut()).resolves.toBeUndefined();
     expect(service.isConnected()).toBe(false);
+  });
+
+  it('does not revive a signed-out session if signOut runs while /v1/auth/google is in flight', async () => {
+    const { server, service } = setup();
+    let release!: () => void;
+    const gate = new Promise<void>(r => {
+      release = r;
+    });
+    const origRequest = server.request.bind(server);
+    server.request = (async <T>(method: string, path: string, options?: RequestOptions) => {
+      if (path === '/v1/auth/google') {
+        await gate;
+      }
+      return origRequest<T>(method, path, options);
+    }) as typeof server.request;
+
+    const pending = service.begin('parent');
+    await Promise.resolve();
+    await service.signOut();
+    release();
+
+    await expect(pending).rejects.toMatchObject({ reason: 'not-signed-in' });
+    expect(service.isConnected()).toBe(false);
+    expect(server.calls.some(c => c.path === '/v1/auth/logout' && (c.body as { refreshToken?: string })?.refreshToken === 'refresh-1')).toBe(true);
+  });
+
+  it('revokes the previous refresh token when renewing an access token', async () => {
+    const { server, service } = setup();
+    await service.begin('parent');
+    await service.completePin({ role: 'parent', pin: '123456', create: true });
+    server.expireAccessTokens();
+    await service.recordConsent('parent', { type: 'terms', version: 'v1', accepted: true });
+    expect(server.logins).toBe(2);
+    expect(
+      server.calls.some(
+        c => c.path === '/v1/auth/logout' && (c.body as { refreshToken?: string })?.refreshToken === 'refresh-1',
+      ),
+    ).toBe(true);
+  });
+
+  it('reuses a cached role token even when the phone clock is 20 minutes ahead of server time', async () => {
+    const { server, service } = setup();
+    server.serverClockOffsetMs = -20 * 60_000;
+    await service.begin('parent');
+    await service.completePin({ role: 'parent', pin: '123456', create: true });
+    service.forgetPin();
+    await service.recordConsent('parent', { type: 'terms', version: 'v1', accepted: true });
+    expect(server.count('/v1/auth/role-unlock')).toBe(1);
+  });
+
+  it('deleteStudent sends DELETE with the parent role token', async () => {
+    const { server, service } = setup();
+    await service.begin('parent');
+    await service.completePin({ role: 'parent', pin: '123456', create: true });
+    await expect(service.deleteStudent('s-1')).resolves.toBeUndefined();
+    expect(server.calls.at(-1)).toMatchObject({ method: 'DELETE', path: '/v1/students/s-1' });
   });
 });

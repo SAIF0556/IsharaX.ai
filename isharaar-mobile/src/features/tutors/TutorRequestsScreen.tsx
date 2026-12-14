@@ -7,6 +7,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { repos } from '@/data/repositories';
+import { InvalidInputError } from '@/data/repositories/tutorsRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
@@ -15,6 +16,7 @@ import { radius, space } from '@/design/tokens';
 import { can } from '@/features/tutors/rbac';
 import { useActor } from '@/features/tutors/useActor';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 export function TutorRequestsScreen(_props: ScreenProps<'TutorRequests'>) {
@@ -25,8 +27,15 @@ export function TutorRequestsScreen(_props: ScreenProps<'TutorRequests'>) {
   const { data: requests = [], reload } = useLocalQuery(() => (allowed ? repos().tutors.listRequestsForMe(actor) : Promise.resolve([])), [actor, allowed]);
 
   const answer = async (id: string, to: 'accepted' | 'declined') => {
-    await repos().tutors.respond(actor, id, to);
-    reload();
+    try {
+      await repos().tutors.respond(actor, id, to);
+    } catch (error) {
+      if (!(error instanceof InvalidInputError)) {
+        log.error('tutors.respond_failed', { error: errorField(error) });
+      }
+    } finally {
+      reload();
+    }
   };
 
   return (

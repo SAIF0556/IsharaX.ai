@@ -20,6 +20,7 @@ import { space } from '@/design/tokens';
 import { ClipSequence } from '@/features/play/ClipSequence';
 import { signClip, wordLabel } from '@/features/play/clips';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 export function TeachMummyScreen() {
@@ -39,9 +40,14 @@ export function TeachMummyScreen() {
     if (!picked) {
       return;
     }
-    await repos().family.addMark(profile.id, picked.id, kind, Date.now());
-    showToast(kind === 'taught_up' ? 'thumbUp' : 'thumbDown', t('family.teachThanks'), kind === 'taught_up' ? 'correct' : 'tapConfirm');
-    setPicked(null);
+    try {
+      await repos().family.addMark(profile.id, picked.id, kind, Date.now());
+      showToast(kind === 'taught_up' ? 'thumbUp' : 'thumbDown', t('family.teachThanks'), kind === 'taught_up' ? 'correct' : 'tapConfirm');
+      setPicked(null);
+    } catch (error) {
+      log.error('family.write_failed', { error: errorField(error) });
+      showToast('close', t('boot.fatal'));
+    }
   };
 
   return (

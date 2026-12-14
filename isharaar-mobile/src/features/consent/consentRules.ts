@@ -7,7 +7,7 @@
  *   overrides a confirmed adult: that would let a parent consent on an adult's behalf, which
  *   the RPwD Act 2016 (equal legal capacity) forbids. Being a student never implies being a
  *   child: learners like Meera are 19 and in Class 6.
- * - Under 18: the parent consents and must set a parent PIN.
+ * - Under 18: the parent consents (profile PINs were removed per docs/onboarding.md §5; under-18 rows store NO_PIN).
  * - 18+: the learner consents for herself, from the same three points shown in text.
  */
 import type { AgeBand, ConsentBy } from '@/data/repositories/profilesRepo';

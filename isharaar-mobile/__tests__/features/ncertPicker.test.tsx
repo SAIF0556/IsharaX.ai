@@ -111,6 +111,19 @@ describe('NcertPicker', () => {
     expect(useNcertDownload.getState().start).not.toHaveBeenCalled();
   });
 
+  it('stays open and skips start when another class download is already active', async () => {
+    useNcertDownload.setState({ klass: 6, progress: { done: 1, failed: 0, total: 5 } });
+    try {
+      const onClose = await open();
+      await fireEvent.press(screen.getByTestId(`ncert-check-${key.maths}`));
+      await fireEvent.press(screen.getByTestId('ncert-picker-download'));
+      expect(useNcertDownload.getState().start).not.toHaveBeenCalled();
+      expect(onClose).not.toHaveBeenCalled();
+    } finally {
+      useNcertDownload.setState({ klass: null, progress: null });
+    }
+  });
+
   it('works in Hindi', async () => {
     setI18nLanguage('hi');
     await open();

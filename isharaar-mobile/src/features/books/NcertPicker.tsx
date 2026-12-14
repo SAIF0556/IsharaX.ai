@@ -31,6 +31,7 @@ import {
 } from '@/features/books/ncertSelection';
 import { useNcertDownload } from '@/features/books/ncertStore';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 import { readOnline } from '@/lib/useOnline';
 
@@ -93,8 +94,17 @@ export function NcertPicker({ klass, medium, visible, onClose }: NcertPickerProp
       useToast.getState().show('noNetwork', t('ncert.offline'));
       return;
     }
+    const current = useNcertDownload.getState();
+    if (current.klass !== null) {
+      useToast
+        .getState()
+        .show('books', t('ncert.downloading', { done: current.progress?.done ?? 0, total: current.progress?.total ?? 1 }));
+      return;
+    }
     const chosen = selectedBooks(tree, selected);
-    void useNcertDownload.getState().start(profile.id, klass, medium, chosen);
+    current
+      .start(profile.id, klass, medium, chosen)
+      ?.catch(error => log.warn('ncert.start_failed', { error: errorField(error) }));
     onClose();
   };
 
@@ -176,7 +186,7 @@ interface RowProps {
   onFlip: (key: string) => void;
 }
 
-const Row = React.memo(function Row({ node, depth, selected, open, onToggle, onFlip }: RowProps) {
+const Row = React.memo(function NcertRow({ node, depth, selected, open, onToggle, onFlip }: RowProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const done = isDone(node);
@@ -194,6 +204,10 @@ const Row = React.memo(function Row({ node, depth, selected, open, onToggle, onF
       ? t('ncert.allDownloaded')
       : `${t('ncert.chaptersOf', { count })} · ${sizeText(nodeBytes(node))}${chosen > 0 ? ` · ${t('ncert.chosenOf', { chosen, count: left.length })}` : ''}`;
   const spoken = `${name}, ${detail}`;
+  const boxColors = {
+    borderColor: done ? colors.textMuted : colors.primary,
+    backgroundColor: check === 'none' ? 'transparent' : done ? colors.textMuted : colors.primary,
+  };
 
   return (
     <View testID={`ncert-row-${node.key}`} style={[styles.row, { paddingLeft: space(1) + depth * space(2), borderColor: colors.border }]}>
@@ -205,11 +219,7 @@ const Row = React.memo(function Row({ node, depth, selected, open, onToggle, onF
         disabled={done}
         onPress={() => onToggle(node)}
         style={styles.box}>
-        <View
-          style={[
-            styles.checkbox,
-            { borderColor: done ? colors.textMuted : colors.primary, backgroundColor: check === 'none' ? 'transparent' : done ? colors.textMuted : colors.primary },
-          ]}>
+        <View style={[styles.checkbox, boxColors]}>
           {check === 'all' ? <Icon name="check" size={20} color={colors.onPrimary} /> : check === 'some' ? <Icon name="minus" size={20} color={colors.onPrimary} /> : null}
         </View>
       </Pressable>

@@ -17,6 +17,7 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { AccountRow } from '@/features/auth/AccountRow';
 import { GOOGLE_SIGN_IN_CONFIGURED } from '@/features/auth';
+import { booksNative } from '@/features/books/booksNative';
 import { CrashReportingSection } from '@/features/feedback/CrashReportingSection';
 import { FamilySection } from '@/features/family/FamilySection';
 import { openPrivacyPolicy } from '@/features/legal/privacy';
@@ -54,7 +55,15 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
         style: 'destructive',
         onPress: async () => {
           try {
-            await repos().profiles.deleteProfileData(profile.id);
+            const { orphanedFiles } = await repos().profiles.deleteProfileData(profile.id);
+            settings.clearProfileData(profile.id);
+            for (const path of orphanedFiles) {
+              try {
+                await booksNative.deleteBook(path);
+              } catch (error) {
+                log.warn('profile.orphan_file_delete_failed', { error: errorField(error) });
+              }
+            }
             log.info('profile.deleted');
             setProfile(null);
             showToast('trash', t('parent.deleted'));

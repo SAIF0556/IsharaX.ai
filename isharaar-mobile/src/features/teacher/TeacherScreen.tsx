@@ -1,5 +1,6 @@
 /**
- * Teacher Mode (Frontend Tech Doc FE-3.6, FE-3.7): PIN-protected on top of the profile PIN.
+ * Teacher Mode (Frontend Tech Doc FE-3.6, FE-3.7): PIN-protected on top of onboarding (the
+ * profile PIN was removed in docs/onboarding.md §5).
  * A teacher picks an installed chapter, chooses words and shows a QR code. The code carries
  * word IDs only; no names, no roster, no network. The school's default regional sign is also
  * set here.
@@ -25,6 +26,7 @@ import { wordLabel } from '@/features/play/clips';
 import { encodeAssignment } from '@/features/teacher/qrCodec';
 import { teacherPinService } from '@/features/teacher/teacherPin';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 const CLASS_GRADES = [6, 7, 8] as const;
@@ -61,9 +63,13 @@ export function TeacherScreen({ navigation }: ScreenProps<'Teacher'>) {
   }
   if (stage.kind === 'packs') {
     return <PackStep packs={data.packs} onPick={async pack => {
-      const ids = await repos().packs.chapterWordIds(pack.id);
-      const words = await repos().words.getMany(ids);
-      setStage({ kind: 'words', pack, words, selected: new Set(words.map(w => w.id)) });
+      try {
+        const ids = await repos().packs.chapterWordIds(pack.id);
+        const words = await repos().words.getMany(ids);
+        setStage({ kind: 'words', pack, words, selected: new Set(words.map(w => w.id)) });
+      } catch (error) {
+        log.error('teacher.load_pack_failed', { error: errorField(error) });
+      }
     }} teacherId={profile.id} />;
   }
   if (stage.kind === 'words') {
@@ -125,6 +131,8 @@ function Setup({ profileId, onDone }: { profileId: string; onDone: () => void })
               const hashed = await pinService().hashNewPin(pin);
               await repos().teacher.create(profileId, hashed, t('teacher.classOption', { grade }));
               onDone();
+            } catch (error) {
+              log.error('teacher.create_failed', { error: errorField(error) });
             } finally {
               setBusy(false);
             }
@@ -142,16 +150,22 @@ function PinStep({ profileId, onOk, onCancel }: { profileId: string; onOk: () =>
   const [busy, setBusy] = useState(false);
   const submit = async () => {
     setBusy(true);
-    const result = await teacherPinService().verify(profileId, pin);
-    setPin('');
-    setBusy(false);
-    if (result.kind === 'ok') {
-      onOk();
-    } else if (result.kind === 'locked' || (result.kind === 'wrong' && result.lockedUntil > 0)) {
-      const until = result.kind === 'locked' || result.kind === 'wrong' ? result.lockedUntil : 0;
-      setMessage(t('pin.locked', { seconds: Math.max(1, Math.ceil((until - Date.now()) / 1000)) }));
-    } else {
+    try {
+      const result = await teacherPinService().verify(profileId, pin);
+      setPin('');
+      if (result.kind === 'ok') {
+        onOk();
+      } else if (result.kind === 'locked' || (result.kind === 'wrong' && result.lockedUntil > 0)) {
+        const until = result.kind === 'locked' || result.kind === 'wrong' ? result.lockedUntil : 0;
+        setMessage(t('pin.locked', { seconds: Math.max(1, Math.ceil((until - Date.now()) / 1000)) }));
+      } else {
+        setMessage(t('pin.wrong'));
+      }
+    } catch (error) {
+      log.error('teacher.pin_failed', { error: errorField(error) });
       setMessage(t('pin.wrong'));
+    } finally {
+      setBusy(false);
     }
   };
   return (

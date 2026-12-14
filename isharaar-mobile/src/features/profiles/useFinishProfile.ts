@@ -39,6 +39,9 @@ export function useFinishProfile(): { finish: () => Promise<void>; busy: boolean
       if (ACCOUNT_API_CONFIGURED) {
         const outcome = await syncAfterConsent({ account: account(), settings }, { role: draft.role, profile });
         log.info('account.sync_after_consent', { outcome });
+        if (teacher) {
+          account().forgetPin();
+        }
       }
       resetDraft();
       setProfile(profile);

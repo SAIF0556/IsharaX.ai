@@ -165,7 +165,7 @@ export function createLibraryRepo(db: SqlDb) {
         const chunk = keys.slice(i, i + 400);
         const { rows } = await db.execute(
           `SELECT ${VIDEO_COLUMNS}, lower(v.title) AS lkey FROM lib_videos v
-           WHERE lower(v.title) IN (${chunk.map(() => '?').join(',')}) ORDER BY v.title, v.variant`,
+           WHERE v.title COLLATE NOCASE IN (${chunk.map(() => '?').join(',')}) ORDER BY v.title, v.variant`,
           chunk,
         );
         for (const row of rows) {
@@ -205,7 +205,7 @@ export function createLibraryRepo(db: SqlDb) {
       }
       const lowered = titles.map(t => t.toLowerCase());
       const { rows } = await db.execute(
-        `SELECT ${VIDEO_COLUMNS} FROM lib_videos v WHERE lower(v.title) IN (${lowered.map(() => '?').join(',')}) AND v.variant = 1 ORDER BY v.title`,
+        `SELECT ${VIDEO_COLUMNS} FROM lib_videos v WHERE v.title COLLATE NOCASE IN (${lowered.map(() => '?').join(',')}) AND v.variant = 1 ORDER BY v.title`,
         lowered,
       );
       return rows.map(toVideo);
@@ -235,7 +235,7 @@ export function createLibraryRepo(db: SqlDb) {
     async variantsOf(id: number): Promise<LibraryVideo[]> {
       const { rows } = await db.execute(
         `SELECT ${VIDEO_COLUMNS} FROM lib_videos v
-         WHERE v.id <> ? AND lower(v.title) = (SELECT lower(title) FROM lib_videos WHERE id = ?)
+         WHERE v.id <> ? AND v.title COLLATE NOCASE = (SELECT title FROM lib_videos WHERE id = ?)
          ORDER BY v.variant`,
         [id, id],
       );

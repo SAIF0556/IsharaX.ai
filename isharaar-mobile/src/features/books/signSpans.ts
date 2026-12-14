@@ -50,7 +50,7 @@ function pendingRuns(tokens: readonly string[], spans: readonly SignSpan[]): Arr
  * The words (and short phrases) on a page that have a sign in the library, with those signs.
  * Hindi words try, in order: their own title, their dictionary form, then their English meaning.
  */
-export async function signSpans(words: readonly PageWord[], _hindi: boolean): Promise<SignSpan[]> {
+export async function signSpans(words: readonly PageWord[]): Promise<SignSpan[]> {
   const library = repos().library;
   if (!library || words.length === 0) {
     return [];

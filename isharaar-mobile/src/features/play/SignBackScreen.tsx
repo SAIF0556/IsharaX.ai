@@ -47,7 +47,7 @@ type Phase =
   | { kind: 'playing' }
   | {
       kind: 'summary';
-      result: SessionRewardResult;
+      result: SessionRewardResult | null;
       stars: number;
       best: number;
     };
@@ -96,7 +96,9 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
     };
     poolFor()
       .then(({ pool, text }) => {
-        setScopeText(text);
+        if (!cancelled) {
+          setScopeText(text);
+        }
         return loadSession(repos(), profile.id, mode, Date.now(), Math.random, {
           length: settings.getSessionLength(),
           onlyIds: route.params?.wordIds,
@@ -121,7 +123,9 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
       },
       error => {
         log.error('play.load_failed', { error: errorField(error) });
-        setPhase({ kind: 'empty' });
+        if (!cancelled) {
+          setPhase({ kind: 'empty' });
+        }
       },
     );
     return () => {
@@ -139,13 +143,16 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
       busy.current = true;
       try {
         const now = Date.now();
+        let nextStreak = streak.current;
+        let nextBest = bestStreak.current;
+        let earned = 0;
         for (const outcome of outcomes) {
-          streak.current = streakAfter(
-            streak.current,
+          nextStreak = streakAfter(
+            nextStreak,
             outcome.correct && !outcome.hinted,
           );
-          bestStreak.current = Math.max(bestStreak.current, streak.current);
-          stars.current += await recordOutcome(
+          nextBest = Math.max(nextBest, nextStreak);
+          earned += await recordOutcome(
             repos(),
             getScheduler(),
             loaded,
@@ -155,28 +162,36 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
             now,
           );
         }
-        if (index + 1 < loaded.items.length) {
-          setStreakNow(streak.current);
-          setIndex(index + 1);
-        } else {
-          const result = await finishSession(
+        streak.current = nextStreak;
+        bestStreak.current = nextBest;
+        stars.current += earned;
+      } catch (error) {
+        log.error('play.record_failed', { error: errorField(error) });
+      } finally {
+        busy.current = false;
+      }
+      if (index + 1 < loaded.items.length) {
+        setStreakNow(streak.current);
+        setIndex(index + 1);
+      } else {
+        let result: SessionRewardResult | null = null;
+        try {
+          result = await finishSession(
             repos(),
             profile.id,
             stars.current,
             Date.now(),
           );
-          haptic('correct');
-          setPhase({
-            kind: 'summary',
-            result,
-            stars: stars.current,
-            best: bestStreak.current,
-          });
+        } catch (finishError) {
+          log.error('play.finish_failed', { error: errorField(finishError) });
         }
-      } catch (error) {
-        log.error('play.record_failed', { error: errorField(error) });
-      } finally {
-        busy.current = false;
+        haptic('correct');
+        setPhase({
+          kind: 'summary',
+          result,
+          stars: stars.current,
+          best: bestStreak.current,
+        });
       }
     },
     [index, profile.id],
@@ -287,7 +302,7 @@ function Summary({
   onDone,
   onMore,
 }: {
-  result: SessionRewardResult;
+  result: SessionRewardResult | null;
   stars: number;
   best: number;
   onDone: () => void;
@@ -323,12 +338,12 @@ function Summary({
         {best >= 2 ? (
           <AppText center>{t('play.bestStreak', { count: best })}</AppText>
         ) : null}
-        {result.newPlants > 0 ? (
+        {result && result.newPlants > 0 ? (
           <AppText center>
             {t('play.newFlowers', { count: result.newPlants })}
           </AppText>
         ) : null}
-        {result.newBadges.map(badge => (
+        {result?.newBadges.map(badge => (
           <View
             key={badge}
             style={[
@@ -345,7 +360,7 @@ function Summary({
             </View>
           </View>
         ))}
-        <GardenView garden={result.rewards.garden} />
+        {result ? <GardenView garden={result.rewards.garden} /> : null}
         <View style={styles.row}>
           <IconButton
             testID="summary-more"

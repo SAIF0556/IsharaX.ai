@@ -1,5 +1,5 @@
 import type { NewBook } from '@/data/repositories/booksRepo';
-import { bundledPathFor, folderName, looksLikePdf, ncertBooks, ncertPath, ncertUrl, totalBytes, type NcertBook } from '@/features/books/ncertCatalog';
+import { bundledPathFor, folderName, looksLikePdf, ncertBooks, ncertPath, ncertUrl, type NcertBook } from '@/features/books/ncertCatalog';
 import { downloadNcertBooks, folderLabel, KEEP_FREE_BYTES, type NcertDeps } from '@/features/books/ncertDownload';
 
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31]);
@@ -69,13 +69,23 @@ function phone(opts: { serve?: (url: string, attempt: number) => Uint8Array | 't
       getFreeBytes: () => opts.free ?? 5000 * MB,
     },
     repo: {
-      list: async () => rows.map(r => ({ ...r, folder: r.folder ?? '', addedAt: r.now, lastPage: 0, pageRatio: 1.4 })),
+      list: async profileId =>
+        rows.filter(r => r.profileId === profileId).map(r => ({ ...r, folder: r.folder ?? '', addedAt: r.now, lastPage: 0, pageRatio: 1.4 })),
       create: async b => {
         rows.push(b);
       },
       setLang: async (_p, id, lang) => {
         langs.push([id, lang]);
       },
+      remove: async (profileId, id) => {
+        const idx = rows.findIndex(r => r.profileId === profileId && r.id === id);
+        if (idx === -1) {
+          return null;
+        }
+        const [removed] = rows.splice(idx, 1);
+        return removed?.filePath ?? null;
+      },
+      countByPath: async filePath => rows.filter(r => r.filePath === filePath).length,
     },
     newId: () => `id${++n}`,
     now: () => 1000,
@@ -92,7 +102,6 @@ describe('NCERT catalog', () => {
     };
     expect(ncertBooks(6, undefined, source as never)).toEqual([good]);
     expect(ncertBooks(7, undefined, source as never)).toEqual([]);
-    expect(totalBytes([book(1), book(2)])).toBe(20 * MB);
   });
 
   it('gives a learner their medium plus the English and Hindi language books', () => {
@@ -219,5 +228,60 @@ describe('downloadNcertBooks', () => {
     expect(result).toMatchObject({ added: 1, done: 2, total: 2 });
     expect(p.downloads).toHaveLength(1);
     expect(p.rows.filter(r => r.fileName === 'Maths – Chapter 1')).toHaveLength(1);
+  });
+
+  it('aborts an in-flight download cleanly when signal aborts', async () => {
+    const p = phone();
+    const controller = new AbortController();
+    p.deps.fs.download = async (_url, _to, signal) => {
+      controller.abort();
+      if (signal?.aborted) {
+        throw new Error('Aborted');
+      }
+    };
+    const result = await downloadNcertBooks('p1', 6, [book(1), book(2)], p.deps, { signal: controller.signal });
+    expect(result).toMatchObject({ added: 0, failed: 0, stopped: 'cancelled' });
+  });
+
+  it('reports offline instead of failing when the network drops mid-run', async () => {
+    let isOnline = true;
+    const p = phone({
+      serve: () => {
+        isOnline = false;
+        return 'throw';
+      },
+    });
+    p.deps.online = () => isOnline;
+    const result = await downloadNcertBooks('p1', 6, [book(1), book(2)], p.deps);
+    expect(result).toMatchObject({ added: 0, failed: 0, stopped: 'offline' });
+  });
+
+  it('keeps a file another profile uses when describePdf fails', async () => {
+    const p = phone({ badPdf: true, existing: [path(1)] });
+    await p.deps.repo.create({
+      id: 'other-row',
+      profileId: 'p2',
+      fileName: 'Maths – Chapter 1',
+      filePath: path(1),
+      pageCount: 12,
+      sizeBytes: 10 * MB,
+      lang: 'hi',
+      now: 1,
+    });
+    const result = await downloadNcertBooks('p1', 6, [book(1)], p.deps);
+    expect(result).toMatchObject({ added: 0, failed: 1 });
+    expect(p.files.has(path(1))).toBe(true);
+    expect(p.rows.filter(r => r.profileId === 'p1')).toHaveLength(0);
+  });
+
+  it('does not leave a row when setLang fails', async () => {
+    const p = phone();
+    p.deps.repo.setLang = async () => {
+      throw new Error('db fail');
+    };
+    const result = await downloadNcertBooks('p1', 6, [book(1)], p.deps);
+    expect(result).toMatchObject({ added: 0, failed: 1 });
+    expect(p.rows).toHaveLength(0);
+    expect(p.files.has(path(1))).toBe(false);
   });
 });

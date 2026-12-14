@@ -11,7 +11,7 @@ import { migrate, type MigrationReport } from '@/data/db/migrate';
 import { learnerMigrations } from '@/data/db/migrations/learner';
 import type { SqlDb } from '@/data/db/types';
 import { settings } from '@/data/kv/settings';
-import { log } from '@/lib/logger';
+import { errorField, log } from '@/lib/logger';
 import { getLearnerDbKey, KeyLostError, resetLearnerDbKey } from '@/lib/secure';
 
 const LEARNER_DB = 'learner.db';
@@ -60,20 +60,32 @@ async function openLearnerDb(): Promise<{ db: DB; report: MigrationReport }> {
     throw error;
   }
   await db.execute('PRAGMA foreign_keys = ON');
-  const report = await migrate(db, learnerMigrations);
-  return { db, report };
+  try {
+    const report = await migrate(db, learnerMigrations);
+    return { db, report };
+  } catch (error) {
+    db.close();
+    throw error;
+  }
 }
 
 async function openContentDb(appVersion: string): Promise<DB> {
   const installedFor = settings.getStarterInstalledFor();
   try {
     await moveAssetsDatabase({ filename: STARTER_DB, path: 'starter', overwrite: installedFor !== appVersion });
+    const db = open({ name: STARTER_DB, readOnly: true });
+    try {
+      await db.execute('SELECT count(*) FROM sqlite_master');
+    } catch (error) {
+      db.close();
+      throw error;
+    }
     settings.setStarterInstalledFor(appVersion);
-    return open({ name: STARTER_DB, readOnly: true });
+    return db;
   } catch (error) {
-    // No starter pack is bundled (real media is not available), so every flavour runs on the
-    // built-in placeholder content. Clips without media show "clip not available".
-    log.info('content.starter_missing_using_dev_seed');
+    // No starter pack is bundled yet, so every flavour falls back to the built-in placeholder
+    // content until starter.db ships (see devSeed.ts). Clips without media show "clip not available".
+    log.warn('content.starter_missing_using_dev_seed', { error: errorField(error) });
     const db = open({ name: DEV_CONTENT_DB });
     const { rows } = await db.execute("SELECT count(*) AS n FROM sqlite_master WHERE name = 'words'");
     if (rows[0]?.n === 0) {
@@ -99,7 +111,7 @@ async function openLibraryDb(): Promise<DB | null> {
 }
 
 export interface OpenResult {
-  migration: MigrationReport;
+  migration?: MigrationReport;
 }
 
 /** Opens both databases. Throws {@link KeyLostError} if learner.db can no longer be decrypted. */
@@ -107,10 +119,13 @@ export async function openDatabases(appVersion: string): Promise<OpenResult> {
   const started = Date.now();
   content ??= await openContentDb(appVersion);
   library ??= await openLibraryDb();
-  const { db, report } = await openLearnerDb();
-  learner = db;
-  log.info('db.opened', { ms: Date.now() - started, from: report.from, to: report.to });
-  return { migration: report };
+  if (!learner) {
+    const { db, report } = await openLearnerDb();
+    learner = db;
+    log.info('db.opened', { ms: Date.now() - started, from: report.from, to: report.to });
+    return { migration: report };
+  }
+  return {};
 }
 
 /**

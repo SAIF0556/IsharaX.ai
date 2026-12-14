@@ -5,14 +5,12 @@
  */
 import React, { useEffect, useMemo, useRef } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
   Easing,
   StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
-import { useSession } from '@/app/session';
 import {
   CONFETTI_COLORS,
   levelForStreak,
@@ -22,6 +20,7 @@ import {
   pieceOffset,
   type CelebrationLevel,
 } from '@/features/play/celebration';
+import { useReduceMotion } from '@/lib/useReduceMotion';
 
 const DURATION_MS = 1500;
 
@@ -40,16 +39,10 @@ export function Confetti({
 }: ConfettiProps) {
   const { width, height } = useWindowDimensions();
   const progress = useRef(new Animated.Value(0)).current;
-  const reduceMotion = useRef(false);
 
   // Calm mode (set by a parent) or the system's reduced-motion setting turns confetti off.
-  const calmMode = useSession(s => s.reducedMotion);
-  useEffect(() => {
-    reduceMotion.current = calmMode;
-    AccessibilityInfo.isReduceMotionEnabled().then(v => {
-      reduceMotion.current = v || calmMode;
-    });
-  }, [calmMode]);
+  // While the OS setting is still resolving (null), skip rendering/animating.
+  const reduced = useReduceMotion();
 
   const pieces = useMemo(
     () => (burst > 0 ? makePieces(PIECE_COUNT[level], Math.random) : []),
@@ -57,7 +50,7 @@ export function Confetti({
   );
 
   useEffect(() => {
-    if (burst === 0 || reduceMotion.current) {
+    if (burst === 0 || reduced !== false) {
       return undefined;
     }
     progress.setValue(0);
@@ -69,9 +62,9 @@ export function Confetti({
     });
     run.start();
     return () => run.stop();
-  }, [burst, progress]);
+  }, [burst, progress, reduced]);
 
-  if (pieces.length === 0 || reduceMotion.current) {
+  if (pieces.length === 0 || reduced !== false) {
     return null;
   }
   const ox = width * origin.x;

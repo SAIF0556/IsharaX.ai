@@ -93,6 +93,8 @@ describe('libraryRepo', () => {
   it('finds signs by exact title in any case, first sign of each word only', async () => {
     const lib = await setup();
     expect((await lib.byTitles(['leaf', 'ROOT'])).map(v => v.id)).toEqual([1, 2]);
+    expect((await lib.byLowerTitles(['leaf', 'root'])).get('leaf')?.map(v => v.id)).toEqual([1, 3]);
+    expect((await lib.variantsOf(1)).map(v => v.id)).toEqual([3]);
     expect(await lib.byTitles([])).toEqual([]);
     expect(await lib.byTitles(['nothing'])).toEqual([]);
   });

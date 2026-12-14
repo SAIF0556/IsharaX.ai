@@ -1,6 +1,7 @@
 /**
- * `figureFrameAt`: the running boy at time `t`, as an ordinary `Frame` so the phone's `LineArtView`
- * and the SVG test helper draw it unchanged. The motion loops forever; `t` may be any size.
+ * `figureFrameAt`: draws any validated `FigureScene` (people, animals, groups, objects, places,
+ * speech bubbles, tense strip, negation cross) at time `t`, as an ordinary `Frame` so the phone's
+ * `LineArtView` and the SVG test helper draw it unchanged. The motion loops forever; `t` may be any size.
  */
 import { animalFoodPoint, animalLength, animalParts, animalPeriod, type AnimalAction } from '@/lineart/figure/animals';
 import { GROUND_Y, loopPeriod, poseForScene } from '@/lineart/figure/cycles';
@@ -16,7 +17,6 @@ const GROUND_TICK = 60;
 const base = { closed: false, r: 0, text: '', size: 16, anchor: 'middle' as const, fillOpacity: 0, opacity: 1, noStroke: false, dash: false };
 const path = (pts: Pt[], role: Role, stroke: number): FrameItem => ({ ...base, kind: 'path', pts, role, stroke });
 
-/** Seconds for one cycle of the scene's motion. */
 /** The held object's centre at time `t`: in the hand, and for a throw in flight along an arc after the release. */
 function objectCentre(scene: FigureScene, sk: ReturnType<typeof solve>, t: number): Pt | null {
   const hand = sk.arms[0]?.hand ?? sk.shoulder;
@@ -39,6 +39,7 @@ function objectCentre(scene: FigureScene, sk: ReturnType<typeof solve>, t: numbe
   return [x, y];
 }
 
+/** Seconds for one cycle of the scene's motion. */
 export const periodOf = (scene: FigureScene): number =>
   (ANIMALS as readonly string[]).includes(scene.actor.figure) ? animalPeriod(scene.action as AnimalAction, scene.manner) : loopPeriod(scene);
 
@@ -164,8 +165,9 @@ function personItems(scene: FigureScene, t: number): FrameItem[] {
     const hand = sk.arms[0]?.hand ?? sk.shoulder;
     items.push({ ...base, kind: 'circle', pts: [[hand[0] + 3, hand[1] - 3]], r: 5, role: 'accent', stroke: 2.5, fill: 'accent', fillOpacity: 1 });
   }
+  const wrap = (x: number, p: number) => ((x % p) + p) % p;
   if (scene.object) {
-    const centre = objectCentre(scene, sk, t % loopPeriod(scene));
+    const centre = objectCentre(scene, sk, wrap(t, loopPeriod(scene)));
     if (centre) {
       items.push(...objectItems(scene.object, centre, grammar.cues['object.held'].size));
     }

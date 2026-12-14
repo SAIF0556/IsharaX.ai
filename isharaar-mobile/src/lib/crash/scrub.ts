@@ -26,9 +26,22 @@ interface Frame {
   [key: string]: unknown;
 }
 
+interface MechanismValue {
+  type?: unknown;
+  handled?: unknown;
+  data?: unknown;
+  [key: string]: unknown;
+}
+
 interface ExceptionValue {
   type?: string;
   value?: string;
+  mechanism?: MechanismValue;
+  stacktrace?: { frames?: Frame[] };
+  [key: string]: unknown;
+}
+
+interface ThreadValue {
   stacktrace?: { frames?: Frame[] };
   [key: string]: unknown;
 }
@@ -45,9 +58,11 @@ export interface ReportEvent {
   logentry?: { message?: string; params?: unknown; [key: string]: unknown };
   contexts?: Record<string, Record<string, unknown> | undefined>;
   exception?: { values?: ExceptionValue[] };
+  threads?: { values?: ThreadValue[] };
   [key: string]: unknown;
 }
 
+const APP_KEEP = ['app_version', 'app_build', 'app_identifier', 'app_name', 'build_type', 'in_foreground', 'start_type'];
 const DEVICE_KEEP = ['model', 'brand', 'family', 'arch', 'memory_size', 'low_memory', 'simulator'];
 
 function scrubFrame(frame: Frame): Frame {
@@ -80,17 +95,35 @@ export function scrubEvent<T extends ReportEvent>(event: T): T {
   if (out.exception?.values) {
     out.exception = {
       ...out.exception,
-      values: out.exception.values.map(v => ({
-        ...v,
-        value: typeof v.value === 'string' ? scrubText(v.value) : v.value,
-        stacktrace: v.stacktrace ? { ...v.stacktrace, frames: v.stacktrace.frames?.map(scrubFrame) } : v.stacktrace,
+      values: out.exception.values.map(v => {
+        const next: ExceptionValue = {
+          ...v,
+          value: typeof v.value === 'string' ? scrubText(v.value) : v.value,
+          stacktrace: v.stacktrace ? { ...v.stacktrace, frames: v.stacktrace.frames?.map(scrubFrame) } : v.stacktrace,
+        };
+        if (v.mechanism) {
+          const mechanism = { ...v.mechanism };
+          delete mechanism.data;
+          next.mechanism = mechanism;
+        }
+        return next;
+      }),
+    };
+  }
+  if (out.threads?.values) {
+    out.threads = {
+      ...out.threads,
+      values: out.threads.values.map(t => ({
+        ...t,
+        stacktrace: t.stacktrace ? { ...t.stacktrace, frames: t.stacktrace.frames?.map(scrubFrame) } : t.stacktrace,
       })),
     };
   }
   if (out.contexts) {
+    const app = out.contexts.app;
     const device = out.contexts.device;
     out.contexts = {
-      ...(out.contexts.app ? { app: out.contexts.app } : {}),
+      ...(app ? { app: Object.fromEntries(Object.entries(app).filter(([k]) => APP_KEEP.includes(k))) } : {}),
       ...(out.contexts.os ? { os: { name: out.contexts.os.name, version: out.contexts.os.version } } : {}),
       ...(device ? { device: Object.fromEntries(Object.entries(device).filter(([k]) => DEVICE_KEEP.includes(k))) } : {}),
     };

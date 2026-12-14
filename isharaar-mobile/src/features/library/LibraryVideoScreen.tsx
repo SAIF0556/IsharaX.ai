@@ -3,7 +3,7 @@
  * streams from Google Drive. If the stream fails (offline, or Drive is busy) the learner gets a
  * plain message and a retry, never a blank screen.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { SeekBar } from '@/features/library/SeekBar';
@@ -19,7 +19,7 @@ import { Screen } from '@/design/components/Screen';
 import { SignVideoFrame } from '@/design/components/SignVideoFrame';
 import { useToast } from '@/design/components/Toast';
 import { space } from '@/design/tokens';
-import { isSaved, removeVideo, saveVideo } from '@/features/library/libraryCache';
+import { isSaved, removeVideo, savedUri, saveVideo } from '@/features/library/libraryCache';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
 import { canShare, shareText } from '@/lib/share';
@@ -31,8 +31,9 @@ const SPEEDS: readonly VideoSpeed[] = [0.5, 0.75, 1];
 const MB = 1024 * 1024;
 
 export function LibraryVideoScreen({ navigation, route }: ScreenProps<'LibraryVideo'>) {
+  const { t } = useTranslation();
   const { videoId } = route.params;
-  const { data } = useLocalQuery(async () => {
+  const { data, loading, error } = useLocalQuery(async () => {
     const library = repos().library;
     if (!library) {
       return null;
@@ -41,9 +42,18 @@ export function LibraryVideoScreen({ navigation, route }: ScreenProps<'LibraryVi
   }, [videoId]);
 
   if (!data?.video) {
+    const missing = !loading && (Boolean(error) || data !== undefined);
     return (
       <Screen back>
-        <SignVideoFrame playing={false}>{null}</SignVideoFrame>
+        <SignVideoFrame playing={false}>
+          {missing ? (
+            <View style={styles.unavailable}>
+              <AppText color="#FFFFFF" center>
+                {t('library.playFailed')}
+              </AppText>
+            </View>
+          ) : null}
+        </SignVideoFrame>
       </Screen>
     );
   }
@@ -78,7 +88,9 @@ function Player({ video, others, onOpenOther }: { video: LibraryVideo; others: L
   // Not saved on the phone and no internet: say so now instead of showing a spinner that never ends.
   // Once it has started, a dropped connection does not take the sign away.
   const [started, setStarted] = useState(false);
-  const needsInternet = !saved && !online && !started;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- re-check warm/saved cache after retry or save
+  const onPhone = useMemo(() => savedUri(video.driveId) !== null, [video.driveId, attempt, saved]);
+  const needsInternet = !onPhone && !online && !started;
   const unavailable = failed || needsInternet;
 
   // Full screen is the one place the phone may turn sideways.
@@ -104,7 +116,12 @@ function Player({ video, others, onOpenOther }: { video: LibraryVideo; others: L
   const toggleDifficult = () => {
     const next = !difficult;
     setDifficult(next);
-    repos().libraryWords.setDifficult(profile.id, video.driveId, next);
+    repos()
+      .libraryWords.setDifficult(profile.id, video.driveId, next)
+      .catch(error => {
+        log.error('library.difficult_failed', { error: errorField(error) });
+        setDifficult(!next);
+      });
   };
 
   const toggleSave = useCallback(async () => {
@@ -311,4 +328,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space(1.5) },
   mirrored: { transform: [{ scaleX: -1 }] },
   failed: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', padding: space(2) },
+  unavailable: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(2) },
 });

@@ -309,8 +309,11 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
                 bitmap.eraseColor(Color.WHITE) // PdfRenderer leaves the background transparent
                 page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                 val temp = File(renderDir, "${cacheFile.name}.tmp")
-                temp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-                temp.renameTo(cacheFile)
+                val ok = temp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+                if (!ok || !temp.renameTo(cacheFile)) {
+                  temp.delete()
+                  throw IOException("Cannot cache page")
+                }
               } finally {
                 bitmap.recycle()
               }
@@ -319,6 +322,10 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
         }
         val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
         android.graphics.BitmapFactory.decodeFile(cacheFile.path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+          cacheFile.delete()
+          throw IOException("Rendered page unreadable")
+        }
         promise.resolve(
           Arguments.createMap().apply {
             putString("imagePath", cacheFile.path)
@@ -396,15 +403,13 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     renderWorker.shutdown()
     importWorker.shutdown()
     recognizerClient?.close()
+    devanagariClient?.close()
     super.invalidate()
   }
 
   /** Resolves a relative `books/<file>` path, refusing anything that escapes the books folder. */
-  private fun resolveBookFile(path: String): File {
-    val file = File(filesRoot, path).canonicalFile
-    require(file.path.startsWith(booksDir.canonicalPath + File.separator)) { "Path is outside the books folder" }
-    return file
-  }
+  private fun resolveBookFile(path: String): File =
+    org.isharaar.books.resolveBookFile(filesRoot, booksDir, path)
 
   // PdfRenderer and PdfRenderer.Page are AutoCloseable only on recent Android; minSdk is 26,
   // so close them explicitly rather than with Kotlin's `use`.
@@ -414,8 +419,15 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
   private inline fun <T> PdfRenderer.Page.closing(block: (PdfRenderer.Page) -> T): T =
     try { block(this) } finally { close() }
 
-  private fun openRenderer(file: File): PdfRenderer =
-    PdfRenderer(ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY))
+  private fun openRenderer(file: File): PdfRenderer {
+    val pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    return try {
+      PdfRenderer(pfd)
+    } catch (e: Throwable) {
+      pfd.close()
+      throw e
+    }
+  }
 
   private fun sha1(value: String): String =
     MessageDigest.getInstance("SHA-1").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }.take(16)

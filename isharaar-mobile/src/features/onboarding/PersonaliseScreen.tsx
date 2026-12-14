@@ -1,5 +1,5 @@
 import { CommonActions } from '@react-navigation/native';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { useSession } from '@/app/session';
@@ -28,17 +28,33 @@ export function PersonaliseScreen({ navigation }: ScreenProps<'Personalise'>) {
   // Set only when the account server is on and this learner was sent to it at the consent step.
   const serverStudentId = ACCOUNT_API_CONFIGURED && profileId ? settings.getServerStudentId(profileId) : undefined;
   const [nickname, setNickname] = useState('');
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
 
   const toHome = () => navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Home' }] }));
 
   // The last onboarding step: send the class, medium and nickname to the account (best effort), forget the PIN, go home.
   const finish = async (patch: { studyClass?: number; medium?: 'hi' | 'en'; nickname?: string }) => {
+    if (busyRef.current) {
+      return;
+    }
+    busyRef.current = true;
+    setBusy(true);
     if (ACCOUNT_API_CONFIGURED) {
       if (serverStudentId && Object.keys(patch).length > 0) {
+        let timer: ReturnType<typeof setTimeout> | undefined;
         try {
-          await account().updateStudent(serverStudentId, patch);
+          const timeout = new Promise<'timeout'>(resolve => {
+            timer = setTimeout(() => resolve('timeout'), 10_000);
+          });
+          const outcome = await Promise.race([account().updateStudent(serverStudentId, patch), timeout]);
+          if (outcome === 'timeout') {
+            log.info('account.personalise_timeout');
+          }
         } catch (error) {
           log.info('account.personalise_not_saved', { error: errorField(error) });
+        } finally {
+          clearTimeout(timer);
         }
       }
       account().forgetPin();
@@ -113,6 +129,7 @@ export function PersonaliseScreen({ navigation }: ScreenProps<'Personalise'>) {
           variant="primary"
           size="lg"
           layout="row"
+          disabled={busy}
           label={t('onboarding.start')}
           accessibilityLabel={t('onboarding.start')}
           onPress={save}
@@ -122,6 +139,7 @@ export function PersonaliseScreen({ navigation }: ScreenProps<'Personalise'>) {
           icon="stepForward"
           variant="ghost"
           layout="row"
+          disabled={busy}
           label={t('onboarding.skip')}
           accessibilityLabel={t('onboarding.skip')}
           onPress={skip}

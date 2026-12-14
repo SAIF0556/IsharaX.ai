@@ -115,23 +115,30 @@ export function createAccountService(deps: AccountDeps) {
   const roleTokens = new Map<AccountRole, Timed>();
   let pin: { value: string; until: number } | null = null;
   let connecting: Promise<ServerUser> | null = null;
+  let generation = 0;
 
   const fresh = (t: Timed | null | undefined): t is Timed => !!t && t.expiresAt - now() > SKEW_MS;
 
   async function connectOnce(): Promise<ServerUser> {
+    const startGen = generation;
     let idToken: string | null;
     try {
       idToken = await deps.idToken();
     } catch {
       idToken = null;
     }
-    if (!idToken) {
+    if (startGen !== generation || !idToken) {
       throw new AccountError('not-signed-in');
     }
     try {
       const login = await deps.client.request<Login>('POST', '/v1/auth/google', {
         body: { idToken, deviceId: deps.deviceId(), device: deps.device() },
       });
+      if (startGen !== generation) {
+        deps.client.request('POST', '/v1/auth/logout', { body: { refreshToken: login.refreshToken } }).catch(() => {});
+        throw new AccountError('not-signed-in');
+      }
+      const previousRefresh = refreshToken;
       if (user && user.id !== login.user.id) {
         roleTokens.clear();
         pin = null;
@@ -139,6 +146,9 @@ export function createAccountService(deps: AccountDeps) {
       access = { token: login.accessToken, expiresAt: now() + login.accessTokenExpiresIn * 1000 };
       refreshToken = login.refreshToken;
       user = login.user;
+      if (previousRefresh && previousRefresh !== login.refreshToken) {
+        deps.client.request('POST', '/v1/auth/logout', { body: { refreshToken: previousRefresh } }).catch(() => {});
+      }
       return login.user;
     } catch (error) {
       throw toAccountError(error);
@@ -147,9 +157,14 @@ export function createAccountService(deps: AccountDeps) {
 
   /** Signs in to the server with the Google account. Concurrent callers share one request. */
   function connect(): Promise<ServerUser> {
-    connecting ??= connectOnce().finally(() => {
-      connecting = null;
-    });
+    if (!connecting) {
+      const pending = connectOnce().finally(() => {
+        if (connecting === pending) {
+          connecting = null;
+        }
+      });
+      connecting = pending;
+    }
     return connecting;
   }
 
@@ -162,11 +177,16 @@ export function createAccountService(deps: AccountDeps) {
 
   async function unlock(role: AccountRole, value: string): Promise<void> {
     try {
-      const res = await deps.client.request<{ roleToken: string; expiresAt: string }>('POST', '/v1/auth/role-unlock', {
-        accessToken: await accessToken(),
-        body: { role, pin: value },
-      });
-      roleTokens.set(role, { token: res.roleToken, expiresAt: Date.parse(res.expiresAt) });
+      const res = await deps.client.request<{ roleToken: string; expiresAt: string; expiresIn?: number }>(
+        'POST',
+        '/v1/auth/role-unlock',
+        {
+          accessToken: await accessToken(),
+          body: { role, pin: value },
+        },
+      );
+      const expiresAt = typeof res.expiresIn === 'number' ? now() + res.expiresIn * 1000 : Date.parse(res.expiresAt);
+      roleTokens.set(role, { token: res.roleToken, expiresAt });
       pin = { value, until: now() + pinMemoryMs };
     } catch (error) {
       throw toAccountError(error);
@@ -279,11 +299,14 @@ export function createAccountService(deps: AccountDeps) {
       return (await call<{ id: string }>('POST', '/v1/students', input, 'parent')).id;
     },
     updateStudent: (id: string, patch: Partial<StudentInput>): Promise<unknown> => call('PATCH', `/v1/students/${id}`, patch, 'parent'),
+    deleteStudent: (id: string): Promise<unknown> => call('DELETE', `/v1/students/${id}`, undefined, 'parent'),
     saveTeacher: (profile: TeacherInput): Promise<unknown> => call('PUT', '/v1/teachers/me', profile, 'teacher'),
     submitTeacher: (): Promise<unknown> => call('POST', '/v1/teachers/me/submit', undefined, 'teacher'),
 
     /** Ends the server session (best effort) and forgets everything held in memory. */
     async signOut(): Promise<void> {
+      generation += 1;
+      connecting = null;
       const token = refreshToken;
       access = null;
       refreshToken = null;

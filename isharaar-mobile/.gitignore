@@ -93,3 +93,6 @@ android/app/src/main/assets/starter/library.db
 
 # Textbook PDFs bundled for a build (NCERT material, scripts/install-bundled-books.sh). Never commit.
 android/app/src/main/assets/books/
+
+# Expo local dev logs and state
+.expo/

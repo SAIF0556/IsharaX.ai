@@ -63,12 +63,26 @@ export function createPacksRepo(db: SqlDb) {
     async register(record: PackInstallRecord): Promise<void> {
       await db.transaction(async tx => {
         await tx.execute(
-          `INSERT INTO packs(id, kind, subject, chapter, version, size_bytes, manifest_sha256, installed_at, last_used_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO packs(id, kind, subject, chapter, version, size_bytes, manifest_sha256, installed_at, last_used_at, protected)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, EXISTS(SELECT 1 FROM assignments WHERE pack_id = ?))
            ON CONFLICT(id) DO UPDATE SET
+             kind = excluded.kind, subject = excluded.subject, chapter = excluded.chapter,
              version = excluded.version, size_bytes = excluded.size_bytes,
-             manifest_sha256 = excluded.manifest_sha256, installed_at = excluded.installed_at`,
-          [record.id, record.kind, record.subject, record.chapter, record.version, record.sizeBytes, record.manifestSha256, record.now, record.now],
+             manifest_sha256 = excluded.manifest_sha256, installed_at = excluded.installed_at,
+             protected = EXISTS(SELECT 1 FROM assignments WHERE pack_id = ?)`,
+          [
+            record.id,
+            record.kind,
+            record.subject,
+            record.chapter,
+            record.version,
+            record.sizeBytes,
+            record.manifestSha256,
+            record.now,
+            record.now,
+            record.id,
+            record.id,
+          ],
         );
         await tx.execute('DELETE FROM chapter_words WHERE pack_id = ?', [record.id]);
         for (const [ord, wordId] of record.words.entries()) {

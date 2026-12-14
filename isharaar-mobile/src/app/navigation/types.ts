@@ -42,14 +42,13 @@ export type RootStackParamList = {
   Packs: undefined;
   /** Mirror Mode: practise one word in front of the front camera. */
   Mirror: { wordId: string };
-  /** Signs Library: the top level, or one topic. */
   /** Sentence Mode: word help for one printed sentence. */
   Sentence: { text: string; lang: 'en' | 'hi' };
   PictureMeaningDemo: undefined;
+  /** Signs Library: the top level, or one topic. */
   Library: { topicId?: string } | undefined;
   /** One library sign, streamed from Google Drive or played from its saved copy. */
   LibraryVideo: { videoId: number };
-  /** Picture lessons for a textbook chapter (Class 6 Maths, chapter 6). */
   /** Sign Your Name: a typed name fingerspelled with the letter clips (never saved). */
   SignName: undefined;
   /** The picture lessons of one chapter (Class 6 Maths; chapter 6 when none is named). */

@@ -1,6 +1,6 @@
 import { migrate } from '@/data/db/migrate';
 import { learnerMigrations } from '@/data/db/migrations/learner';
-import { deletePack, installPack, type InstallDeps } from '@/data/packs/installer';
+import { deletePack, installPack, recoverInterruptedInstalls, type InstallDeps } from '@/data/packs/installer';
 import { createPacksRepo } from '@/data/repositories/packsRepo';
 import { buildPack, FakePhone, PINNED } from '../../test/packFixtures';
 import { openTestDb } from '../../test/sqlite';
@@ -210,5 +210,46 @@ describe('deletePack', () => {
     await repo.setProtected('sci-6-ch1', false);
     expect(await deletePack('sci-6-ch1', deps)).toBe(true);
     expect(await repo.get('sci-6-ch1')).toBeNull();
+  });
+
+  it('updates kind, subject and chapter when upgrading an existing pack', async () => {
+    const { repo } = await setup();
+    await repo.register({
+      id: 'sci-6-ch1',
+      kind: 'chapter',
+      subject: 'Science',
+      chapter: 3,
+      version: 1,
+      sizeBytes: 100,
+      manifestSha256: 'a'.repeat(64),
+      now: 100,
+      words: ['w1'],
+      story: null,
+    });
+    await repo.register({
+      id: 'sci-6-ch1',
+      kind: 'chapter',
+      subject: 'Maths',
+      chapter: 4,
+      version: 2,
+      sizeBytes: 200,
+      manifestSha256: 'b'.repeat(64),
+      now: 200,
+      words: ['w1', 'w2'],
+      story: null,
+    });
+    expect(await repo.get('sci-6-ch1')).toMatchObject({ kind: 'chapter', subject: 'Maths', chapter: 4, version: 2 });
+  });
+
+  it('recovers a pack moved to .old-<id> if the process crashed before staging moved to live', async () => {
+    const { phone, repo, deps } = await setup();
+    phone.server.set('sci-6-ch1', buildPack('sci-6-ch1', 1));
+    await installPack('sci-6-ch1', deps);
+    await phone.rename('packs/sci-6-ch1', 'packs/.old-sci-6-ch1');
+    expect(await phone.exists('packs/sci-6-ch1')).toBe(false);
+
+    await recoverInterruptedInstalls(deps.fs, repo);
+    expect(await phone.exists('packs/sci-6-ch1')).toBe(true);
+    expect(await phone.exists('packs/.old-sci-6-ch1')).toBe(false);
   });
 });

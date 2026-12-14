@@ -1,12 +1,14 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import React from 'react';
 import { BuildWordView } from '@/features/play/BuildWordView';
 import type { BuildWordQuestion } from '@/features/play/gameEngine';
 import { initI18n } from '@/i18n';
 
+const mockGetFingerspellClips = jest.fn(async () => new Map());
+
 jest.mock('@/features/play/ClipSequence', () => ({ ClipSequence: () => null }));
 jest.mock('@/data/repositories', () => ({
-  repos: () => ({ words: { getFingerspellClips: async () => new Map() } }),
+  repos: () => ({ words: { getFingerspellClips: mockGetFingerspellClips } }),
 }));
 
 const TARGET = {
@@ -17,7 +19,11 @@ const TARGET = {
 const QUESTION: BuildWordQuestion = { mode: 'build_word', target: TARGET, answer: ['c', 'a', 't'], tiles: ['t', 'c', 'a'] };
 
 beforeAll(() => initI18n('en'));
-beforeEach(() => jest.useFakeTimers());
+beforeEach(() => {
+  jest.useFakeTimers();
+  mockGetFingerspellClips.mockReset();
+  mockGetFingerspellClips.mockImplementation(async () => new Map());
+});
 afterEach(() => jest.useRealTimers());
 
 const finish = () =>
@@ -57,5 +63,12 @@ describe('BuildWordView', () => {
     await fireEvent.press(screen.getByTestId('tile-0'));
     await finish();
     expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: true, hinted: true }));
+  });
+
+  it('handles fingerspell clip load failure without an unhandled rejection', async () => {
+    mockGetFingerspellClips.mockRejectedValueOnce(new Error('db read failed'));
+    const onComplete = jest.fn();
+    await render(<BuildWordView question={QUESTION} onComplete={onComplete} />);
+    await waitFor(() => expect(mockGetFingerspellClips).toHaveBeenCalled());
   });
 });

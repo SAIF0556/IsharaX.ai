@@ -22,9 +22,10 @@ export interface CheckCardProps {
   check: Check;
   language: Lang;
   onSolved: () => void;
+  still?: boolean;
 }
 
-export function CheckCard({ check, language, onSolved }: CheckCardProps) {
+export function CheckCard({ check, language, onSolved, still = false }: CheckCardProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [wrong, setWrong] = useState<number[]>([]);
@@ -53,7 +54,7 @@ export function CheckCard({ check, language, onSolved }: CheckCardProps) {
   };
 
   return (
-    <Animated.View entering={FadeInDown.duration(250)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <Animated.View entering={still ? undefined : FadeInDown.duration(250)} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <AppText variant="label" color={colors.infoText}>
         {t('concepts.checkTitle')}
       </AppText>

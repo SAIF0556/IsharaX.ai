@@ -36,10 +36,10 @@ export const realFs: NcertFs = {
       handle.close();
     }
   },
-  download: async (url, to) => {
+  download: async (url, to, signal) => {
     // Books are kept folder by folder (books/ncert/class<N>/<subject>/...): make the folders first.
     new Directory(uri(to.slice(0, to.lastIndexOf('/')))).create({ intermediates: true, idempotent: true });
-    await File.downloadFileAsync(url, new File(uri(to)), { idempotent: true });
+    await File.downloadFileAsync(url, new File(uri(to)), { idempotent: true, signal });
   },
 };
 
@@ -55,6 +55,7 @@ export interface NcertState {
 }
 
 let stopRequested = false;
+let activeAbort: AbortController | null = null;
 
 export const useNcertDownload = create<NcertState>((set, get) => ({
   klass: null,
@@ -69,6 +70,7 @@ export const useNcertDownload = create<NcertState>((set, get) => ({
     settings.setNcertSelection(klass, medium, books.map(b => b.driveId));
     const library = repos();
     stopRequested = false;
+    activeAbort = new AbortController();
     set({ klass, progress: { done: 0, failed: 0, total: books.length }, last: null });
     try {
       const result = await downloadNcertBooks(
@@ -76,7 +78,7 @@ export const useNcertDownload = create<NcertState>((set, get) => ({
         klass,
         books,
         { fs: realFs, native: booksNative, repo: library.books, newId, now: Date.now, online: readOnline },
-        { onProgress: progress => set({ progress }), shouldStop: () => stopRequested },
+        { onProgress: progress => set({ progress }), shouldStop: () => stopRequested, signal: activeAbort.signal },
       );
       log.info('ncert.download_finished', { klass, added: result.added, failed: result.failed, stopped: result.stopped ?? 'no' });
       if (!result.stopped && result.failed === 0) {
@@ -88,12 +90,12 @@ export const useNcertDownload = create<NcertState>((set, get) => ({
       log.error('ncert.download_failed', { error: errorField(error) });
       set({ klass: null, progress: null, last: { klass, stopped: 'failing', failed: 0 } });
       return null;
+    } finally {
+      activeAbort = null;
     }
   },
   stop() {
     stopRequested = true;
+    activeAbort?.abort();
   },
 }));
-
-/** Remember that the learner was asked about a class and medium, so choosing them again does not nag. */
-export const ncertAsked = (klass: number, medium: NcertMedium): boolean => settings.getNcertAsked(klass, medium);

@@ -71,8 +71,6 @@ export function ncertClasses(source: { classes: Record<string, unknown[]> } = ca
 export const folderName = (subject: string): string =>
   subject.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'books';
 
-export const totalBytes = (books: readonly NcertBook[]): number => books.reduce((s, b) => s + b.bytes, 0);
-
 /**
  * Where a downloaded book is kept, folder by folder: `books/ncert/class6/maths/fhgp106.pdf` (relative to the
  * app's files directory; the books module only reads from `books/`).

@@ -5,7 +5,7 @@
  * (Reanimated, ~250 ms) is the only motion; nothing pulses or counts down.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -19,6 +19,7 @@ import { WordImage } from '@/design/components/WordImage';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
+import { fitTiles } from '@/features/play/answerLayout';
 import { ClipSequence } from '@/features/play/ClipSequence';
 import { signClip, wordLabel } from '@/features/play/clips';
 import {
@@ -35,6 +36,8 @@ import { haptic } from '@/lib/haptics';
 const MISMATCH_SHOW_MS = 1300;
 const DONE_PAUSE_MS = 900;
 const FLIP_HALF_MS = 120;
+const CARD_RATIO = 1.15;
+const MIN_CARD_HEIGHT = 72;
 
 export interface MemoryBoardViewProps {
   board: MemoryBoard;
@@ -53,6 +56,7 @@ export function MemoryBoardView({ board, onComplete, language }: MemoryBoardView
   const [locked, setLocked] = useState(false);
   const [burst, setBurst] = useState(0);
   const [bigBurst, setBigBurst] = useState(false);
+  const [gridSize, setGridSize] = useState({ width: 0, height: 0 });
 
   useEffect(
     () => () => {
@@ -110,26 +114,48 @@ export function MemoryBoardView({ board, onComplete, language }: MemoryBoardView
     );
   };
 
+  const gap = space(1.5);
+  const fit = fitTiles({
+    width: gridSize.width,
+    height: gridSize.height,
+    count: board.cards.length,
+    columns: 2,
+    ratio: CARD_RATIO,
+    gap,
+    minTileHeight: MIN_CARD_HEIGHT,
+  });
+
+  const gridContent = (
+    <View style={[styles.grid, { gap }]}>
+      {board.cards.map(card => {
+        const word = board.words.find(w => w.id === card.wordId);
+        return word ? (
+          <FlipCard
+            key={card.id}
+            card={card}
+            word={word}
+            faceUp={open.includes(card.id) || matched.has(card.wordId)}
+            matched={matched.has(card.wordId)}
+            language={language}
+            tileWidth={fit.tileWidth}
+            tileHeight={fit.tileHeight}
+            onPress={() => tap(card)}
+          />
+        ) : null;
+      })}
+    </View>
+  );
+
   return (
     <View style={styles.root}>
       <AppText variant="title" center accessibilityRole="header">
         {t('play.ask.memory_pairs')}
       </AppText>
-      <View style={styles.grid}>
-        {board.cards.map(card => {
-          const word = board.words.find(w => w.id === card.wordId);
-          return word ? (
-            <FlipCard
-              key={card.id}
-              card={card}
-              word={word}
-              faceUp={open.includes(card.id) || matched.has(card.wordId)}
-              matched={matched.has(card.wordId)}
-              language={language}
-              onPress={() => tap(card)}
-            />
-          ) : null;
-        })}
+      <View
+        style={styles.gridArea}
+        onLayout={e => setGridSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
+      >
+        {fit.fits ? gridContent : <ScrollView contentContainerStyle={styles.scrollContent}>{gridContent}</ScrollView>}
       </View>
       <Confetti
         burst={burst}
@@ -146,6 +172,8 @@ function FlipCard({
   faceUp,
   matched,
   language: languageOverride,
+  tileWidth,
+  tileHeight,
   onPress,
 }: {
   language?: 'hi' | 'en';
@@ -153,6 +181,8 @@ function FlipCard({
   word: MemoryBoard['words'][number];
   faceUp: boolean;
   matched: boolean;
+  tileWidth: number;
+  tileHeight: number;
   onPress: () => void;
 }) {
   const { colors } = useTheme();
@@ -195,7 +225,7 @@ function FlipCard({
       }
       accessibilityState={{ disabled: matched }}
       onPress={onPress}
-      style={styles.cell}
+      style={{ width: tileWidth, height: tileHeight }}
     >
       <Animated.View
         style={[
@@ -235,14 +265,14 @@ function FlipCard({
 
 const styles = StyleSheet.create({
   root: { flex: 1, gap: space(1.5) },
+  gridArea: { flex: 1 },
+  scrollContent: { flexGrow: 1, justifyContent: 'center' },
   grid: {
-    flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignContent: 'center',
     justifyContent: 'center',
   },
-  cell: { width: '50%', aspectRatio: 1.15, padding: space(0.75) },
   card: {
     flex: 1,
     borderRadius: radius.md,

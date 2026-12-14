@@ -4,19 +4,18 @@
  * always saved first and never depends on this.
  */
 import type { AccountService, TeacherInput } from '@/features/online/account/accountService';
+import { normalisePhone } from '@/features/tutors/tutorRules';
 import type { TutorDraft } from '@/features/tutors/tutorTypes';
 import { errorField, log } from '@/lib/logger';
 
-const PHONE = /^\+?\d{10,13}$/;
-
 /** The server keeps the phone private, and only accepts a plain number, so anything else is left out. */
 export function toServerTeacher(draft: TutorDraft): TeacherInput {
-  const phone = draft.contactValue.replace(/[\s-]/g, '');
-  const hasPhone = draft.contactMethod !== 'none' && PHONE.test(phone);
+  const phone = draft.contactMethod !== 'none' ? normalisePhone(draft.contactValue) : null;
+  const hasPhone = phone !== null;
   return {
     fullName: draft.displayName,
     bio: draft.bio,
-    phone: hasPhone ? phone : null,
+    phone,
     city: draft.city || null,
     subjects: draft.subjects,
     classes: draft.classes,

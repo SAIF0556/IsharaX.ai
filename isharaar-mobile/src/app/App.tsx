@@ -29,9 +29,11 @@ function ThemedApp() {
     <>
       <StatusBar barStyle={highContrast ? 'light-content' : 'dark-content'} />
       <BootGate>
-        <NavigationContainer theme={navTheme}>
-          <RootNavigator />
-        </NavigationContainer>
+        <ErrorBoundary>
+          <NavigationContainer theme={navTheme}>
+            <RootNavigator />
+          </NavigationContainer>
+        </ErrorBoundary>
       </BootGate>
       <ToastHost />
     </>
@@ -43,9 +45,7 @@ export default function App() {
     <SafeAreaProvider>
       <ThemeProvider>
         <CalmProvider>
-          <ErrorBoundary>
-            <ThemedApp />
-          </ErrorBoundary>
+          <ThemedApp />
         </CalmProvider>
       </ThemeProvider>
     </SafeAreaProvider>

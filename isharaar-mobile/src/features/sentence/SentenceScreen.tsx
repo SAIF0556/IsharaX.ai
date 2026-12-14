@@ -16,6 +16,7 @@ import { SignVideoFrame } from '@/design/components/SignVideoFrame';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import type { ClipRef } from '@/features/chaincard/chainMachine';
+import { useStillPictures } from '@/features/concepts/useSceneClock';
 import { ClipSequence } from '@/features/play/ClipSequence';
 import { fingerspellClips, signClip, wordLabel } from '@/features/play/clips';
 import { LibrarySignAction } from '@/features/library/LibrarySignAction';
@@ -27,7 +28,6 @@ import { buildSentenceHelp, type SentenceHelp } from '@/features/sentence/senten
 import { useTranslation } from '@/i18n';
 import { DEFAULT_HINDI_RULES } from '@/lib/lemmatiser/hindiRules';
 import { buildHindiLemmatiser } from '@/lib/lemmatiser/hindiTrie';
-import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 const hindi = buildHindiLemmatiser(DEFAULT_HINDI_RULES);
@@ -84,11 +84,7 @@ export function SentenceScreen({ navigation, route }: ScreenProps<'Sentence'>) {
   const videoSpeed = useSession(s => s.videoSpeed);
   const [restart, setRestart] = useState(0);
   const [clipIndex, setClipIndex] = useState(0);
-  const { data, error } = useLocalQuery(() => load(text, lang), [text, lang]);
-
-  if (error) {
-    log.error('sentence.load_failed', { error: errorField(error) });
-  }
+  const { data, error, reload } = useLocalQuery(() => load(text, lang), [text, lang]);
 
   // Whose sign is playing right now: its word is marked in the sentence, in the list and below the video.
   const currentItem = data ? (data.owner[clipIndex] ?? -1) : -1;
@@ -163,6 +159,22 @@ export function SentenceScreen({ navigation, route }: ScreenProps<'Sentence'>) {
           </AppText>
         ) : null}
 
+        {error && !data ? (
+          <View style={styles.retry}>
+            <AppText muted center>
+              {t('boot.fatal')}
+            </AppText>
+            <IconButton
+              testID="sentence-retry"
+              icon="replay"
+              layout="row"
+              label={t('boot.tryAgain')}
+              accessibilityLabel={t('boot.tryAgain')}
+              onPress={reload}
+            />
+          </View>
+        ) : null}
+
         <View style={styles.chips}>
           {data?.help.items.map((item, i) => {
             const word = item.wordId ? data.words.get(item.wordId) : undefined;
@@ -198,9 +210,9 @@ export function SentenceScreen({ navigation, route }: ScreenProps<'Sentence'>) {
   );
 }
 
-/** Gives the word whose sign is playing a little pop, unless calm motion is on. */
+/** Gives the word whose sign is playing a little pop, unless reduce-motion is on. */
 function ActiveMark({ active, children }: { active: boolean; children: React.ReactNode }) {
-  const calm = useSession(s => s.reducedMotion);
+  const calm = useStillPictures();
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (calm) {
@@ -220,5 +232,6 @@ const styles = StyleSheet.create({
   sentence: { padding: space(1.5), borderRadius: radius.md, borderWidth: 2 },
   marker: { alignSelf: 'flex-start', paddingHorizontal: space(1.5), paddingVertical: space(0.75), borderRadius: radius.pill, borderWidth: 2 },
   row: { flexDirection: 'row', justifyContent: 'center' },
+  retry: { alignItems: 'center', gap: space(1) },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
 });

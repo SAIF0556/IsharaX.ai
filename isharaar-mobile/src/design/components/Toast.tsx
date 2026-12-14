@@ -6,6 +6,7 @@ import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
 import { create } from 'zustand';
+import { useSession } from '@/app/session';
 import { AppText } from '@/design/components/AppText';
 import { useSignPlaying } from '@/design/components/CalmScreen';
 import { Icon, type IconName } from '@/design/icons/Icon';
@@ -45,6 +46,8 @@ export function ToastHost() {
   const current = useToast(s => s.current);
   const hide = useToast(s => s.hide);
   const calm = useSignPlaying();
+  const reduced = useSession(s => s.reducedMotion);
+  const still = calm || reduced;
 
   useEffect(() => {
     if (!current) {
@@ -61,9 +64,10 @@ export function ToastHost() {
   return (
     <View pointerEvents="none" style={styles.layer}>
       <Animated.View
+        testID="toast-banner"
         key={current.id}
-        entering={calm ? undefined : ZoomIn.springify().damping(11).stiffness(220)}
-        exiting={calm ? undefined : FadeOut.duration(150)}
+        entering={still ? undefined : ZoomIn.springify().damping(11).stiffness(220)}
+        exiting={still ? undefined : FadeOut.duration(150)}
         accessibilityLiveRegion="polite"
         accessibilityRole="alert"
         style={[styles.toast, { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.primaryEdge }]}>

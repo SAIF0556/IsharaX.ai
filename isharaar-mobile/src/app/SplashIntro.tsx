@@ -23,6 +23,8 @@ export function SplashIntro({ maxMs, onDone }: { /** Cut the clip short after th
   const { t } = useTranslation();
   const opacity = useRef(new Animated.Value(1)).current;
   const finished = useRef(false);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
   const [canSkip, setCanSkip] = useState(false);
 
   const finish = useCallback(() => {
@@ -30,8 +32,8 @@ export function SplashIntro({ maxMs, onDone }: { /** Cut the clip short after th
       return;
     }
     finished.current = true;
-    Animated.timing(opacity, { toValue: 0, duration: FADE_MS, useNativeDriver: true }).start(() => onDone());
-  }, [onDone, opacity]);
+    Animated.timing(opacity, { toValue: 0, duration: FADE_MS, useNativeDriver: true }).start(() => onDoneRef.current());
+  }, [opacity]);
 
   useEffect(() => {
     const skipTimer = setTimeout(() => setCanSkip(true), SKIP_APPEARS_MS);

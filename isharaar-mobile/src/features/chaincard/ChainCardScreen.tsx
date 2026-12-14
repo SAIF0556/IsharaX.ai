@@ -36,15 +36,24 @@ import { errorField, log } from '@/lib/logger';
 import { canShare, shareText } from '@/lib/share';
 
 export function ChainCardScreen({ route }: ScreenProps<'ChainCard'>) {
+  const { t } = useTranslation();
   const { target, source } = route.params;
   const openedAt = useRef(Date.now()).current;
   const [data, setData] = useState<ChainCardData | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    setData(null);
+    setFailed(false);
     prefetchChainCard(target).then(
       loaded => !cancelled && setData(loaded),
-      error => log.error('chain.load_failed', { error: errorField(error) }),
+      error => {
+        log.error('chain.load_failed', { error: errorField(error) });
+        if (!cancelled) {
+          setFailed(true);
+        }
+      },
     );
     return () => {
       cancelled = true;
@@ -55,7 +64,15 @@ export function ChainCardScreen({ route }: ScreenProps<'ChainCard'>) {
     // Usually < 5 ms; keep the frame so the layout does not jump.
     return (
       <Screen back>
-        <SignVideoFrame playing={false}>{null}</SignVideoFrame>
+        <SignVideoFrame playing={false}>
+          {failed ? (
+            <View style={styles.unavailable}>
+              <AppText color="#FFFFFF" center>
+                {t('chain.clipUnavailable')}
+              </AppText>
+            </View>
+          ) : null}
+        </SignVideoFrame>
       </Screen>
     );
   }
@@ -74,6 +91,7 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
   const printedInHindi = hasDevanagari(data.printEn);
   const [hindiFirst, setHindiFirst] = useState(language === 'hi' || printedInHindi);
   const [difficult, setDifficult] = useState(false);
+  const [asked, setAsked] = useState(false);
   const [state, dispatch] = useReducer(
     chainReducer,
     undefined,
@@ -94,18 +112,35 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
       .catch(error => log.error('journal.record_failed', { error: errorField(error) }));
   }, [profile.id, wordId, source]);
 
+  useEffect(() => {
+    setAsked(false);
+  }, [data.printEn]);
+
   const toggleDifficult = () => {
     if (!wordId) {
       return;
     }
     const next = !difficult;
     setDifficult(next);
-    repos().journal.setDifficult(profile.id, wordId, next);
+    repos()
+      .journal.setDifficult(profile.id, wordId, next)
+      .catch(error => {
+        log.error('journal.difficult_failed', { error: errorField(error) });
+        setDifficult(!next);
+      });
   };
 
   const askTeacher = async () => {
-    await repos().flags.add(profile.id, data.printEn, printedInHindi ? 'hi' : 'en', Date.now());
-    showToast('askTeacher', t('chain.askTeacherDone'));
+    if (asked) {
+      return;
+    }
+    try {
+      await repos().flags.add(profile.id, data.printEn, printedInHindi ? 'hi' : 'en', Date.now());
+      setAsked(true);
+      showToast('askTeacher', t('chain.askTeacherDone'));
+    } catch (error) {
+      log.error('flags.add_failed', { error: errorField(error) });
+    }
   };
 
   const phase = currentStep(state)?.phase;
@@ -185,6 +220,7 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
             testID="chain-ask-teacher"
             icon="askTeacher"
             layout="row"
+            disabled={asked}
             label={t('chain.askTeacher')}
             accessibilityLabel={t('chain.askTeacher')}
             onPress={askTeacher}
@@ -213,4 +249,5 @@ const styles = StyleSheet.create({
   content: { gap: space(1.5), paddingBottom: space(2) },
   headerButtons: { flexDirection: 'row', alignItems: 'center' },
   controls: { paddingBottom: space(2) },
+  unavailable: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(2) },
 });

@@ -82,13 +82,19 @@ export function FeedbackScreen({ route }: ScreenProps<'Feedback'>) {
 
   const input = [styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }];
 
+  const switchKind = (next: 'feedback' | 'inquiry') => {
+    setKind(next);
+    setProblems([]);
+    setState('idle');
+  };
+
   return (
     <Screen title={t('feedback.title')} back>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.chips}>
-            <Chip testID="feedback-kind-feedback" label={t('feedback.kind.feedback')} selected={kind === 'feedback'} onPress={() => setKind('feedback')} />
-            <Chip testID="feedback-kind-inquiry" label={t('feedback.kind.inquiry')} selected={kind === 'inquiry'} onPress={() => setKind('inquiry')} />
+            <Chip testID="feedback-kind-feedback" label={t('feedback.kind.feedback')} selected={kind === 'feedback'} onPress={() => switchKind('feedback')} />
+            <Chip testID="feedback-kind-inquiry" label={t('feedback.kind.inquiry')} selected={kind === 'inquiry'} onPress={() => switchKind('inquiry')} />
           </View>
 
           {kind === 'feedback' ? (

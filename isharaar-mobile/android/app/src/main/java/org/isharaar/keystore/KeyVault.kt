@@ -2,18 +2,17 @@ package org.isharaar.keystore
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
+import java.security.UnrecoverableKeyException
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-
-/** Thrown when a wrapped DB key exists on disk but the Keystore can no longer unwrap it. */
-class KeyLostException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /**
  * Holds the SQLCipher key for learner.db (Frontend Tech Doc FE-1.6).
@@ -32,8 +31,11 @@ internal class KeyVault(private val context: Context) {
   fun getOrCreateDbKey(): ByteArray {
     val file = blobFile
     if (file.exists()) {
-      val wrappingKey = keyStore.getKey(WRAP_ALIAS, null) as? SecretKey
-        ?: throw KeyLostException("Wrapped DB key exists but the Keystore entry is gone")
+      val wrappingKey = try {
+        keyStore.getKey(WRAP_ALIAS, null) as? SecretKey
+      } catch (e: UnrecoverableKeyException) {
+        throw KeyLostException("Wrapped DB key exists but the Keystore key is unrecoverable", e)
+      } ?: throw KeyLostException("Wrapped DB key exists but the Keystore entry is gone")
       return unwrap(file.readBytes(), wrappingKey)
     }
     val raw = ByteArray(DB_KEY_BYTES).also { SecureRandom().nextBytes(it) }
@@ -74,20 +76,19 @@ internal class KeyVault(private val context: Context) {
     cipher.init(Cipher.ENCRYPT_MODE, key)
     val iv = cipher.iv
     val sealed = cipher.doFinal(raw)
-    return byteArrayOf(BLOB_VERSION, iv.size.toByte()) + iv + sealed
+    return encodeKeyBlob(iv, sealed)
   }
 
   private fun unwrap(blob: ByteArray, key: SecretKey): ByteArray {
-    if (blob.size < 2 || blob[0] != BLOB_VERSION) throw KeyLostException("Unknown key blob format")
-    val ivLength = blob[1].toInt()
-    val iv = blob.copyOfRange(2, 2 + ivLength)
-    val sealed = blob.copyOfRange(2 + ivLength, blob.size)
+    val parsed = parseKeyBlob(blob)
     return try {
       val cipher = Cipher.getInstance(TRANSFORMATION)
-      cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_BITS, iv))
-      cipher.doFinal(sealed)
+      cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(GCM_TAG_BITS, parsed.iv))
+      cipher.doFinal(parsed.sealed)
     } catch (e: AEADBadTagException) {
       throw KeyLostException("Keystore key no longer matches the wrapped DB key", e)
+    } catch (e: KeyPermanentlyInvalidatedException) {
+      throw KeyLostException("Keystore key was permanently invalidated", e)
     }
   }
 
@@ -108,6 +109,5 @@ internal class KeyVault(private val context: Context) {
     const val TRANSFORMATION = "AES/GCM/NoPadding"
     const val GCM_TAG_BITS = 128
     const val DB_KEY_BYTES = 32
-    const val BLOB_VERSION: Byte = 1
   }
 }

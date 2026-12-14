@@ -2,7 +2,7 @@
 # Installs a starter pack exported by the content pipeline into the dev flavour's assets, so the
 # next build opens real pipeline content instead of the dev seed.
 #   cd ../isharaar-content-pipeline
-#   npm run cli -- pack:export-app-db --dir out/starter-1/pack --out out/starter-1/app
+#   npm run cli -- pack:export-app-db --dir out/starter-1/pack --out out/starter-1/app [--key <id>=<b64>]
 #   cd ../isharaar-mobile && scripts/install-starter-pack.sh ../isharaar-content-pipeline/out/starter-1/app
 # The copied files are git-ignored. Remove them (scripts/install-starter-pack.sh --clear) to go back
 # to the dev seed.

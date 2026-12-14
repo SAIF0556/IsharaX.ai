@@ -55,6 +55,26 @@ describe('settings service (MMKV v4)', () => {
     s.setAutoFreeLimitMB(10);
     expect(s.getAutoFreeLimitMB()).toBe(100);
   });
+
+  it('clearProfileData removes every per-profile key and clears currentProfileId when matching', () => {
+    const store = createMMKV({ id: `clear-${Math.random()}` });
+    const s = createSettings(store);
+    s.setCurrentProfileId('gone');
+    s.setPlaySubject('gone', { klass: 6, subjectId: 'maths' });
+    s.setBundledBooks('gone', ['fhgp101.pdf']);
+    s.setLessonsDone('gone', ['ch1-l1']);
+    s.setServerStudentId('gone', 'srv-1');
+    s.setPlaySubject('kept', { klass: 6, subjectId: 'science' });
+
+    s.clearProfileData('gone');
+
+    expect(s.getCurrentProfileId()).toBeUndefined();
+    expect(s.getPlaySubject('gone')).toBeNull();
+    expect(s.getBundledBooks('gone')).toEqual([]);
+    expect(s.getLessonsDone('gone')).toEqual([]);
+    expect(s.getServerStudentId('gone')).toBeUndefined();
+    expect(s.getPlaySubject('kept')).toEqual({ klass: 6, subjectId: 'science' });
+  });
 });
 
 describe('device tier probe (FE-1.11)', () => {

@@ -95,6 +95,8 @@ describe('profile rules', () => {
     expect(looksLikeContactDetails('my number 9 8 7 6 5 4 3')).toBe(true);
     expect(looksLikeContactDetails('class 6, 8 years')).toBe(false);
     expect(looksLikeContactDetails('whatsapp me at a@b')).toBe(true);
+    expect(looksLikeContactDetails('I teach classes 6 7 8 9 10')).toBe(true);
+    expect(looksLikeContactDetails('Trained at isharaar.org')).toBe(true);
   });
 
   it('checks a contact request', () => {

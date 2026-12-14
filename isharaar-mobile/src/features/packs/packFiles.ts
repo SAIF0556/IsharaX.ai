@@ -2,7 +2,10 @@ import { expoPackFs } from '@/data/packs/expoPackFs';
 import { deletePack } from '@/data/packs/installer';
 import { repos } from '@/data/repositories';
 
-/** Packs whose words are open on screen right now; Chain Card registers here (FE-3.2). */
+/**
+ * Packs whose clips are open on screen right now; chapter-playback screens will call
+ * `markPackInUse(packId)` once chapter pack downloads ship (FE-3.2). Until then the set stays empty.
+ */
 const inUse = new Set<string>();
 
 export function markPackInUse(packId: string): () => void {

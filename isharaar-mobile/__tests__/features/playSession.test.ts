@@ -7,7 +7,7 @@ import { createReviewRepo } from '@/data/repositories/reviewRepo';
 import { createRewardsRepo } from '@/data/repositories/rewardsRepo';
 import type { Word } from '@/data/repositories/wordsRepo';
 import { memoryOutcomes, type Outcome } from '@/features/play/gameEngine';
-import { finishSession, loadSession, recordOutcome, SESSION_WORDS, type SessionRepos } from '@/features/play/playSession';
+import { finishSession, FREE_PLAY_WORDS, loadSession, recordOutcome, SESSION_WORDS, spreadInsert, type SessionRepos } from '@/features/play/playSession';
 import { seededRng } from '@/features/play/rng';
 import { applyReview, createScheduler, DAY_MS, defaultParams } from '@/lib/fsrs/scheduler';
 import { openTestDb } from '../../test/sqlite';
@@ -271,5 +271,62 @@ describe('Session length, difficulty and chapter quests', () => {
     expect([...covered].every(id => ids.includes(id))).toBe(true);
     await playAll(repos, session, undefined, NOW, true);
     expect(await review.listStates('kid')).toEqual([]);
+  });
+
+  it('skips orphaned due words so askable due words are not starved by LIMIT', async () => {
+    const { journal, review, repos } = await setup();
+    const scheduler = createScheduler(defaultParams({ enable_fuzz: false }));
+    const state = applyReview(scheduler, null, 'good', NOW - 10 * DAY_MS);
+    for (let i = 0; i < 12; i += 1) {
+      await review.recordAnswer(
+        { profileId: 'kid', wordId: `w_orphan_${i}`, mode: 'sign_picture', correct: true, hinted: false, responseMs: 1, ts: NOW - 10 * DAY_MS },
+        { ...state, dueAt: NOW - (1000 + i) },
+      );
+    }
+    await journal.recordView('kid', 'w_cat', 'scan', NOW - 20 * DAY_MS);
+    await review.recordAnswer(
+      { profileId: 'kid', wordId: 'w_cat', mode: 'sign_picture', correct: true, hinted: false, responseMs: 1, ts: NOW - 10 * DAY_MS },
+      { ...state, dueAt: NOW - 500 },
+    );
+
+    const session = await loadSession(repos, 'kid', null, NOW, seededRng(1));
+    expect(session.items.some(i => i.wordIds.includes('w_cat'))).toBe(true);
+  });
+
+  it('spreadInsert distributes cards evenly across empty and populated arrays', () => {
+    const empty: string[] = [];
+    spreadInsert(empty, ['c1', 'c2']);
+    expect(empty).toEqual(['c1', 'c2']);
+
+    const single = ['a'];
+    spreadInsert(single, ['c1', 'c2', 'c3']);
+    expect(single).toHaveLength(4);
+    expect(single).toEqual(expect.arrayContaining(['a', 'c1', 'c2', 'c3']));
+
+    const populated = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+    spreadInsert(populated, ['c1', 'c2']);
+    expect(populated).toEqual(['q1', 'q2', 'c1', 'q3', 'q4', 'c2', 'q5', 'q6']);
+  });
+
+  it('free play reaches FREE_PLAY_WORDS even if early eligible candidates yield null questions', async () => {
+    const { journal, repos } = await setup();
+    let isolatedLoadSession!: typeof loadSession;
+    await jest.isolateModulesAsync(async () => {
+      const actual = jest.requireActual<typeof import('@/features/play/gameEngine')>('@/features/play/gameEngine');
+      let calls = 0;
+      jest.doMock('@/features/play/gameEngine', () => ({
+        ...actual,
+        buildQuestion: (...args: Parameters<typeof actual.buildQuestion>) => {
+          calls += 1;
+          return calls === 1 ? null : actual.buildQuestion(...args);
+        },
+      }));
+      ({ loadSession: isolatedLoadSession } = require('@/features/play/playSession') as typeof import('@/features/play/playSession'));
+    });
+    for (const w of WORDS.slice(0, FREE_PLAY_WORDS + 1)) {
+      await journal.recordView('kid', w.id, 'scan', NOW);
+    }
+    const session = await isolatedLoadSession(repos, 'kid', 'sign_picture', NOW, seededRng(1));
+    expect(session.items).toHaveLength(FREE_PLAY_WORDS);
   });
 });

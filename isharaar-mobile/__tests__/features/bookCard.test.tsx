@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 import type { Book } from '@/data/repositories/booksRepo';
-import { BookCard, COVER_WIDTH } from '@/features/books/BookCard';
+import { BookCard, COVER_WIDTH, forgetCover } from '@/features/books/BookCard';
 import { bookCardLabel } from '@/features/books/bookLabel';
 import { initI18n } from '@/i18n';
 
@@ -62,6 +62,18 @@ describe('BookCard', () => {
     await act(async () => {});
     expect(mockRender).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('book-cover-image-b3')).toBeTruthy();
+  });
+
+  it('re-renders the cover after forgetCover clears its cache entry', async () => {
+    mockRender.mockResolvedValue({ imagePath: '/cache/x2.jpg', width: 1, height: 1 });
+    const b = book({ id: 'b3b', filePath: 'books/forgotten.pdf' });
+    const first = await render(<BookCard book={b} confirming={false} {...handlers()} />);
+    await act(async () => {});
+    await first.unmount();
+    forgetCover(b.filePath);
+    await render(<BookCard book={b} confirming={false} {...handlers()} />);
+    await act(async () => {});
+    expect(mockRender).toHaveBeenCalledTimes(2);
   });
 
   it('asks before removing, and removes or cancels on the answer', async () => {

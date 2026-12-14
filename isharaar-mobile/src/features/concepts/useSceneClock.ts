@@ -54,8 +54,10 @@ export function useStillPictures(): boolean {
         setSystem(v);
       }
     });
+    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setSystem);
     return () => {
       alive = false;
+      sub?.remove?.();
     };
   }, []);
   return calm || system;

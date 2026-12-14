@@ -92,7 +92,7 @@ export function BookChooser({ book, chapter, done, onPdf, onLearn, onClose }: Bo
   return (
     <Modal transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <Animated.View entering={FadeIn.duration(150)} style={[styles.backdrop, { backgroundColor: colors.scrim }]}>
-        <Pressable style={styles.dismiss} onPress={onClose} accessibilityLabel={t('common.close')} />
+        <Pressable style={styles.dismiss} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')} />
         <Animated.View
           entering={SlideInDown.springify().damping(18).stiffness(160)}
           style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }]}>

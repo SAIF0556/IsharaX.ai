@@ -65,4 +65,16 @@ describe('SplashIntro', () => {
     await settle();
     expect(onDone).toHaveBeenCalledTimes(1);
   });
+
+  it('does not restart timers when onDone identity changes during boot', async () => {
+    const first = jest.fn();
+    const second = jest.fn();
+    const view = await render(<SplashIntro maxMs={2500} onDone={first} />);
+    await advance(1000);
+    await view.rerender(<SplashIntro maxMs={2500} onDone={second} />);
+    await advance(1600);
+    await settle();
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
+  });
 });

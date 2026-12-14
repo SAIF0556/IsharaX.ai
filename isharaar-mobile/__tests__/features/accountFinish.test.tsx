@@ -8,6 +8,7 @@ import { initI18n } from '@/i18n';
 const mockDispatch = jest.fn();
 const mockCreate = jest.fn();
 const mockSync = jest.fn();
+const mockForgetPin = jest.fn();
 const calls: string[] = [];
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({
@@ -22,7 +23,10 @@ jest.mock('@/app/session', () => ({ useSession: (select: (s: { setProfile: unkno
 jest.mock('@/data/repositories', () => ({ repos: () => ({ profiles: {} }) }));
 jest.mock('@/data/kv/settings', () => ({ settings: { marker: 'settings' } }));
 jest.mock('@/features/profiles/createProfile', () => ({ createProfileFromDraft: (...a: unknown[]) => mockCreate(...a) }));
-jest.mock('@/features/online/account', () => ({ ACCOUNT_API_CONFIGURED: true, account: () => ({ marker: 'account' }) }));
+jest.mock('@/features/online/account', () => ({
+  ACCOUNT_API_CONFIGURED: true,
+  account: () => ({ marker: 'account', forgetPin: () => mockForgetPin() }),
+}));
 jest.mock('@/features/online/account/onboardingSync', () => ({ syncAfterConsent: (...a: unknown[]) => mockSync(...a) }));
 
 function Harness() {
@@ -54,9 +58,10 @@ describe('finishing the profile with the account server on', () => {
     useProfileDraft.getState().update({ role: 'parent', avatar: 'boy1', ageAnswer: 'u18' });
     await press();
     expect(mockSync).toHaveBeenCalledWith(
-      { account: { marker: 'account' }, settings: { marker: 'settings' } },
+      { account: { marker: 'account', forgetPin: expect.any(Function) }, settings: { marker: 'settings' } },
       { role: 'parent', profile: { id: 'p1', ageBand: 'u18', avatar: 'boy1' } },
     );
+    expect(mockForgetPin).not.toHaveBeenCalled();
     expect(calls).toEqual(['sync', 'navigate']);
   });
 
@@ -67,10 +72,11 @@ describe('finishing the profile with the account server on', () => {
     expect(mockDispatch).toHaveBeenCalledWith({ type: 'RESET', state: { index: 0, routes: [{ name: 'Personalise' }] } });
   });
 
-  it('passes a teacher through too, and still sends them to their teacher profile', async () => {
+  it('passes a teacher through too, forgets the PIN, and sends them to their teacher profile', async () => {
     useProfileDraft.getState().update({ role: 'teacher', avatar: 'girl1', ageAnswer: '18plus' });
     await press();
     expect(mockSync).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ role: 'teacher' }));
+    expect(mockForgetPin).toHaveBeenCalledTimes(1);
     expect(mockDispatch).toHaveBeenCalledWith({ type: 'RESET', state: { index: 1, routes: [{ name: 'Home' }, { name: 'TutorProfile' }] } });
   });
 });

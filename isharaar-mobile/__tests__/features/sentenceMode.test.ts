@@ -80,9 +80,15 @@ describe('English tense detection', () => {
     expect(t('It is going to rain')).toBe('future');
     expect(t('Plants grow in the garden')).toBe('present');
   });
-  it('does not call passives or perfects past', () => {
+  it('does not call passives, perfects, non-verb -ed words, or going-to destinations past/future', () => {
     expect(t('The water is heated')).toBe('present');
     expect(t('She has walked')).toBe('present');
+    expect(t('Plants need water')).toBe('present');
+    expect(t('The seed grows')).toBe('present');
+    expect(t('There are a hundred students')).toBe('present');
+    expect(t('Ram is going to school')).toBe('present');
+    expect(t('Ram is going to the market')).toBe('present');
+    expect(t('They agreed')).toBe('past');
   });
 });
 

@@ -158,4 +158,11 @@ describe('planAnswerLayout', () => {
     expect(plan.scrolls).toBe(false);
     expect(plan.fit.tileHeight).toBeGreaterThan(0);
   });
+
+  it('fits an 8-card 2-column memory board onto a small 328x420 region without overflowing', () => {
+    const r = fitTiles({ width: 328, height: 420, count: 8, columns: 2, ratio: 1.15, gap: 12, minTileHeight: 72 });
+    expect(r.rows).toBe(4);
+    expect(r.fits).toBe(true);
+    expect(4 * r.tileHeight + 3 * 12).toBeLessThanOrEqual(420);
+  });
 });

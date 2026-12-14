@@ -18,16 +18,135 @@ describe('learner.db migrations', () => {
     expect(again.applied).toEqual([]);
   });
 
-  // The DoD matrix: every previous schema version must upgrade to the latest.
+const SEED_STATEMENTS: ReadonlyArray<{ table: string; sql: string }> = [
+  {
+    table: 'profiles',
+    sql: `INSERT INTO profiles(id, avatar, created_at, last_used_at, grade, age_band, consent_by, consent_at, consent_notice, pin_hash, pin_salt, pin_iterations)
+          VALUES ('p1', 'sun', 100, 100, 6, 'u18', 'parent', 100, 'local-core-v1', '-', '-', 0),
+                 ('p2', 'leaf', 100, 100, null, '18plus', 'self', 100, 'local-core-v1', null, null, null)`,
+  },
+  {
+    table: 'journal',
+    sql: `INSERT INTO journal(profile_id, word_id, first_seen, last_seen, source) VALUES ('p1', 'w1', 100, 100, 'scan')`,
+  },
+  {
+    table: 'flags',
+    sql: `INSERT INTO flags(profile_id, surface_form, lang, created_at) VALUES ('p1', 'cell', 'en', 100)`,
+  },
+  {
+    table: 'books',
+    sql: `INSERT INTO books(id, profile_id, file_name, file_path, page_count, size_bytes, lang, added_at)
+          VALUES ('b1', 'p1', 'Maths', 'books/b1.pdf', 10, 100, 'en', 100)`,
+  },
+  {
+    table: 'book_pages',
+    sql: `INSERT INTO book_pages(book_id, page, width, height, words_json) VALUES ('b1', 0, 100, 100, '[]')`,
+  },
+  {
+    table: 'review_state',
+    sql: `INSERT INTO review_state(profile_id, word_id, stability, difficulty, due_at, last_result, last_review_at)
+          VALUES ('p1', 'w1', 1.0, 5.0, 200, 'good', 100)`,
+  },
+  {
+    table: 'quiz_history',
+    sql: `INSERT INTO quiz_history(profile_id, word_id, mode, correct, response_ms, ts)
+          VALUES ('p1', 'w1', 'sign_picture', 1, 500, 100)`,
+  },
+  {
+    table: 'quiz_agg',
+    sql: `INSERT INTO quiz_agg(profile_id, word_id, attempts, correct, last_ts) VALUES ('p1', 'w1', 1, 1, 100)`,
+  },
+  {
+    table: 'rewards',
+    sql: `INSERT INTO rewards(profile_id, stars) VALUES ('p1', 4)`,
+  },
+  {
+    table: 'family_links',
+    sql: `INSERT INTO family_links(child_profile_id, parent_profile_id, created_at) VALUES ('p1', 'p2', 100)`,
+  },
+  {
+    table: 'family_marks',
+    sql: `INSERT INTO family_marks(child_profile_id, word_id, kind, ts) VALUES ('p1', 'w1', 'parent_learned', 100)`,
+  },
+  {
+    table: 'packs',
+    sql: `INSERT INTO packs(id, kind, subject, chapter, version, size_bytes, manifest_sha256, installed_at, last_used_at)
+          VALUES ('pk1', 'chapter', 'Maths', 1, 1, 100, 'abc', 100, 100)`,
+  },
+  {
+    table: 'chapter_words',
+    sql: `INSERT INTO chapter_words(pack_id, word_id, ord) VALUES ('pk1', 'w1', 0)`,
+  },
+  {
+    table: 'stories',
+    sql: `INSERT INTO stories(pack_id, video, duration_ms) VALUES ('pk1', 's.mp4', 1000)`,
+  },
+  {
+    table: 'assignments',
+    sql: `INSERT INTO assignments(profile_id, pack_id, source, word_ids_json, received_at)
+          VALUES ('p1', 'pk1', 'qr', '["w1"]', 100)`,
+  },
+  {
+    table: 'teacher_profile',
+    sql: `INSERT INTO teacher_profile(profile_id, pin_hash, pin_salt, pin_iterations, class_label)
+          VALUES ('p2', 'h', 's', 1, '6')`,
+  },
+  {
+    table: 'practice_attempts',
+    sql: `INSERT INTO practice_attempts(profile_id, word_id, hint_result, ts) VALUES ('p1', 'w1', 'self_good', 100)`,
+  },
+  {
+    table: 'practice_clips',
+    sql: `INSERT INTO practice_clips(profile_id, word_id, file_path, ts, expires_at) VALUES ('p1', 'w1', 'c.mp4', 100, 200)`,
+  },
+  {
+    table: 'library_words',
+    sql: `INSERT INTO library_words(profile_id, drive_id, title, first_seen, last_seen) VALUES ('p1', 'd1', 'Leaf', 100, 100)`,
+  },
+  {
+    table: 'library_reviews',
+    sql: `INSERT INTO library_reviews(profile_id, word_id, correct, response_ms, ts) VALUES ('p1', 'lib:d1', 1, 300, 100)`,
+  },
+  {
+    table: 'tutor_profiles',
+    sql: `INSERT INTO tutor_profiles(id, owner_profile_id, display_name, updated_at) VALUES ('t1', 'p2', 'Ravi', 100)`,
+  },
+  {
+    table: 'tutor_requests',
+    sql: `INSERT INTO tutor_requests(id, tutor_id, from_profile_id, child_class, created_at) VALUES ('r1', 't1', 'p1', 6, 100)`,
+  },
+];
+
+  // The DoD matrix: every previous schema version must upgrade to the latest cleanly with existing rows.
   it.each(Array.from({ length: LEARNER_SCHEMA_VERSION }, (_, v) => v))(
     'upgrades from schema v%i to the latest',
     async from => {
       const db = openTestDb();
+      await db.execute('PRAGMA foreign_keys = ON');
       await migrate(db, learnerMigrations.slice(0, from));
       expect(await getSchemaVersion(db)).toBe(from);
+
+      const { rows: tableRows } = await db.execute("SELECT name FROM sqlite_master WHERE type = 'table'");
+      const existing = new Set(tableRows.map(r => String(r.name)));
+      const seeded: string[] = [];
+      for (const entry of SEED_STATEMENTS) {
+        if (existing.has(entry.table)) {
+          await db.execute(entry.sql);
+          seeded.push(entry.table);
+        }
+      }
+
       const report = await migrate(db, learnerMigrations);
       expect(report.to).toBe(LEARNER_SCHEMA_VERSION);
       expect(await getSchemaVersion(db)).toBe(LEARNER_SCHEMA_VERSION);
+
+      for (const table of seeded) {
+        expect(await db.count(table)).toBeGreaterThanOrEqual(1);
+      }
+      if (seeded.includes('books')) {
+        const { rows } = await db.execute("SELECT page_ratio, script, folder FROM books WHERE id = 'b1'");
+        expect(rows[0]).toEqual({ page_ratio: 1.414, script: 'latin', folder: '' });
+      }
     },
   );
 

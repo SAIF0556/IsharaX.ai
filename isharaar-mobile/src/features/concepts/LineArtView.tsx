@@ -41,7 +41,17 @@ const DrawnItem = React.memo(function Drawn({ item, palette }: { item: FrameItem
   }
   if (item.kind === 'circle') {
     return (
-      <Circle cx={x} cy={y} r={item.r} fill={fill} fillOpacity={item.fillOpacity} stroke={stroke} strokeWidth={item.stroke} opacity={item.opacity} />
+      <Circle
+        cx={x}
+        cy={y}
+        r={item.r}
+        fill={fill}
+        fillOpacity={item.fillOpacity}
+        stroke={stroke}
+        strokeWidth={item.stroke}
+        strokeDasharray={item.dash ? '6 4' : undefined}
+        opacity={item.opacity}
+      />
     );
   }
   const points = item.pts.map(p => `${p[0]},${p[1]}`).join(' ');

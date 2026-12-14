@@ -99,9 +99,10 @@ describe('BookChooser', () => {
     expect(screen.getByTestId('book-show-pdf').props.accessibilityState.disabled).toBe(false);
   });
 
-  it('closes from the close button', async () => {
+  it('closes from the close button and backdrop button role', async () => {
     const onClose = jest.fn();
     await render(<BookChooser book={book('x', 'books/x.pdf')} done={0} onPdf={jest.fn()} onLearn={jest.fn()} onClose={onClose} />);
+    expect(screen.getAllByRole('button', { name: 'Close' }).length).toBeGreaterThanOrEqual(2);
     await fireEvent.press(screen.getByTestId('book-chooser-close'));
     expect(onClose).toHaveBeenCalled();
   });

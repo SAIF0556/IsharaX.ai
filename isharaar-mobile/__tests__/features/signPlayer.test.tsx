@@ -1,0 +1,51 @@
+import { render, screen } from '@testing-library/react-native';
+import React from 'react';
+import { SignPlayer } from '@/features/library/SignPlayer';
+import { initI18n } from '@/i18n';
+
+const recordedSources: Array<{ uri: string }> = [];
+jest.mock('react-native-video', () => ({
+  __esModule: true,
+  default: (props: { source: { uri: string } }) => {
+    recordedSources.push(props.source);
+    return require('react').createElement('View', { testID: 'mock-video' });
+  },
+  ViewType: { TEXTURE: 1 },
+}));
+
+const mockSavedUri = jest.fn();
+const mockWarmVideo = jest.fn(async (_id: string) => {});
+jest.mock('@/features/library/libraryCache', () => ({
+  savedUri: (id: string) => mockSavedUri(id),
+  warmVideo: (id: string) => mockWarmVideo(id),
+}));
+
+beforeAll(() => initI18n('en'));
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  jest.clearAllMocks();
+  recordedSources.length = 0;
+});
+
+afterEach(() => jest.useRealTimers());
+
+describe('SignPlayer', () => {
+  it('keeps the resolved source URI stable across re-renders when a warm copy finishes', async () => {
+    mockSavedUri.mockReturnValueOnce(null).mockReturnValue('file:///warm/drive123456.mp4');
+    const { rerender } = await render(<SignPlayer driveId="drive123456" />);
+    expect(recordedSources[0]?.uri).toBe('https://drive.google.com/uc?export=download&id=drive123456');
+
+    await rerender(<SignPlayer driveId="drive123456" paused />);
+    expect(recordedSources[1]?.uri).toBe('https://drive.google.com/uc?export=download&id=drive123456');
+    expect(mockSavedUri).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onFail without throwing when the Drive id is malformed', async () => {
+    mockSavedUri.mockReturnValue(null);
+    const onFail = jest.fn();
+    await render(<SignPlayer driveId="bad" onFail={onFail} />);
+    expect(screen.queryByTestId('mock-video')).toBeNull();
+    expect(onFail).toHaveBeenCalledTimes(1);
+  });
+});

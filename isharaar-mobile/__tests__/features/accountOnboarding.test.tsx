@@ -358,4 +358,28 @@ describe('PersonaliseScreen with the account server on', () => {
     expect(mockAccount.updateStudent).not.toHaveBeenCalled();
     expect(mockDispatch).toHaveBeenCalled();
   });
+
+  it('caps slow updateStudent calls at 10s, prevents double taps, and still navigates Home', async () => {
+    jest.useFakeTimers();
+    try {
+      withProfile('s-1');
+      mockAccount.updateStudent.mockImplementation(() => new Promise(() => undefined));
+      await render(<PersonaliseScreen {...props<ComponentProps<typeof PersonaliseScreen>>({ dispatch: mockDispatch })} />);
+      await fireEvent.press(screen.getByTestId('personalise-class-6'));
+      await fireEvent.press(screen.getByTestId('personalise-start'));
+      await fireEvent.press(screen.getByTestId('personalise-start'));
+      expect(mockAccount.updateStudent).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('personalise-start').props.accessibilityState.disabled).toBe(true);
+      expect(screen.getByTestId('personalise-skip').props.accessibilityState.disabled).toBe(true);
+
+      await act(async () => {
+        jest.advanceTimersByTime(10_000);
+      });
+      await flush();
+      expect(mockAccount.forgetPin).toHaveBeenCalled();
+      expect(mockDispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'RESET' }));
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

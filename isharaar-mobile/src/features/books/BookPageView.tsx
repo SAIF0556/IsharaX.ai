@@ -26,6 +26,7 @@ import { warmVideos } from '@/features/library/libraryCache';
 import { loadPage, type LoadedPage } from '@/features/books/pageWords';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
+import { readOnline } from '@/lib/useOnline';
 import { isDoubleTap, type TapPoint } from '@/lib/zoom';
 
 /** Space between a tapped word and its outline, so the ring never cuts through the letters. */
@@ -103,13 +104,18 @@ export function BookPageView({
           setState({ status: 'ready', page });
           onPageWords?.(index, page.words);
           // Highlight the words that have a sign, once the page is on screen.
-          signSpans(page.words, lang === 'hi').then(
+          signSpans(page.words).then(
             found => {
               if (current) {
                 setSpans(found);
-                // Fetch the first few signs ahead, so a tap on them opens a sign that is already here.
-                const ahead = [...new Set(found.slice(0, PREFETCH_SIGNS).map(s => s.videos[0]?.driveId))];
-                warmVideos(ahead.filter((id): id is string => !!id)).catch(() => undefined);
+                // Fetch the first few signs ahead when online, stopping if the page scrolls away.
+                if (readOnline()) {
+                  const ahead = [...new Set(found.slice(0, PREFETCH_SIGNS).map(s => s.videos[0]?.driveId))];
+                  warmVideos(
+                    ahead.filter((id): id is string => !!id),
+                    () => !current,
+                  ).catch(() => undefined);
+                }
               }
             },
             error => log.warn('books.highlight_failed', { error: errorField(error) }),

@@ -9,6 +9,7 @@ function fakeAccount(overrides: Partial<Record<keyof AccountService, jest.Mock>>
     isConnected: jest.fn(() => true),
     recordConsent: jest.fn(async () => ({})),
     createStudent: jest.fn(async () => 'server-student-1'),
+    deleteStudent: jest.fn(async () => ({})),
     saveTeacher: jest.fn(async () => ({})),
     submitTeacher: jest.fn(async () => ({})),
     ...overrides,
@@ -20,6 +21,9 @@ function fakeSettings(existing?: string) {
   return {
     getServerStudentId: (id: string) => mapping.get(id),
     setServerStudentId: jest.fn((id: string, serverId: string) => mapping.set(id, serverId)),
+    removeServerStudentId: jest.fn((id: string) => {
+      mapping.delete(id);
+    }),
     getStudyClass: () => 6,
     getStudyMedium: () => 'hi' as const,
   };
@@ -79,6 +83,31 @@ describe('syncing after the consent notice is agreed to', () => {
     const account = fakeAccount({ recordConsent: jest.fn(() => new Promise(() => undefined)) });
     expect(await syncAfterConsent({ account, settings: fakeSettings(), timeoutMs: 20 }, { role: 'parent', profile })).toBe('failed');
   });
+
+  it('deletes a freshly created server student and clears the local mapping if child_data consent fails', async () => {
+    const recordConsent = jest
+      .fn()
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(new AccountError('offline'));
+    const account = fakeAccount({ recordConsent });
+    const settings = fakeSettings();
+    expect(await syncAfterConsent({ account, settings }, { role: 'parent', profile })).toBe('failed');
+    expect(account.deleteStudent).toHaveBeenCalledWith('server-student-1');
+    expect(settings.removeServerStudentId).toHaveBeenCalledWith('p1');
+    expect(settings.getServerStudentId('p1')).toBeUndefined();
+  });
+
+  it('does not delete an existing server student when a subsequent consent retry fails', async () => {
+    const recordConsent = jest
+      .fn()
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(new AccountError('offline'));
+    const account = fakeAccount({ recordConsent });
+    const settings = fakeSettings('already-there');
+    expect(await syncAfterConsent({ account, settings }, { role: 'parent', profile })).toBe('failed');
+    expect(account.deleteStudent).not.toHaveBeenCalled();
+    expect(settings.removeServerStudentId).not.toHaveBeenCalled();
+  });
 });
 
 const draft = (over: Partial<TutorDraft> = {}): TutorDraft => ({
@@ -104,6 +133,12 @@ describe('a teacher’s profile for the server', () => {
       teachingMode: 'both', feeText: '₹2000 per month', yearsExperience: 4, takingStudents: true, whatsappOptIn: true,
     });
     expect(toServerTeacher(draft({ contactMethod: 'phone' })).whatsappOptIn).toBe(false);
+  });
+
+  it('normalises parenthesised +91 phone numbers for the server', () => {
+    const out = toServerTeacher(draft({ contactValue: '(+91) 98765 43210' }));
+    expect(out.phone).toBe('9876543210');
+    expect(out.whatsappOptIn).toBe(true);
   });
 
   it('leaves out a phone that is not a plain number, or when no contact method is chosen', () => {

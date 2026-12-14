@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { boot, freshStartAndBoot, type BootResult } from '@/app/bootstrap';
@@ -25,13 +25,13 @@ export function BootGate({ children }: { children: React.ReactNode }) {
   const [languageChosen, setLanguageChosen] = useState(() => settings.getLanguageChosen());
 
   useEffect(() => {
-    boot().then(setState);
+    boot().then(setState, () => setState({ kind: 'fatal' }));
   }, []);
 
-  const finishIntro = () => {
+  const finishIntro = useCallback(() => {
     settings.setIntroSeen(true);
     setIntroDone(true);
-  };
+  }, []);
 
   // A boot problem is shown straight away, never behind the clip.
   const failed = state.kind !== 'booting' && state.kind !== 'ready';
@@ -49,7 +49,7 @@ export function BootGate({ children }: { children: React.ReactNode }) {
 
   const retry = (run: () => Promise<BootResult>) => {
     setState({ kind: 'booting' });
-    run().then(setState);
+    run().then(setState, () => setState({ kind: 'fatal' }));
   };
 
   return (

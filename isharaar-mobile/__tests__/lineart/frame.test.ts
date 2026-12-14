@@ -71,4 +71,10 @@ describe('toSvg', () => {
         '</svg>',
     );
   });
+
+  it('draws dashed circles with stroke-dasharray', () => {
+    const d = new Draw(100, 100);
+    d.circle([50, 50], 20, { dash: true, dur: 0 });
+    expect(toSvg(finalFrame(d.build(), 'en'), COLORS)).toContain('stroke-dasharray="6 4"');
+  });
 });

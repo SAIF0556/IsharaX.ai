@@ -7,7 +7,7 @@
  * We never guess a "nearest" sign: a wrong sign is worse than fingerspelling.
  * Phase 3 adds compromise (lazy) for English and the Hindi suffix Trie on the fallback path.
  */
-import { normaliseToken } from '@/lib/lemmatiser/normalise';
+import { normaliseToken } from '@/data/content/pack-format';
 import { IRREGULAR_EN } from '@/lib/lemmatiser/englishIrregular';
 import { englishSuffixCandidates } from '@/lib/lemmatiser/suffixRules';
 
@@ -22,7 +22,7 @@ export type LemmaResult =
   | { kind: 'empty' };
 
 export async function lemmatise(raw: string, lang: Lang, lookup: LemmaLookup): Promise<LemmaResult> {
-  const normalised = normaliseToken(raw);
+  const normalised = normaliseToken(raw, lang) ?? '';
   if (normalised.length === 0) {
     return { kind: 'empty' };
   }

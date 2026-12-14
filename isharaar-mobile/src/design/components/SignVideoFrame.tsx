@@ -17,10 +17,6 @@ export interface SignVideoFrameProps {
   zoomResetKey?: string | number;
 }
 
-/**
- * The sign is the hero (PRD principle 2). This frame is always ≥ 60% of the screen width
- * and has no overlay slot by design: nothing can be drawn over the signer's hands or face.
- */
 /** Width of the sign frame on a screen this wide: at least 60% of it (PRD section 10). */
 export function signFrameWidth(screenWidth: number): number {
   return Math.max(
@@ -29,6 +25,10 @@ export function signFrameWidth(screenWidth: number): number {
   );
 }
 
+/**
+ * The sign is the hero (PRD principle 2). This frame is always ≥ 60% of the screen width
+ * and has no overlay slot by design: nothing can be drawn over the signer's hands or face.
+ */
 export function SignVideoFrame({
   children,
   playing,

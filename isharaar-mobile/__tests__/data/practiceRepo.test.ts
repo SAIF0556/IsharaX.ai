@@ -43,4 +43,28 @@ describe('practiceRepo (Phase 4 Mirror Mode)', () => {
     expect(await practice.summary('kid', 'w1')).toEqual({ good: 0, retry: 0 });
     expect(await practice.listClips('kid', 'w1')).toEqual([]);
   });
+
+  it('scopes deleteClip to the owning profile and returns the deleted file path', async () => {
+    const practice = await setup();
+    await createProfilesRepo(practice.db).create({
+      id: 'other',
+      avatar: 'leaf',
+      grade: null,
+      ageBand: '18plus',
+      consentBy: 'self',
+      consentAt: 1,
+      consentNotice: 'local-core-v1',
+      pin: null,
+      now: 1,
+    });
+    await practice.addClip('kid', 'w1', 'practice/kid.mp4', 100);
+    const clips = await practice.listClips('kid', 'w1');
+    expect(clips).toHaveLength(1);
+
+    expect(await practice.deleteClip('other', clips[0]!.id)).toBeNull();
+    expect(await practice.listClips('kid', 'w1')).toHaveLength(1);
+
+    expect(await practice.deleteClip('kid', clips[0]!.id)).toBe('practice/kid.mp4');
+    expect(await practice.listClips('kid', 'w1')).toEqual([]);
+  });
 });

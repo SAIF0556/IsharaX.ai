@@ -20,20 +20,40 @@ echo "zipalign -c -P 16 ..."
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-unzip -q "$APK" 'lib/*' -d "$WORK" || { echo "No native libraries in $APK"; exit 0; }
+rc=0
+unzip -q "$APK" 'lib/*' -d "$WORK" || rc=$?
+if (( rc != 0 )); then
+  if (( rc == 11 )); then
+    echo "No native libraries in $APK"
+    exit 0
+  fi
+  echo "unzip failed with exit $rc for $APK" >&2
+  exit "$rc"
+fi
 
 failed=0
+checked=0
+arm64_checked=0
 while IFS= read -r so; do
+  checked=$((checked + 1))
+  if [[ "$so" == "$WORK/lib/arm64-v8a/"* ]]; then
+    arm64_checked=$((arm64_checked + 1))
+  fi
   while read -r align; do
     if (( align < 0x4000 )); then
       echo "FAIL ${so#"$WORK"/}: LOAD segment alignment $(printf '0x%x' "$align") < 0x4000"
       failed=1
     fi
   done < <("$READELF" -lW "$so" | awk '$1 == "LOAD" { print $NF }')
-done < <(find "$WORK/lib/arm64-v8a" "$WORK/lib/x86_64" -name '*.so' 2>/dev/null)
+done < <(find "$WORK/lib/arm64-v8a" "$WORK/lib/x86_64" -name '*.so' 2>/dev/null || true)
+
+if [[ -d "$WORK/lib" ]] && (( arm64_checked == 0 )); then
+  echo "16 KB alignment check FAILED: $WORK/lib exists but zero arm64-v8a libraries were checked." >&2
+  exit 1
+fi
 
 if (( failed )); then
   echo "16 KB alignment check FAILED. Rebuild the offending libraries with NDK r28+." >&2
   exit 1
 fi
-echo "16 KB alignment check passed."
+echo "16 KB alignment check passed ($checked libraries)."

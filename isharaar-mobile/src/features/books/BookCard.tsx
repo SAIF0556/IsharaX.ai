@@ -22,6 +22,11 @@ export const COVER_WIDTH = 360;
 
 const covers = new Map<string, string>();
 
+/** Drops the cached cover URI for a removed or re-downloaded book so the next render refreshes it. */
+export function forgetCover(filePath: string): void {
+  covers.delete(filePath);
+}
+
 /** The first page of a book as an image file, or null while it loads or if it cannot be drawn. */
 export function useCover(filePath: string): string | null {
   const [uri, setUri] = useState<string | null>(covers.get(filePath) ?? null);

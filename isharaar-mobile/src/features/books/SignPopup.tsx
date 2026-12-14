@@ -115,14 +115,19 @@ export function SignPopup({ videos, text, viaEnglish, onClose, onOpenCard }: Sig
 
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={styles.backdropPress} onPress={onClose} accessibilityLabel={t('common.close')}>
       <Animated.View entering={FadeIn.duration(180)} style={[styles.backdrop, { backgroundColor: colors.scrim }]}>
-        {/* A tap inside the card must not close it. */}
-        <Animated.View entering={ZoomIn.springify().damping(14).stiffness(180)}>
         <Pressable
-          accessible={false}
-          style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.border }]}
-          onPress={() => undefined}>
+          testID="sign-popup-backdrop"
+          style={styles.backdropPress}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+        />
+        {/* The card sits as a sibling above the backdrop, so taps inside it do not dismiss the popup. */}
+        <Animated.View entering={ZoomIn.springify().damping(14).stiffness(180)}>
+          <View
+            testID="sign-popup-card-surface"
+            style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.border }]}>
           <View style={styles.header}>
             <AppText variant="title" style={styles.title} numberOfLines={2} accessibilityRole="header">
               {text}
@@ -256,16 +261,15 @@ export function SignPopup({ videos, text, viaEnglish, onClose, onOpenCard }: Sig
               ) : null}
             </View>
           ) : null}
-        </Pressable>
+          </View>
         </Animated.View>
       </Animated.View>
-      </Pressable>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdropPress: { flex: 1 },
+  backdropPress: StyleSheet.absoluteFill,
   backdrop: { flex: 1, justifyContent: 'center', padding: space(2) },
   card: { borderRadius: radius.lg, borderWidth: 2, borderBottomWidth: 6, padding: space(1.5), gap: space(1.5), alignItems: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },

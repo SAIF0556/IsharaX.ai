@@ -52,8 +52,9 @@ APK signed with a different key cannot update existing installs. Bump `versionCo
 | `prod` | `org.isharaar.app` | Play production |
 
 Release builds: R8 full mode, resource shrinking, arm64-v8a + armeabi-v7a only, 16 KB-aligned
-native libraries, and **no `INTERNET` permission** (Phase 1 is fully offline; the debug
-manifest adds it for Metro only).
+native libraries, and **`INTERNET` permission** (used for Signs Library streaming/caching, NCERT and
+chapter pack downloads, online account/sync, and opt-in crash reports; cleartext traffic is banned
+in release).
 
 ## Architecture
 
@@ -88,16 +89,14 @@ Key decisions:
 - **Chain Card is a pure state machine** (`chainMachine.ts`). Players only report "step
   ended". Two warm `react-native-video` players alternate clips (`playerSlots.ts`), so the
   next clip is always already buffered.
-- **Consent is enforced twice**, in `consentRules.ts` and by `CHECK` constraints in
-  `learner.db`: under-18 requires parent consent and a PIN; adults consent only for
-  themselves.
+- **Consent is stored explicitly**, in `consentRules.ts` and `learner.db`: under-18 uses parent consent with the inert `NO_PIN` marker documented in `docs/onboarding.md` §5 (the profile PIN and Parent Area gate were removed in onboarding); adults consent for themselves.
 
 ## Phase 1 status
 
 | Task | Status |
 |---|---|
 | FE-1.1 Foundation | Done: RN 0.86.3 New Arch, flavours, R8, ABI filters, strict TS, lint incl. network ban, CI workflow with size + 16 KB gates |
-| FE-1.2 Navigation / shell | Done: Picker → Home (Scan default \| My Words \| Browse) → Chain Card, PIN gate, Android back pauses camera |
+| FE-1.2 Navigation / shell | Done: Picker → Home (Scan default \| My Words \| Browse) → Chain Card, Parent Area (gate removed per `docs/onboarding.md` §5), Android back pauses camera |
 | FE-1.3 Design system | Done: tokens, calm/high-contrast themes, IconButton, SignVideoFrame, CalmScreen, Toast, PinPad, haptic patterns. No component catalogue yet |
 | FE-1.4 i18n | Done in code: hi/en, typed keys, parity test. **Hindi copy needs review by a Hindi-literate Deaf educator.** Noto Sans Devanagari subset not bundled yet (uses the system font) |
 | FE-1.5 Profiles / consent / PINs | Done: 12 avatars, age band + adult nudge, parent and self consent, ISL video gate, PBKDF2-SHA256 310k, persisted back-off, one-transaction delete + VACUUM |
@@ -110,7 +109,7 @@ Key decisions:
 | FE-1.12 Lemmatiser / Not Found | Done: normalise → exact → suffix rules → Not Found with runtime fingerspelling and "Ask my teacher" |
 | FE-1.13 My Words | Done: FlashList grid, star, icon filters, no shaming counts |
 | FE-1.14 Browse | Done |
-| FE-Q.1 Local log | In-memory ring buffer only; the file persistence and PIN-gated export are still to build |
+| FE-Q.1 Local log | Done: in-memory ring buffer with file persistence (`logPersist`) and share-sheet export (`LogExportScreen`; legacy-PIN profiles verify their PIN, post-PIN profiles see an adult confirmation matching the Parent Area) |
 
 ## Hindi words with no Hindi sign
 
@@ -122,7 +121,7 @@ the table and open items: [docs/hindi-sign-fallback.md](docs/hindi-sign-fallback
 
 ## Testing
 
-`npm test` runs 148 tests. Repositories and migrations run against **real SQLite** (Node's
+`npm test` runs the Jest suite. Repositories and migrations run against **real SQLite** (Node's
 built-in `node:sqlite`, see `test/sqlite.ts`), not mocks. Guardrail tests fail CI if:
 
 - hi/en keys drift apart, or banned terms appear;

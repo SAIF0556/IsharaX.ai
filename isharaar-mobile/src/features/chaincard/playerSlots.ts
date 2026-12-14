@@ -26,6 +26,20 @@ function mp4Of(step: ChainStep | undefined): string | null {
   return step?.kind === 'video' ? step.clip.mp4 : null;
 }
 
+export interface ActiveClip {
+  index: number;
+  uri: string;
+}
+
+/**
+ * Single-player rewind rule: seek(0) when jumping/replaying/looping, OR when two consecutive
+ * steps share the same URI (e.g. doubled letters in "book"), because react-native-video skips
+ * reloading when the source URI is unchanged.
+ */
+export function needsRewind(prev: ActiveClip | null, next: ActiveClip): boolean {
+  return prev !== null && (next.index !== prev.index + 1 || prev.uri === next.uri);
+}
+
 /**
  * `players` is how many video players take turns: 2 keeps the next clip buffered in the other
  * player; 1 uses a single player whose source changes per clip. The Chain Card uses 1 because a

@@ -33,46 +33,46 @@ beforeAll(async () => {
 
 describe('Hindi fallback step 3: English meaning', () => {
   it('shows the English word\'s sign for a Hindi word with no sign of its own', async () => {
-    const spans = await signSpans(page('यह पेड़ है'), true);
+    const spans = await signSpans(page('यह पेड़ है'));
     expect(spans).toHaveLength(1);
     expect(spans[0]).toMatchObject({ start: 1, end: 1, viaEnglish: 'tree' });
     expect(spans[0]?.videos[0]?.title).toBe('Tree');
   });
 
   it('reaches the English meaning through the dictionary form of an inflected word', async () => {
-    const spans = await signSpans(page('पेड़ों में'), true);
+    const spans = await signSpans(page('पेड़ों में'));
     expect(spans[0]).toMatchObject({ start: 0, viaEnglish: 'tree' });
   });
 
   it('uses the library\'s imported meanings, and a curated one wins over them', async () => {
-    const imported = await signSpans(page('वृक्ष'), true);
+    const imported = await signSpans(page('वृक्ष'));
     expect(imported[0]).toMatchObject({ viaEnglish: 'tree' });
     // पेड़ is imported as "plant" here, but the curated table says tree.
-    expect((await signSpans(page('पेड़'), true))[0]).toMatchObject({ viaEnglish: 'tree' });
+    expect((await signSpans(page('पेड़')))[0]).toMatchObject({ viaEnglish: 'tree' });
   });
 
   it('matches a two-word Hindi phrase before its single words', async () => {
-    const spans = await signSpans(page('हरा पौधा'), true);
+    const spans = await signSpans(page('हरा पौधा'));
     // पौधा has its own Hindi sign, so only the leftover word is translated.
     expect(spans.map(s => s.start)).toEqual([0, 1]);
-    const phrase = await signSpans(page('यह हरा पेड़'), true);
+    const phrase = await signSpans(page('यह हरा पेड़'));
     expect(phrase[0]).toMatchObject({ viaEnglish: 'tree' });
   });
 
   it('prefers the best-ranked meaning when a Hindi word has several', async () => {
-    expect((await signSpans(page('बगीचा'), true))[0]).toMatchObject({ viaEnglish: 'plant' });
+    expect((await signSpans(page('बगीचा')))[0]).toMatchObject({ viaEnglish: 'plant' });
   });
 
   it('keeps a direct Hindi sign and does not replace it with the English one', async () => {
-    const spans = await signSpans(page('पौधा'), true);
+    const spans = await signSpans(page('पौधा'));
     expect(spans).toHaveLength(1);
     expect(spans[0]?.viaEnglish).toBeUndefined();
     expect(spans[0]?.videos[0]?.title).toBe('पौधा');
   });
 
   it('shows nothing when the English word has no sign either, or the word is unknown', async () => {
-    expect(await signSpans(page('नदी'), true)).toEqual([]); // river: in the dictionary, no sign
-    expect(await signSpans(page('अज्ञातशब्द'), true)).toEqual([]);
+    expect(await signSpans(page('नदी'))).toEqual([]); // river: in the dictionary, no sign
+    expect(await signSpans(page('अज्ञातशब्द'))).toEqual([]);
   });
 
   it('never translates an ambiguous spelling', () => {

@@ -1,5 +1,5 @@
 import { ncertBooks, ncertClasses, type NcertBook } from '@/features/books/ncertCatalog';
-import { buildTree, checkOf, restoreSelection, selectedBooks, toggle, totals, visibleRows } from '@/features/books/ncertSelection';
+import { buildTree, checkOf, selectedBooks, toggle, totals, visibleRows } from '@/features/books/ncertSelection';
 
 const MB = 1024 * 1024;
 const row = (id: string, subject: string, book: string, n: number, extra: Partial<NcertBook> = {}): NcertBook => ({
@@ -82,11 +82,6 @@ describe('NCERT selection model', () => {
     expect(visibleRows(tree, open).map(r => r.depth)).toEqual([0, 1, 0, 0]);
     open.add(tree[0]!.books[0]!.key);
     expect(visibleRows(tree, open)).toHaveLength(3 + 1 + 3);
-  });
-
-  it('drops remembered ids that are downloaded or unknown', () => {
-    const tree = buildTree(BOOKS, new Set([id('m1')]));
-    expect([...restoreSelection(tree, [id('m1'), id('m2'), 'gone'])]).toEqual([id('m2')]);
   });
 
   it('filters the catalog by class and medium', () => {

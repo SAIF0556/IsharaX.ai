@@ -69,14 +69,16 @@ class IsharaSecureModule(reactContext: ReactApplicationContext) :
   override fun hashPin(pin: String, saltHex: String, iterations: Double, promise: Promise) {
     worker.execute {
       val chars = pin.toCharArray()
-      val spec = PBEKeySpec(chars, saltHex.hexToBytes(), iterations.toInt(), PIN_HASH_BITS)
+      var spec: PBEKeySpec? = null
       try {
+        val (salt, count) = parsePinHashInputs(saltHex, iterations)
+        spec = PBEKeySpec(chars, salt, count, PIN_HASH_BITS)
         val factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
         promise.resolve(factory.generateSecret(spec).encoded.toHex())
       } catch (e: Exception) {
         promise.reject(E_PIN_HASH, e.message, e)
       } finally {
-        spec.clearPassword()
+        spec?.clearPassword()
         chars.fill('\u0000')
       }
     }
@@ -152,11 +154,4 @@ class IsharaSecureModule(reactContext: ReactApplicationContext) :
     private const val PIN_HASH_BITS = 256
     private const val AVC = "video/avc"
   }
-}
-
-private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
-
-private fun String.hexToBytes(): ByteArray {
-  require(length % 2 == 0) { "Hex string must have an even length" }
-  return ByteArray(length / 2) { i -> substring(i * 2, i * 2 + 2).toInt(16).toByte() }
 }

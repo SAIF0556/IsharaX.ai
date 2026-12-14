@@ -20,7 +20,7 @@ import { shuffle, type Rng } from '@/features/play/rng';
 import type { StudyMedium } from '@/features/library/studyChoice';
 import { buildLibraryChoices, matchPackWords, scopedCandidates, spellableWords } from '@/features/study/gamePool';
 import { poolSupports, POOL_MINIMUM, type PoolEntry, type StudyPool } from '@/features/study/studyScope';
-import { buildSession, planSession, SHAKY_STABILITY_DAYS, type SessionItem } from '@/features/play/sessionBuilder';
+import { buildSession, CHOICE_MODES, planSession, SHAKY_STABILITY_DAYS, type SessionItem } from '@/features/play/sessionBuilder';
 import { dayIndex, starsForAnswer } from '@/features/rewards/rewardsRules';
 import { applyReview, resultFor } from '@/lib/fsrs/scheduler';
 import type { FSRS } from 'ts-fsrs';
@@ -78,8 +78,8 @@ export async function loadSession(
   const maxWords = SESSION_WORDS[options.length ?? 'normal'];
   const study = options.pool && options.pool.entries.length > 0 ? options.pool : null;
   const medium: StudyMedium | null = options.pool?.scope.medium ?? null;
-  const [dueIds, contentJournal, states, pool, libraryEntries] = await Promise.all([
-    repos.review.listDue(profileId, now, maxWords),
+  const [rawDueIds, contentJournal, states, pool, libraryEntries] = await Promise.all([
+    repos.review.listDue(profileId, now, maxWords * 3),
     repos.journal.list(profileId),
     repos.review.listStates(profileId),
     repos.words.listAll(),
@@ -96,12 +96,14 @@ export async function loadSession(
   }));
   const journal = [...contentJournal, ...libraryJournal];
   const reviewed = new Set(states.map(s => s.wordId));
+  const stateById = new Map(states.map(s => [s.wordId, s.state]));
+  const entryByDrive = new Map(libraryEntries.map(e => [e.driveId, e]));
   const starred = new Set(journal.filter(e => e.isDifficult).map(e => e.wordId));
   const easy = new Set(
     journal
       .map(e => e.wordId)
       .filter(id => {
-        const state = states.find(s => s.wordId === id)?.state;
+        const state = stateById.get(id);
         return !state || state.stability < SHAKY_STABILITY_DAYS;
       }),
   );
@@ -120,6 +122,29 @@ export async function loadSession(
       poolFallback: false,
     };
   }
+
+  // Filter out due IDs whose word/sign no longer exists or has no askable mode so orphans do not crowd out real due words.
+  const dueContentIds = rawDueIds.filter(id => driveIdOf(id) === null);
+  const dueDriveIds = rawDueIds.flatMap(id => driveIdOf(id) ?? []);
+  const [dueWordsList, dueSigns] = await Promise.all([
+    dueContentIds.length > 0 ? repos.words.getMany(dueContentIds) : Promise.resolve([]),
+    mode === null && dueDriveIds.length > 0 && repos.library ? repos.library.byDriveIds(dueDriveIds) : Promise.resolve([]),
+  ]);
+  const askableContent = new Set(
+    dueWordsList
+      .filter(w => (mode === null ? CHOICE_MODES.some(m => canAsk(m, w, pool)) : canAsk(mode, w, pool)))
+      .map(w => w.id),
+  );
+  const knownDrive = new Set(dueSigns.map(s => s.driveId));
+  const dueIds = rawDueIds
+    .filter(id => {
+      const d = driveIdOf(id);
+      if (d === null) {
+        return askableContent.has(id);
+      }
+      return mode === null && (knownDrive.has(d) || entryByDrive.has(d));
+    })
+    .slice(0, maxWords);
 
   const plan = planSession({
     dueIds,
@@ -151,7 +176,7 @@ export async function loadSession(
     const byDrive = new Map(signs.map(s => [s.driveId, s]));
     const cards: SessionItem[] = driveIds.flatMap(driveId => {
       const sign = byDrive.get(driveId);
-      const entry = libraryEntries.find(e => e.driveId === driveId);
+      const entry = entryByDrive.get(driveId);
       if (!sign && !entry) {
         return [];
       }
@@ -169,9 +194,7 @@ export async function loadSession(
         wordIds: [e.id],
       });
     }
-    cards.forEach((card, k) => {
-      items.splice(Math.round(((k + 1) * items.length) / (cards.length + 1)) + k, 0, card);
-    });
+    spreadInsert(items, cards);
     return {
       items,
       schedulable,
@@ -243,7 +266,10 @@ export async function loadSession(
       items.push({ question: board, wordIds: board.words.map(w => w.id) });
     }
   } else {
-    for (const word of eligible.slice(0, FREE_PLAY_WORDS)) {
+    for (const word of eligible) {
+      if (items.length === FREE_PLAY_WORDS) {
+        break;
+      }
       const question = buildQuestion(mode, word, pool, rng);
       if (question) {
         items.push({ question, wordIds: [word.id] });
@@ -251,6 +277,14 @@ export async function loadSession(
     }
   }
   return result(items, poolFallback);
+}
+
+/** Inserts `cards` evenly into `items` based on the initial array length. */
+export function spreadInsert<T>(items: T[], cards: readonly T[]): void {
+  const base = items.length;
+  cards.forEach((card, k) => {
+    items.splice(Math.round(((k + 1) * base) / (cards.length + 1)) + k, 0, card);
+  });
 }
 
 /** Records one word's result: always logs it, and moves the schedule only for due/new words. */

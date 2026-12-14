@@ -52,7 +52,7 @@ export function AvailabilityGrid({ value, onToggle }: AvailabilityGridProps) {
                     {on ? <Icon name="check" color={colors.primary} size={24} /> : null}
                   </Pressable>
                 ) : (
-                  <View testID={`slot-${day}-${slot}`} accessible accessibilityLabel={on ? label : ''} style={box}>
+                  <View testID={`slot-${day}-${slot}`} accessible={on} accessibilityLabel={on ? label : undefined} style={box}>
                     {on ? <Icon name="check" color={colors.primary} size={24} /> : null}
                   </View>
                 )}
@@ -70,5 +70,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space(0.5) },
   day: { width: 48 },
   cell: { flex: 1 },
-  box: { minHeight: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  box: { minHeight: 48, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
 });

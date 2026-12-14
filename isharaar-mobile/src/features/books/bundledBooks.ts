@@ -46,8 +46,20 @@ export function bundledBookInfo(fileName: string): { title: string; lang: 'en' |
   return { title: `${subject} – ${label}`, lang: (m[1] ?? 'h').toLowerCase() === 'e' ? 'en' : 'hi' };
 }
 
+const running = new Map<string, Promise<number>>();
+
 /** Adds the bundled books this profile has not had yet. Returns how many were added. */
-export async function installBundledBooks(profileId: string, deps: BundledDeps): Promise<number> {
+export function installBundledBooks(profileId: string, deps: BundledDeps): Promise<number> {
+  const existing = running.get(profileId);
+  if (existing) {
+    return existing;
+  }
+  const run = runInstall(profileId, deps).finally(() => running.delete(profileId));
+  running.set(profileId, run);
+  return run;
+}
+
+async function runInstall(profileId: string, deps: BundledDeps): Promise<number> {
   const names = await deps.native.listBundledBooks();
   const done = new Set(deps.done.get(profileId));
   // Newest first in My Books: add the last chapter first so Chapter 1 ends up on top.
@@ -61,7 +73,9 @@ export async function installBundledBooks(profileId: string, deps: BundledDeps):
   for (const [i, name] of todo.entries()) {
     try {
       const info = await deps.native.installBundledBook(name);
-      if (!have.has(info.path)) {
+      const liveHave = new Set((await deps.repo.list(profileId)).map(b => b.filePath));
+      if (!have.has(info.path) && !liveHave.has(info.path)) {
+        have.add(info.path);
         const book = bundledBookInfo(name);
         const id = deps.newId();
         await deps.repo.create({

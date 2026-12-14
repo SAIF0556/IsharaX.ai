@@ -1,10 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useCurrentProfile, useSession } from '@/app/session';
 import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
 import { listSubjects, readStudyScope, scopeLabel, type StudyScope, type Subject } from '@/features/study/studyScope';
 import { useTranslation } from '@/i18n';
 import { useLocalQuery } from '@/lib/useLocalQuery';
+
+const EMPTY_SUBJECTS: Subject[] = [];
 
 export interface StudyScopeInfo {
   /** Null while the learner has no class. */
@@ -28,10 +30,13 @@ export function useStudyScope(): StudyScopeInfo {
     return { scope, subjects };
   }, [profile.id, language]);
 
-  const subjects = data?.subjects ?? [];
-  const found = data?.scope ?? null;
-  // A saved subject the class does not have is shown as "all subjects".
-  const scope = found && found.subjectId && subjects.length > 0 && !subjects.some(s => s.id === found.subjectId) ? { ...found, subjectId: null } : found;
+  const { scope, subjects } = useMemo(() => {
+    const list = data?.subjects ?? EMPTY_SUBJECTS;
+    const found = data?.scope ?? null;
+    // A saved subject the class does not have is shown as "all subjects".
+    const resolved = found && found.subjectId && list.length > 0 && !list.some(s => s.id === found.subjectId) ? { ...found, subjectId: null } : found;
+    return { scope: resolved, subjects: list };
+  }, [data]);
 
   const setSubject = useCallback(
     (subjectId: string | null) => {

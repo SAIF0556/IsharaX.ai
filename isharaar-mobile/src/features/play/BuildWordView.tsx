@@ -22,6 +22,7 @@ import { StarPop } from '@/features/play/StarPop';
 import { starsForAnswer } from '@/features/rewards/rewardsRules';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
+import { errorField, log } from '@/lib/logger';
 
 const DONE_PAUSE_MS = 900;
 const HINT_RATE = 0.5;
@@ -48,7 +49,14 @@ export function BuildWordView({ question, onComplete }: { question: BuildWordQue
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     let cancelled = false;
-    fingerspellClips(target.lemmaEn, repos().words).then(c => !cancelled && setClips(c));
+    fingerspellClips(target.lemmaEn, repos().words)
+      .then(c => !cancelled && setClips(c))
+      .catch(error => {
+        log.warn('play.clips_failed', { error: errorField(error) });
+        if (!cancelled) {
+          setClips([]);
+        }
+      });
     return () => {
       cancelled = true;
     };

@@ -11,7 +11,7 @@ import { useToast } from '@/design/components/Toast';
 import { space } from '@/design/tokens';
 import { saveMany, type SaveProgress } from '@/features/library/libraryCache';
 import { useTranslation } from '@/i18n';
-import { log } from '@/lib/logger';
+import { errorField, log } from '@/lib/logger';
 import { readOnline } from '@/lib/useOnline';
 
 const MB = 1024 * 1024;
@@ -22,14 +22,18 @@ export function SaveTopic({ topicId }: { topicId: string }) {
   const [totals, setTotals] = useState<{ videos: number; bytes: number } | null>(null);
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const stop = useRef(false);
+  const mounted = useRef(true);
 
   useEffect(() => {
+    mounted.current = true;
     let cancelled = false;
     repos()
       .library?.topicBytes(topicId)
-      .then(r => !cancelled && setTotals(r));
+      .then(r => !cancelled && setTotals(r))
+      .catch(error => log.warn('library.topic_bytes_failed', { error: errorField(error) }));
     return () => {
       cancelled = true;
+      mounted.current = false;
       stop.current = true;
     };
   }, [topicId]);
@@ -39,16 +43,31 @@ export function SaveTopic({ topicId }: { topicId: string }) {
   }
 
   const start = async () => {
-    const ids = (await repos().library?.topicDriveIds(topicId)) ?? [];
-    stop.current = false;
-    setProgress({ done: 0, failed: 0, total: ids.length });
-    const result = await saveMany(ids, setProgress, () => stop.current);
-    setProgress(null);
-    log.info('library.topic_saved', { done: result.done, failed: result.failed, total: result.total });
-    showToast(
-      result.failed > 0 ? 'question' : 'check',
-      t(result.failed > 0 ? 'library.savedSome' : 'library.savedAll', { failed: result.failed }),
-    );
+    try {
+      const ids = (await repos().library?.topicDriveIds(topicId)) ?? [];
+      if (!mounted.current) {
+        return;
+      }
+      stop.current = false;
+      setProgress({ done: 0, failed: 0, total: ids.length });
+      const result = await saveMany(ids, p => mounted.current && setProgress(p), () => stop.current);
+      if (mounted.current) {
+        setProgress(null);
+      }
+      log.info('library.topic_saved', { done: result.done, failed: result.failed, total: result.total });
+      if (stop.current || !mounted.current || result.done < result.total) {
+        return;
+      }
+      showToast(
+        result.failed > 0 ? 'question' : 'check',
+        t(result.failed > 0 ? 'library.savedSome' : 'library.savedAll', { failed: result.failed }),
+      );
+    } catch (error) {
+      log.error('library.topic_save_failed', { error: errorField(error) });
+      if (mounted.current) {
+        setProgress(null);
+      }
+    }
   };
 
   const confirm = () => {

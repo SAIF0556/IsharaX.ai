@@ -2,6 +2,7 @@
  * Cold-start sequence. Kept small: the budget is < 3 s on the 2 GB device (FE-Q.2), and an
  * empty shell should be < 1.2 s (FE-1.1). Nothing here touches the network.
  */
+import { File, Paths } from 'expo-file-system';
 import { useSession } from '@/app/session';
 import { APP_VERSION } from '@/app/version';
 import { freshStartLearnerDb, openDatabases } from '@/data/db/connection';
@@ -52,6 +53,20 @@ function runHousekeeping(): void {
     removed => removed !== null && log.info('quiz.retention', { removed }),
     error => log.warn('quiz.retention_failed', { error: errorField(error) }),
   );
+  repos()
+    .practice?.expireClips(Date.now())
+    .then(
+      paths => {
+        for (const rel of paths) {
+          try {
+            new File(Paths.document, rel).delete();
+          } catch (error) {
+            log.warn('practice.clip_delete_failed', { error: errorField(error) });
+          }
+        }
+      },
+      error => log.warn('practice.clip_expire_failed', { error: errorField(error) }),
+    );
   reminders()
     .sync()
     .catch(error => log.warn('reminder.sync_failed', { error: errorField(error) }));
@@ -66,6 +81,11 @@ function runHousekeeping(): void {
 
 /** After Keystore loss: delete the unreadable learner.db and its key, then boot again. */
 export async function freshStartAndBoot(): Promise<BootResult> {
-  await freshStartLearnerDb();
+  try {
+    await freshStartLearnerDb();
+  } catch (error) {
+    log.error('boot.fresh_start_failed', { error: errorField(error) });
+    return { kind: 'keyLost' };
+  }
   return boot();
 }

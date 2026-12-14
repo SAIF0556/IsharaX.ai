@@ -17,6 +17,7 @@ import { bundledPathFor, ncertBooks, ncertPath, type NcertMedium } from '@/featu
 import { NcertPicker } from '@/features/books/NcertPicker';
 import { useNcertDownload } from '@/features/books/ncertStore';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 /** Which class and medium the picker is open for (null: closed). Shared so the class form can open it. */
@@ -113,7 +114,10 @@ function Card({ klass, medium }: { klass: number; medium: NcertMedium }) {
               label={t('ncert.resume')}
               accessibilityLabel={t('ncert.resumeA11y', { count: pending.length })}
               onPress={() => {
-                void useNcertDownload.getState().start(profile.id, klass, medium, pending);
+                useNcertDownload
+                  .getState()
+                  .start(profile.id, klass, medium, pending)
+                  ?.catch(error => log.warn('ncert.start_failed', { error: errorField(error) }));
               }}
             />
           ) : null}

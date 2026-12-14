@@ -3,6 +3,7 @@ import React from 'react';
 import type { Book } from '@/data/repositories/booksRepo';
 import { BooksPane } from '@/features/books/BooksPane';
 import { useNcertPicker } from '@/features/books/NcertDownloadCard';
+import { useNcertDownload } from '@/features/books/ncertStore';
 import { AVAILABLE_CLASSES } from '@/features/library/studyChoice';
 import { initI18n } from '@/i18n';
 
@@ -172,5 +173,18 @@ describe('books folder by folder', () => {
     expect(screen.queryByTestId('card-b8')).toBeNull();
     await fireEvent.press(screen.getByTestId('folder-Maths'));
     expect(screen.queryByTestId('card-b0')).toBeNull();
+  });
+
+  it('refreshes My Books as NCERT downloads progress and finish', async () => {
+    mockBooks = [];
+    await open();
+    expect(screen.queryByTestId('card-dl1')).toBeNull();
+
+    mockBooks = [book('dl1', 'Maths – Chapter 1', 'Maths')];
+    await act(async () => {
+      useNcertDownload.setState({ progress: { done: 1, failed: 0, total: 2 } });
+    });
+    await act(async () => {});
+    expect(screen.getByTestId('card-dl1')).toBeTruthy();
   });
 });

@@ -22,6 +22,7 @@ import { loadPool, readStudyScope } from '@/features/study/studyScope';
 import { ScanPane } from '@/features/scanner/ScanPane';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
+import { errorField, log } from '@/lib/logger';
 
 export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
   const { t } = useTranslation();
@@ -34,34 +35,45 @@ export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
   const [words, setWords] = useState<ReadonlyMap<string, Word>>(new Map());
   const [round, setRound] = useState(0);
   const [burst, setBurst] = useState(0);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    setLoadError(false);
     (async () => {
-      let ids: readonly string[];
-      if (route.params?.wordIds && round === 0) {
-        ids = route.params.wordIds;
-      } else {
-        const signed = (await repos().words.listAll()).filter(w => w.signVideo || w.signWebp);
-        // Words of the learner's class and subject that the installed packs carry are hunted first.
-        let classIds: string[] = [];
-        try {
-          const scope = readStudyScope(profile.id, appLanguage);
-          const pool = await loadPool(scope, { library: repos().library, books: scope ? await repos().books.list(profile.id) : [], appLanguage });
-          classIds = pool ? matchPackWords(pool, signed).map(w => w.id) : [];
-        } catch {
-          classIds = [];
+      try {
+        let ids: readonly string[];
+        if (route.params?.wordIds && round === 0) {
+          ids = route.params.wordIds;
+        } else {
+          const signed = (await repos().words.listAll()).filter(w => w.signVideo || w.signWebp);
+          // Words of the learner's class and subject that the installed packs carry are hunted first.
+          let classIds: string[] = [];
+          try {
+            const scope = readStudyScope(profile.id, appLanguage);
+            const pool = await loadPool(scope, { library: repos().library, books: scope ? await repos().books.list(profile.id) : [], appLanguage });
+            classIds = pool ? matchPackWords(pool, signed).map(w => w.id) : [];
+          } catch {
+            classIds = [];
+          }
+          ids = chooseHuntWords(
+            classIds.length >= HUNT_WORDS ? classIds : [...classIds, ...(await repos().journal.list(profile.id)).map(e => e.wordId)],
+            signed.map(w => w.id),
+            Math.random,
+          );
         }
-        ids = chooseHuntWords(
-          classIds.length >= HUNT_WORDS ? classIds : [...classIds, ...(await repos().journal.list(profile.id)).map(e => e.wordId)],
-          signed.map(w => w.id),
-          Math.random,
-        );
-      }
-      const found = await repos().words.getMany(ids);
-      if (!cancelled) {
-        setWords(new Map(found.map(w => [w.id, w])));
-        setState({ targets: found.map(w => w.id), found: [] });
+        const found = await repos().words.getMany(ids);
+        if (!cancelled) {
+          setWords(new Map(found.map(w => [w.id, w])));
+          setState({ targets: found.map(w => w.id), found: [] });
+        }
+      } catch (error) {
+        log.warn('play.hunt_load_failed', { error: errorField(error) });
+        if (!cancelled) {
+          setWords(new Map());
+          setState({ targets: [], found: [] });
+          setLoadError(true);
+        }
       }
     })();
     return () => {
@@ -129,6 +141,12 @@ export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
               accessibilityLabel={t('play.playAgain')}
               onPress={() => setRound(r => r + 1)}
             />
+          </View>
+        ) : loadError ? (
+          <View style={styles.done}>
+            <AppText variant="body" center muted>
+              {t('play.notEnough')}
+            </AppText>
           </View>
         ) : (
           <View style={styles.scan}>

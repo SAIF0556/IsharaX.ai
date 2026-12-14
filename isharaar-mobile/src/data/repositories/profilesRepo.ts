@@ -134,7 +134,7 @@ export function createProfilesRepo(db: SqlDb) {
         [id],
       );
       const row = rows[0];
-      if (!row || row.pin_hash === null || row.pin_hash === undefined) {
+      if (!row || row.pin_hash === null || row.pin_hash === undefined || row.pin_hash === NO_PIN.hash) {
         return null;
       }
       return {
@@ -165,17 +165,37 @@ export function createProfilesRepo(db: SqlDb) {
     /**
      * Deletes every row belonging to the profile in one transaction (FE-1.5, "one-tap delete").
      * Explicit per-table deletes rather than relying on ON DELETE CASCADE, so the guarantee
-     * holds even on a connection where foreign keys are off. Practice clips (Phase 4) are
-     * files and are removed by the caller after this commits.
+     * holds even on a connection where foreign keys are off. Returns orphaned file paths (books
+     * no longer referenced by any remaining profile, plus this profile's practice clips) for
+     * the caller to remove after commit.
      */
-    async deleteProfileData(id: string): Promise<void> {
+    async deleteProfileData(id: string): Promise<{ orphanedFiles: string[] }> {
+      let orphanedFiles: string[] = [];
       await db.transaction(async tx => {
+        const bookRows = await tx.execute('SELECT DISTINCT file_path FROM books WHERE profile_id = ?', [id]);
+        const clipRows = await tx.execute('SELECT DISTINCT file_path FROM practice_clips WHERE profile_id = ?', [id]);
+
         await tx.execute('DELETE FROM journal WHERE profile_id = ?', [id]);
         await tx.execute('DELETE FROM flags WHERE profile_id = ?', [id]);
-        for (const table of ['review_state', 'quiz_history', 'quiz_agg', 'rewards']) {
+        for (const table of [
+          'review_state',
+          'quiz_history',
+          'quiz_agg',
+          'rewards',
+          'library_reviews',
+          'library_words',
+          'practice_attempts',
+          'practice_clips',
+        ]) {
           await tx.execute(`DELETE FROM ${table} WHERE profile_id = ?`, [id]);
         }
+        await tx.execute(
+          'DELETE FROM book_pages WHERE book_id IN (SELECT id FROM books WHERE profile_id = ?)',
+          [id],
+        );
+        await tx.execute('DELETE FROM books WHERE profile_id = ?', [id]);
         await tx.execute('DELETE FROM assignments WHERE profile_id = ?', [id]);
+        await tx.execute('UPDATE packs SET protected = EXISTS(SELECT 1 FROM assignments a WHERE a.pack_id = packs.id)');
         await tx.execute('DELETE FROM teacher_profile WHERE profile_id = ?', [id]);
         await tx.execute('DELETE FROM family_marks WHERE child_profile_id = ?', [id]);
         await tx.execute('DELETE FROM family_links WHERE child_profile_id = ? OR parent_profile_id = ?', [id, id]);
@@ -185,7 +205,27 @@ export function createProfilesRepo(db: SqlDb) {
         );
         await tx.execute('DELETE FROM tutor_profiles WHERE owner_profile_id = ?', [id]);
         await tx.execute('DELETE FROM profiles WHERE id = ?', [id]);
+
+        const orphaned = new Set<string>();
+        for (const row of bookRows.rows) {
+          const path = String(row.file_path ?? '');
+          if (!path) {
+            continue;
+          }
+          const remaining = await tx.execute('SELECT COUNT(*) AS c FROM books WHERE file_path = ?', [path]);
+          if (Number(remaining.rows[0]?.c ?? 0) === 0) {
+            orphaned.add(path);
+          }
+        }
+        for (const row of clipRows.rows) {
+          const path = String(row.file_path ?? '');
+          if (path) {
+            orphaned.add(path);
+          }
+        }
+        orphanedFiles = [...orphaned];
       });
+      return { orphanedFiles };
     },
 
     /** Reclaims the freed pages so deleted rows cannot be recovered from the file. */

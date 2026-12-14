@@ -57,9 +57,9 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
   const terms = current?.terms;
   useEffect(() => {
     let alive = true;
+    setSigns([]);
     const library = repos().library;
     if (!library || !terms || terms.length === 0) {
-      setSigns([]);
       return undefined;
     }
     library.byLowerTitles(terms).then(
@@ -73,7 +73,12 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
         });
         setSigns(list.slice(0, MAX_CHIPS));
       },
-      error => log.error('concepts.signs_failed', { error: errorField(error) }),
+      error => {
+        if (alive) {
+          setSigns([]);
+        }
+        log.error('concepts.signs_failed', { error: errorField(error) });
+      },
     );
     return () => {
       alive = false;
@@ -121,7 +126,7 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
       <Screen title={lesson.title[language]} back>
         <View style={styles.finish}>
           <Animated.View
-            entering={ZoomIn.springify().damping(9).stiffness(200)}
+            entering={still ? undefined : ZoomIn.springify().damping(9).stiffness(200)}
             style={[styles.finishBadge, { backgroundColor: colors.primary, borderBottomColor: colors.primaryEdge }]}>
             <Icon name="check" color={colors.onPrimary} size={64} strokeWidth={3} />
           </Animated.View>
@@ -159,7 +164,7 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
             />
           ) : null}
         </View>
-        <Confetti burst={1} level={chapterDone ? 'big' : 'medium'} origin={{ x: 0.5, y: 0.28 }} />
+        {!still ? <Confetti burst={1} level={chapterDone ? 'big' : 'medium'} origin={{ x: 0.5, y: 0.28 }} /> : null}
       </Screen>
     );
   }
@@ -181,7 +186,7 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
           </AppText>
         </View>
         {current.check && (pictureDone || still) ? (
-          <CheckCard key={current.id} check={current.check} language={language} onSolved={markSolved} />
+          <CheckCard key={current.id} check={current.check} language={language} onSolved={markSolved} still={still} />
         ) : null}
         {signs.length > 0 ? (
           <View style={styles.signs}>

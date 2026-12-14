@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Debug builds only: Metro needs the network. Release builds for Phase 1 ship WITHOUT the
-  INTERNET permission, which makes "100% offline" provable to Play reviewers and parents.
-  Phase 3 (chapter pack downloads) moves INTERNET to the main manifest.
+  Debug overlay manifest. INTERNET is also declared in the main manifest for runtime features
+  (Signs Library, NCERT/pack downloads, online sync, opt-in crash reports); keeping this file keeps
+  the debug source set valid for Metro and debug tools.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />

@@ -1,8 +1,9 @@
 /**
  * Renders the current Chain Card step inside the SignVideoFrame and reports when it ends.
  *
- * - Video steps: two warm react-native-video players (see playerSlots.ts). TextureView is
- *   required so the mirror transform and opacity swap work on Android.
+ * - Video steps: a single react-native-video player (`planSlots(..., 1)`) so the TextureView
+ *   keeps its surface across consecutive clips, rewound explicitly on replay/loop or doubled
+ *   letters with the same URI. TextureView is required so the mirror transform works on Android.
  * - Tier C: animated WebP through expo-image, advanced by the clip duration.
  * - Stills (print, picture): timed, scaled by playback speed.
  * Nothing is ever drawn over the video: controls live in ChainControls, below the frame.
@@ -18,7 +19,7 @@ import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { currentStep, type ChainEvent, type ChainState } from '@/features/chaincard/chainMachine';
 import { paceFor, webpDurationMs, WEBP_FRAME_MS } from '@/features/chaincard/webpPacing';
-import { planSlots, type SlotAssignment, type SlotId } from '@/features/chaincard/playerSlots';
+import { needsRewind, planSlots, type ActiveClip, type SlotAssignment, type SlotId } from '@/features/chaincard/playerSlots';
 import { useTranslation } from '@/i18n';
 import type { DeviceTier } from '@/lib/deviceTier';
 import { log } from '@/lib/logger';
@@ -77,27 +78,24 @@ export const ChainPlayer = forwardRef<ChainPlayerHandle, ChainPlayerProps>(funct
   const [failedUris, setFailedUris] = useState<ReadonlySet<string>>(() => new Set());
   const clipMissing = step?.kind === 'video' && (step.clip.mp4 === null || failedUris.has(step.clip.mp4));
 
-  // Every time a step is entered (epoch), its clip starts from frame 0. A freshly preloaded
-  // player is already at 0, so the seek is a no-op; a player that played before (sign replay,
-  // "Play again", loop) is rewound.
-  const hasActivated = useRef(false);
-  const lastIndex = useRef(-1);
+  // Every time a step is entered (epoch), its clip starts from frame 0. When the URI changes
+  // on a forward step, RNV loads the new clip at frame 0 (seeking it would flush the decoder).
+  // Rewind only when jumping/replaying/looping OR when two consecutive steps share the same URI
+  // (e.g. doubled letters like "book"), where RNV keeps the ended source loaded.
+  const lastClip = useRef<ActiveClip | null>(null);
+  const activeUri = plan.active !== null ? (plan.slots[plan.active]?.uri ?? null) : null;
   useEffect(() => {
-    if (plan.active === null) {
+    if (plan.active === null || activeUri === null) {
       return;
     }
-    // Rewind only when the learner went back (replay, jump, loop). On the normal step to the next
-    // clip the waiting player is already at frame 0, and seeking it anyway flushes the decoder,
-    // which showed as a blank moment at the start of every letter.
-    const movedForward = state.index === lastIndex.current + 1;
-    if (hasActivated.current && !movedForward) {
+    const nextClip: ActiveClip = { index: state.index, uri: activeUri };
+    if (needsRewind(lastClip.current, nextClip)) {
       players[plan.active].current?.seek(0);
     }
-    lastIndex.current = state.index;
-    hasActivated.current = true;
+    lastClip.current = nextClip;
     // players are stable refs
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plan.active, state.epoch]);
+  }, [plan.active, activeUri, state.index, state.epoch]);
 
   const useWebp = tier === 'C' && step?.kind === 'video' && step.clip.webp !== null;
   const webpActiveRef = useRef(useWebp);

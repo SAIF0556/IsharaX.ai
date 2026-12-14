@@ -91,3 +91,20 @@ test('keeps one copy of a file uploaded twice to the same book folder', async ()
   assert.deepEqual(classes['1'].map(b => b.driveId), ['a1']);
   assert.ok(skipped.some(line => line.includes('aejm101.pdf: uploaded twice')));
 });
+
+test('deduplicates across mediums/subjects colliding on the phone path and reports zero-size rows in skipped', async () => {
+  const tree = {
+    root: [dir('c2', 'Class 2')],
+    c2: [dir('c2e', 'English'), dir('c2h', 'Hindi')],
+    c2e: [dir('c2es', 'Social Science')],
+    c2h: [dir('c2hs', 'Social-Science')],
+    c2es: [dir('c2eb', 'Book A')],
+    c2hs: [dir('c2hb', 'Book B')],
+    c2eb: [pdf('b1', 'fhes101.pdf'), { id: 'b2', name: 'fhes102.pdf', mimeType: 'application/pdf', size: '0' }],
+    c2hb: [pdf('b3', 'fhes101.pdf')],
+  };
+  const { classes, skipped } = await buildCatalog('root', async id => tree[id] ?? [], async () => 'shared', async () => 0);
+  assert.deepEqual(classes['2'].map(b => b.driveId), ['b1']);
+  assert.ok(skipped.some(line => line.includes('Class 2/Hindi/Social-Science/Book B/fhes101.pdf: uploaded twice')));
+  assert.ok(skipped.some(line => line.includes('Social Science/fhes102.pdf: size unknown, left out')));
+});

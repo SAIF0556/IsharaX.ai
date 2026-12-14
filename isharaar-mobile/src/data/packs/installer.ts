@@ -105,8 +105,30 @@ async function hashFile(fs: PackFs, path: string, entry: { path: string; sha256:
   }
 }
 
+/**
+ * Recovers from a crash between moving an old live pack to `.old-<id>` and promoting the new
+ * staging directory to `<id>`. Call before installing and on housekeeping when installs are wired.
+ */
+export async function recoverInterruptedInstalls(
+  fs: Pick<PackFs, 'exists' | 'rename' | 'remove'>,
+  repo: Pick<PacksRepo, 'list'>,
+): Promise<void> {
+  for (const pack of await repo.list()) {
+    const live = join(PACKS_DIR, pack.id);
+    const previous = join(PACKS_DIR, `.old-${pack.id}`);
+    if (await fs.exists(previous)) {
+      if (await fs.exists(live)) {
+        await fs.remove(previous);
+      } else {
+        await fs.rename(previous, live);
+      }
+    }
+  }
+}
+
 export async function installPack(packId: string, deps: InstallDeps): Promise<InstallResult> {
   const { fs, source, repo } = deps;
+  await recoverInterruptedInstalls(fs, repo);
   const [manifestBytes, signatureBytes] = await Promise.all([
     source.fetchSmall(packId, 'manifest.json'),
     source.fetchSmall(packId, 'manifest.sig'),

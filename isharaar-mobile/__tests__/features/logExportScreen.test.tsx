@@ -17,7 +17,13 @@ const open = () => render(<LogExportScreen {...({ navigation: { goBack: jest.fn(
 beforeAll(() => initI18n('en'));
 beforeEach(() => {
   const data = new Map<string, string>();
-  setLogKvForTests({ getString: k => data.get(k), set: (k, v) => void data.set(k, v), remove: k => data.delete(k) });
+  setLogKvForTests({
+    getString: k => data.get(k),
+    set: (k, v) => {
+      data.set(k, v);
+    },
+    remove: k => data.delete(k),
+  });
   resetLogForTests();
   mockProfile.hasPin = false;
   mockVerify.mockReset();

@@ -282,6 +282,24 @@ export function createSettings(store: MMKV) {
     /** The id the account server gave a learner profile on this phone (an opaque uuid), so it is created only once. */
     getServerStudentId: (profileId: string): string | undefined => store.getString(`serverStudent.${profileId}`),
     setServerStudentId: (profileId: string, serverId: string): void => store.set(`serverStudent.${profileId}`, serverId),
+    removeServerStudentId: (profileId: string): void => {
+      store.remove(`serverStudent.${profileId}`);
+    },
+
+    /** Removes every per-profile KV entry when a learner profile is deleted. */
+    clearProfileData: (profileId: string): void => {
+      for (const key of [
+        `playSubject.${profileId}`,
+        `bundledBooks.${profileId}`,
+        `lessonsDone.${profileId}`,
+        `serverStudent.${profileId}`,
+      ]) {
+        store.remove(key);
+      }
+      if (store.getString(KEYS.currentProfileId) === profileId) {
+        store.remove(KEYS.currentProfileId);
+      }
+    },
   };
 }
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue, withSpring } from 'react-native-reanimated';
+import { useSession } from '@/app/session';
 import { useTheme } from '@/design/theme';
 import { radius } from '@/design/tokens';
 
@@ -18,8 +19,12 @@ export interface ProgressBarProps {
  */
 export function ProgressBar({ fraction, height = 16, accessibilityLabel, style }: ProgressBarProps) {
   const { colors } = useTheme();
+  const reduced = useSession(s => s.reducedMotion);
   const clamped = Math.max(0, Math.min(1, fraction));
-  const width = useDerivedValue(() => withSpring(clamped, { damping: 18, stiffness: 140 }));
+  const width = useDerivedValue(() => (reduced ? clamped : withSpring(clamped, { damping: 18, stiffness: 140 })), [
+    clamped,
+    reduced,
+  ]);
   const fillStyle = useAnimatedStyle(() => ({ width: `${width.value * 100}%` }));
   return (
     <View

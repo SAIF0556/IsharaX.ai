@@ -20,7 +20,7 @@ export function PictureMeaning({ text }: { text: string }) {
   const palette = useMemo(() => rolePalette(colors, highContrast), [colors, highContrast]);
   const still = useStillPictures();
   const scene = useMemo(() => sceneForSentence(text), [text]);
-  const time = useLoopClock(scene ? scenePeriod(scene) : 1, still);
+  const time = useLoopClock(scene ? scenePeriod(scene) : 1, still || !scene);
   const frame = useMemo(() => (scene ? sceneFrameAt(scene, time) : null), [scene, time]);
   if (!scene || !frame) {
     return null;

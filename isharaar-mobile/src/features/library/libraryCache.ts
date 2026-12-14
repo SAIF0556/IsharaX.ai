@@ -81,6 +81,25 @@ export function isSaved(driveId: string): boolean {
   return usable(fileFor(driveId));
 }
 
+/** Drive ids currently saved on disk (one directory listing, ignoring empty or `.part` files). */
+export function savedIds(): Set<string> {
+  const out = new Set<string>();
+  try {
+    const folder = dir();
+    if (!folder.exists) {
+      return out;
+    }
+    for (const entry of folder.list()) {
+      if (entry instanceof File && entry.name.endsWith('.mp4') && (entry.size ?? 0) > 0) {
+        out.add(entry.name.slice(0, -'.mp4'.length));
+      }
+    }
+  } catch {
+    // Missing or unreadable folder reports empty so list rendering never throws.
+  }
+  return out;
+}
+
 /** Where to play from on the phone: the saved copy, else a warm one, else null (stream it). */
 export function savedUri(driveId: string): string | null {
   const file = fileFor(driveId);
@@ -96,6 +115,7 @@ export function savedUri(driveId: string): string | null {
 const WARM_DIR = 'library-warm';
 const WARM_LIMIT = 60;
 const warming = new Set<string>();
+const saving = new Set<string>();
 
 function warmDir(): Directory {
   return new Directory(`${Paths.cache.uri}${WARM_DIR}`);
@@ -143,8 +163,11 @@ export async function warmVideo(driveId: string): Promise<void> {
 }
 
 /** Warms several videos one after another, so a page of highlights never opens many connections. */
-export async function warmVideos(driveIds: readonly string[]): Promise<void> {
+export async function warmVideos(driveIds: readonly string[], shouldStop?: () => boolean): Promise<void> {
   for (const id of driveIds) {
+    if (shouldStop?.()) {
+      return;
+    }
     await warmVideo(id);
   }
 }
@@ -157,6 +180,7 @@ export async function saveVideo(driveId: string): Promise<SaveResult> {
   if (usable(target)) {
     return 'saved';
   }
+  saving.add(driveId);
   try {
     dir().create({ intermediates: true, idempotent: true });
     // Drive sent a web page (busy or too large to scan) when this is false.
@@ -164,6 +188,8 @@ export async function saveVideo(driveId: string): Promise<SaveResult> {
   } catch {
     safeDelete(target);
     return 'failed';
+  } finally {
+    saving.delete(driveId);
   }
 }
 
@@ -224,13 +250,21 @@ export function savedTotals(): { videos: number; bytes: number } {
 
 /** Deletes `.part` files left by a download that was interrupted (app killed, phone out of space). */
 export function removeStalePartials(): void {
-  for (const folder of [dir(), warmDir()]) {
+  const entries: Array<[Directory, ReadonlySet<string>]> = [
+    [dir(), saving],
+    [warmDir(), warming],
+  ];
+  for (const [folder, active] of entries) {
     try {
       if (!folder.exists) {
         continue;
       }
       for (const entry of folder.list()) {
         if (entry instanceof File && entry.name.endsWith('.part')) {
+          const id = entry.name.endsWith('.mp4.part') ? entry.name.slice(0, -'.mp4.part'.length) : '';
+          if (id && active.has(id)) {
+            continue;
+          }
           safeDelete(entry);
         }
       }

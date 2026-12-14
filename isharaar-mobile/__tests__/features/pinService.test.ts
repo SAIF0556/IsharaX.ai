@@ -98,6 +98,19 @@ describe('PIN gate verification', () => {
     await expect(makeService().service.verify('p', '0000')).resolves.toEqual({ kind: 'no-pin' });
   });
 
+  it('reports no-pin without calling derive when the NO_PIN marker is loaded', async () => {
+    const derive = jest.fn();
+    const service = createPinService({
+      derive,
+      randomHex: bytes => randomBytes(bytes).toString('hex'),
+      now: () => 1_000,
+      loadRecord: async () => ({ hash: '-', salt: '-', iterations: 0, failures: 0, lockedUntil: 0 }),
+      saveAttempts: jest.fn(),
+    });
+    await expect(service.verify('p', '0000')).resolves.toEqual({ kind: 'no-pin' });
+    expect(derive).not.toHaveBeenCalled();
+  });
+
   it('locks after 5 wrong tries and does not even hash while locked', async () => {
     const t = makeService();
     await t.setPin('2468');

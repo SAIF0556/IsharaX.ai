@@ -4,7 +4,8 @@
  * Until the pack builder delivers starter.db (BE-2.6), this gives engineers a content DB with
  * the real schema and a handful of words. Words have no media, so the Chain Card shows its
  * "clip unavailable" frame, but letters and digits play the dev-flavour fingerspelling clips
- * (scripts/fingerspelling). It is never used in pilot or prod builds.
+ * (scripts/fingerspelling). Until starter.db ships, openContentDb falls back to this seed in
+ * every flavour.
  */
 import { CONTENT_SCHEMA_SQL, CONTENT_SCHEMA_VERSION } from '@/data/content/schema';
 import type { SqlDb } from '@/data/db/types';

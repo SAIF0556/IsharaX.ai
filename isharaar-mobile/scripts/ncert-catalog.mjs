@@ -33,6 +33,9 @@ const MEDIA = { english: 'en', hindi: 'hi' };
 /** The app stores files as books/ncert/class<N>/<subject>/<file>, and the file name must be this simple. */
 const SAFE_FILE = /^[A-Za-z0-9_-]{1,40}\.pdf$/;
 
+/** Matches `ncertCatalog.folderName` so catalog deduplication uses the exact on-phone path key. */
+const folderName = subject => subject.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'books';
+
 /** "Class 6", "Class_6_Books" -> 6, anything else -> null. */
 export const classOf = name => {
   const m = /^Class[\s_]*(\d{1,2})(?:[\s_]*Books)?$/i.exec(name.trim());
@@ -84,6 +87,7 @@ export async function buildCatalog(rootId, list, getName, sizeOf = async () => 0
   const perClass = [];
   for (const [klass, id] of roots) {
     const books = [];
+    const seenPaths = new Set();
     perClass.push([klass, books]);
     for (const mediumFolder of await list(id)) {
       const medium = mediumFolder.mimeType === FOLDER ? mediumOf(mediumFolder.name) : null;
@@ -108,12 +112,14 @@ export async function buildCatalog(rootId, list, getName, sizeOf = async () => 0
             if (!info) {
               continue;
             }
-            // The same file uploaded twice to one book folder: keep the first (they would share a path on the phone).
-            if (books.some(r => r.medium === medium && r.subject === subject.name && r.book === book.name && r.file === file.name)) {
+            const phoneKey = `${folderName(subject.name)}/${file.name}`;
+            // Two rows resolving to the same on-phone path (across books or mediums) would register twice.
+            if (seenPaths.has(phoneKey)) {
               duplicates.push(`${where}/${file.name}`);
               found++;
               continue;
             }
+            seenPaths.add(phoneKey);
             const row = { driveId: file.id, file: file.name, subject: subject.name, book: book.name, ...info, medium, bytes: Number(file.size) > 0 ? Number(file.size) : 0 };
             found++;
             books.push(row);
@@ -132,6 +138,9 @@ export async function buildCatalog(rootId, list, getName, sizeOf = async () => 0
   });
   for (const [klass, rows] of perClass) {
     const books = rows.filter(r => r.bytes > 0);
+    for (const dropped of rows.filter(r => r.bytes <= 0)) {
+      skipped.push(`${dropped.subject}/${dropped.file}: size unknown, left out`);
+    }
     books.sort((a, b) => a.medium.localeCompare(b.medium) || a.subject.localeCompare(b.subject) || a.file.localeCompare(b.file));
     classes[String(klass)] = books.map(({ driveId, file, subject, book, title, lang, medium, bytes }) => ({ driveId, file, subject, book, title, lang, medium, bytes }));
   }

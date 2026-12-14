@@ -6,14 +6,14 @@
  * The result is a list of signs to watch one after another. It is NOT a translation and not
  * grammatical ISL, and the UI must say so ("word help"). No model or avatar is involved.
  */
+import { normaliseToken, type Lang } from '@/data/content/pack-format';
 import {
   lemmatiseHindiAt,
   normaliseHindi,
   type HindiLemmatiser,
 } from '@/lib/lemmatiser/hindiTrie';
 import { DEFAULT_ENGLISH_STOPWORDS, DEFAULT_HINDI_STOPWORDS, type Tense } from '@/lib/lemmatiser/hindiRules';
-import { lemmatise, type Lang, type LemmaLookup } from '@/lib/lemmatiser/lemmatise';
-import { normaliseToken } from '@/lib/lemmatiser/normalise';
+import { lemmatise, type LemmaLookup } from '@/lib/lemmatiser/lemmatise';
 
 export type TimeMarker = 'PAST' | 'FUTURE';
 
@@ -48,6 +48,17 @@ const EN_WORD = /[A-Za-z0-9][A-Za-z0-9'’-]*/g;
 
 const EN_PAST_AUX = new Set(['was', 'were', 'did', 'had']);
 const EN_PERFECT_OR_PASSIVE = new Set(['is', 'are', 'am', 'be', 'been', 'being', 'has', 'have']);
+// Nouns/determiners/adverbs after "going to" point to destination/thing, not future tense.
+const EN_NON_FUTURE_AFTER_GOING_TO = new Set([
+  'the', 'a', 'an', 'my', 'his', 'her', 'our', 'their', 'your', 'this', 'that', 'these', 'those',
+  'school', 'home', 'bed', 'market', 'work', 'class', 'town', 'city', 'church', 'temple',
+  'hospital', 'college', 'office', 'shop', 'store', 'park',
+]);
+// Present/adjective/noun words ending in -ed that must not trigger PAST.
+const EN_NON_PAST_ED = new Set([
+  'need', 'seed', 'feed', 'weed', 'speed', 'bleed', 'breed', 'deed', 'indeed', 'exceed', 'proceed',
+  'succeed', 'hundred', 'bed', 'shed', 'red', 'sacred', 'naked', 'wicked', 'kindred',
+]);
 const EN_IRREGULAR_PAST = new Set([
   'went', 'saw', 'ate', 'ran', 'came', 'took', 'gave', 'made', 'knew', 'wrote', 'drew', 'grew', 'flew', 'swam',
   'sang', 'spoke', 'broke', 'chose', 'fell', 'found', 'bought', 'brought', 'caught', 'taught', 'thought', 'sold',
@@ -61,7 +72,10 @@ export function detectEnglishTense(tokens: readonly string[]): Tense {
   }
   for (let i = 0; i < tokens.length; i += 1) {
     if (tokens[i] === 'going' && tokens[i + 1] === 'to') {
-      return 'future';
+      const next = tokens[i + 2];
+      if (next && !EN_NON_FUTURE_AFTER_GOING_TO.has(next)) {
+        return 'future';
+      }
     }
   }
   for (let i = 0; i < tokens.length; i += 1) {
@@ -70,7 +84,8 @@ export function detectEnglishTense(tokens: readonly string[]): Tense {
       return 'past';
     }
     const previous = tokens[i - 1];
-    if (t.length > 3 && t.endsWith('ed') && !(previous && EN_PERFECT_OR_PASSIVE.has(previous))) {
+    const nonPastEd = EN_NON_PAST_ED.has(t) || (t.length <= 4 && t.endsWith('eed'));
+    if (t.length > 3 && t.endsWith('ed') && !nonPastEd && !(previous && EN_PERFECT_OR_PASSIVE.has(previous))) {
       return 'past';
     }
   }
@@ -117,7 +132,9 @@ export async function buildSentenceHelp(sentence: string, lang: Lang, deps: Sent
 
   if (lang === 'en') {
     const stop = deps.stopwords?.en ?? DEFAULT_STOP.en;
-    const tokens = tokenise(sentence, 'en').map(raw => ({ raw, norm: normaliseToken(raw) })).filter(t => t.norm.length > 0);
+    const tokens = tokenise(sentence, 'en')
+      .map(raw => ({ raw, norm: normaliseToken(raw, 'en') ?? '' }))
+      .filter(t => t.norm.length > 0);
     const tense = detectEnglishTense(tokens.map(t => t.norm));
     for (const { raw, norm } of tokens) {
       if (stop.has(norm)) {

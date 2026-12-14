@@ -6,7 +6,7 @@
  * Startup is kept short with small start-of-playback buffers (the clips are a few MB, so
  * waiting to fill a big buffer is the slow part). The first byte from Drive is outside our control.
  */
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import Video, { ViewType, type VideoRef } from 'react-native-video';
 import { AppText } from '@/design/components/AppText';
@@ -59,13 +59,35 @@ export const SignPlayer = forwardRef<SignPlayerHandle, SignPlayerProps>(function
 
   useImperativeHandle(ref, () => ({ seek: seconds => video.current?.seek(Math.max(0, seconds)) }), []);
 
+  const onFailRef = useRef(onFail);
+  onFailRef.current = onFail;
+
+  // Resolve once per sign so background warming never swaps the active stream mid-play.
+  const source = useMemo(() => {
+    try {
+      return { uri: savedUri(driveId) ?? driveStreamUrl(driveId), bufferConfig: FAST_START_BUFFER };
+    } catch (error) {
+      log.warn('library.play_failed', { error: errorField(error) });
+      return null;
+    }
+  }, [driveId]);
+
+  useEffect(() => {
+    if (source === null) {
+      onFailRef.current?.();
+    }
+  }, [source]);
+
   // A new sign starts from "loading" again.
   useEffect(() => {
     setReady(false);
     setSlow(false);
+    if (source === null) {
+      return undefined;
+    }
     const timer = setTimeout(() => setSlow(true), SLOW_NOTE_MS);
     return () => clearTimeout(timer);
-  }, [driveId]);
+  }, [driveId, source]);
 
   const markReady = useCallback(() => {
     setReady(true);
@@ -78,30 +100,33 @@ export const SignPlayer = forwardRef<SignPlayerHandle, SignPlayerProps>(function
   return (
     <View style={StyleSheet.absoluteFill}>
       <View style={[StyleSheet.absoluteFill, mirror && styles.mirrored]}>
-        <Video
-          source={{ uri: savedUri(driveId) ?? driveStreamUrl(driveId), bufferConfig: FAST_START_BUFFER }}
-          style={StyleSheet.absoluteFill}
-          resizeMode="contain"
-          viewType={ViewType.TEXTURE}
-          paused={paused}
-          rate={rate}
-          repeat={loop}
-          muted
-          disableFocus
-          fullscreen={fullscreen}
-          progressUpdateInterval={250}
-          onLoad={e => {
-            duration.current = e.duration;
-          }}
-          onReadyForDisplay={markReady}
-          onProgress={e => onProgress?.(e.currentTime, duration.current)}
-          onEnd={onEnd}
-          onFullscreenPlayerDidDismiss={onFullscreenDismiss}
-          onError={e => {
-            log.warn('library.play_failed', { error: errorField(e) });
-            onFail?.();
-          }}
-        />
+        {source ? (
+          <Video
+            ref={video}
+            source={source}
+            style={StyleSheet.absoluteFill}
+            resizeMode="contain"
+            viewType={ViewType.TEXTURE}
+            paused={paused}
+            rate={rate}
+            repeat={loop}
+            muted
+            disableFocus
+            fullscreen={fullscreen}
+            progressUpdateInterval={250}
+            onLoad={e => {
+              duration.current = e.duration;
+            }}
+            onReadyForDisplay={markReady}
+            onProgress={e => onProgress?.(e.currentTime, duration.current)}
+            onEnd={onEnd}
+            onFullscreenPlayerDidDismiss={onFullscreenDismiss}
+            onError={e => {
+              log.warn('library.play_failed', { error: errorField(e) });
+              onFailRef.current?.();
+            }}
+          />
+        ) : null}
       </View>
       {ready ? null : (
         <View style={[styles.loading, { backgroundColor: colors.videoBackdrop }]} accessibilityLiveRegion="polite">

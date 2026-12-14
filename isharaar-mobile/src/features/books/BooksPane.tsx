@@ -1,8 +1,8 @@
 /**
- * "Books" tab: add a PDF from the phone, see your books, open or remove one.
- * Books never leave the phone; there is no account and no network.
+ * "Books" tab: add a PDF from the phone or download NCERT books, see your books, open or remove one.
+ * Learner-imported PDFs never leave the phone; only catalogued NCERT downloads touch Drive.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -29,9 +29,10 @@ import { installBundledBooks } from '@/features/books/bundledBooks';
 import { importBook } from '@/features/books/importBook';
 import { importPercent } from '@/features/books/importProgress';
 import { StudyChoiceForm } from '@/features/library/StudyChoiceForm';
-import { BookCard } from '@/features/books/BookCard';
+import { BookCard, forgetCover } from '@/features/books/BookCard';
 import { groupByFolder, OPEN_ALL_UP_TO } from '@/features/books/folders';
 import { NcertDownloadCard, useAskNcertDownload } from '@/features/books/NcertDownloadCard';
+import { useNcertDownload } from '@/features/books/ncertStore';
 import { BookChooser } from '@/features/books/BookChooser';
 import { chapterProgress } from '@/features/concepts/progress';
 import { useTranslation } from '@/i18n';
@@ -105,6 +106,18 @@ export function BooksPane({
     [profile.id],
   );
 
+  // Refresh My Books automatically as NCERT downloads finish books or complete a run.
+  const ncertDone = useNcertDownload(s => s.progress?.done);
+  const ncertLast = useNcertDownload(s => s.last);
+  const skipFirstNcertSync = useRef(true);
+  useEffect(() => {
+    if (skipFirstNcertSync.current) {
+      skipFirstNcertSync.current = false;
+      return;
+    }
+    reload();
+  }, [ncertDone, ncertLast, reload]);
+
   // The books that ship with the app are added once per learner, the first time Books opens.
   const [preparing, setPreparing] = useState(false);
   useEffect(() => {
@@ -161,6 +174,7 @@ export function BooksPane({
       // A bundled or downloaded textbook file is shared by every profile: keep it while another uses it.
       if (path && (await repos().books.countByPath(path)) === 0) {
         await booksNative.deleteBook(path);
+        forgetCover(path);
       }
       useToast.getState().show('check', t('books.removed'));
     } catch (e) {

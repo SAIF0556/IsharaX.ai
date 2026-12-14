@@ -52,6 +52,9 @@ describe('FeedbackScreen', () => {
     await fireEvent.press(screen.getByTestId('feedback-send'));
     expect(screen.getByTestId('feedback-problems')).toBeTruthy();
     expect(Linking.openURL).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId('feedback-kind-feedback'));
+    expect(screen.queryByTestId('feedback-problems')).toBeNull();
+    await fireEvent.press(screen.getByTestId('feedback-kind-inquiry'));
     await fireEvent.press(screen.getByTestId('inquiry-topic-privacy'));
     await fireEvent.changeText(screen.getByTestId('feedback-message'), 'Where is my data kept?');
     await fireEvent.changeText(screen.getByTestId('feedback-reply'), 'parent@example.org');

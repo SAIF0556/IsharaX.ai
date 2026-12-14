@@ -20,7 +20,11 @@ export const MAX_PENDING_PER_LEARNER = 5;
 
 /** A phone number, e-mail address or web link. Contact details are shared only after a request is accepted. */
 export function looksLikeContactDetails(text: string): boolean {
-  return /\d[\s\-.]*\d[\s\-.]*\d[\s\-.]*\d[\s\-.]*\d[\s\-.]*\d[\s\-.]*\d/.test(text) || /@|https?:|www\.|\.com\b|\.in\b/i.test(text);
+  return (
+    /\d[\s\-.]*\d[\s\-.]*\d[\s\-.]*\d[\s\-.]*\d[\s\-.]*\d[\s\-.]*\d/.test(text) ||
+    /\+?\d[\d\s-]{7,}\d/.test(text) ||
+    /@|https?:|www\.|\.com\b|\.in\b|\b[a-z0-9-]+\.(com|in|org|net|co|io)\b/i.test(text)
+  );
 }
 
 /** "98765 43210" or "+91 98765 43210" -> "9876543210"; null if it is not an Indian mobile number. */

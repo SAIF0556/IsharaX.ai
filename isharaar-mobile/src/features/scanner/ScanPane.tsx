@@ -149,10 +149,13 @@ export function ScanPane({ onOpenWord }: { onOpenWord: (target: ChainTarget) => 
     }
     haptic('tapConfirm');
     setSelectedId(hit.id);
-    pendingTarget.current = resolveScannedWord(hit.text).then(target => {
+    const promise = resolveScannedWord(hit.text).then(target => {
       prefetchChainCard(target);
       return target;
     });
+    // Prevent an unhandled rejection if the finger drags off before onPress fires.
+    promise.catch(() => undefined);
+    pendingTarget.current = promise;
   };
 
   const onPress = () => {

@@ -64,6 +64,25 @@ describe('network ban for offline features (Frontend Tech Doc §4)', () => {
   it('allows the network inside features/online', async () => {
     expect(await errorsFor('src/features/online/api.ts', 'export const x = fetch("https://example.com");\n')).toEqual([]);
   });
+
+  it('rejects File.downloadFileAsync and Sentry/Google Sign-In outside allowlisted files', async () => {
+    expect(await errorsFor('src/features/scanner/leak.ts', 'export const d = File.downloadFileAsync("https://x", f);\n')).toContain(
+      'no-restricted-properties',
+    );
+    expect(await errorsFor('src/features/scanner/leak.ts', "export const s = require('@sentry/react-native');\n")).toContain(
+      'no-restricted-syntax',
+    );
+    expect(
+      await errorsFor('src/features/scanner/leak.ts', "import { GoogleSignin } from '@react-native-google-signin/google-signin';\nexport const g = GoogleSignin;\n"),
+    ).toContain('no-restricted-imports');
+
+    expect(await errorsFor('src/features/library/libraryCache.ts', 'export const d = File.downloadFileAsync("https://x", f);\n')).toEqual([]);
+    expect(await errorsFor('src/features/books/ncertStore.ts', 'export const d = File.downloadFileAsync("https://x", f);\n')).toEqual([]);
+    expect(await errorsFor('src/lib/crash/index.ts', "export const s = require('@sentry/react-native');\n")).toEqual([]);
+    expect(
+      await errorsFor('src/features/auth/nativeProvider.ts', "import { GoogleSignin } from '@react-native-google-signin/google-signin';\nexport const g = GoogleSignin;\n"),
+    ).toEqual([]);
+  });
 });
 
 describe('release config', () => {
@@ -111,5 +130,11 @@ describe('release config', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     const floating = Object.entries<string>(pkg.dependencies).filter(([, v]) => /^[\^~]/.test(v));
     expect(floating).toEqual([]);
+  });
+
+  it('keeps mobile CI workflow at the repository root targeting isharaar-mobile', () => {
+    const ci = readFileSync(join(root, '..', '.github', 'workflows', 'mobile-ci.yml'), 'utf8');
+    expect(ci).toContain('working-directory: isharaar-mobile');
+    expect(ci).toContain('npm run test:scripts');
   });
 });

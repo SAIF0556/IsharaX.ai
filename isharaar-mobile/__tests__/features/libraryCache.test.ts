@@ -13,7 +13,7 @@ const mockFs = {
   dirs: new Set<string>(),
   clock: 1,
   /** Next download: bytes to write, or an Error to throw (after optionally leaving a partial file). */
-  nextDownload: [] as Array<{ bytes?: Uint8Array; error?: Error; partial?: Uint8Array }>,
+  nextDownload: [] as Array<{ bytes?: Uint8Array; error?: Error; partial?: Uint8Array; gate?: Promise<void> }>,
   failCreate: null as Error | null,
   failDelete: new Set<string>(),
   failList: false,
@@ -77,6 +77,9 @@ jest.mock('expo-file-system', () => {
       if (next.partial) {
         mockFs.files.set(dest.uri, { data: next.partial, mtime: mockFs.clock++ });
       }
+      if (next.gate) {
+        await next.gate;
+      }
       if (next.error) {
         throw next.error;
       }
@@ -133,6 +136,7 @@ import {
   removeVideo,
   saveMany,
   saveVideo,
+  savedIds,
   savedTotals,
   savedUri,
   warmVideo,
@@ -476,5 +480,35 @@ describe('cleanup', () => {
 
   it('removeAllSaved is safe when nothing exists', () => {
     expect(() => removeAllSaved()).not.toThrow();
+  });
+
+  it('savedIds lists non-empty saved videos and ignores .part, empty and warm files', () => {
+    mockFs.dirs.add('file:///doc/library');
+    mockFs.dirs.add('file:///cache/library-warm');
+    put(SAVED(ID), mp4());
+    put(SAVED('empty000001'), new Uint8Array(0));
+    put(`${SAVED('partial0001')}.part`, mp4());
+    put(WARM(ID2), mp4());
+    expect([...savedIds()]).toEqual([ID]);
+  });
+
+  it('saveMany preserves an in-flight warm .part file until the warm download finishes', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    mockFs.nextDownload.push(
+      { partial: mp4(16), bytes: mp4(), gate },
+      { bytes: mp4() },
+    );
+
+    const warmingJob = warmVideo(ID);
+    await saveMany([ID2], () => {}, () => false);
+    expect(mockFs.files.has(`${WARM(ID)}.part`)).toBe(true);
+
+    release();
+    await warmingJob;
+    expect(mockFs.files.has(WARM(ID))).toBe(true);
+    expect(isSaved(ID2)).toBe(true);
   });
 });

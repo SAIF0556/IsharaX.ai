@@ -46,6 +46,7 @@ suite('the phone against the real account server', () => {
       ids: new Map<string, string>(),
       getServerStudentId(id: string) { return this.ids.get(id); },
       setServerStudentId(id: string, server: string) { this.ids.set(id, server); },
+      removeServerStudentId(id: string) { this.ids.delete(id); },
       getStudyClass: () => null as number | null,
       getStudyMedium: () => null as 'hi' | 'en' | null,
     };
