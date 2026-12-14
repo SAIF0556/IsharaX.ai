@@ -1,4 +1,4 @@
-import type pg from 'pg';
+import pg from 'pg';
 
 type Env = Record<string, string | undefined>;
 
@@ -42,4 +42,15 @@ export function poolConfigFromEnv(env: Env = process.env): pg.PoolConfig {
     ssl = { rejectUnauthorized: true, ca };
   }
   return { connectionString: url.toString(), max, ssl };
+}
+
+export function createPool(
+  config: pg.PoolConfig = poolConfigFromEnv(),
+  onError: (err: Error) => void = err => {
+    console.error('[pg-pool] idle database client error', err);
+  },
+): pg.Pool {
+  const pool = new pg.Pool(config);
+  pool.on('error', onError);
+  return pool;
 }

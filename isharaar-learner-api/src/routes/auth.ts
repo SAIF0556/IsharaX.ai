@@ -10,7 +10,7 @@ import {
   signAccessToken,
   signRoleToken,
 } from '../auth/tokens.ts';
-import { audit, tx, type Ctx } from '../context.ts';
+import { audit, tx, type Ctx, type Queryable } from '../context.ts';
 import { HttpError, parse } from '../errors.ts';
 import { authenticate, rolesOf, type UserRow } from '../guards.ts';
 
@@ -40,17 +40,22 @@ const unlockBody = z.union([
   z.object({ role: z.enum(['parent', 'teacher', 'admin']), idToken: z.string().min(1) }),
 ]);
 
-async function issueSession(ctx: Ctx, userId: string, device: string, familyId: string = randomUUID()) {
+async function storeRefreshToken(db: Queryable, userId: string, device: string, familyId: string) {
   const refresh = newRefreshToken();
-  await ctx.pool.query(
+  await db.query(
     `insert into refresh_tokens (user_id, family_id, token_hash, device_id, expires_at)
      values ($1, $2, $3, $4, now() + make_interval(secs => $5))`,
     [userId, familyId, refresh.hash, device, REFRESH_TTL_SECONDS],
   );
+  return refresh.token;
+}
+
+async function issueSession(ctx: Ctx, userId: string, device: string, familyId: string = randomUUID(), db: Queryable = ctx.pool) {
+  const refreshToken = await storeRefreshToken(db, userId, device, familyId);
   return {
     accessToken: await signAccessToken(ctx.jwtSecret, userId),
     accessTokenExpiresIn: ACCESS_TTL_SECONDS,
-    refreshToken: refresh.token,
+    refreshToken,
   };
 }
 
@@ -62,25 +67,49 @@ async function checkPin(ctx: Ctx, user: UserRow, pin: string): Promise<void> {
   if (!user.pin_hash) {
     throw new HttpError(409, 'pin_not_set', 'Set a PIN first');
   }
-  const { rows } = await ctx.pool.query<{ seconds: string | null }>(
-    'select extract(epoch from (pin_locked_until - now())) as seconds from users where id = $1',
+  const reserved = await ctx.pool.query<{ attempts: number }>(
+    `update users
+     set pin_failed_attempts = pin_failed_attempts + 1
+     where id = $1 and (pin_locked_until is null or pin_locked_until <= now())
+     returning pin_failed_attempts as attempts`,
     [user.id],
   );
-  const wait = Number(rows[0]?.seconds ?? 0);
-  if (wait > 0) {
-    throw new HttpError(423, 'pin_locked', 'Too many wrong PINs. Try again later.', { retryAfterSeconds: Math.ceil(wait) });
+  if (reserved.rowCount === 0) {
+    const { rows } = await ctx.pool.query<{ seconds: string | null }>(
+      'select extract(epoch from (pin_locked_until - now())) as seconds from users where id = $1',
+      [user.id],
+    );
+    const wait = Number(rows[0]?.seconds ?? 0);
+    throw new HttpError(423, 'pin_locked', 'Too many wrong PINs. Try again later.', {
+      retryAfterSeconds: Math.max(1, Math.ceil(wait)),
+    });
+  }
+  const attempts = reserved.rows[0]!.attempts;
+  if (attempts > MAX_PIN_ATTEMPTS) {
+    await ctx.pool.query(
+      `update users set
+         pin_locked_until = coalesce(pin_locked_until, now() + make_interval(mins => $2)),
+         pin_failed_attempts = 0
+       where id = $1`,
+      [user.id, LOCK_MINUTES],
+    );
+    throw new HttpError(423, 'pin_locked', 'Too many wrong PINs. Try again later.', {
+      retryAfterSeconds: LOCK_MINUTES * 60,
+    });
   }
   if (await verifyPin(pin, user.pin_hash)) {
     await ctx.pool.query('update users set pin_failed_attempts = 0, pin_locked_until = null where id = $1', [user.id]);
     return;
   }
-  await ctx.pool.query(
-    `update users set
-       pin_locked_until = case when pin_failed_attempts + 1 >= $2 then now() + make_interval(mins => $3) else pin_locked_until end,
-       pin_failed_attempts = case when pin_failed_attempts + 1 >= $2 then 0 else pin_failed_attempts + 1 end
-     where id = $1`,
-    [user.id, MAX_PIN_ATTEMPTS, LOCK_MINUTES],
-  );
+  if (attempts >= MAX_PIN_ATTEMPTS) {
+    await ctx.pool.query(
+      `update users set
+         pin_locked_until = now() + make_interval(mins => $2),
+         pin_failed_attempts = 0
+       where id = $1`,
+      [user.id, LOCK_MINUTES],
+    );
+  }
   throw new HttpError(401, 'wrong_pin', 'That PIN is not correct');
 }
 
@@ -151,18 +180,22 @@ export function registerAuthRoutes(app: FastifyInstance, ctx: Ctx): void {
       if (row.expired) {
         return { ok: false as const, error: 'invalid_refresh_token' as const };
       }
+      const owner = await client.query<{ status: string }>('select status from users where id = $1', [row.user_id]);
+      if (owner.rows[0]?.status !== 'active') {
+        return { ok: false as const, error: 'invalid_refresh_token' as const };
+      }
       await client.query('update refresh_tokens set revoked_at = now() where id = $1', [row.id]);
-      return { ok: true as const, row };
+      const refreshToken = await storeRefreshToken(client, row.user_id, row.device_id, row.family_id);
+      return { ok: true as const, userId: row.user_id, refreshToken };
     });
     if (!outcome.ok) {
       throw new HttpError(401, outcome.error, 'Sign in again');
     }
-    const { row } = outcome;
-    const owner = await ctx.pool.query<{ status: string }>('select status from users where id = $1', [row.user_id]);
-    if (owner.rows[0]?.status !== 'active') {
-      throw new HttpError(401, 'invalid_refresh_token', 'Sign in again');
-    }
-    return reply.send(await issueSession(ctx, row.user_id, row.device_id, row.family_id));
+    return reply.send({
+      accessToken: await signAccessToken(ctx.jwtSecret, outcome.userId),
+      accessTokenExpiresIn: ACCESS_TTL_SECONDS,
+      refreshToken: outcome.refreshToken,
+    });
   });
 
   app.post('/v1/auth/logout', async (req, reply) => {
@@ -210,7 +243,8 @@ export function registerAuthRoutes(app: FastifyInstance, ctx: Ctx): void {
       await checkFreshGoogle(ctx, user, body.idToken);
     }
     const { token, expiresAt } = await signRoleToken(ctx.jwtSecret, user.id, body.role);
+    const expiresIn = Math.max(0, Math.round((expiresAt.getTime() - Date.now()) / 1000));
     await audit(ctx.pool, { actor: user.id, action: 'auth.role_unlocked', meta: { role: body.role }, ip: req.ip });
-    return reply.send({ roleToken: token, role: body.role, expiresAt: expiresAt.toISOString() });
+    return reply.send({ roleToken: token, role: body.role, expiresAt: expiresAt.toISOString(), expiresIn });
   });
 }

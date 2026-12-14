@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit, type Ctx } from '../context.ts';
-import { parse } from '../errors.ts';
+import { HttpError, parse } from '../errors.ts';
 import { requireCapability } from '../guards.ts';
 
 /** Groups smaller than this are never shown, so a statistic cannot point at one or two families. */
@@ -38,15 +38,21 @@ const contactsQuery = z.object({
 });
 
 export function registerAdminRoutes(app: FastifyInstance, ctx: Ctx): void {
-  // Aggregate counts only. Groups under MIN_GROUP_SIZE are dropped and counted in `suppressed`.
+  // Aggregate counts only. Groups under MIN_GROUP_SIZE are suppressed; when only one group
+  // falls below the threshold, the next-smallest group is also suppressed so its count is hidden.
   app.get('/v1/admin/stats', async (req, reply) => {
     const { user } = await requireCapability(req, ctx, 'admin.stats');
     const out: Record<string, { groups: { key: string; count: number }[]; suppressed: number }> = {};
     for (const [name, sql] of Object.entries(STATS)) {
       const { rows } = await ctx.pool.query<{ key: string; n: number }>(sql);
+      const below = rows.filter(r => r.n < MIN_GROUP_SIZE);
+      const above = rows.filter(r => r.n >= MIN_GROUP_SIZE).sort((a, b) => a.n - b.n || a.key.localeCompare(b.key));
+      if (below.length === 1 && above.length > 0) {
+        below.push(above.shift()!);
+      }
       out[name] = {
-        groups: rows.filter(r => r.n >= MIN_GROUP_SIZE).map(r => ({ key: r.key, count: r.n })).sort((a, b) => a.key.localeCompare(b.key)),
-        suppressed: rows.filter(r => r.n < MIN_GROUP_SIZE).reduce((sum, r) => sum + r.n, 0),
+        groups: above.map(r => ({ key: r.key, count: r.n })).sort((a, b) => a.key.localeCompare(b.key)),
+        suppressed: below.reduce((sum, r) => sum + r.n, 0),
       };
     }
     const totals = await ctx.pool.query(
@@ -58,10 +64,13 @@ export function registerAdminRoutes(app: FastifyInstance, ctx: Ctx): void {
   });
 
   // Adults who agreed to be contacted: the latest 'marketing_contact' consent is accepted. Children are never listed.
-  // Every export is written to the audit log with how many people it named.
+  // Note: `state` filters parent_profiles only (teacher_profiles has no state column).
   app.get('/v1/admin/contacts', async (req, reply) => {
     const { user } = await requireCapability(req, ctx, 'admin.contacts');
     const q = parse(contactsQuery, req.query);
+    if (q.role === 'teacher' && q.state) {
+      throw new HttpError(400, 'validation_error', 'Teachers cannot be filtered by state');
+    }
     const { rows } = await ctx.pool.query(
       `with latest as (
          select distinct on (user_id) user_id, accepted from consents

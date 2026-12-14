@@ -5,6 +5,7 @@ import { HttpError, parse } from '../errors.ts';
 import { authenticate, requireCapability, rolesOf } from '../guards.ts';
 import { SELF_SERVICE_ROLES } from '../rbac.ts';
 import { toParent, toStudent, toTeacher } from './serializers.ts';
+import { PARENT_REQUEST_SELECT, toOwn as toTutorOwn, toParentRequest, toTeacherRequest } from './tutors.ts';
 
 const addRoleBody = z.object({ role: z.enum(SELF_SERVICE_ROLES) });
 const DELETION_GRACE_DAYS = 30;
@@ -52,9 +53,12 @@ export function registerMeRoutes(app: FastifyInstance, ctx: Ctx): void {
   app.get('/v1/me/export', async (req, reply) => {
     const { user } = await requireCapability(req, ctx, 'account.manage');
     const q = (sql: string) => ctx.pool.query(sql, [user.id]).then(r => r.rows);
-    const [parent, teacher, students, consents, roles, sessions, devices, log] = await Promise.all([
+    const [parent, teacher, tutor, sentRequests, receivedRequests, students, consents, roles, sessions, devices, log] = await Promise.all([
       q('select * from parent_profiles where user_id = $1'),
       q('select * from teacher_profiles where user_id = $1'),
+      q('select * from tutor_profiles where owner_user_id = $1'),
+      q(`${PARENT_REQUEST_SELECT} where exists (select 1 from student_guardians g where g.student_id = r.student_id and g.user_id = $1) order by r.created_at desc`),
+      q('select r.* from tutor_requests r join tutor_profiles p on p.id = r.tutor_id where p.owner_user_id = $1 order by r.created_at desc'),
       q(`select s.*, g.is_primary from students s join student_guardians g on g.student_id = s.id
          where g.user_id = $1 and s.deleted_at is null`),
       q('select type, version, accepted, student_id, created_at from consents where user_id = $1 order by created_at'),
@@ -69,6 +73,9 @@ export function registerMeRoutes(app: FastifyInstance, ctx: Ctx): void {
       account: { id: user.id, email: user.email, roles },
       parentProfile: parent[0] ? toParent(parent[0]) : null,
       teacherProfile: teacher[0] ? toTeacher(teacher[0]) : null,
+      tutorProfile: tutor[0] ? toTutorOwn(tutor[0]) : null,
+      tutorRequestsSent: sentRequests.map(toParentRequest),
+      tutorRequestsReceived: receivedRequests.map(toTeacherRequest),
       students: students.map(toStudent),
       consents,
       sessions,

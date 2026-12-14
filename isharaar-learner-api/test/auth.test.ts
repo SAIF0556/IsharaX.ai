@@ -56,6 +56,19 @@ describe('sessions', () => {
     expect((await h.call('POST', '/v1/auth/refresh', { body: { refreshToken: s.refreshToken } })).status).toBe(401);
   });
 
+  it('refuses refresh without revoking the old token when the user is inactive', async () => {
+    const s = await h.signIn('s-inactive');
+    await h.pool.query("update users set status = 'suspended' where id = $1", [s.userId]);
+    const res = await h.call('POST', '/v1/auth/refresh', { body: { refreshToken: s.refreshToken } });
+    expect(res.status).toBe(401);
+    expect(res.body.error.code).toBe('invalid_refresh_token');
+    const tokens = await h.pool.query<{ revoked_at: Date | null }>(
+      'select revoked_at from refresh_tokens where user_id = $1',
+      [s.userId],
+    );
+    expect(tokens.rows[0]?.revoked_at).toBeNull();
+  });
+
   it('logout ends the session; logging out twice is harmless', async () => {
     const s = await h.signIn('s-4');
     expect((await h.call('POST', '/v1/auth/logout', { body: { refreshToken: s.refreshToken } })).status).toBe(204);

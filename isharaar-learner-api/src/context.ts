@@ -11,16 +11,21 @@ export type Queryable = Pick<pg.Pool, 'query'>;
 
 export async function tx<T>(ctx: Ctx, fn: (client: pg.PoolClient) => Promise<T>): Promise<T> {
   const client = await ctx.pool.connect();
+  let releaseArg: Error | undefined;
   try {
     await client.query('begin');
     const result = await fn(client);
     await client.query('commit');
     return result;
   } catch (error) {
-    await client.query('rollback');
+    try {
+      await client.query('rollback');
+    } catch (rollbackError) {
+      releaseArg = rollbackError instanceof Error ? rollbackError : new Error(String(rollbackError));
+    }
     throw error;
   } finally {
-    client.release();
+    client.release(releaseArg);
   }
 }
 

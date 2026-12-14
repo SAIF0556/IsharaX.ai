@@ -45,13 +45,13 @@ export async function migrate(client: pg.Client, dir: string = MIGRATIONS_DIR): 
         await client.query('insert into schema_migrations (version, checksum) values ($1, $2)', [version, checksum]);
         await client.query('commit');
       } catch (error) {
-        await client.query('rollback');
+        await client.query('rollback').catch(() => undefined);
         throw error;
       }
       applied.push(file);
     }
   } finally {
-    await client.query('select pg_advisory_unlock($1)', [LOCK_KEY]);
+    await client.query('select pg_advisory_unlock($1)', [LOCK_KEY]).catch(() => undefined);
   }
   return applied;
 }

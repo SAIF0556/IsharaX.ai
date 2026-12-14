@@ -1,8 +1,7 @@
-import pg from 'pg';
 import { z } from 'zod';
 import { buildApp } from './app.ts';
 import { createGoogleVerifier, googleRemoteKeys } from './auth/google.ts';
-import { poolConfigFromEnv } from './db/connection.ts';
+import { createPool, poolConfigFromEnv } from './db/connection.ts';
 
 const env = z
   .object({
@@ -14,7 +13,7 @@ const env = z
   })
   .parse(process.env);
 
-const pool = new pg.Pool(poolConfigFromEnv());
+const pool = createPool(poolConfigFromEnv());
 const app = buildApp(
   {
     pool,
@@ -26,6 +25,7 @@ const app = buildApp(
   },
   { logger: true, trustProxyHops: env.TRUST_PROXY_HOPS },
 );
+pool.on('error', err => app.log.error({ err }, 'idle database client error'));
 
 const shutdown = async () => {
   await app.close();

@@ -84,11 +84,17 @@ describe('student details and the sensitive-data consent', () => {
     expect((await h.call('PATCH', `/v1/students/${id}`, { session: p, body: { hearingProfile: null } })).status).toBe(200);
   });
 
-  it('validates the new student fields', async () => {
+  it('validates the new student fields and treats null interests as empty array', async () => {
     const p = await h.signInAs('sd-5', 'parent');
     for (const bad of [{ gender: 'x' }, { birthYear: 1990 }, { schoolType: 'castle' }, { interests: Array(11).fill('a') }, { communicationModes: ['telepathy'], sensitiveConsentVersion: 'v1' }]) {
       expect((await h.call('POST', '/v1/students', { session: p, body: kid(bad) })).status).toBe(400);
     }
+    const createdNull = await h.call('POST', '/v1/students', { session: p, body: kid({ interests: null }) });
+    expect(createdNull.status).toBe(201);
+    expect(createdNull.body.interests).toEqual([]);
+    const patchedNull = await h.call('PATCH', `/v1/students/${createdNull.body.id}`, { session: p, body: { interests: null } });
+    expect(patchedNull.status).toBe(200);
+    expect(patchedNull.body.interests).toEqual([]);
   });
 });
 
@@ -130,6 +136,8 @@ describe('admin: contacts', () => {
 
     const teachers = await h.call('GET', '/v1/admin/contacts?role=teacher', { session: admin });
     expect(teachers.body.contacts.map((c: any) => c.name)).toEqual(['Yes Teacher']);
+    const badFilter = await h.call('GET', '/v1/admin/contacts?role=teacher&state=Kerala', { session: admin });
+    expect(badFilter.status).toBe(400);
     const kerala = await h.call('GET', '/v1/admin/contacts?state=kerala', { session: admin });
     expect(kerala.body.contacts.map((c: any) => c.name)).toEqual(['Yes Parent']);
     const page = await h.call('GET', '/v1/admin/contacts?limit=1', { session: admin });

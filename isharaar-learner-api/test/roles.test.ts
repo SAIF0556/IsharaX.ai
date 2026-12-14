@@ -75,6 +75,28 @@ describe('PIN', () => {
     await h.pool.query("update users set pin_locked_until = now() - interval '1 second' where id = $1", [s.userId]);
     expect((await h.call('POST', '/v1/auth/role-unlock', { session: s, body: { role: 'parent', pin: PIN } })).status).toBe(200);
   });
+
+  it('refuses parallel PIN brute-force bursts after MAX_PIN_ATTEMPTS without letting later guesses through', async () => {
+    const s = await h.signIn('p-race');
+    await h.call('POST', '/v1/me/roles', { session: s, body: { role: 'parent' } });
+    await h.call('PUT', '/v1/auth/pin', { session: s, body: { pin: PIN } });
+
+    const burst = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        h.call('POST', '/v1/auth/role-unlock', { session: s, body: { role: 'parent', pin: '000000' } }),
+      ),
+    );
+    const wrongCount = burst.filter(r => r.status === 401).length;
+    const lockedCount = burst.filter(r => r.status === 423).length;
+    expect(wrongCount).toBeLessThanOrEqual(5);
+    expect(wrongCount + lockedCount).toBe(10);
+
+    const rightAfterBurst = await h.call('POST', '/v1/auth/role-unlock', {
+      session: s,
+      body: { role: 'parent', pin: PIN },
+    });
+    expect(rightAfterBurst.status).toBe(423);
+  });
 });
 
 describe('role unlock and role tokens', () => {

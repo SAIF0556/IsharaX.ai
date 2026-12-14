@@ -84,7 +84,7 @@ export function registerTeacherRoutes(app: FastifyInstance, ctx: Ctx): void {
     return reply.send(toTeacher(rows[0]));
   });
 
-  // Sends a complete draft to the reviewers. Teachers never see parents' requests until a reviewer verifies them.
+  // Sends a complete draft to the reviewers (`teacher_profiles` are reviewed in the database for now; contact requests go through `tutor_profiles` in `src/routes/tutors.ts`).
   app.post('/v1/teachers/me/submit', async (req, reply) => {
     const { user } = await requireCapability(req, ctx, 'teacher.profile');
     const { rows } = await ctx.pool.query('select * from teacher_profiles where user_id = $1', [user.id]);

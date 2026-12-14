@@ -94,7 +94,4 @@ Errors are `{ "error": { "code", "message", … } }`.
 
 ## Not built yet
 
-Second-guardian invites (the table supports two guardians), the teacher directory and contact requests, the admin
-review API for teacher profiles, a purge job for deleted accounts (30 days) and soft-deleted students, an OpenAPI
-spec, and the mobile app's use of any of this. Schools, seats and password logins are a later phase
-and are additive to this schema.
+Second-guardian invites (the table supports two guardians), an admin review API for `teacher_profiles` (`tutor_profiles` already have `/v1/admin/tutors/:id/review`; see [docs/tutor-directory.md](docs/tutor-directory.md)), a purge job for deleted accounts (30 days) and soft-deleted students, an OpenAPI spec, and the mobile app's use of the tutor directory. Schools, seats and password logins are a later phase and are additive to this schema.

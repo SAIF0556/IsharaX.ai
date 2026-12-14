@@ -49,10 +49,10 @@ const profileBody = z.object({
     .refine(v => !/[\d@]/.test(v), 'No digits or @ in the name')
     .refine(noContact, NO_CONTACT_MSG),
   bio: z.string().max(MAX_BIO).refine(noContact, NO_CONTACT_MSG).default(''),
-  subjects: z.array(z.string().trim().min(1).max(30)).min(1).max(8),
+  subjects: z.array(z.string().trim().min(1).max(30).refine(noContact, NO_CONTACT_MSG)).min(1).max(8),
   classes: z.array(z.number().int().min(1).max(12)).min(1).max(8),
   mode: z.enum(['online', 'in_person', 'both']),
-  city: z.string().trim().max(40).refine(v => !/\d{4,}/.test(v), 'No postcode or number here').default(''),
+  city: z.string().trim().max(40).refine(v => !/\d{4,}/.test(v), 'No postcode or number here').refine(noContact, NO_CONTACT_MSG).default(''),
   monthlyFeeInr: z.number().int().min(0).max(MAX_FEE),
   experienceYears: z.number().int().min(0).max(60),
   availability: availability.default([]),
@@ -98,10 +98,10 @@ const toPublic = (r: Row) => ({
 });
 
 /** The teacher's own view: the public fields plus their private contact choice. */
-const toOwn = (r: Row) => ({ ...toPublic(r), contactMethod: r['contact_method'], contactValue: r['contact_value'] });
+export const toOwn = (r: Row) => ({ ...toPublic(r), contactMethod: r['contact_method'], contactValue: r['contact_value'] });
 
 /** What a teacher sees of a request: the learner's class and the message. No name, id, age or parent. */
-const toTeacherRequest = (r: Row) => ({
+export const toTeacherRequest = (r: Row) => ({
   id: r['id'],
   childClass: r['child_class'],
   message: r['message'],
@@ -111,7 +111,7 @@ const toTeacherRequest = (r: Row) => ({
 });
 
 /** What a parent sees of their own request. Contact appears only once accepted and while the profile is verified. */
-const toParentRequest = (r: Row) => ({
+export const toParentRequest = (r: Row) => ({
   id: r['id'],
   tutorId: r['tutor_id'],
   tutorName: r['display_name'],
@@ -122,7 +122,10 @@ const toParentRequest = (r: Row) => ({
   createdAt: r['created_at'],
   respondedAt: r['responded_at'],
   contact:
-    r['status'] === 'accepted' && r['tutor_status'] === 'verified' && r['contact_method'] !== 'none'
+    r['status'] === 'accepted' &&
+    r['tutor_status'] === 'verified' &&
+    r['owner_status'] === 'active' &&
+    r['contact_method'] !== 'none'
       ? { method: r['contact_method'], value: r['contact_value'] }
       : null,
 });
@@ -144,13 +147,14 @@ export function registerTutorRoutes(app: FastifyInstance, ctx: Ctx): void {
       throw new HttpError(403, 'forbidden', 'Only reviewers can filter by status');
     }
     const { rows } = await ctx.pool.query(
-      `select * from tutor_profiles
-       where ($1::text is not null and status = $1 or $1::text is null and ($2::boolean or status = 'verified'))
-         and ($3::int is null or $3 = any(classes))
-         and ($4::text is null or mode = $4 or mode = 'both')
-         and ($5::int is null or monthly_fee_inr <= $5)
-         and (not $6::boolean or accepting)
-       order by accepting desc, monthly_fee_inr asc, display_name asc, id asc`,
+      `select p.* from tutor_profiles p
+       join users u on u.id = p.owner_user_id
+       where ($1::text is not null and p.status = $1 or $1::text is null and ($2::boolean or (p.status = 'verified' and u.status = 'active')))
+         and ($3::int is null or $3 = any(p.classes))
+         and ($4::text is null or p.mode = $4 or p.mode = 'both')
+         and ($5::int is null or p.monthly_fee_inr <= $5)
+         and (not $6::boolean or p.accepting)
+       order by p.accepting desc, p.monthly_fee_inr asc, p.display_name asc, p.id asc`,
       [q.status ?? null, role === 'admin', q.classNumber ?? null, q.mode ?? null, q.maxFeeInr ?? null, q.acceptingOnly === 'true'],
     );
     return reply.send({ tutors: rows.map(toPublic) });
@@ -250,6 +254,7 @@ export function registerTutorRoutes(app: FastifyInstance, ctx: Ctx): void {
     const { rows } = await ctx.pool.query(
       `select r.* from tutor_requests r join tutor_profiles p on p.id = r.tutor_id
        where p.owner_user_id = $1 and r.status <> 'withdrawn'
+         and exists (select 1 from users ru where ru.id = r.requested_by and ru.status = 'active')
        order by (r.status = 'pending') desc, r.created_at desc`,
       [user.id],
     );
@@ -288,8 +293,11 @@ export function registerTutorRoutes(app: FastifyInstance, ctx: Ctx): void {
   app.get('/v1/tutors/:id', async (req, reply) => {
     const { role } = await requireCapability(req, ctx, 'tutors.browse');
     const { id } = parse(idParams, req.params);
-    const { rows } = await ctx.pool.query('select * from tutor_profiles where id = $1', [id]);
-    if (!rows[0] || (role !== 'admin' && rows[0].status !== 'verified')) {
+    const { rows } = await ctx.pool.query(
+      'select p.*, u.status as owner_status from tutor_profiles p join users u on u.id = p.owner_user_id where p.id = $1',
+      [id],
+    );
+    if (!rows[0] || (role !== 'admin' && (rows[0].status !== 'verified' || rows[0].owner_status !== 'active'))) {
       throw new HttpError(404, 'not_found', 'Teacher not found');
     }
     return reply.send(toPublic(rows[0]));
@@ -316,8 +324,13 @@ export function registerTutorRoutes(app: FastifyInstance, ctx: Ctx): void {
         if (childClass === null || childClass === undefined) {
           throw new HttpError(422, 'class_required', "Say which class the learner is in");
         }
-        const tutor = (await client.query('select id, status, accepting from tutor_profiles where id = $1', [id])).rows[0];
-        if (!tutor || tutor.status !== 'verified') {
+        const tutor = (
+          await client.query(
+            'select p.id, p.status, p.accepting, u.status as owner_status from tutor_profiles p join users u on u.id = p.owner_user_id where p.id = $1',
+            [id],
+          )
+        ).rows[0];
+        if (!tutor || tutor.status !== 'verified' || tutor.owner_status !== 'active') {
           throw new HttpError(404, 'not_found', 'Teacher not found');
         }
         if (!tutor.accepting) {
@@ -405,9 +418,9 @@ export function registerTutorRoutes(app: FastifyInstance, ctx: Ctx): void {
   });
 }
 
-const PARENT_REQUEST_SELECT = `
-  select r.*, p.display_name, p.status as tutor_status, p.contact_method, p.contact_value
-  from tutor_requests r join tutor_profiles p on p.id = r.tutor_id`;
+export const PARENT_REQUEST_SELECT = `
+  select r.*, p.display_name, p.status as tutor_status, p.contact_method, p.contact_value, u.status as owner_status
+  from tutor_requests r join tutor_profiles p on p.id = r.tutor_id join users u on u.id = p.owner_user_id`;
 
 async function loadParentRequest(db: Pick<pg.Pool, 'query'>, requestId: string, userId: string): Promise<Row> {
   const { rows } = await db.query(

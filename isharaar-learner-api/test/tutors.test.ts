@@ -74,6 +74,8 @@ describe('tutor profile (teacher)', () => {
       { bio: 'mail ravi@example.com' },
       { bio: 'see https://ravi.me' },
       { bio: 'see www.ravi.net' },
+      { subjects: ['call 98765 43210'] },
+      { city: 'a@b.in' },
       { displayName: 'Ravi 99' },
       { displayName: 'ravi.com' },
       { bio: 'x'.repeat(501) },
@@ -356,5 +358,32 @@ describe('requests', () => {
     expect((await h.pool.query('select count(*)::int as n from tutor_requests where student_id = $1', [p.studentId])).rows[0].n).toBe(0);
     expect((await h.call('GET', '/v1/tutors/me/requests', { session: t.session })).body.requests).toEqual([]);
     expect((await ask(p, t.id)).status).toBe(404);
+  });
+
+  it('hides a tutor profile and stops releasing contact immediately when the teacher requests deletion', async () => {
+    const t = await teacher('del-t');
+    const p = await parent('del-p');
+    const req = await ask(p, t.id);
+    await h.call('POST', `/v1/tutors/me/requests/${req.body.id}/respond`, {
+      session: t.session,
+      body: { answer: 'accepted' },
+    });
+
+    await h.call('DELETE', '/v1/me', { session: t.session });
+
+    const dir = await h.call('GET', '/v1/tutors', { session: p.session });
+    expect(dir.body.tutors.some((x: { id: string }) => x.id === t.id)).toBe(false);
+    expect((await h.call('GET', `/v1/tutors/${t.id}`, { session: p.session })).status).toBe(404);
+    const secondParent = await parent('del-p2');
+    expect((await ask(secondParent, t.id)).status).toBe(404);
+    const parentReqs = await h.call('GET', '/v1/tutor-requests', { session: p.session });
+    expect(parentReqs.body.requests[0].contact).toBeNull();
+
+    // Re-sign-in / cancel deletion restores visibility and contact.
+    const freshT = await h.signIn('del-t');
+    await h.call('POST', '/v1/me/deletion/cancel', { session: freshT });
+    expect((await h.call('GET', `/v1/tutors/${t.id}`, { session: p.session })).status).toBe(200);
+    const restoredReqs = await h.call('GET', '/v1/tutor-requests', { session: p.session });
+    expect(restoredReqs.body.requests[0].contact).toEqual({ method: 'whatsapp', value: '9876543210' });
   });
 });

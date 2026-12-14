@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { poolConfigFromEnv } from '../src/db/connection.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { createPool, poolConfigFromEnv } from '../src/db/connection.ts';
 
 const SUPABASE = 'postgresql://postgres.abcd:secret@aws-0-ap-south-1.pooler.supabase.com:5432/postgres';
 
@@ -36,5 +36,17 @@ describe('database settings from the environment', () => {
     expect(poolConfigFromEnv({ DATABASE_URL: SUPABASE, DATABASE_POOL_MAX: '3' }).max).toBe(3);
     expect(() => poolConfigFromEnv({ DATABASE_URL: SUPABASE, DATABASE_POOL_MAX: '0' })).toThrow();
     expect(() => poolConfigFromEnv({ DATABASE_URL: SUPABASE, DATABASE_SSL: 'maybe' })).toThrow(/DATABASE_SSL/);
+  });
+
+  it('attaches an error listener to the pool so idle client errors do not crash the process', () => {
+    const onError = vi.fn();
+    const pool = createPool(poolConfigFromEnv({ DATABASE_URL: 'postgres://me@localhost:5432/x' }), onError);
+    try {
+      const boom = new Error('idle disconnect');
+      expect(() => pool.emit('error', boom)).not.toThrow();
+      expect(onError).toHaveBeenCalledWith(boom, expect.anything());
+    } finally {
+      void pool.end();
+    }
   });
 });

@@ -25,6 +25,9 @@ describe('export', () => {
     expect(res.status).toBe(200);
     expect(res.body.students.map((s: any) => s.nickname)).toEqual(['Mine']);
     expect(res.body.account.roles).toEqual(['parent']);
+    expect(res.body.tutorProfile).toBeNull();
+    expect(res.body.tutorRequestsSent).toEqual([]);
+    expect(res.body.tutorRequestsReceived).toEqual([]);
     expect(res.body.activity.length).toBeGreaterThan(0);
     expect(JSON.stringify(res.body)).not.toMatch(/token_hash|pin_hash|scrypt/);
   });

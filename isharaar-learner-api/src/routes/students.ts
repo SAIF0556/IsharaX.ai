@@ -118,7 +118,7 @@ export function registerStudentRoutes(app: FastifyInstance, ctx: Ctx): void {
       const keys = (Object.keys(studentFields) as Field[]).filter(k => b[k] !== undefined);
       const { rows } = await client.query(
         `insert into students (${keys.map(k => COLUMNS[k]).join(', ')}) values (${keys.map((_, i) => `$${i + 1}`).join(', ')}) returning *`,
-        keys.map(k => b[k]),
+        keys.map(k => (k === 'interests' ? (b[k] ?? []) : b[k])),
       );
       const row = rows[0]!;
       await client.query('insert into student_guardians (student_id, user_id, is_primary) values ($1, $2, true)', [row.id, user.id]);
@@ -163,7 +163,7 @@ export function registerStudentRoutes(app: FastifyInstance, ctx: Ctx): void {
       const keys = (Object.keys(changes) as Field[]).filter(k => changes[k] !== undefined);
       const { rows } = await client.query(
         `update students set ${keys.map((k, i) => `${COLUMNS[k]} = $${i + 2}`).join(', ')}, updated_at = now() where id = $1 returning *`,
-        [id, ...keys.map(k => changes[k] ?? null)],
+        [id, ...keys.map(k => (k === 'interests' ? (changes[k] ?? []) : (changes[k] ?? null)))],
       );
       await audit(client, { actor: user.id, action: 'student.updated', targetType: 'student', targetId: id, meta: { fields: keys }, ip: req.ip });
       return { ...rows[0], is_primary: own.rows[0].is_primary };

@@ -35,7 +35,7 @@ Student mode has no role token and so reaches nothing here.
 
 - Parents see only `verified` profiles; the listing has the profile's own public `id`, never the owner's user id, and never contact details.
 - Fee 0 to 50000 (whole rupees), bio 500, message 300, 1-8 subjects and classes (1-12), max 5 open (pending or accepted) requests per learner, one open request per learner and teacher (also a partial unique index).
-- Phone numbers, e-mail and links are refused in display name, bio and message (same regex as the app, plus `.org/.net/.co/.io`). Contact is a private field: an Indian mobile number, normalised to 10 digits.
+- Phone numbers, e-mail and links are refused in display name, bio, subjects, city and message (same regex as the app, plus `.org/.net/.co/.io`). Contact is a private field: an Indian mobile number, normalised to 10 digits.
 - Editing name, bio, subjects, classes, mode, city, fee, years or availability on a verified profile sets it to `pending`; the accepting switch and contact do not. A suspended profile cannot be edited, submitted or answer requests.
 - A teacher sees the learner's class and the message only. The parent sees the teacher's contact only while the request is `accepted` and the profile is `verified` (not after decline, withdrawal or suspension).
 - Deleting a learner (`DELETE /v1/students/:id`) deletes their requests; deleting a teacher account or profile cascades to theirs.
