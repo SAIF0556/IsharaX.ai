@@ -14,8 +14,7 @@ The backend is split into two planes that share no accounts, credentials, state 
 ## Layout
 
 ```
-isharaar-infra/
-├── .github/workflows/infra.yml     fmt, validate, tflint, gitleaks, isolation; manual plan/apply
+isharaar-infra/ (plus ../.github/workflows/infra.yml at repo root)
 ├── .tflint.hcl
 ├── docs/adr/0001-two-plane-architecture.md
 ├── runbooks/README.md              index of future runbooks (none written yet)
@@ -117,7 +116,7 @@ tofu -chdir=terraform/envs/content-dev providers lock -platform=linux_amd64 -pla
 
 ## CI and environments
 
-`.github/workflows/infra.yml`:
+`../.github/workflows/infra.yml`:
 
 - **On every PR and push to `main`:** `tofu fmt -check -recursive`, `tofu validate` for each root (`init -backend=false`), `tflint --recursive`, gitleaks over the full git history (checksum-verified CLI, because gitleaks-action needs a licence for organisation repos), and `scripts/check-plane-isolation.sh`.
 - **Plan/apply:** manual only (`workflow_dispatch`, choose `root` and `action`). Each run uses the GitHub Environment named after the root. Plan and apply both refuse to run until the root has a remote backend configured.
@@ -164,8 +163,8 @@ These could not be confirmed while writing this code, or are known gaps. Nothing
 
 8. **Second Indian region for backups (BE-OPS.2).** Supabase's region list shows only one Indian region (`ap-south-1`). The "daily logical backup to a second Indian region" needs another Indian cloud region as its target.
 9. **R2 location.** `location = "apac"` is a best-effort hint, and R2 offers no India jurisdiction. This is acceptable only because the content plane holds no learner data. Never place learner-plane objects in R2.
-10. **Remote state backends.** Not chosen (`TODO(state)` in every `versions.tf`). Learner-plane state must be in India and encrypted, because it holds the DB password. OpenTofu state encryption with an India-region KMS key is the preferred option. Content-plane state must not share an account or credential with learner state.
-11. **Provider pins.** `cloudflare/cloudflare ~> 5.26.0` and `supabase/supabase ~> 1.11.0` were the latest releases on both the OpenTofu and Terraform registries on 26 Sep 2026. `.terraform.lock.hcl` files have not been generated yet.
+10. **Remote state backends.** Content roots (`content-dev/staging/prod`) configure the Cloudflare R2 S3-compatible backend (see `runbooks/state-backend.md`); learner roots still keep `TODO(state)`. Learner-plane state must be in India and encrypted, because it holds the DB password. OpenTofu state encryption with an India-region KMS key is the preferred option. Content-plane state must not share an account or credential with learner state.
+11. **Provider pins.** `cloudflare/cloudflare ~> 5.26.0` and `supabase/supabase ~> 1.11.0` were the latest releases on both the OpenTofu and Terraform registries on 26 Sep 2026. `.terraform.lock.hcl` files are committed for `content-dev`, `content-staging`, and `content-prod`; learner roots remain uninitialised until BE-OP.1.
 12. **Instance sizes.** The `micro` (content) and `small` (learner) defaults are placeholders. Size them after the k6 load tests in spec §4.
 
 ## Provider references used

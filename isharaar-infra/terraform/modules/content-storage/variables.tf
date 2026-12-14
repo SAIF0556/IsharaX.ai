@@ -17,6 +17,11 @@ variable "use_custom_domain" {
   description = "Serve packs from packs_domain (needs a Cloudflare zone; production setup). false serves the packs bucket from r2.dev instead, which needs no domain and no payment for one (dev only)."
   type        = bool
   default     = true
+
+  validation {
+    condition     = var.use_custom_domain || var.env == "dev"
+    error_message = "r2.dev serving (use_custom_domain = false) is for dev only."
+  }
 }
 
 variable "packs_zone_id" {
