@@ -28,8 +28,21 @@ export interface GoogleProvider {
 
 type Listener = (account: GoogleAccount | null) => void;
 
+function readErrorCode(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null || !('code' in error)) {
+    return null;
+  }
+  const raw = (error as { code?: unknown }).code;
+  if (typeof raw !== 'string' && typeof raw !== 'number') {
+    return null;
+  }
+  const text = String(raw).trim();
+  return text.length > 0 ? text.slice(0, 40) : null;
+}
+
 export function createGoogleAuth(provider: GoogleProvider, store: Pick<typeof settings, 'getGoogleAccount' | 'setGoogleAccount' | 'clearGoogleAccount'>) {
   let account: GoogleAccount | null = store.getGoogleAccount() ?? null;
+  let failureCode: string | null = null;
   const listeners = new Set<Listener>();
   const set = (next: GoogleAccount | null) => {
     account = next;
@@ -44,8 +57,10 @@ export function createGoogleAuth(provider: GoogleProvider, store: Pick<typeof se
   return {
     /** Signed in as far as this device knows; true immediately at launch, even offline. */
     current: (): GoogleAccount | null => account,
+    lastFailureCode: (): string | null => failureCode,
 
     async signIn(): Promise<SignInOutcome> {
+      failureCode = null;
       try {
         const next = await provider.signIn();
         if (!next) {
@@ -54,8 +69,10 @@ export function createGoogleAuth(provider: GoogleProvider, store: Pick<typeof se
         set(next);
         return 'signed-in';
       } catch (error) {
+        const code = readErrorCode(error);
+        failureCode = code;
         // The usual cause is a mismatch between the app's signing key / package and the OAuth clients in Google Cloud.
-        log.warn('auth.sign_in_failed', { error: errorField(error) });
+        log.warn('auth.sign_in_failed', { error: errorField(error), ...(code ? { code } : {}) });
         return 'failed';
       }
     },

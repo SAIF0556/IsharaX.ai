@@ -181,3 +181,38 @@ const SEED_STATEMENTS: ReadonlyArray<{ table: string; sql: string }> = [
     }
   });
 });
+
+describe('migrate beforeApply hook (pre-migration backup, FE-1.6)', () => {
+  const two: Migration[] = [
+    { version: 1, name: 'a', up: 'CREATE TABLE a(x INTEGER)' },
+    { version: 2, name: 'b', up: 'CREATE TABLE b(x INTEGER)' },
+  ];
+
+  it('runs once, before anything is applied, with the starting version', async () => {
+    const db = openTestDb();
+    await migrate(db, two.slice(0, 1));
+    const seen: Array<{ from: number; hasB: number }> = [];
+    await migrate(db, two, {
+      beforeApply: async from => {
+        seen.push({ from, hasB: await db.count('sqlite_master', "name = 'b'") });
+      },
+    });
+    expect(seen).toEqual([{ from: 1, hasB: 0 }]);
+  });
+
+  it('is not called when nothing is pending', async () => {
+    const db = openTestDb();
+    await migrate(db, two);
+    const beforeApply = jest.fn(async () => {});
+    await migrate(db, two, { beforeApply });
+    expect(beforeApply).not.toHaveBeenCalled();
+  });
+
+  it('is not called when the database is newer than the app', async () => {
+    const db = openTestDb();
+    await migrate(db, two);
+    const beforeApply = jest.fn(async () => {});
+    await expect(migrate(db, two.slice(0, 1), { beforeApply })).rejects.toBeInstanceOf(SchemaTooNewError);
+    expect(beforeApply).not.toHaveBeenCalled();
+  });
+});

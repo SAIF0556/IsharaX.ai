@@ -27,8 +27,9 @@ describe('google sign-in', () => {
 
   it('does not sign in when the learner dismisses the picker or Google fails', async () => {
     expect(await setup({ signIn: async () => null }).auth.signIn()).toBe('cancelled');
-    const failing = setup({ signIn: async () => { throw new Error('boom'); } });
+    const failing = setup({ signIn: async () => { throw Object.assign(new Error('DEVELOPER_ERROR'), { code: '10' }); } });
     expect(await failing.auth.signIn()).toBe('failed');
+    expect(failing.auth.lastFailureCode()).toBe('10');
     expect(failing.auth.current()).toBeNull();
   });
 

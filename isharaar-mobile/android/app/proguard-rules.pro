@@ -2,3 +2,4 @@
 
 # Codegen TurboModule implementation (looked up by name from JS).
 -keep class org.isharaar.keystore.** { *; }
+-keep class com.reactnativegooglesignin.** { *; }

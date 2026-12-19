@@ -100,7 +100,7 @@ Key decisions:
 | FE-1.3 Design system | Done: tokens, calm/high-contrast themes, IconButton, SignVideoFrame, CalmScreen, Toast, PinPad, haptic patterns. No component catalogue yet |
 | FE-1.4 i18n | Done in code: hi/en, typed keys, parity test. **Hindi copy needs review by a Hindi-literate Deaf educator.** Noto Sans Devanagari subset not bundled yet (uses the system font) |
 | FE-1.5 Profiles / consent / PINs | Done: 12 avatars, age band + adult nudge, parent and self consent, ISL video gate, PBKDF2-SHA256 310k, persisted back-off, one-transaction delete + VACUUM |
-| FE-1.6 SQLCipher DB + migrations | Done: Keystore vault, one connection per DB, transactional forward-only migrations, key-loss "fresh start". Pre-migration file backup is not built yet (only v1 exists) |
+| FE-1.6 SQLCipher DB + migrations | Done: Keystore vault, one connection per DB, transactional forward-only migrations, key-loss "fresh start". pre-migration copy of learner.db (`learner.premigrate.db`, still encrypted), put back if a migration fails |
 | FE-1.7 MMKV settings | Done |
 | FE-1.8 Starter pack / size | Contract and loader done; **blocked on BE-2.6** for `starter.db` and media. Play Asset Delivery pack not configured yet |
 | FE-1.9 Scanner | Verified on the emulator with a printed page: live boxes aligned to words, tap → Chain Card, 60 s auto-pause. Still needs the device matrix (FPS, latency, battery, the 50-page worn-textbook set) |

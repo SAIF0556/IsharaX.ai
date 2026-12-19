@@ -61,6 +61,11 @@ export function getBuildEnv(): BuildEnv {
   return env === 'dev' || env === 'pilot' ? env : 'prod';
 }
 
+/** Android versionCode. Goes up with every Play upload. */
+export function getBuildNumber(): number {
+  return NativeIsharaSecure.getBuildNumber();
+}
+
 /** True when the phone reports a working internet connection. Sends no traffic. */
 export function isOnline(): boolean {
   return NativeIsharaSecure.isOnline();

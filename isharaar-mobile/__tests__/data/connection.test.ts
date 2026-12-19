@@ -17,6 +17,9 @@ jest.mock('@op-engineering/op-sqlite', () => ({
   open: (opts: { name: string }) => mockOpen(opts),
   moveAssetsDatabase: (opts: unknown) => mockMoveAssets(opts),
 }));
+jest.mock('expo-file-system', () => ({
+  File: jest.fn(() => ({ exists: false, delete: jest.fn(), copy: jest.fn() })),
+}));
 jest.mock('@/lib/secure', () => ({
   getLearnerDbKey: async () => "x'00'",
   resetLearnerDbKey: async () => {},

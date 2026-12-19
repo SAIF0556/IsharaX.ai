@@ -46,13 +46,25 @@ export async function getSchemaVersion(db: SqlDb): Promise<number> {
   return typeof v === 'number' ? v : 0;
 }
 
-export async function migrate(db: SqlDb, migrations: readonly Migration[]): Promise<MigrationReport> {
+export interface MigrateOptions {
+  /** Called once, before the first pending migration runs, with the version the database is at. */
+  beforeApply?: (from: number) => Promise<void>;
+}
+
+export async function migrate(
+  db: SqlDb,
+  migrations: readonly Migration[],
+  options: MigrateOptions = {},
+): Promise<MigrationReport> {
   assertValidMigrations(migrations);
   const latest = migrations.length;
   const from = await getSchemaVersion(db);
 
   if (from > latest) {
     throw new SchemaTooNewError(from, latest);
+  }
+  if (from < latest) {
+    await options.beforeApply?.(from);
   }
 
   const applied: string[] = [];

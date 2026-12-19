@@ -110,6 +110,8 @@ class IsharaSecureModule(reactContext: ReactApplicationContext) :
 
   override fun getBuildEnv(): String = BuildConfig.ISHARA_ENV
 
+  override fun getBuildNumber(): Double = BuildConfig.VERSION_CODE.toDouble()
+
   // Reads the system's own view of the connection; no packet leaves the phone.
   override fun isOnline(): Boolean {
     val manager =

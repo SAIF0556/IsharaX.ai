@@ -25,6 +25,9 @@ export function createNativeGoogleProvider(webClientId: string): GoogleProvider 
     async signIn() {
       configure();
       try {
+        if (typeof GoogleSignin.hasPlayServices === 'function') {
+          await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+        }
         const response = await GoogleSignin.signIn();
         return response.type === 'success' ? account(response.data) : null;
       } catch (error) {

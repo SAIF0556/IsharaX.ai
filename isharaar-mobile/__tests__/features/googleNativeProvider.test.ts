@@ -1,11 +1,13 @@
 import { createNativeGoogleProvider } from '@/features/auth/nativeProvider';
 
+const mockHasPlayServices = jest.fn(async (..._a: unknown[]) => true);
 const mockConfigure = jest.fn();
 const mockSignIn = jest.fn();
 const mockSilent = jest.fn();
 const mockSignOut = jest.fn();
 jest.mock('@react-native-google-signin/google-signin', () => ({
   GoogleSignin: {
+    hasPlayServices: (...a: unknown[]) => mockHasPlayServices(...a),
     configure: (...a: unknown[]) => mockConfigure(...a),
     signIn: (...a: unknown[]) => mockSignIn(...a),
     signInSilently: (...a: unknown[]) => mockSilent(...a),
@@ -27,6 +29,7 @@ describe('the native Google provider', () => {
     await provider.signIn();
     expect(mockConfigure).toHaveBeenCalledTimes(1);
     expect(mockConfigure).toHaveBeenCalledWith({ webClientId: 'web-id.apps.googleusercontent.com' });
+    expect(mockHasPlayServices).toHaveBeenCalledWith({ showPlayServicesUpdateDialog: true });
   });
 
   it('returns only the account id and email, never the token or name', async () => {

@@ -32,6 +32,8 @@ export interface Spec extends TurboModule {
   getThermalStatus(): number;
   /** Build flavour from BuildConfig.ISHARA_ENV: 'dev' | 'pilot' | 'prod'. */
   getBuildEnv(): string;
+  /** Android versionCode (BuildConfig.VERSION_CODE). Goes up with every Play upload. */
+  getBuildNumber(): number;
   /** True when the phone has a working internet connection right now. Sends no traffic. */
   isOnline(): boolean;
   /**

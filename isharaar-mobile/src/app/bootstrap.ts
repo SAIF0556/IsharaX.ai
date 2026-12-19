@@ -4,7 +4,7 @@
  */
 import { File, Paths } from 'expo-file-system';
 import { useSession } from '@/app/session';
-import { APP_VERSION } from '@/app/version';
+import { contentInstallKey } from '@/app/version';
 import { freshStartLearnerDb, openDatabases } from '@/data/db/connection';
 import { SchemaTooNewError } from '@/data/db/migrate';
 import { settings } from '@/data/kv/settings';
@@ -25,7 +25,7 @@ export async function boot(): Promise<BootResult> {
     useSession.getState().hydrate(classifyDeviceTier({ profile: getDeviceProfile() }));
     // Only if a parent opted in and a key is set; otherwise nothing is loaded.
     initCrashReporting();
-    await openDatabases(APP_VERSION);
+    await openDatabases(contentInstallKey());
     resetRepos();
     runHousekeeping();
     const ready = Date.now();

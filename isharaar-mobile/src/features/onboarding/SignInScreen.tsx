@@ -11,6 +11,7 @@ import { ACCOUNT_API_CONFIGURED, account, AccountError } from '@/features/online
 import { continueAfterSignIn } from '@/features/onboarding/flow';
 import { useProfileDraft } from '@/features/profiles/draft';
 import { useTranslation } from '@/i18n';
+import { getBuildEnv } from '@/lib/secure';
 
 /**
  * Sign in with Google. Parents and teachers are asked to; for a student it is optional. Until Google is
@@ -21,6 +22,7 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
   const { t } = useTranslation();
   const role = useProfileDraft(s => s.draft.role) ?? 'student';
   const [notice, setNotice] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [serverProblem, setServerProblem] = useState(false);
   const googleAccount = googleAuth().current();
@@ -52,10 +54,25 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
       setNotice(t('onboarding.signInNotReady'));
       return;
     }
-    const outcome = await googleAuth().signIn();
-    if (outcome === 'signed-in') {
-      await afterGoogle();
-    } else if (outcome === 'failed') {
+    if (busy) {
+      return;
+    }
+    setBusy(true);
+    setNotice(null);
+    setErrorCode(null);
+    try {
+      const outcome = await googleAuth().signIn();
+      if (outcome === 'signed-in') {
+        await afterGoogle();
+      } else {
+        setBusy(false);
+        if (outcome === 'failed') {
+          setNotice(t('onboarding.signInFailed'));
+          setErrorCode(googleAuth().lastFailureCode?.() ?? null);
+        }
+      }
+    } catch {
+      setBusy(false);
       setNotice(t('onboarding.signInFailed'));
     }
   };
@@ -72,6 +89,11 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
         {notice ? (
           <AppText testID="sign-in-notice" accessibilityLiveRegion="polite">
             {notice}
+          </AppText>
+        ) : null}
+        {errorCode && getBuildEnv() === 'dev' ? (
+          <AppText testID="sign-in-error-code" variant="label" muted>
+            {`code: ${errorCode}`}
           </AppText>
         ) : null}
       </View>
