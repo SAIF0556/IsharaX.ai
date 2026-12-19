@@ -7,7 +7,7 @@ import { framingChecker } from '../../src/media/framing.ts';
 import { isFastStart, topLevelBoxes } from '../../src/media/mp4.ts';
 import { parseProbe } from '../../src/media/probe.ts';
 import { checkMaster, checkRendition, summarise } from '../../src/media/qc.ts';
-import { argsFor, chooseOutputFps, h264Args } from '../../src/media/renditions.ts';
+import { argsFor, chooseOutputFps, h264Args, h264CompactArgs } from '../../src/media/renditions.ts';
 import { parseWebpHeader } from '../../src/media/webp.ts';
 import { fakeMp4, fakeWebp, ffprobeJson } from '../support/media-fixtures.ts';
 
@@ -85,6 +85,20 @@ describe('ffmpeg arguments', () => {
       expect(args).toContain(expected);
     }
     expect(args.endsWith('out.mp4')).toBe(true);
+  });
+
+  it('uses aggressive 360p/24fps compression in h264CompactArgs for >5s clips', () => {
+    const args = h264CompactArgs('in.mov', 'out.mp4', landscape).join(' ');
+    for (const expected of [
+      'scale=-2:360',
+      'fps=24',
+      '-crf 33',
+      '-maxrate 220k',
+      '-bufsize 440k',
+      '-movflags +faststart',
+    ]) {
+      expect(args).toContain(expected);
+    }
   });
 
   it('scales portrait masters by their short side', () => {

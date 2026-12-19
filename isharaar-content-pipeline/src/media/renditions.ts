@@ -91,9 +91,42 @@ function fitBox(size: number): string {
 
 const STRIP_AND_BITEXACT = ['-map_metadata', '-1', '-map_chapters', '-1', '-fflags', '+bitexact'];
 
-export function h264Args(input: string, output: string, master: ProbeResult, trim?: Trim): string[] {
+interface H264Profile {
+  shortSide: number;
+  maxFps: number | null;
+  crf: string;
+  maxrate: string;
+  bufsize: string;
+}
+
+const SHORT_CLIP_H264: H264Profile = {
+  shortSide: 480,
+  maxFps: null,
+  crf: '26',
+  maxrate: '700k',
+  bufsize: '1400k',
+};
+
+const COMPACT_LONG_H264: H264Profile = {
+  shortSide: 360,
+  maxFps: 24,
+  crf: '33',
+  maxrate: '220k',
+  bufsize: '440k',
+};
+
+function buildH264Args(
+  input: string,
+  output: string,
+  master: ProbeResult,
+  profile: H264Profile,
+  trim?: Trim,
+): string[] {
   if (!master.video) throw new Error('master has no video stream');
-  const fps = chooseOutputFps(master.video.fpsRational);
+  let fps = chooseOutputFps(master.video.fpsRational);
+  if (profile.maxFps !== null && fps.num / fps.den > profile.maxFps) {
+    fps = { num: profile.maxFps, den: 1 };
+  }
   const gop = String(Math.round(fps.num / fps.den));
   const seek = trim ? ['-ss', (trim.startMs / 1000).toFixed(3), '-to', (trim.endMs / 1000).toFixed(3)] : [];
   // prettier-ignore
@@ -103,15 +136,24 @@ export function h264Args(input: string, output: string, master: ProbeResult, tri
     '-i', input,
     '-map', '0:v:0', '-an', '-sn', '-dn',
     ...STRIP_AND_BITEXACT,
-    '-vf', `${scaleShortSide(master.video.width, master.video.height, 480)},fps=${rationalString(fps)},format=yuv420p`,
+    '-vf', `${scaleShortSide(master.video.width, master.video.height, profile.shortSide)},fps=${rationalString(fps)},format=yuv420p`,
     '-c:v', 'libx264', '-profile:v', 'main', '-level:v', '3.1',
-    '-preset', 'slow', '-crf', '26', '-maxrate', '700k', '-bufsize', '1400k',
+    '-preset', 'slow', '-crf', profile.crf, '-maxrate', profile.maxrate, '-bufsize', profile.bufsize,
     '-g', gop, '-keyint_min', gop, '-sc_threshold', '0', '-bf', '2',
     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
     '-flags:v', '+bitexact',
     '-movflags', '+faststart',
     output,
   ];
+}
+
+export function h264Args(input: string, output: string, master: ProbeResult, trim?: Trim): string[] {
+  return buildH264Args(input, output, master, SHORT_CLIP_H264, trim);
+}
+
+/** Aggressive compression profile for clips longer than 5s to keep R2 usage within the free-tier cap. */
+export function h264CompactArgs(input: string, output: string, master: ProbeResult, trim?: Trim): string[] {
+  return buildH264Args(input, output, master, COMPACT_LONG_H264, trim);
 }
 
 export function animatedWebpArgs(input: string, output: string, source: ProbeResult): string[] {

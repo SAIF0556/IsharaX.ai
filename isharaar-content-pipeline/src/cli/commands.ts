@@ -46,7 +46,13 @@ import { flattenTaxonomy } from '../topics/classify.ts';
 import { parseVideoName } from '../topics/parse.ts';
 import { readHiEn } from '../topics/textbooks.ts';
 import { makeThumbnails, writeFailures } from '../topics/thumbnails.ts';
-import { loadMirrorJobs, mirrorVideosToR2 } from '../topics/r2-mirror.ts';
+import {
+  loadMirrorJobs,
+  mirrorVideosToR2,
+  optimizeExistingR2Videos,
+  readDeferredLedger,
+  type R2MirrorConfig,
+} from '../topics/r2-mirror.ts';
 import Database from 'better-sqlite3';
 import { recordBuild } from '../packbuilder/record.ts';
 import { verifyPackDir } from '../packbuilder/verify.ts';
@@ -81,6 +87,19 @@ function int(values: Values, name: string): number {
 
 function print(value: unknown): void {
   console.log(JSON.stringify(value, null, 2));
+}
+
+function r2ConfigFromEnv(env: Env, prefix: string): R2MirrorConfig {
+  return {
+    accountId: requireSetting(env, 'R2_ACCOUNT_ID'),
+    accessKeyId:
+      process.env.R2_ACCESS_KEY_ID_SECRET_ACCESS_KEY_ADMIN_READ_WRITE ??
+      requireSetting(env, 'R2_ACCESS_KEY_ID'),
+    secretAccessKey:
+      process.env.R2_SECRET_ACCESS_KEY_ADMIN_READ_WRITE ?? requireSetting(env, 'R2_SECRET_ACCESS_KEY'),
+    bucket: requireSetting(env, 'R2_BUCKET_DERIVED'),
+    prefix,
+  };
 }
 
 async function withDb<T>(env: Env, name: string, fn: (db: Db) => Promise<T>): Promise<T> {
@@ -553,7 +572,7 @@ export const COMMANDS: Record<string, Command> = {
 
   'topics:mirror-r2': {
     summary:
-      'Transcode Google Drive ISL videos to 480p H.264 and upload to R2 under a byte budget (textbooks first)',
+      'Transcode Google Drive ISL videos to R2 (<=5s 480p, 5-20s compact 360p, >20s deferred to ledger; shortest first)',
     options: {
       db: { type: 'string', default: '.local/topics/library.db' },
       scope: { type: 'string', default: 'all' },
@@ -561,6 +580,10 @@ export const COMMANDS: Record<string, Command> = {
       concurrency: { type: 'string', default: '4' },
       prefix: { type: 'string', default: 'videos' },
       limit: { type: 'string' },
+      'compact-over-ms': { type: 'string', default: '5000' },
+      'defer-over-ms': { type: 'string', default: '20000' },
+      'include-deferred': { type: 'boolean', default: false },
+      'deferred-out': { type: 'string', default: '.local/topics/r2-deferred-long-videos.csv' },
       'dry-run': { type: 'boolean', default: false },
       'failures-out': { type: 'string', default: '.local/topics/r2-mirror-failures.csv' },
     },
@@ -569,31 +592,44 @@ export const COMMANDS: Record<string, Command> = {
       if (scope !== 'books' && scope !== 'all') throw new Error('--scope must be books or all');
       const env = loadEnv();
       const dbPath = str(values, 'db');
+      const includeDeferred = values['include-deferred'] === true;
+      const deferredPath = str(values, 'deferred-out');
       let jobs = loadMirrorJobs(dbPath, scope);
+      if (includeDeferred) {
+        const ledger = await readDeferredLedger(deferredPath);
+        jobs = [...ledger.values()]
+          .sort(
+            (a, b) =>
+              Number(b.inBooks) - Number(a.inBooks) || a.durationS - b.durationS || a.rawBytes - b.rawBytes,
+          )
+          .map((e, idx) => ({
+            id: idx + 1,
+            driveId: e.driveId,
+            title: e.title,
+            inBooks: e.inBooks,
+            rawBytes: e.rawBytes,
+          }));
+      }
       if (optStr(values, 'limit')) jobs = jobs.slice(0, int(values, 'limit'));
       const total = jobs.length;
+      let lastLogged = -1;
       const summary = await mirrorVideosToR2({
         jobs,
-        r2: {
-          accountId: requireSetting(env, 'R2_ACCOUNT_ID'),
-          accessKeyId:
-            process.env.R2_ACCESS_KEY_ID_SECRET_ACCESS_KEY_ADMIN_READ_WRITE ??
-            requireSetting(env, 'R2_ACCESS_KEY_ID'),
-          secretAccessKey:
-            process.env.R2_SECRET_ACCESS_KEY_ADMIN_READ_WRITE ?? requireSetting(env, 'R2_SECRET_ACCESS_KEY'),
-          bucket: requireSetting(env, 'R2_BUCKET_DERIVED'),
-          prefix: str(values, 'prefix'),
-        },
+        r2: r2ConfigFromEnv(env, str(values, 'prefix')),
         ffmpegPath: env.FFMPEG_PATH,
         ffprobePath: env.FFPROBE_PATH,
         concurrency: int(values, 'concurrency'),
         maxBytes: int(values, 'max-bytes'),
+        compactOverMs: int(values, 'compact-over-ms'),
+        deferOverMs: includeDeferred ? null : int(values, 'defer-over-ms'),
+        deferredLedgerPath: deferredPath,
         dryRun: values['dry-run'] === true,
         onProgress(s) {
-          const done = s.uploaded + s.dryRunProcessed + s.failed.length + s.skippedBudget;
-          if (done % 25 === 0 || done === total) {
+          const done = s.uploaded + s.dryRunProcessed + s.deferredLong + s.failed.length + s.skippedBudget;
+          if (done !== lastLogged && (done % 25 === 0 || done === total)) {
+            lastLogged = done;
             console.log(
-              `[${done}/${total}] uploaded=${s.uploaded} dry=${s.dryRunProcessed} failed=${s.failed.length} r2MB=${(s.totalBytes / 1e6).toFixed(1)}`,
+              `[${done}/${total}] uploaded=${s.uploaded} deferred=${s.deferredLong} dry=${s.dryRunProcessed} failed=${s.failed.length} r2MB=${(s.totalBytes / 1e6).toFixed(1)}`,
             );
           }
         },
@@ -605,7 +641,53 @@ export const COMMANDS: Record<string, Command> = {
         failedCount: summary.failed.length,
         failed: undefined,
       });
-      return summary.failed.length > 0 && summary.uploaded === 0 && summary.dryRunProcessed === 0 ? 1 : 0;
+      return summary.failed.length > 0 &&
+        summary.uploaded === 0 &&
+        summary.dryRunProcessed === 0 &&
+        summary.deferredLong === 0
+        ? 1
+        : 0;
+    },
+  },
+
+  'topics:optimize-r2': {
+    summary:
+      'Re-compress existing R2 videos >5s (compact 360p) and drop >20s videos into deferred CSV ledger to free R2 space',
+    options: {
+      db: { type: 'string', default: '.local/topics/library.db' },
+      prefix: { type: 'string', default: 'videos' },
+      durations: { type: 'string', default: '.local/topics/r2-durations.json' },
+      'deferred-out': { type: 'string', default: '.local/topics/r2-deferred-long-videos.csv' },
+      'compact-over-ms': { type: 'string', default: '5000' },
+      'drop-over-ms': { type: 'string', default: '20000' },
+      concurrency: { type: 'string', default: '6' },
+      'dry-run': { type: 'boolean', default: false },
+    },
+    async run(values) {
+      const env = loadEnv();
+      let lastLogged = -1;
+      const stats = await optimizeExistingR2Videos({
+        r2: r2ConfigFromEnv(env, str(values, 'prefix')),
+        dbPath: str(values, 'db'),
+        durationsFile: optStr(values, 'durations'),
+        deferredLedgerPath: str(values, 'deferred-out'),
+        ffmpegPath: env.FFMPEG_PATH,
+        ffprobePath: env.FFPROBE_PATH,
+        compactOverMs: int(values, 'compact-over-ms'),
+        dropOverMs: int(values, 'drop-over-ms'),
+        concurrency: int(values, 'concurrency'),
+        dryRun: values['dry-run'] === true,
+        onProgress(done, total, s) {
+          if (done !== lastLogged && (done % 100 === 0 || done === total)) {
+            lastLogged = done;
+            console.log(
+              `[${done}/${total}] short=${s.keptShort} compacted=${s.recompressedMedium} droppedLong=${s.droppedLong} failed=${s.failed} freedMB=${(s.freedBytes / 1e6).toFixed(1)}`,
+            );
+          }
+        },
+      });
+      print(stats);
+      return stats.failed > 0 && stats.recompressedMedium === 0 && stats.droppedLong === 0 ? 1 : 0;
     },
   },
 

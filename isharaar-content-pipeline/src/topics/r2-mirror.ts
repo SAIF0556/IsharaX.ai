@@ -1,11 +1,20 @@
 import { spawn } from 'node:child_process';
-import { mkdir, mkdtemp, open, readFile, rm, stat } from 'node:fs/promises';
+import { createWriteStream } from 'node:fs';
+import { mkdir, mkdtemp, open, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import Database from 'better-sqlite3';
-import { probe } from '../media/probe.ts';
-import { h264Args } from '../media/renditions.ts';
+import { probe, type ProbeResult } from '../media/probe.ts';
+import { h264Args, h264CompactArgs } from '../media/renditions.ts';
 import { runCommand } from '../media/run.ts';
 
 const DRIVE_ID = /^[A-Za-z0-9_-]{10,100}$/;
@@ -30,6 +39,7 @@ export interface MirrorSummary {
   alreadyInR2: number;
   uploaded: number;
   dryRunProcessed: number;
+  deferredLong: number;
   skippedBudget: number;
   failed: MirrorFailure[];
   startingBytes: number;
@@ -37,6 +47,15 @@ export interface MirrorSummary {
   totalBytes: number;
   budgetBytes: number;
   stoppedOnBudget: boolean;
+}
+
+export interface DeferredLongEntry {
+  driveId: string;
+  title: string;
+  inBooks: boolean;
+  durationS: number;
+  r2Bytes: number;
+  rawBytes: number;
 }
 
 export interface R2MirrorConfig {
@@ -60,7 +79,98 @@ export function objectKeyFor(driveId: string, prefix = 'videos'): string {
   return cleanPrefix ? `${cleanPrefix}/${driveId}.mp4` : `${driveId}.mp4`;
 }
 
-/** Reads deduplicated video jobs strictly textbook-first (`in_books DESC, id ASC`). */
+export function selectH264Args(
+  input: string,
+  output: string,
+  probed: ProbeResult,
+  compactOverMs = 5_000,
+): string[] {
+  return probed.durationMs > compactOverMs
+    ? h264CompactArgs(input, output, probed)
+    : h264Args(input, output, probed);
+}
+
+function csvCell(value: string | number | boolean): string {
+  const s = String(value);
+  return /[",\n\r]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+}
+
+function parseCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]!;
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      out.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+export async function readDeferredLedger(file: string): Promise<Map<string, DeferredLongEntry>> {
+  const map = new Map<string, DeferredLongEntry>();
+  let text: string;
+  try {
+    text = await readFile(file, 'utf8');
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return map;
+    throw err;
+  }
+  const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  for (let i = 1; i < lines.length; i++) {
+    const [driveId = '', title = '', inBooks = '0', durationS = '0', r2Bytes = '0', rawBytes = '0'] =
+      parseCsvLine(lines[i]!);
+    if (!DRIVE_ID.test(driveId)) continue;
+    map.set(driveId, {
+      driveId,
+      title,
+      inBooks: inBooks === '1' || inBooks === 'true',
+      durationS: Number(durationS) || 0,
+      r2Bytes: Number(r2Bytes) || 0,
+      rawBytes: Number(rawBytes) || 0,
+    });
+  }
+  return map;
+}
+
+export async function writeDeferredLedger(file: string, entries: Iterable<DeferredLongEntry>): Promise<void> {
+  await mkdir(path.dirname(file), { recursive: true });
+  const sorted = [...entries].sort(
+    (a, b) => Number(b.inBooks) - Number(a.inBooks) || a.durationS - b.durationS,
+  );
+  const rows = [
+    'drive_id,title,in_books,duration_s,r2_bytes,raw_bytes',
+    ...sorted.map((e) =>
+      [
+        csvCell(e.driveId),
+        csvCell(e.title),
+        e.inBooks ? '1' : '0',
+        e.durationS.toFixed(2),
+        String(e.r2Bytes),
+        String(e.rawBytes),
+      ].join(','),
+    ),
+  ];
+  await writeFile(file, `${rows.join('\n')}\n`, 'utf8');
+}
+
+/** Reads deduplicated video jobs ordered textbook-first, then shortest/smallest-first (`in_books DESC, bytes ASC`). */
 export function loadMirrorJobs(dbPath: string, scope: 'books' | 'all' = 'all'): MirrorJob[] {
   const db = new Database(dbPath, { readonly: true });
   try {
@@ -71,7 +181,7 @@ export function loadMirrorJobs(dbPath: string, scope: 'books' | 'all' = 'all'): 
     const where = scope === 'books' ? "drive_id <> '' AND in_books = 1" : "drive_id <> ''";
     const rows = db
       .prepare(
-        `SELECT id, drive_id AS driveId, title, in_books AS inBooks, bytes AS rawBytes FROM ${table} WHERE ${where} ORDER BY in_books DESC, id ASC`,
+        `SELECT id, drive_id AS driveId, title, in_books AS inBooks, bytes AS rawBytes FROM ${table} WHERE ${where} ORDER BY in_books DESC, bytes ASC, id ASC`,
       )
       .all() as { id: number; driveId: string; title: string; inBooks: number; rawBytes: number }[];
     const seen = new Set<string>();
@@ -224,6 +334,9 @@ export interface MirrorOptions {
   ffprobePath?: string;
   concurrency?: number;
   maxBytes?: number;
+  compactOverMs?: number;
+  deferOverMs?: number | null;
+  deferredLedgerPath?: string;
   dryRun?: boolean;
   onProgress?: (summary: MirrorSummary, lastJob: MirrorJob) => void;
 }
@@ -234,6 +347,8 @@ export async function mirrorVideosToR2(opts: MirrorOptions): Promise<MirrorSumma
   const ffprobePath = opts.ffprobePath ?? 'ffprobe';
   const concurrency = Math.max(1, opts.concurrency ?? 4);
   const budgetBytes = opts.maxBytes ?? DEFAULT_MAX_BYTES;
+  const compactOverMs = opts.compactOverMs ?? 5_000;
+  const deferOverMs = opts.deferOverMs === undefined ? 20_000 : opts.deferOverMs;
   const dryRun = opts.dryRun === true;
 
   const client = createR2S3Client(opts.r2);
@@ -241,14 +356,21 @@ export async function mirrorVideosToR2(opts: MirrorOptions): Promise<MirrorSumma
     await verifyR2Writable(client, opts.r2.bucket, `${prefix.replace(/^\/+|\/+$/g, '')}/_write_check.txt`);
   }
 
+  const deferredMap = opts.deferredLedgerPath ? await readDeferredLedger(opts.deferredLedgerPath) : new Map();
   const existing = await listR2Prefix(client, opts.r2.bucket, `${prefix.replace(/^\/+|\/+$/g, '')}/`);
-  const pending = opts.jobs.filter((j) => !existing.keys.has(objectKeyFor(j.driveId, prefix)));
+  const pending = opts.jobs.filter((j) => {
+    if (existing.keys.has(objectKeyFor(j.driveId, prefix))) return false;
+    // Skip clips already flagged as >20s when running a short-first pass.
+    if (deferOverMs !== null && deferredMap.has(j.driveId)) return false;
+    return true;
+  });
 
   const summary: MirrorSummary = {
     totalJobs: opts.jobs.length,
     alreadyInR2: opts.jobs.length - pending.length,
     uploaded: 0,
     dryRunProcessed: 0,
+    deferredLong: 0,
     skippedBudget: 0,
     failed: [],
     startingBytes: existing.totalBytes,
@@ -276,7 +398,20 @@ export async function mirrorVideosToR2(opts: MirrorOptions): Promise<MirrorSumma
     try {
       await downloadVideoFile(job.driveId, rawFile);
       const probed = await probe(ffprobePath, rawFile);
-      const args = h264Args(rawFile, outFile, probed);
+      if (deferOverMs !== null && probed.durationMs > deferOverMs) {
+        deferredMap.set(job.driveId, {
+          driveId: job.driveId,
+          title: job.title,
+          inBooks: job.inBooks,
+          durationS: probed.durationMs / 1000,
+          r2Bytes: 0,
+          rawBytes: job.rawBytes,
+        });
+        summary.deferredLong += 1;
+        consecutiveFailures = 0;
+        return;
+      }
+      const args = selectH264Args(rawFile, outFile, probed, compactOverMs);
       await runCommand(ffmpegPath, args, 180_000);
       await rm(rawFile, { force: true });
 
@@ -353,8 +488,224 @@ export async function mirrorVideosToR2(opts: MirrorOptions): Promise<MirrorSumma
     }
     await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, () => worker()));
   } finally {
+    if (opts.deferredLedgerPath && !dryRun) {
+      await writeDeferredLedger(opts.deferredLedgerPath, deferredMap.values());
+    }
     await rm(workDir, { recursive: true, force: true });
   }
 
   return summary;
+}
+
+export interface OptimizeR2Options {
+  r2: R2MirrorConfig;
+  dbPath: string;
+  durationsFile?: string;
+  deferredLedgerPath: string;
+  ffmpegPath?: string;
+  ffprobePath?: string;
+  compactOverMs?: number;
+  dropOverMs?: number;
+  concurrency?: number;
+  dryRun?: boolean;
+  onProgress?: (done: number, total: number, stats: OptimizeR2Summary) => void;
+}
+
+export interface OptimizeR2Summary {
+  totalObjects: number;
+  keptShort: number;
+  recompressedMedium: number;
+  droppedLong: number;
+  skippedNoSaving: number;
+  failed: number;
+  beforeBytes: number;
+  afterBytes: number;
+  freedBytes: number;
+}
+
+/**
+ * Applies the 3-tier duration policy to clips already stored in R2 (no Google Drive traffic):
+ * - <=5s: keep untouched
+ * - 5s..20s: download from R2, re-encode with h264CompactArgs (360p crf 33), overwrite if smaller
+ * - >20s: record into deferred CSV ledger and delete from R2 so shorter clips fit first
+ */
+export async function optimizeExistingR2Videos(opts: OptimizeR2Options): Promise<OptimizeR2Summary> {
+  const prefix = (opts.r2.prefix ?? 'videos').replace(/^\/+|\/+$/g, '');
+  const ffmpegPath = opts.ffmpegPath ?? 'ffmpeg';
+  const ffprobePath = opts.ffprobePath ?? 'ffprobe';
+  const compactOverMs = opts.compactOverMs ?? 5_000;
+  const dropOverMs = opts.dropOverMs ?? 20_000;
+  const concurrency = Math.max(1, opts.concurrency ?? 6);
+  const dryRun = opts.dryRun === true;
+
+  const client = createR2S3Client(opts.r2);
+  if (!dryRun) {
+    await verifyR2Writable(client, opts.r2.bucket, `${prefix}/_write_check.txt`);
+  }
+
+  // Load metadata lookup from library.db
+  const jobById = new Map<string, MirrorJob>();
+  for (const j of loadMirrorJobs(opts.dbPath, 'all')) {
+    jobById.set(j.driveId, j);
+  }
+
+  // Optional cached duration scan from r2-durations.json
+  const cachedDurS = new Map<string, number>();
+  if (opts.durationsFile) {
+    try {
+      const parsed = JSON.parse(await readFile(opts.durationsFile, 'utf8')) as {
+        driveId: string;
+        dur: number | null;
+      }[];
+      for (const row of parsed) {
+        if (row.dur !== null && Number.isFinite(row.dur)) cachedDurS.set(row.driveId, row.dur);
+      }
+    } catch {
+      // Fall back to probing any entry not cached.
+    }
+  }
+
+  const objects: { driveId: string; key: string; size: number }[] = [];
+  let token: string | undefined;
+  do {
+    const page = await client.send(
+      new ListObjectsV2Command({
+        Bucket: opts.r2.bucket,
+        Prefix: `${prefix}/`,
+        ...(token ? { ContinuationToken: token } : {}),
+      }),
+    );
+    for (const o of page.Contents ?? []) {
+      if (!o.Key?.endsWith('.mp4')) continue;
+      const base = path.basename(o.Key, '.mp4');
+      if (DRIVE_ID.test(base)) objects.push({ driveId: base, key: o.Key, size: o.Size ?? 0 });
+    }
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+
+  const deferredMap = await readDeferredLedger(opts.deferredLedgerPath);
+  const stats: OptimizeR2Summary = {
+    totalObjects: objects.length,
+    keptShort: 0,
+    recompressedMedium: 0,
+    droppedLong: 0,
+    skippedNoSaving: 0,
+    failed: 0,
+    beforeBytes: objects.reduce((s, o) => s + o.size, 0),
+    afterBytes: 0,
+    freedBytes: 0,
+  };
+  let savedBytes = 0;
+  let cursor = 0;
+  let done = 0;
+  const workDir = await mkdtemp(path.join(tmpdir(), 'isharax-r2-opt-'));
+
+  async function processObj(obj: { driveId: string; key: string; size: number }): Promise<void> {
+    const cachedS = cachedDurS.get(obj.driveId);
+    const inFile = path.join(workDir, `${obj.driveId}.in.mp4`);
+    const outFile = path.join(workDir, `${obj.driveId}.out.mp4`);
+    try {
+      if (cachedS !== undefined && cachedS * 1000 <= compactOverMs) {
+        stats.keptShort += 1;
+        return;
+      }
+      if (cachedS !== undefined && cachedS * 1000 > dropOverMs) {
+        const meta = jobById.get(obj.driveId);
+        deferredMap.set(obj.driveId, {
+          driveId: obj.driveId,
+          title: meta?.title ?? obj.driveId,
+          inBooks: meta?.inBooks ?? true,
+          durationS: cachedS,
+          r2Bytes: obj.size,
+          rawBytes: meta?.rawBytes ?? obj.size,
+        });
+        if (!dryRun) {
+          await client.send(new DeleteObjectCommand({ Bucket: opts.r2.bucket, Key: obj.key }));
+        }
+        stats.droppedLong += 1;
+        savedBytes += obj.size;
+        return;
+      }
+      const got = await client.send(new GetObjectCommand({ Bucket: opts.r2.bucket, Key: obj.key }));
+      if (!(got.Body instanceof Readable)) throw new Error('Unexpected R2 GetObject body');
+      await pipeline(got.Body, createWriteStream(inFile));
+
+      const probed = await probe(ffprobePath, inFile);
+      if (probed.durationMs <= compactOverMs) {
+        stats.keptShort += 1;
+        return;
+      }
+      if (probed.durationMs > dropOverMs) {
+        const meta = jobById.get(obj.driveId);
+        deferredMap.set(obj.driveId, {
+          driveId: obj.driveId,
+          title: meta?.title ?? obj.driveId,
+          inBooks: meta?.inBooks ?? true,
+          durationS: probed.durationMs / 1000,
+          r2Bytes: obj.size,
+          rawBytes: meta?.rawBytes ?? obj.size,
+        });
+        if (!dryRun) {
+          await client.send(new DeleteObjectCommand({ Bucket: opts.r2.bucket, Key: obj.key }));
+        }
+        stats.droppedLong += 1;
+        savedBytes += obj.size;
+        return;
+      }
+
+      // 5s..20s clip: aggressively compact in place directly from R2
+      const args = h264CompactArgs(inFile, outFile, probed);
+      await runCommand(ffmpegPath, args, 180_000);
+      const { size: newSize } = await stat(outFile);
+      if (newSize >= obj.size) {
+        stats.skippedNoSaving += 1;
+        return;
+      }
+      if (!dryRun) {
+        const body = await readFile(outFile);
+        await client.send(
+          new PutObjectCommand({
+            Bucket: opts.r2.bucket,
+            Key: obj.key,
+            Body: body,
+            ContentLength: body.length,
+            ContentType: 'video/mp4',
+            CacheControl: 'public, max-age=31536000, immutable',
+          }),
+        );
+      }
+      stats.recompressedMedium += 1;
+      savedBytes += obj.size - newSize;
+    } catch {
+      stats.failed += 1;
+    } finally {
+      await rm(inFile, { force: true });
+      await rm(outFile, { force: true });
+      done += 1;
+      stats.freedBytes = savedBytes;
+      stats.afterBytes = stats.beforeBytes - savedBytes;
+      opts.onProgress?.(done, objects.length, stats);
+    }
+  }
+
+  try {
+    async function worker(): Promise<void> {
+      while (true) {
+        const idx = cursor++;
+        const obj = objects[idx];
+        if (!obj) return;
+        await processObj(obj);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(concurrency, objects.length) }, () => worker()));
+  } finally {
+    if (!dryRun) {
+      await writeDeferredLedger(opts.deferredLedgerPath, deferredMap.values());
+    }
+    await rm(workDir, { recursive: true, force: true });
+  }
+
+  stats.freedBytes = savedBytes;
+  stats.afterBytes = stats.beforeBytes - savedBytes;
+  return stats;
 }

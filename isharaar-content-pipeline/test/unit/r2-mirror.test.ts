@@ -3,7 +3,16 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadMirrorJobs, looksLikeVideoHeader, objectKeyFor } from '../../src/topics/r2-mirror.ts';
+import { parseProbe } from '../../src/media/probe.ts';
+import {
+  loadMirrorJobs,
+  looksLikeVideoHeader,
+  objectKeyFor,
+  readDeferredLedger,
+  selectH264Args,
+  writeDeferredLedger,
+} from '../../src/topics/r2-mirror.ts';
+import { ffprobeJson } from '../support/media-fixtures.ts';
 
 describe('r2-mirror helpers', () => {
   it('validates video headers for MP4 and MPEG streams while rejecting HTML', () => {
@@ -21,7 +30,7 @@ describe('r2-mirror helpers', () => {
     expect(() => objectKeyFor('../bad')).toThrow(/Invalid Drive id/);
   });
 
-  it('orders textbook videos (in_books = 1) strictly before general library videos', () => {
+  it('orders textbook videos first and smaller/shorter videos ahead of larger ones', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'r2-mirror-test-'));
     const dbPath = path.join(dir, 'library.db');
     try {
@@ -33,24 +42,72 @@ describe('r2-mirror helpers', () => {
         1,
         'Zebra',
         '1generalVideo0001',
-        1000,
+        500,
         0,
       );
       db.prepare('INSERT INTO lib_videos VALUES (?, ?, ?, ?, ?)').run(
         2,
-        'Apple',
-        '1textbookVideo002',
-        2000,
+        'BigBook',
+        '1textbookBig00002',
+        5000,
         1,
       );
-      db.prepare('INSERT INTO lib_videos VALUES (?, ?, ?, ?, ?)').run(3, 'Dup', '1textbookVideo002', 2000, 1);
+      db.prepare('INSERT INTO lib_videos VALUES (?, ?, ?, ?, ?)').run(
+        3,
+        'SmallBook',
+        '1textbookSmall003',
+        1000,
+        1,
+      );
+      db.prepare('INSERT INTO lib_videos VALUES (?, ?, ?, ?, ?)').run(4, 'Dup', '1textbookSmall003', 1000, 1);
       db.close();
 
       const all = loadMirrorJobs(dbPath, 'all');
-      expect(all.map((j) => j.driveId)).toEqual(['1textbookVideo002', '1generalVideo0001']);
+      expect(all.map((j) => j.driveId)).toEqual([
+        '1textbookSmall003',
+        '1textbookBig00002',
+        '1generalVideo0001',
+      ]);
 
       const booksOnly = loadMirrorJobs(dbPath, 'books');
-      expect(booksOnly.map((j) => j.driveId)).toEqual(['1textbookVideo002']);
+      expect(booksOnly.map((j) => j.driveId)).toEqual(['1textbookSmall003', '1textbookBig00002']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps <=5s clips at standard 480p and compresses >5s clips aggressively', () => {
+    const shortProbe = parseProbe(ffprobeJson({ width: 1920, height: 1080, durationS: 4.8 }));
+    const longProbe = parseProbe(ffprobeJson({ width: 1920, height: 1080, durationS: 12.5 }));
+    expect(selectH264Args('in.mp4', 'out.mp4', shortProbe).join(' ')).toContain('-crf 26');
+    const compact = selectH264Args('in.mp4', 'out.mp4', longProbe).join(' ');
+    expect(compact).toContain('-crf 33');
+    expect(compact).toContain('scale=-2:360');
+  });
+
+  it('round-trips the deferred >20s CSV ledger safely with special characters', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'r2-ledger-test-'));
+    const csvPath = path.join(dir, 'deferred.csv');
+    try {
+      await writeDeferredLedger(csvPath, [
+        {
+          driveId: '1Wc_aY1UFv5sp3-LWl07T90nRuONORQtf',
+          title: 'Motion, Speed "Test"',
+          inBooks: true,
+          durationS: 34.5,
+          r2Bytes: 2_500_000,
+          rawBytes: 42_000_000,
+        },
+      ]);
+      const loaded = await readDeferredLedger(csvPath);
+      expect(loaded.get('1Wc_aY1UFv5sp3-LWl07T90nRuONORQtf')).toEqual({
+        driveId: '1Wc_aY1UFv5sp3-LWl07T90nRuONORQtf',
+        title: 'Motion, Speed "Test"',
+        inBooks: true,
+        durationS: 34.5,
+        r2Bytes: 2_500_000,
+        rawBytes: 42_000_000,
+      });
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
