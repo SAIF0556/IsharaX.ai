@@ -12,7 +12,7 @@ import Video, { ViewType, type VideoRef } from 'react-native-video';
 import { AppText } from '@/design/components/AppText';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
-import { driveStreamUrl } from '@/features/library/driveUrl';
+import { driveFallbackUrl, driveStreamUrl } from '@/features/library/driveUrl';
 import { savedUri, warmVideo } from '@/features/library/libraryCache';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
@@ -56,21 +56,35 @@ export const SignPlayer = forwardRef<SignPlayerHandle, SignPlayerProps>(function
   const duration = useRef(0);
   const [ready, setReady] = useState(false);
   const [slow, setSlow] = useState(false);
+  const [fallback, setFallback] = useState(false);
 
   useImperativeHandle(ref, () => ({ seek: seconds => video.current?.seek(Math.max(0, seconds)) }), []);
 
   const onFailRef = useRef(onFail);
   onFailRef.current = onFail;
 
+  useEffect(() => {
+    setFallback(false);
+  }, [driveId]);
+
   // Resolve once per sign so background warming never swaps the active stream mid-play.
-  const source = useMemo(() => {
+  const primaryUri = useMemo(() => {
     try {
-      return { uri: savedUri(driveId) ?? driveStreamUrl(driveId), bufferConfig: FAST_START_BUFFER };
+      const saved = savedUri(driveId);
+      return saved ? { uri: saved, isSaved: true } : { uri: driveStreamUrl(driveId), isSaved: false };
     } catch (error) {
       log.warn('library.play_failed', { error: errorField(error) });
       return null;
     }
   }, [driveId]);
+
+  const source = useMemo(() => {
+    if (!primaryUri) {
+      return null;
+    }
+    const uri = fallback && !primaryUri.isSaved ? driveFallbackUrl(driveId) : primaryUri.uri;
+    return { uri, bufferConfig: FAST_START_BUFFER };
+  }, [driveId, primaryUri, fallback]);
 
   useEffect(() => {
     if (source === null) {
@@ -122,6 +136,10 @@ export const SignPlayer = forwardRef<SignPlayerHandle, SignPlayerProps>(function
             onEnd={onEnd}
             onFullscreenPlayerDidDismiss={onFullscreenDismiss}
             onError={e => {
+              if (!fallback && primaryUri && !primaryUri.isSaved) {
+                setFallback(true);
+                return;
+              }
               log.warn('library.play_failed', { error: errorField(e) });
               onFailRef.current?.();
             }}

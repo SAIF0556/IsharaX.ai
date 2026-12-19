@@ -46,6 +46,7 @@ import { flattenTaxonomy } from '../topics/classify.ts';
 import { parseVideoName } from '../topics/parse.ts';
 import { readHiEn } from '../topics/textbooks.ts';
 import { makeThumbnails, writeFailures } from '../topics/thumbnails.ts';
+import { loadMirrorJobs, mirrorVideosToR2 } from '../topics/r2-mirror.ts';
 import Database from 'better-sqlite3';
 import { recordBuild } from '../packbuilder/record.ts';
 import { verifyPackDir } from '../packbuilder/verify.ts';
@@ -547,6 +548,64 @@ export const COMMANDS: Record<string, Command> = {
       const { size } = await stat(str(values, 'out'));
       print({ ...result, bytes: size });
       return 0;
+    },
+  },
+
+  'topics:mirror-r2': {
+    summary:
+      'Transcode Google Drive ISL videos to 480p H.264 and upload to R2 under a byte budget (textbooks first)',
+    options: {
+      db: { type: 'string', default: '.local/topics/library.db' },
+      scope: { type: 'string', default: 'all' },
+      'max-bytes': { type: 'string', default: '4900000000' },
+      concurrency: { type: 'string', default: '4' },
+      prefix: { type: 'string', default: 'videos' },
+      limit: { type: 'string' },
+      'dry-run': { type: 'boolean', default: false },
+      'failures-out': { type: 'string', default: '.local/topics/r2-mirror-failures.csv' },
+    },
+    async run(values) {
+      const scope = str(values, 'scope');
+      if (scope !== 'books' && scope !== 'all') throw new Error('--scope must be books or all');
+      const env = loadEnv();
+      const dbPath = str(values, 'db');
+      let jobs = loadMirrorJobs(dbPath, scope);
+      if (optStr(values, 'limit')) jobs = jobs.slice(0, int(values, 'limit'));
+      const total = jobs.length;
+      const summary = await mirrorVideosToR2({
+        jobs,
+        r2: {
+          accountId: requireSetting(env, 'R2_ACCOUNT_ID'),
+          accessKeyId:
+            process.env.R2_ACCESS_KEY_ID_SECRET_ACCESS_KEY_ADMIN_READ_WRITE ??
+            requireSetting(env, 'R2_ACCESS_KEY_ID'),
+          secretAccessKey:
+            process.env.R2_SECRET_ACCESS_KEY_ADMIN_READ_WRITE ?? requireSetting(env, 'R2_SECRET_ACCESS_KEY'),
+          bucket: requireSetting(env, 'R2_BUCKET_DERIVED'),
+          prefix: str(values, 'prefix'),
+        },
+        ffmpegPath: env.FFMPEG_PATH,
+        ffprobePath: env.FFPROBE_PATH,
+        concurrency: int(values, 'concurrency'),
+        maxBytes: int(values, 'max-bytes'),
+        dryRun: values['dry-run'] === true,
+        onProgress(s) {
+          const done = s.uploaded + s.dryRunProcessed + s.failed.length + s.skippedBudget;
+          if (done % 25 === 0 || done === total) {
+            console.log(
+              `[${done}/${total}] uploaded=${s.uploaded} dry=${s.dryRunProcessed} failed=${s.failed.length} r2MB=${(s.totalBytes / 1e6).toFixed(1)}`,
+            );
+          }
+        },
+      });
+      await mkdir(path.dirname(str(values, 'failures-out')), { recursive: true });
+      await writeFailures(str(values, 'failures-out'), summary.failed);
+      print({
+        ...summary,
+        failedCount: summary.failed.length,
+        failed: undefined,
+      });
+      return summary.failed.length > 0 && summary.uploaded === 0 && summary.dryRunProcessed === 0 ? 1 : 0;
     },
   },
 

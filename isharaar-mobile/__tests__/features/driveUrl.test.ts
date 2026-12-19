@@ -1,14 +1,18 @@
-import { driveStreamUrl, looksLikeVideo } from '@/features/library/driveUrl';
+import { driveFallbackUrl, driveStreamUrl, looksLikeVideo } from '@/features/library/driveUrl';
 
 describe('driveStreamUrl', () => {
-  it('builds the direct-download link from a Drive file id', () => {
+  it('builds the R2 CDN video URL from a Drive file id', () => {
     expect(driveStreamUrl('1HlVKoZDl9S9HqAdOmXKfKAdhLl3jfbhP')).toBe(
+      'https://pub-2c027c378b4d467aa8a64c5e836f1f9e.r2.dev/videos/1HlVKoZDl9S9HqAdOmXKfKAdhLl3jfbhP.mp4',
+    );
+    expect(driveFallbackUrl('1HlVKoZDl9S9HqAdOmXKfKAdhLl3jfbhP')).toBe(
       'https://drive.google.com/uc?export=download&id=1HlVKoZDl9S9HqAdOmXKfKAdhLl3jfbhP',
     );
   });
 
   it('refuses an id that could change the URL', () => {
     expect(() => driveStreamUrl('x&confirm=t&id=y')).toThrow();
+    expect(() => driveFallbackUrl('x&confirm=t&id=y')).toThrow();
     expect(() => driveStreamUrl('')).toThrow();
   });
 });

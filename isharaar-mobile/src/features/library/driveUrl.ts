@@ -1,15 +1,26 @@
 /**
- * Where a library video plays from. The videos stay in the shared Google Drive folder; the app
- * keeps only their file ids. Drive answers `uc?export=download` with a redirect to the file and
- * supports byte ranges for anyone with the link, which is what the video player needs.
+ * Where a library video plays from. Clips are mirrored to Cloudflare R2 in 480p H.264 first,
+ * falling back to Google Drive for any clip not yet in the R2 bucket. Both paths validate the
+ * id shape so a corrupt row in library.db can never construct an unexpected URL.
  */
 const DRIVE_ID = /^[A-Za-z0-9_-]{10,100}$/;
 
-export function driveStreamUrl(driveId: string): string {
+export const R2_MEDIA_BASE_URL = 'https://pub-2c027c378b4d467aa8a64c5e836f1f9e.r2.dev';
+
+function assertDriveId(driveId: string): void {
   if (!DRIVE_ID.test(driveId)) {
     // An id from the index is always well-formed; this guards against a corrupt row.
     throw new Error('Invalid Drive file id');
   }
+}
+
+export function driveStreamUrl(driveId: string): string {
+  assertDriveId(driveId);
+  return `${R2_MEDIA_BASE_URL}/videos/${driveId}.mp4`;
+}
+
+export function driveFallbackUrl(driveId: string): string {
+  assertDriveId(driveId);
   return `https://drive.google.com/uc?export=download&id=${driveId}`;
 }
 
