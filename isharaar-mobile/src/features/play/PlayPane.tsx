@@ -53,7 +53,7 @@ export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, o
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <SubjectChooser info={study} />
-      <ChoiceCard testID="play-sign-back" icon="hand" label={`${t('play.signBack')} · ${t('play.signBackSub')}`} onPress={onSignBack} />
+      <ChoiceCard testID="play-sign-back" icon="hand" label={t('play.signBack')} subtitle={t('play.signBackSub')} onPress={onSignBack} />
       {onChapterGames ? <ChoiceCard testID="play-chapter-games" icon="games" label={t('chapterGames.playEntry')} onPress={onChapterGames} /> : null}
 
       <View style={styles.lengths} accessibilityRole="radiogroup" accessibilityLabel={t('play.lengthTitle')}>
@@ -80,7 +80,7 @@ export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, o
           <AppText variant="title">{data?.stars ?? 0}</AppText>
         </View>
         <View style={styles.stat}>
-          <Icon name="garden" color="#2F7D4F" size={28} />
+          <Icon name="garden" color={colors.primaryText} size={28} />
           <AppText variant="title">{data?.garden.plants.length ?? 0}</AppText>
         </View>
         {data && data.streak.days > 0 ? (

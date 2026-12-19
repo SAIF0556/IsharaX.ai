@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { useSession } from '@/app/session';
 import { textStyles } from '@/design/components/AppText';
+import { ChoiceCard } from '@/design/components/ChoiceCard';
 import { IconButton } from '@/design/components/IconButton';
 import { PinPad } from '@/design/components/PinPad';
 import { SignVideoFrame } from '@/design/components/SignVideoFrame';
@@ -100,5 +101,17 @@ describe('ToastHost', () => {
     view.unmount();
     useToast.setState({ current: null });
     useSession.setState({ reducedMotion: false });
+  });
+});
+
+describe('ChoiceCard', () => {
+  it('renders label and optional subtitle with a combined accessible label', async () => {
+    const onPress = jest.fn();
+    await render(<ChoiceCard icon="child" label="Student" subtitle="I am learning" onPress={onPress} />);
+    const card = screen.getByRole('button', { name: 'Student. I am learning' });
+    expect(screen.getByText('Student')).toBeTruthy();
+    expect(screen.getByText('I am learning')).toBeTruthy();
+    await fireEvent.press(card);
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

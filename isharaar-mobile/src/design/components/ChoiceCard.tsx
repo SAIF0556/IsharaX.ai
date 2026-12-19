@@ -10,17 +10,18 @@ import { haptic } from '@/lib/haptics';
 export interface ChoiceCardProps {
   icon: IconName;
   label: string;
+  subtitle?: string;
   onPress: () => void;
   testID?: string;
 }
 
-/** A large picture-plus-words choice for question screens (age band, confirmations). */
-export function ChoiceCard({ icon, label, onPress, testID }: ChoiceCardProps) {
+/** A large picture-plus-words choice for question screens (age band, role, play modes). */
+export function ChoiceCard({ icon, label, subtitle, onPress, testID }: ChoiceCardProps) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={subtitle ? `${label}. ${subtitle}` : label}
       testID={testID}
       onPress={() => {
         haptic('tapConfirm');
@@ -34,9 +35,14 @@ export function ChoiceCard({ icon, label, onPress, testID }: ChoiceCardProps) {
       <View style={[styles.iconTile, { backgroundColor: colors.primaryTint }]}>
         <Icon name={icon} color={colors.primaryText} size={36} />
       </View>
-      <AppText variant="title" style={styles.label}>
-        {label}
-      </AppText>
+      <View style={styles.textCol}>
+        <AppText variant="title">{label}</AppText>
+        {subtitle ? (
+          <AppText variant="label" muted>
+            {subtitle}
+          </AppText>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
@@ -52,5 +58,5 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   iconTile: { width: 64, height: 64, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  label: { flex: 1 },
+  textCol: { flex: 1, gap: space(0.25) },
 });

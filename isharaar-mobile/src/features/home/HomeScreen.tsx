@@ -78,14 +78,15 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.root, { backgroundColor: colors.background }]}>
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, { borderBottomColor: colors.border }]}>
         <Pressable
           testID="home-switch-learner"
           accessibilityRole="button"
           accessibilityLabel={t('home.switchLearner')}
           onPress={switchLearner}
-          hitSlop={8}>
-          <Avatar id={profile.avatar} size={48} />
+          hitSlop={8}
+          style={[styles.avatarButton, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+          <Avatar id={profile.avatar} size={44} />
         </Pressable>
         <View style={styles.title}>
           <AppText variant="title" accessibilityRole="header">
@@ -204,7 +205,22 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: space(1.5), paddingHorizontal: space(2), paddingVertical: space(1) },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space(1.5),
+    paddingHorizontal: space(2),
+    paddingVertical: space(1),
+    borderBottomWidth: 1,
+  },
+  avatarButton: {
+    width: touch.min,
+    height: touch.min,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   title: { flex: 1 },
   body: { flex: 1, paddingHorizontal: space(2) },
   tabBar: {

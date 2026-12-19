@@ -341,7 +341,14 @@ export function ScanPane({
 const styles = StyleSheet.create({
   root: { flex: 1, gap: space(1.5) },
   preview: { flex: 1, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 3, borderColor: 'transparent' },
-  hint: { position: 'absolute', top: space(1), left: space(1), right: space(1), padding: space(1), borderRadius: radius.sm },
+  hint: {
+    position: 'absolute',
+    top: space(1.5),
+    alignSelf: 'center',
+    paddingHorizontal: space(2),
+    paddingVertical: space(0.75),
+    borderRadius: radius.pill,
+  },
   sleeping: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: space(1.5) },
   controls: { flexDirection: 'row', gap: space(1.5) },
   control: { flex: 1 },

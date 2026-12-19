@@ -30,9 +30,9 @@ export function RoleChoiceScreen({ navigation }: ScreenProps<'RoleChoice'>) {
         <Logo size={96} />
       </View>
       <View style={styles.choices}>
-        <ChoiceCard testID="role-student" icon="child" label={`${t('onboarding.student')} · ${t('onboarding.studentBody')}`} onPress={() => choose('student')} />
-        <ChoiceCard testID="role-parent" icon="parent" label={`${t('onboarding.parent')} · ${t('onboarding.parentBody')}`} onPress={() => choose('parent')} />
-        <ChoiceCard testID="role-teacher" icon="askTeacher" label={`${t('onboarding.teacher')} · ${t('onboarding.teacherBody')}`} onPress={() => choose('teacher')} />
+        <ChoiceCard testID="role-student" icon="child" label={t('onboarding.student')} subtitle={t('onboarding.studentBody')} onPress={() => choose('student')} />
+        <ChoiceCard testID="role-parent" icon="parent" label={t('onboarding.parent')} subtitle={t('onboarding.parentBody')} onPress={() => choose('parent')} />
+        <ChoiceCard testID="role-teacher" icon="askTeacher" label={t('onboarding.teacher')} subtitle={t('onboarding.teacherBody')} onPress={() => choose('teacher')} />
       </View>
     </Screen>
   );

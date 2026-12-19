@@ -127,9 +127,12 @@ export function MyWordsPane({
       </ScrollView>
 
       {!loading && items.length === 0 ? (
-        <AppText muted center style={styles.empty}>
-          {t('journal.empty')}
-        </AppText>
+        <View style={[styles.emptyCard, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+          <Icon name="words" color={colors.textMuted} size={48} />
+          <AppText variant="body" muted center>
+            {t('journal.empty')}
+          </AppText>
+        </View>
       ) : (
         <FlashList
           data={items}
@@ -170,5 +173,12 @@ const styles = StyleSheet.create({
   // A horizontal ScrollView grows to fill its parent by default; keep it chip-height.
   filterBar: { flexGrow: 0 },
   filters: { gap: space(1), paddingBottom: space(1.5), alignItems: 'flex-start' },
-  empty: { marginTop: space(6) },
+  emptyCard: {
+    marginTop: space(4),
+    padding: space(3),
+    borderRadius: 16,
+    borderWidth: 2,
+    alignItems: 'center',
+    gap: space(1.5),
+  },
 });

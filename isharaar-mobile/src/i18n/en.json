@@ -19,16 +19,16 @@
     "play": "Play"
   },
   "scanner": {
-    "permissionTitle": "The camera reads words in your book",
+    "permissionTitle": "Point your camera to read book words",
     "permissionAllow": "Allow camera",
     "permissionSettings": "Open settings",
     "noCamera": "No camera found on this phone",
-    "hint": "Point at a word. Tap its box.",
+    "hint": "Aim at a word, then tap a box",
     "torchOn": "Light on",
     "torchOff": "Light off",
     "freeze": "Hold picture",
     "unfreeze": "Live camera",
-    "sleeping": "Camera is resting",
+    "sleeping": "Camera paused",
     "wake": "Tap to wake",
     "wordBox": "Word {{word}}",
     "readHindi": "Read Hindi",
@@ -45,7 +45,7 @@
     "stepForward": "Forward one frame",
     "markDifficult": "Mark as difficult",
     "unmarkDifficult": "Not difficult",
-    "notFoundTitle": "No sign for this word yet",
+    "notFoundTitle": "Sign not in pack yet",
     "askTeacher": "Ask my teacher",
     "askTeacherDone": "Saved for your teacher",
     "clipUnavailable": "Clip not available",
@@ -61,7 +61,7 @@
     "otherSigns": "Other signs"
   },
   "journal": {
-    "empty": "Words you open will appear here.",
+    "empty": "Scan or open a word to save it here.",
     "all": "All",
     "scanned": "Scanned",
     "browsed": "Browsed",
@@ -72,7 +72,7 @@
     "empty": "No words in this group yet."
   },
   "profiles": {
-    "pickTitle": "Who is learning?",
+    "pickTitle": "Who is learning today?",
     "add": "New learner",
     "limitReached": "This phone already has 4 learners.",
     "openProfile": "Open learner {{number}}"
