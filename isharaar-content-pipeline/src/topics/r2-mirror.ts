@@ -288,22 +288,36 @@ async function readMagic(file: string): Promise<Uint8Array> {
   }
 }
 
+let anonymousBlockedUntil = 0;
+
 async function downloadVideoFile(driveId: string, destFile: string): Promise<void> {
   const url = `https://drive.usercontent.google.com/download?id=${driveId}&export=download&confirm=t`;
   let lastError = 'download failed';
   for (let attempt = 0; attempt < 3; attempt++) {
+    if (Date.now() >= anonymousBlockedUntil) {
+      try {
+        await execDirect(
+          'curl',
+          ['-sSL', '--fail', '--max-time', '180', '-o', destFile, url],
+          unproxiedEnv(),
+          190_000,
+        );
+        const magic = await readMagic(destFile);
+        if (looksLikeVideoHeader(magic)) return;
+        lastError = 'Drive returned non-video payload (HTML quota/interstitial)';
+        // Avoid repeating 100s of blocked anonymous curl requests during a Drive public-link throttle.
+        anonymousBlockedUntil = Date.now() + 10 * 60_000;
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : String(err);
+      }
+    }
     try {
-      await execDirect(
-        'curl',
-        ['-sSL', '--fail', '--max-time', '180', '-o', destFile, url],
-        unproxiedEnv(),
-        190_000,
-      );
+      await execDirect('gdrive', ['readonly', 'download', driveId, '-o', destFile], process.env, 180_000);
       const magic = await readMagic(destFile);
       if (looksLikeVideoHeader(magic)) return;
-      lastError = 'Drive returned non-video payload (HTML quota/interstitial)';
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err);
+      lastError = 'gdrive downloaded non-video payload';
+    } catch (gdErr) {
+      lastError = gdErr instanceof Error ? gdErr.message : lastError;
     }
     if (attempt < 2) await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
   }
