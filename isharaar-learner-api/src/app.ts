@@ -33,7 +33,7 @@ export interface AppOptions {
    * that many hops from the connection, so a client cannot choose its own address with a made-up X-Forwarded-For.
    */
   trustProxyHops?: number;
-  /** AI study help (FRD AGENT-01). Left out, the routes answer `ai_disabled`. */
+  /** AI study help (FRD AGENT-01, AGENT-03 Part B). Left out, the routes answer `ai_disabled`. */
   studyHelp?: StudyHelp;
 }
 
