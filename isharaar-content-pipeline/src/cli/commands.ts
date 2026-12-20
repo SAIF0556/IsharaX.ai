@@ -47,6 +47,7 @@ import { parseVideoName } from '../topics/parse.ts';
 import { readHiEn } from '../topics/textbooks.ts';
 import { makeThumbnails, writeFailures } from '../topics/thumbnails.ts';
 import {
+  buildDeferredJobs,
   loadMirrorJobs,
   mirrorVideosToR2,
   optimizeExistingR2Videos,
@@ -584,6 +585,7 @@ export const COMMANDS: Record<string, Command> = {
       'compact-over-ms': { type: 'string', default: '5000' },
       'defer-over-ms': { type: 'string', default: '20000' },
       'include-deferred': { type: 'boolean', default: false },
+      'max-deferred-s': { type: 'string' },
       'deferred-out': { type: 'string', default: '.local/topics/r2-deferred-long-videos.csv' },
       'dry-run': { type: 'boolean', default: false },
       'failures-out': { type: 'string', default: '.local/topics/r2-mirror-failures.csv' },
@@ -599,18 +601,11 @@ export const COMMANDS: Record<string, Command> = {
       let jobs = loadMirrorJobs(dbPath, scope);
       if (includeDeferred) {
         const ledger = await readDeferredLedger(deferredPath);
-        jobs = [...ledger.values()]
-          .sort(
-            (a, b) =>
-              Number(b.inBooks) - Number(a.inBooks) || a.durationS - b.durationS || a.rawBytes - b.rawBytes,
-          )
-          .map((e, idx) => ({
-            id: idx + 1,
-            driveId: e.driveId,
-            title: e.title,
-            inBooks: e.inBooks,
-            rawBytes: e.rawBytes,
-          }));
+        const maxDurationS = optStr(values, 'max-deferred-s') ? int(values, 'max-deferred-s') : undefined;
+        jobs = buildDeferredJobs(ledger.values(), {
+          scope,
+          ...(maxDurationS !== undefined ? { maxDurationS } : {}),
+        });
       }
       if (optStr(values, 'limit')) jobs = jobs.slice(0, int(values, 'limit'));
       const total = jobs.length;

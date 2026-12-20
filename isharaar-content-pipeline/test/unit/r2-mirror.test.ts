@@ -5,6 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseProbe } from '../../src/media/probe.ts';
 import {
+  buildDeferredJobs,
   loadMirrorJobs,
   looksLikeVideoHeader,
   objectKeyFor,
@@ -114,5 +115,43 @@ describe('r2-mirror helpers', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('orders deferred jobs least-size-first and keeps >40s clips on Drive when capped', () => {
+    const entries = [
+      {
+        driveId: '1clipOver40sec0001',
+        title: 'Long45',
+        inBooks: true,
+        durationS: 45,
+        r2Bytes: 0,
+        rawBytes: 5_000_000,
+      },
+      {
+        driveId: '1clipMediumSize002',
+        title: 'Med30',
+        inBooks: true,
+        durationS: 30,
+        r2Bytes: 0,
+        rawBytes: 9_000_000,
+      },
+      {
+        driveId: '1clipLeastSize0003',
+        title: 'Small25',
+        inBooks: false,
+        durationS: 25,
+        r2Bytes: 0,
+        rawBytes: 3_000_000,
+      },
+    ];
+    expect(buildDeferredJobs(entries, { maxDurationS: 40 }).map((j) => j.driveId)).toEqual([
+      '1clipLeastSize0003',
+      '1clipMediumSize002',
+    ]);
+    expect(buildDeferredJobs(entries).map((j) => j.driveId)).toEqual([
+      '1clipLeastSize0003',
+      '1clipOver40sec0001',
+      '1clipMediumSize002',
+    ]);
   });
 });

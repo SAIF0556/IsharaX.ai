@@ -170,6 +170,32 @@ export async function writeDeferredLedger(file: string, entries: Iterable<Deferr
   await writeFile(file, `${rows.join('\n')}\n`, 'utf8');
 }
 
+export function buildDeferredJobs(
+  entries: Iterable<DeferredLongEntry>,
+  options: { scope?: 'books' | 'general' | 'all'; maxDurationS?: number } = {},
+): MirrorJob[] {
+  const scope = options.scope ?? 'all';
+  const maxDurationS = options.maxDurationS;
+  return (
+    [...entries]
+      .filter((e) => {
+        if (scope === 'books' && !e.inBooks) return false;
+        if (scope === 'general' && e.inBooks) return false;
+        if (maxDurationS !== undefined && e.durationS > maxDurationS) return false;
+        return DRIVE_ID.test(e.driveId);
+      })
+      // Upload smallest size first (`rawBytes ASC`), breaking ties by shorter duration.
+      .sort((a, b) => a.rawBytes - b.rawBytes || a.durationS - b.durationS)
+      .map((e, idx) => ({
+        id: idx + 1,
+        driveId: e.driveId,
+        title: e.title,
+        inBooks: e.inBooks,
+        rawBytes: e.rawBytes,
+      }))
+  );
+}
+
 /** Reads deduplicated video jobs ordered small/short clips first (`<=15MB`), textbook-first within each tier. */
 export function loadMirrorJobs(dbPath: string, scope: 'books' | 'general' | 'all' = 'all'): MirrorJob[] {
   const db = new Database(dbPath, { readonly: true });
