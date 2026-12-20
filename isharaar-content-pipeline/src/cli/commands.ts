@@ -526,7 +526,8 @@ export const COMMANDS: Record<string, Command> = {
     },
     async run(values) {
       const scope = str(values, 'scope');
-      if (scope !== 'books' && scope !== 'all') throw new Error('--scope must be books or all');
+      if (scope !== 'books' && scope !== 'general' && scope !== 'all')
+        throw new Error('--scope must be books, general, or all');
       const db = new Database(str(values, 'db'), { readonly: true });
       let jobs: { driveId: string; title: string }[];
       try {
@@ -589,7 +590,8 @@ export const COMMANDS: Record<string, Command> = {
     },
     async run(values) {
       const scope = str(values, 'scope');
-      if (scope !== 'books' && scope !== 'all') throw new Error('--scope must be books or all');
+      if (scope !== 'books' && scope !== 'general' && scope !== 'all')
+        throw new Error('--scope must be books, general, or all');
       const env = loadEnv();
       const dbPath = str(values, 'db');
       const includeDeferred = values['include-deferred'] === true;

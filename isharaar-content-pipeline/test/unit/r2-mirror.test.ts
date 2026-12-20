@@ -71,6 +71,9 @@ describe('r2-mirror helpers', () => {
 
       const booksOnly = loadMirrorJobs(dbPath, 'books');
       expect(booksOnly.map((j) => j.driveId)).toEqual(['1textbookSmall003', '1textbookBig00002']);
+
+      const generalOnly = loadMirrorJobs(dbPath, 'general');
+      expect(generalOnly.map((j) => j.driveId)).toEqual(['1generalVideo0001']);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

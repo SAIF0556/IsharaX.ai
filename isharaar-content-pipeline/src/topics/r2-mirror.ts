@@ -170,18 +170,23 @@ export async function writeDeferredLedger(file: string, entries: Iterable<Deferr
   await writeFile(file, `${rows.join('\n')}\n`, 'utf8');
 }
 
-/** Reads deduplicated video jobs ordered textbook-first, then shortest/smallest-first (`in_books DESC, bytes ASC`). */
-export function loadMirrorJobs(dbPath: string, scope: 'books' | 'all' = 'all'): MirrorJob[] {
+/** Reads deduplicated video jobs ordered small/short clips first (`<=15MB`), textbook-first within each tier. */
+export function loadMirrorJobs(dbPath: string, scope: 'books' | 'general' | 'all' = 'all'): MirrorJob[] {
   const db = new Database(dbPath, { readonly: true });
   try {
     const tables = db
       .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('videos', 'lib_videos')")
       .all() as { name: string }[];
     const table = tables.some((t) => t.name === 'videos') ? 'videos' : 'lib_videos';
-    const where = scope === 'books' ? "drive_id <> '' AND in_books = 1" : "drive_id <> ''";
+    const where =
+      scope === 'books'
+        ? "drive_id <> '' AND in_books = 1"
+        : scope === 'general'
+          ? "drive_id <> '' AND in_books = 0"
+          : "drive_id <> ''";
     const rows = db
       .prepare(
-        `SELECT id, drive_id AS driveId, title, in_books AS inBooks, bytes AS rawBytes FROM ${table} WHERE ${where} ORDER BY in_books DESC, bytes ASC, id ASC`,
+        `SELECT id, drive_id AS driveId, title, in_books AS inBooks, bytes AS rawBytes FROM ${table} WHERE ${where} ORDER BY CASE WHEN bytes <= 15000000 THEN 0 ELSE 1 END, in_books DESC, bytes ASC, id ASC`,
       )
       .all() as { id: number; driveId: string; title: string; inBooks: number; rawBytes: number }[];
     const seen = new Set<string>();
@@ -404,7 +409,15 @@ export async function mirrorVideosToR2(opts: MirrorOptions): Promise<MirrorSumma
   let cursor = 0;
   let consecutiveFailures = 0;
   let cooldownUntil = 0;
+  let ledgerWrites = Promise.resolve();
   const retriedOnce = new Set<string>();
+
+  function scheduleLedgerFlush(): void {
+    const ledgerPath = opts.deferredLedgerPath;
+    if (!ledgerPath || dryRun) return;
+    const snapshot = [...deferredMap.values()];
+    ledgerWrites = ledgerWrites.then(() => writeDeferredLedger(ledgerPath, snapshot));
+  }
 
   async function runOne(job: MirrorJob): Promise<void> {
     const rawFile = path.join(workDir, `${job.driveId}.raw`);
@@ -422,6 +435,7 @@ export async function mirrorVideosToR2(opts: MirrorOptions): Promise<MirrorSumma
           rawBytes: job.rawBytes,
         });
         summary.deferredLong += 1;
+        if (summary.deferredLong % 25 === 0) scheduleLedgerFlush();
         consecutiveFailures = 0;
         return;
       }
@@ -454,6 +468,7 @@ export async function mirrorVideosToR2(opts: MirrorOptions): Promise<MirrorSumma
               ContentType: 'video/mp4',
               CacheControl: 'public, max-age=31536000, immutable',
             }),
+            { abortSignal: AbortSignal.timeout(90_000) },
           );
           summary.uploaded += 1;
         } catch (err) {
@@ -502,6 +517,7 @@ export async function mirrorVideosToR2(opts: MirrorOptions): Promise<MirrorSumma
     }
     await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, () => worker()));
   } finally {
+    await ledgerWrites.catch(() => undefined);
     if (opts.deferredLedgerPath && !dryRun) {
       await writeDeferredLedger(opts.deferredLedgerPath, deferredMap.values());
     }
