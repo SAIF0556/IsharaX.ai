@@ -581,6 +581,7 @@ export const COMMANDS: Record<string, Command> = {
       'max-bytes': { type: 'string', default: '4900000000' },
       concurrency: { type: 'string', default: '4' },
       prefix: { type: 'string', default: 'videos' },
+      'max-raw-bytes': { type: 'string' },
       limit: { type: 'string' },
       'compact-over-ms': { type: 'string', default: '5000' },
       'defer-over-ms': { type: 'string', default: '20000' },
@@ -606,6 +607,10 @@ export const COMMANDS: Record<string, Command> = {
           scope,
           ...(maxDurationS !== undefined ? { maxDurationS } : {}),
         });
+      }
+      if (optStr(values, 'max-raw-bytes')) {
+        const cap = int(values, 'max-raw-bytes');
+        jobs = jobs.filter((j) => j.rawBytes <= cap);
       }
       if (optStr(values, 'limit')) jobs = jobs.slice(0, int(values, 'limit'));
       const total = jobs.length;
