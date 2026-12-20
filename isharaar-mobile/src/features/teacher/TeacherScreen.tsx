@@ -3,7 +3,7 @@
  * profile PIN was removed in docs/onboarding.md §5).
  * A teacher picks an installed chapter, chooses words and shows a QR code. The code carries
  * word IDs only; no names, no roster, no network. The school's default regional sign is also
- * set here.
+ * set here, and the profile's own weekly practice plan (AGENT-03 Part B) can be made after the PIN.
  */
 import { FlashList } from '@shopify/flash-list';
 import React, { useState } from 'react';
@@ -21,6 +21,8 @@ import { PinPad } from '@/design/components/PinPad';
 import { Screen } from '@/design/components/Screen';
 import { Tile } from '@/design/components/Tile';
 import { space } from '@/design/tokens';
+import { makeStudySummary } from '@/features/parent/makeStudySummary';
+import { StudySummaryCard } from '@/features/parent/StudySummaryCard';
 import { pinService } from '@/features/pin';
 import { wordLabel } from '@/features/play/clips';
 import { encodeAssignment } from '@/features/teacher/qrCodec';
@@ -181,11 +183,15 @@ function PinStep({ profileId, onOk, onCancel }: { profileId: string; onOk: () =>
 
 function PackStep({ packs, onPick, teacherId }: { packs: InstalledPackRow[]; onPick: (p: InstalledPackRow) => void; teacherId: string }) {
   const { t } = useTranslation();
+  const language = useSession(s => s.language);
   const [region, setRegion] = useState<string | null>(null);
   const { data } = useLocalQuery(() => repos().teacher.schoolDefaultRegion(), [teacherId, region]);
   return (
     <Screen title={t('teacher.pickPack')} back>
       <ScrollView contentContainerStyle={styles.content}>
+        {/* The plan is for the profile using Teacher Mode, the same one the screen reads everywhere: this phone
+            keeps no roster, and students' practice stays on their own phones. */}
+        <StudySummaryCard profileId={teacherId} lang={language} make={makeStudySummary} />
         {packs.length === 0 ? <AppText muted>{t('teacher.noPacks')}</AppText> : null}
         {packs.map(pack => (
           <IconButton

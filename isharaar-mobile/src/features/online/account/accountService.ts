@@ -306,6 +306,12 @@ export function createAccountService(deps: AccountDeps) {
     /** AGENT-01 "Simplify & explain": signed-in device only, no role. The answer is checked by studyHelp/simplifyClient. */
     simplify: (body: unknown): Promise<unknown> => call('POST', '/v1/study-help/simplify', body),
 
+    /**
+     * AGENT-03 Part B weekly practice plan: signed-in device only, no role. The body is aggregate counters built
+     * by studyHelp/parentSummaryClient (no name, profile id or device id); the answer is checked there too.
+     */
+    parentSummary: (body: unknown): Promise<unknown> => call('POST', '/v1/study-help/parent-summary', body),
+
     /** Ends the server session (best effort) and forgets everything held in memory. */
     async signOut(): Promise<void> {
       generation += 1;

@@ -1,6 +1,7 @@
 /**
- * Parent area (no PIN gate; see docs/onboarding.md section 5): language, high contrast, default sign speed, video mode
- * (device-tier override, FE-1.11), and one-tap "delete this learner" (FE-1.5 step 5).
+ * Parent area (no PIN gate; see docs/onboarding.md section 5): this week's practice plan for the current learner
+ * (AGENT-03 Part B), language, high contrast, default sign speed, video mode (device-tier override, FE-1.11), and
+ * one-tap "delete this learner" (FE-1.5 step 5).
  */
 import { CommonActions } from '@react-navigation/native';
 import React, { useState } from 'react';
@@ -21,7 +22,9 @@ import { booksNative } from '@/features/books/booksNative';
 import { CrashReportingSection } from '@/features/feedback/CrashReportingSection';
 import { FamilySection } from '@/features/family/FamilySection';
 import { openPrivacyPolicy } from '@/features/legal/privacy';
+import { makeStudySummary } from '@/features/parent/makeStudySummary';
 import { ReminderSection } from '@/features/parent/ReminderSection';
+import { StudySummaryCard } from '@/features/parent/StudySummaryCard';
 import { useTranslation } from '@/i18n';
 import type { DeviceTier } from '@/lib/deviceTier';
 import { errorField, log } from '@/lib/logger';
@@ -90,6 +93,8 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
   return (
     <Screen title={t('parent.title')} back>
       <ScrollView contentContainerStyle={styles.content}>
+        <StudySummaryCard profileId={profile.id} lang={language} make={makeStudySummary} />
+
         <Section title={t('parent.language')}>
           <IconButton
             icon="language"
