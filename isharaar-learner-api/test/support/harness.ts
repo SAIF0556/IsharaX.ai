@@ -31,7 +31,7 @@ export interface Harness {
   unlock(session: Session, role: 'parent' | 'teacher' | 'admin'): Promise<Session>;
 }
 
-export async function createHarness(options: Pick<AppOptions, 'rateLimit' | 'trustProxyHops'> = {}): Promise<Harness> {
+export async function createHarness(options: Pick<AppOptions, 'rateLimit' | 'trustProxyHops' | 'studyHelp'> = {}): Promise<Harness> {
   const adminUrl = inject('adminUrl');
   const name = `isharaar_learner_t_${randomUUID().replaceAll('-', '')}`;
   const admin = new pg.Client({ connectionString: adminUrl });
