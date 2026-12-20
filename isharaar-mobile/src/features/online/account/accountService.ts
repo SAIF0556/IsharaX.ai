@@ -303,6 +303,9 @@ export function createAccountService(deps: AccountDeps) {
     saveTeacher: (profile: TeacherInput): Promise<unknown> => call('PUT', '/v1/teachers/me', profile, 'teacher'),
     submitTeacher: (): Promise<unknown> => call('POST', '/v1/teachers/me/submit', undefined, 'teacher'),
 
+    /** AGENT-01 "Simplify & explain": signed-in device only, no role. The answer is checked by studyHelp/simplifyClient. */
+    simplify: (body: unknown): Promise<unknown> => call('POST', '/v1/study-help/simplify', body),
+
     /** Ends the server session (best effort) and forgets everything held in memory. */
     async signOut(): Promise<void> {
       generation += 1;

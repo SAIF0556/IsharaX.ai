@@ -26,6 +26,7 @@ import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { MyWordsPane } from '@/features/journal/MyWordsPane';
 import { PlayPane } from '@/features/play/PlayPane';
 import { ScanPane, type ScannedLibrarySign } from '@/features/scanner/ScanPane';
+import type { CoachAction } from '@/features/study/studyCoach';
 import { useStudyScope } from '@/features/study/useStudyScope';
 import { useTranslation } from '@/i18n';
 
@@ -67,6 +68,31 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   };
 
   const openParentArea = () => navigation.navigate('ParentArea');
+
+  const runCoachAction = (action: CoachAction) => {
+    switch (action.screen) {
+      case 'SignBack':
+        navigation.navigate('SignBack');
+        return;
+      case 'SignBackWords':
+        navigation.navigate('SignBack', { wordIds: action.wordIds });
+        return;
+      case 'Hunt':
+        navigation.navigate('Hunt', { wordIds: action.wordIds });
+        return;
+      case 'Mirror':
+        navigation.navigate('Mirror', { wordId: action.wordId });
+        return;
+      case 'ChapterGamePlay':
+        navigation.navigate('ChapterGamePlay', {
+          klass: action.klass,
+          subject: action.subject,
+          chapter: action.chapter,
+          gameId: action.gameId,
+        });
+        return;
+    }
+  };
 
   const tabs: ReadonlyArray<{ id: Pane; icon: 'scan' | 'words' | 'browse' | 'books' | 'games'; label: string }> = [
     { id: 'scan', icon: 'scan', label: t('home.scan') },
@@ -144,6 +170,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
             onTeacherWords={() => navigation.navigate('ScanAssignment')}
             onSignName={() => navigation.navigate('SignName')}
             onChapterGames={() => navigation.navigate('ChapterGames')}
+            onCoachAction={runCoachAction}
           />
         ) : null}
         {pane === 'books' ? (

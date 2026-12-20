@@ -16,6 +16,8 @@ import { Icon, type IconName } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { displayState, dayIndex } from '@/features/rewards/rewardsRules';
+import { CoachCard } from '@/features/study/CoachCard';
+import type { CoachAction } from '@/features/study/studyCoach';
 import { SubjectChooser } from '@/features/study/SubjectChooser';
 import { useStudyScope } from '@/features/study/useStudyScope';
 import { useTranslation } from '@/i18n';
@@ -40,9 +42,21 @@ export interface PlayPaneProps {
   onSignName: () => void;
   /** Chapter games: class, subject, chapter, then a game. */
   onChapterGames?: () => void;
+  /** The Study Coach card's one tap (AGENT-03). Without it the card is not shown. */
+  onCoachAction?: (action: CoachAction) => void;
 }
 
-export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, onTeacherWords, onSignName, onChapterGames }: PlayPaneProps) {
+export function PlayPane({
+  onSignBack,
+  onGame,
+  onGarden,
+  onHunt,
+  onTeachMummy,
+  onTeacherWords,
+  onSignName,
+  onChapterGames,
+  onCoachAction,
+}: PlayPaneProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
@@ -53,6 +67,7 @@ export function PlayPane({ onSignBack, onGame, onGarden, onHunt, onTeachMummy, o
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <SubjectChooser info={study} />
+      {onCoachAction ? <CoachCard onAction={onCoachAction} /> : null}
       <ChoiceCard testID="play-sign-back" icon="hand" label={t('play.signBack')} subtitle={t('play.signBackSub')} onPress={onSignBack} />
       {onChapterGames ? <ChoiceCard testID="play-chapter-games" icon="games" label={t('chapterGames.playEntry')} onPress={onChapterGames} /> : null}
 

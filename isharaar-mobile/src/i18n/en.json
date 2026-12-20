@@ -383,7 +383,20 @@
     "markerPast": "Time sign: before (past)",
     "markerFuture": "Time sign: later (future)",
     "noWords": "No key words found in this sentence.",
-    "noSign": "{{word}}: no sign yet"
+    "noSign": "{{word}}: no sign yet",
+    "simplifyButton": "Simplify & explain",
+    "simplifyUnavailable": "Needs internet and a signed-in account",
+    "simplifyLoading": "Making it simpler…",
+    "simplifyBadge": "Reading & word help, made by AI. Not ISL grammar, and it can be wrong.",
+    "simplifySteps": "In simple words",
+    "simplifyTerms": "Key words",
+    "simplifyExample": "Picture it",
+    "simplifyNoSign": "{{word}}: no sign yet, fingerspell it",
+    "simplifyBusy": "The helper is busy. Try again in a minute.",
+    "simplifyQuota": "That's all the help for today. Try again tomorrow.",
+    "simplifyOffline": "No internet right now. The word help above still works.",
+    "simplifySignIn": "Sign in from the Parent area to use this.",
+    "simplifyFailed": "Couldn't make it simpler this time."
   },
   "mirror": {
     "open": "Practise with the mirror",
@@ -868,5 +881,16 @@
     "itemOf": "Card {{n}} of {{total}}",
     "signFailed": "This sign could not be played. Choose the word you think it is, or go on.",
     "picture": "Picture for this question"
+  },
+  "coach": {
+    "subtitle": "Your next step",
+    "reviewDue_one": "{{count}} sign is ready for a quick review",
+    "reviewDue_other": "{{count}} signs are ready for a 2-minute refresher",
+    "trickyWords_one": "Let's practise {{count}} tricky sign again",
+    "trickyWords_other": "Let's practise {{count}} tricky signs again",
+    "newWords_one": "Find {{count}} of your new words in your book",
+    "newWords_other": "Find {{count}} of your new words in your book",
+    "mirrorAgain": "Try signing “{{word}}” in the mirror again",
+    "chapterGame": "A new game from chapter {{chapter}} is ready"
   }
 }
