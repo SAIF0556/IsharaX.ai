@@ -5,14 +5,21 @@ import { initI18n } from '@/i18n';
 
 const recordedSources: Array<{ uri: string }> = [];
 let lastOnError: ((e: unknown) => void) | undefined;
+let lastOnReady: (() => void) | undefined;
 jest.mock('react-native-video', () => ({
   __esModule: true,
-  default: (props: { source: { uri: string }; onError?: (e: unknown) => void }) => {
+  default: (props: { source: { uri: string }; onError?: (e: unknown) => void; onReadyForDisplay?: () => void }) => {
     recordedSources.push(props.source);
     lastOnError = props.onError;
+    lastOnReady = props.onReadyForDisplay;
     return require('react').createElement('View', { testID: 'mock-video' });
   },
   ViewType: { TEXTURE: 1 },
+}));
+
+const mockRecordFallbackPlay = jest.fn();
+jest.mock('@/features/library/fallbackPlays', () => ({
+  recordFallbackPlay: (id: string) => mockRecordFallbackPlay(id),
 }));
 
 const mockSavedUri = jest.fn();
@@ -68,5 +75,27 @@ describe('SignPlayer', () => {
       lastOnError?.({ error: { errorString: 'network' } });
     });
     expect(onFail).toHaveBeenCalledTimes(1);
+    expect(mockRecordFallbackPlay).not.toHaveBeenCalled();
+  });
+
+  it('records a fallback play once when Drive playback becomes ready, not for R2 or loop re-ready', async () => {
+    const { act } = require('@testing-library/react-native');
+    mockSavedUri.mockReturnValue(null);
+    await render(<SignPlayer driveId="drive123456" />);
+
+    await act(async () => {
+      lastOnReady?.();
+    });
+    expect(mockRecordFallbackPlay).not.toHaveBeenCalled();
+
+    await act(async () => {
+      lastOnError?.({ error: { errorString: '404' } });
+    });
+    await act(async () => {
+      lastOnReady?.();
+      lastOnReady?.();
+    });
+    expect(mockRecordFallbackPlay).toHaveBeenCalledTimes(1);
+    expect(mockRecordFallbackPlay).toHaveBeenCalledWith('drive123456');
   });
 });

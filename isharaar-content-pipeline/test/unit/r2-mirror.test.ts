@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -9,7 +9,9 @@ import {
   loadMirrorJobs,
   looksLikeVideoHeader,
   objectKeyFor,
+  prioritizeMirrorJobs,
   readDeferredLedger,
+  readPlayPriorityMap,
   selectH264Args,
   writeDeferredLedger,
 } from '../../src/topics/r2-mirror.ts';
@@ -153,5 +155,39 @@ describe('r2-mirror helpers', () => {
       '1clipOver40sec0001',
       '1clipMediumSize002',
     ]);
+  });
+
+  it('loads CSV or admin JSON fallback play counts and prioritizes most-played clips first', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'r2-priority-test-'));
+    const csvPath = path.join(dir, 'plays.csv');
+    const jsonPath = path.join(dir, 'plays.json');
+    try {
+      writeFileSync(csvPath, 'drive_id,play_count\n1clipPopular00001,12\n1clipLowPlays0002,2\n');
+      writeFileSync(
+        jsonPath,
+        JSON.stringify({
+          items: [
+            { driveId: '1clipPopular00001', playCount: 12 },
+            { driveId: '1clipTieSmall0003', playCount: 12 },
+            { driveId: '1clipLowPlays0002', playCount: 2 },
+          ],
+        }),
+      );
+      const fromCsv = await readPlayPriorityMap(csvPath);
+      expect(fromCsv.get('1clipPopular00001')).toBe(12);
+      const fromJson = await readPlayPriorityMap(jsonPath);
+      const jobs = [
+        { id: 1, driveId: '1clipPopular00001', title: 'PopBig', inBooks: true, rawBytes: 40_000_000 },
+        { id: 2, driveId: '1clipTieSmall0003', title: 'TieSmall', inBooks: false, rawBytes: 25_000_000 },
+        { id: 3, driveId: '1clipLowPlays0002', title: 'Low', inBooks: true, rawBytes: 5_000_000 },
+        { id: 4, driveId: '1clipUnplayed0004', title: 'None', inBooks: true, rawBytes: 1_000_000 },
+      ];
+      expect(prioritizeMirrorJobs(jobs, fromJson, 5).map((j) => j.driveId)).toEqual([
+        '1clipTieSmall0003',
+        '1clipPopular00001',
+      ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

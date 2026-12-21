@@ -10,6 +10,8 @@ import { SchemaTooNewError } from '@/data/db/migrate';
 import { settings } from '@/data/kv/settings';
 import { repos, resetRepos } from '@/data/repositories';
 import { GOOGLE_SIGN_IN_CONFIGURED, googleAuth } from '@/features/auth';
+import { flushFallbackPlays } from '@/features/library/fallbackPlays';
+import { ACCOUNT_API_CONFIGURED } from '@/features/online/account';
 import { runRetentionIfDue } from '@/features/play/maintenance';
 import { reminders } from '@/features/reminders';
 import { initCrashReporting, recordBoot } from '@/lib/crash';
@@ -76,6 +78,9 @@ function runHousekeeping(): void {
     googleAuth()
       .restore()
       .catch(error => log.warn('auth.restore_failed', { error: errorField(error) }));
+  }
+  if (ACCOUNT_API_CONFIGURED) {
+    flushFallbackPlays().catch(error => log.warn('library.fallback_flush_failed', { error: errorField(error) }));
   }
 }
 

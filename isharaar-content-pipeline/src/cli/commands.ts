@@ -51,7 +51,9 @@ import {
   loadMirrorJobs,
   mirrorVideosToR2,
   optimizeExistingR2Videos,
+  prioritizeMirrorJobs,
   readDeferredLedger,
+  readPlayPriorityMap,
   type R2MirrorConfig,
 } from '../topics/r2-mirror.ts';
 import Database from 'better-sqlite3';
@@ -587,6 +589,8 @@ export const COMMANDS: Record<string, Command> = {
       'defer-over-ms': { type: 'string', default: '20000' },
       'include-deferred': { type: 'boolean', default: false },
       'max-deferred-s': { type: 'string' },
+      'priority-file': { type: 'string' },
+      'min-plays': { type: 'string', default: '1' },
       'deferred-out': { type: 'string', default: '.local/topics/r2-deferred-long-videos.csv' },
       'dry-run': { type: 'boolean', default: false },
       'failures-out': { type: 'string', default: '.local/topics/r2-mirror-failures.csv' },
@@ -611,6 +615,10 @@ export const COMMANDS: Record<string, Command> = {
       if (optStr(values, 'max-raw-bytes')) {
         const cap = int(values, 'max-raw-bytes');
         jobs = jobs.filter((j) => j.rawBytes <= cap);
+      }
+      if (optStr(values, 'priority-file')) {
+        const playCounts = await readPlayPriorityMap(optStr(values, 'priority-file')!);
+        jobs = prioritizeMirrorJobs(jobs, playCounts, int(values, 'min-plays'));
       }
       if (optStr(values, 'limit')) jobs = jobs.slice(0, int(values, 'limit'));
       const total = jobs.length;

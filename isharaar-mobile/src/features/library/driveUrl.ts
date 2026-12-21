@@ -7,8 +7,12 @@ const DRIVE_ID = /^[A-Za-z0-9_-]{10,100}$/;
 
 export const R2_MEDIA_BASE_URL = 'https://pub-2c027c378b4d467aa8a64c5e836f1f9e.r2.dev';
 
+export function isValidDriveId(driveId: string): boolean {
+  return DRIVE_ID.test(driveId);
+}
+
 function assertDriveId(driveId: string): void {
-  if (!DRIVE_ID.test(driveId)) {
+  if (!isValidDriveId(driveId)) {
     // An id from the index is always well-formed; this guards against a corrupt row.
     throw new Error('Invalid Drive file id');
   }

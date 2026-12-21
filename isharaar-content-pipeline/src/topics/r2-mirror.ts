@@ -196,6 +196,55 @@ export function buildDeferredJobs(
   );
 }
 
+/**
+ * Loads fallback play counts exported either as CSV (`drive_id,play_count`) or as JSON from
+ * `GET /v1/admin/fallback-plays` (`{ items: [{ driveId, playCount }] }` or array).
+ */
+export async function readPlayPriorityMap(file: string): Promise<Map<string, number>> {
+  const text = await readFile(file, 'utf8');
+  const map = new Map<string, number>();
+  const add = (driveId: string, count: number): void => {
+    if (!DRIVE_ID.test(driveId) || !Number.isFinite(count) || count <= 0) return;
+    map.set(driveId, Math.max(map.get(driveId) ?? 0, Math.floor(count)));
+  };
+
+  const trimmed = text.trim();
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    const parsed = JSON.parse(trimmed) as
+      | { items?: Array<{ driveId?: string; drive_id?: string; playCount?: number; play_count?: number }> }
+      | Array<{ driveId?: string; drive_id?: string; playCount?: number; play_count?: number }>;
+    const items = Array.isArray(parsed) ? parsed : (parsed.items ?? []);
+    for (const item of items) {
+      const id = item.driveId ?? item.drive_id ?? '';
+      const count = Number(item.playCount ?? item.play_count ?? 0);
+      add(id, count);
+    }
+    return map;
+  }
+
+  for (const rawLine of trimmed.split(/\r?\n/)) {
+    if (!rawLine.trim()) continue;
+    const [col0 = '', col1 = ''] = parseCsvLine(rawLine);
+    if (col0 === 'drive_id' || col0 === 'driveId') continue;
+    add(col0.trim(), Number(col1.trim()));
+  }
+  return map;
+}
+
+/** Filters to un-uploaded clips with at least `minPlays` plays and sorts most-played first. */
+export function prioritizeMirrorJobs(
+  jobs: readonly MirrorJob[],
+  playCounts: ReadonlyMap<string, number>,
+  minPlays = 1,
+): MirrorJob[] {
+  return jobs
+    .filter((j) => (playCounts.get(j.driveId) ?? 0) >= minPlays)
+    .sort((a, b) => {
+      const diff = (playCounts.get(b.driveId) ?? 0) - (playCounts.get(a.driveId) ?? 0);
+      return diff || a.rawBytes - b.rawBytes || a.id - b.id;
+    });
+}
+
 /** Reads deduplicated video jobs ordered small/short clips first (`<=15MB`), textbook-first within each tier. */
 export function loadMirrorJobs(dbPath: string, scope: 'books' | 'general' | 'all' = 'all'): MirrorJob[] {
   const db = new Database(dbPath, { readonly: true });

@@ -37,6 +37,11 @@ const contactsQuery = z.object({
   limit: z.coerce.number().int().min(1).max(500).default(100),
 });
 
+const fallbackPlaysQuery = z.object({
+  minPlays: z.coerce.number().int().min(1).max(1_000_000).default(1),
+  limit: z.coerce.number().int().min(1).max(5000).default(500),
+});
+
 export function registerAdminRoutes(app: FastifyInstance, ctx: Ctx): void {
   // Aggregate counts only. Groups under MIN_GROUP_SIZE are suppressed; when only one group
   // falls below the threshold, the next-smallest group is also suppressed so its count is hidden.
@@ -111,6 +116,40 @@ export function registerAdminRoutes(app: FastifyInstance, ctx: Ctx): void {
         state: r.state,
       })),
       next: rows.length === q.limit ? rows[rows.length - 1].id : null,
+    });
+  });
+
+  // Top Google Drive fallback videos by cumulative play count so admins can mirror the most-used ones to R2.
+  app.get('/v1/admin/fallback-plays', async (req, reply) => {
+    const { user } = await requireCapability(req, ctx, 'admin.stats');
+    const q = parse(fallbackPlaysQuery, req.query);
+    const { rows } = await ctx.pool.query<{
+      drive_id: string;
+      play_count: string | number;
+      first_played_at: Date;
+      last_played_at: Date;
+    }>(
+      `select drive_id, play_count, first_played_at, last_played_at
+       from fallback_video_plays
+       where play_count >= $1
+       order by play_count desc, last_played_at desc, drive_id asc
+       limit $2`,
+      [q.minPlays, q.limit],
+    );
+    await audit(ctx.pool, {
+      actor: user.id,
+      action: 'admin.fallback_plays_viewed',
+      meta: { count: rows.length, minPlays: q.minPlays, limit: q.limit },
+      ip: req.ip,
+    });
+    return reply.send({
+      generatedAt: new Date().toISOString(),
+      items: rows.map(r => ({
+        driveId: r.drive_id,
+        playCount: Number(r.play_count),
+        firstPlayedAt: r.first_played_at.toISOString(),
+        lastPlayedAt: r.last_played_at.toISOString(),
+      })),
     });
   });
 }

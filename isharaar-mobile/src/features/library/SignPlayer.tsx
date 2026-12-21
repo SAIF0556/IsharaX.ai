@@ -13,6 +13,7 @@ import { AppText } from '@/design/components/AppText';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { driveFallbackUrl, driveStreamUrl } from '@/features/library/driveUrl';
+import { recordFallbackPlay } from '@/features/library/fallbackPlays';
 import { savedUri, warmVideo } from '@/features/library/libraryCache';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
@@ -54,6 +55,7 @@ export const SignPlayer = forwardRef<SignPlayerHandle, SignPlayerProps>(function
   const { colors } = useTheme();
   const video = useRef<VideoRef>(null);
   const duration = useRef(0);
+  const fallbackRecorded = useRef(false);
   const [ready, setReady] = useState(false);
   const [slow, setSlow] = useState(false);
   const [fallback, setFallback] = useState(false);
@@ -65,6 +67,7 @@ export const SignPlayer = forwardRef<SignPlayerHandle, SignPlayerProps>(function
 
   useEffect(() => {
     setFallback(false);
+    fallbackRecorded.current = false;
   }, [driveId]);
 
   // Resolve once per sign so background warming never swaps the active stream mid-play.
@@ -106,10 +109,14 @@ export const SignPlayer = forwardRef<SignPlayerHandle, SignPlayerProps>(function
   const markReady = useCallback(() => {
     setReady(true);
     setSlow(false);
+    if (fallback && primaryUri && !primaryUri.isSaved && !fallbackRecorded.current) {
+      fallbackRecorded.current = true;
+      recordFallbackPlay(driveId);
+    }
     // The sign is playing from the network: keep a copy so the next play does not wait.
     warmVideo(driveId).catch(() => undefined);
     onReady?.();
-  }, [onReady, driveId]);
+  }, [onReady, driveId, fallback, primaryUri]);
 
   return (
     <View style={StyleSheet.absoluteFill}>
