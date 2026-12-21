@@ -180,7 +180,7 @@ notification permission (Android 13+).
 
 ### W-8 · P2 · Search: find a starter-pack word by typing
 
-- **Status:** Planned, blocked on D-3
+- **Status:** Done (2026-12-21): checks green (D-3: top of Browse)
 - **Where:** `browse/BrowsePane.tsx` (no text input); Signs Library search in `library/LibraryScreen.tsx`
 - **Fix:** A search field at the top of Browse that runs the W-4 resolver as you type, listing
   starter-pack words first, then Signs Library matches. It has a clear button.

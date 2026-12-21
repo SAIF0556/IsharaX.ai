@@ -81,7 +81,12 @@
     "thisWeek": "इस हफ़्ते"
   },
   "browse": {
-    "empty": "इस समूह में अभी कोई शब्द नहीं है।"
+    "empty": "इस समूह में अभी कोई शब्द नहीं है।",
+    "searchPlaceholder": "शब्द खोजें",
+    "searchFocus": "शब्द लिखकर खोजें",
+    "clearSearch": "खोज हटाएँ",
+    "searchEmpty": "कोई शब्द या संकेत नहीं मिला।",
+    "starterWords": "शुरुआती शब्द"
   },
   "profiles": {
     "pickTitle": "आज कौन सीख रहा है?",

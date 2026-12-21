@@ -81,7 +81,12 @@
     "thisWeek": "This week"
   },
   "browse": {
-    "empty": "No words in this group yet."
+    "empty": "No words in this group yet.",
+    "searchPlaceholder": "Find a word",
+    "searchFocus": "Type a word to find it",
+    "clearSearch": "Clear search",
+    "searchEmpty": "No word or sign found.",
+    "starterWords": "Starter words"
   },
   "profiles": {
     "pickTitle": "Who is learning today?",
