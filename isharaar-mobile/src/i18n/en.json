@@ -790,7 +790,8 @@
   "auth": {
     "account": "Google account",
     "notSignedIn": "Not signed in",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "switchAccount": "Use a different account"
   },
   "logExport": {
     "title": "Problem log",

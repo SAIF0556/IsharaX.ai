@@ -5,11 +5,12 @@ import { useProfileDraft } from '@/features/profiles/draft';
 import { initI18n } from '@/i18n';
 
 const mockSignIn = jest.fn();
+const mockSwitchAccount = jest.fn();
 let mockAccount: { id: string; email: string } | null = null;
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ goBack: jest.fn() }) }));
 jest.mock('@/features/auth', () => ({
   GOOGLE_SIGN_IN_CONFIGURED: true,
-  googleAuth: () => ({ current: () => mockAccount, signIn: mockSignIn }),
+  googleAuth: () => ({ current: () => mockAccount, signIn: mockSignIn, switchAccount: mockSwitchAccount }),
 }));
 
 const screenProps = (navigate: jest.Mock, params: object) => ({ navigation: { navigate }, route: { params } }) as unknown as ComponentProps<typeof SignInScreen>;
@@ -63,5 +64,20 @@ describe('the sign-in screen once Google is set up', () => {
     await fireEvent.press(screen.getByTestId('sign-in-google'));
     expect(navigate).toHaveBeenCalledWith('CreateAvatar');
     expect(mockSignIn).not.toHaveBeenCalled();
+  });
+
+  it('lets a signed-in parent switch to a different Google account', async () => {
+    mockAccount = { id: 'g', email: 'parent@example.com' };
+    useProfileDraft.getState().update({ role: 'parent' });
+    const nextAccount = { id: 'g-2', email: 'second@example.com' };
+    mockSwitchAccount.mockImplementation(async () => {
+      mockAccount = nextAccount;
+      return 'signed-in';
+    });
+    const navigate = jest.fn();
+    await render(<SignInScreen {...screenProps(navigate, { next: 'CreateAvatar' })} />);
+    await fireEvent.press(screen.getByTestId('sign-in-switch'));
+    expect(mockSwitchAccount).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith('CreateAvatar');
   });
 });

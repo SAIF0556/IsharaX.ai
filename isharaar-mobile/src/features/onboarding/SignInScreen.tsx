@@ -25,7 +25,7 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [serverProblem, setServerProblem] = useState(false);
-  const googleAccount = googleAuth().current();
+  const [googleAccount, setGoogleAccount] = useState(() => googleAuth().current());
 
   const proceed = () => continueAfterSignIn(navigation, route.params);
 
@@ -34,6 +34,13 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
   const accountRole = role === 'parent' || role === 'teacher' ? role : null;
   const afterGoogle = async () => {
     if (!ACCOUNT_API_CONFIGURED || accountRole === null) {
+      if (getBuildEnv() === 'dev' && !ACCOUNT_API_CONFIGURED) {
+        // Trigger `idToken()` in dev builds so logcat confirms whether Google returned an ID token.
+        const auth = googleAuth();
+        if (typeof auth.idToken === 'function') {
+          auth.idToken().catch(() => null);
+        }
+      }
       proceed();
       return;
     }
@@ -49,7 +56,7 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
     }
   };
 
-  const signIn = async () => {
+  const runGoogleAuth = async (mode: 'signIn' | 'switch') => {
     if (!GOOGLE_SIGN_IN_CONFIGURED) {
       setNotice(t('onboarding.signInNotReady'));
       return;
@@ -61,17 +68,31 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
     setNotice(null);
     setErrorCode(null);
     try {
-      const outcome = await googleAuth().signIn();
+      const auth = googleAuth();
+      let outcome;
+      if (mode === 'switch') {
+        if (ACCOUNT_API_CONFIGURED) {
+          await account().signOut().catch(() => undefined);
+        }
+        outcome = typeof auth.switchAccount === 'function'
+          ? await auth.switchAccount()
+          : (await auth.signOut?.(), await auth.signIn());
+        setGoogleAccount(auth.current());
+      } else {
+        outcome = await auth.signIn();
+        setGoogleAccount(auth.current());
+      }
       if (outcome === 'signed-in') {
         await afterGoogle();
       } else {
         setBusy(false);
         if (outcome === 'failed') {
           setNotice(t('onboarding.signInFailed'));
-          setErrorCode(googleAuth().lastFailureCode?.() ?? null);
+          setErrorCode(auth.lastFailureCode?.() ?? null);
         }
       }
     } catch {
+      setGoogleAccount(googleAuth().current());
       setBusy(false);
       setNotice(t('onboarding.signInFailed'));
     }
@@ -107,8 +128,20 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
           label={googleAccount ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
           accessibilityLabel={googleAccount ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
           disabled={busy}
-          onPress={googleAccount ? afterGoogle : signIn}
+          onPress={googleAccount ? afterGoogle : () => runGoogleAuth('signIn')}
         />
+        {googleAccount ? (
+          <IconButton
+            testID="sign-in-switch"
+            icon="loop"
+            variant="ghost"
+            layout="row"
+            label={t('auth.switchAccount')}
+            accessibilityLabel={t('auth.switchAccount')}
+            disabled={busy}
+            onPress={() => runGoogleAuth('switch')}
+          />
+        ) : null}
         {serverProblem ? (
           <IconButton
             testID="sign-in-offline-continue"

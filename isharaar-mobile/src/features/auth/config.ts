@@ -5,4 +5,4 @@
  * exist: sign-in then stays switched off and the sign-in screen lets people continue. Setup steps and the
  * signing-key fingerprints to register: `docs/google-sign-in-setup.md`.
  */
-export const GOOGLE_WEB_CLIENT_ID: string = '253514496824-bqp2ni00djgdjbjcahrtm44h38peeqki.apps.googleusercontent.com';
+export const GOOGLE_WEB_CLIENT_ID: string = '253514496824-2d9chlkspbh0c35d4jglpefjachnthsv.apps.googleusercontent.com';

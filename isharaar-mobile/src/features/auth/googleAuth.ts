@@ -54,27 +54,44 @@ export function createGoogleAuth(provider: GoogleProvider, store: Pick<typeof se
     listeners.forEach(l => l(next));
   };
 
+  async function signIn(): Promise<SignInOutcome> {
+    failureCode = null;
+    try {
+      const next = await provider.signIn();
+      if (!next) {
+        return 'cancelled';
+      }
+      set(next);
+      return 'signed-in';
+    } catch (error) {
+      const code = readErrorCode(error);
+      failureCode = code;
+      // The usual cause is a mismatch between the app's signing key / package and the OAuth clients in Google Cloud.
+      log.warn('auth.sign_in_failed', { error: errorField(error), ...(code ? { code } : {}) });
+      return 'failed';
+    }
+  }
+
+  async function signOut(): Promise<void> {
+    set(null);
+    try {
+      await provider.signOut();
+    } catch {
+      // The local login is already gone; Google's grant is cleared on the next sign-in.
+    }
+  }
+
   return {
     /** Signed in as far as this device knows; true immediately at launch, even offline. */
     current: (): GoogleAccount | null => account,
     lastFailureCode: (): string | null => failureCode,
 
-    async signIn(): Promise<SignInOutcome> {
-      failureCode = null;
-      try {
-        const next = await provider.signIn();
-        if (!next) {
-          return 'cancelled';
-        }
-        set(next);
-        return 'signed-in';
-      } catch (error) {
-        const code = readErrorCode(error);
-        failureCode = code;
-        // The usual cause is a mismatch between the app's signing key / package and the OAuth clients in Google Cloud.
-        log.warn('auth.sign_in_failed', { error: errorField(error), ...(code ? { code } : {}) });
-        return 'failed';
-      }
+    signIn,
+
+    /** Signs out first so Google Play Services shows the account picker instead of reusing the last account. */
+    async switchAccount(): Promise<SignInOutcome> {
+      await signOut();
+      return signIn();
     },
 
     /**
@@ -112,14 +129,7 @@ export function createGoogleAuth(provider: GoogleProvider, store: Pick<typeof se
       }
     },
 
-    async signOut(): Promise<void> {
-      set(null);
-      try {
-        await provider.signOut();
-      } catch {
-        // The local login is already gone; Google's grant is cleared on the next sign-in.
-      }
-    },
+    signOut,
 
     subscribe(listener: Listener): () => void {
       listeners.add(listener);

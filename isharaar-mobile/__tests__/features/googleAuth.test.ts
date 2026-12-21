@@ -58,6 +58,25 @@ describe('google sign-in', () => {
     await auth.signOut();
     expect(seen).toEqual([ACCOUNT, null]);
   });
+
+  it('switchAccount signs out first so Google opens the picker for a different account', async () => {
+    const order: string[] = [];
+    const OTHER = { id: 'g-2', email: 'other@example.com' };
+    const { auth } = setup({
+      signOut: async () => {
+        order.push('signOut');
+      },
+      signIn: async () => {
+        order.push('signIn');
+        return OTHER;
+      },
+    });
+    await auth.signIn();
+    order.length = 0;
+    expect(await auth.switchAccount()).toBe('signed-in');
+    expect(order).toEqual(['signOut', 'signIn']);
+    expect(auth.current()).toEqual(OTHER);
+  });
 });
 
 describe('the ID token for the account server', () => {

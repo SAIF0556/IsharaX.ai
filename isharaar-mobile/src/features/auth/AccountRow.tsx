@@ -19,24 +19,62 @@ export function AccountRow() {
     return null;
   }
 
+  const runAuth = async (mode: 'signIn' | 'switch' | 'signOut') => {
+    if (busy) {
+      return;
+    }
+    setBusy(true);
+    setFailed(false);
+    setErrorCode(null);
+    try {
+      const auth = googleAuth();
+      if (mode === 'signOut' || mode === 'switch') {
+        if (ACCOUNT_API_CONFIGURED) {
+          await accountService().signOut().catch(() => undefined);
+        }
+      }
+      if (mode === 'signOut') {
+        await auth.signOut();
+        setAccount(auth.current());
+        return;
+      }
+      const outcome =
+        mode === 'switch'
+          ? typeof auth.switchAccount === 'function'
+            ? await auth.switchAccount()
+            : (await auth.signOut(), await auth.signIn())
+          : await auth.signIn();
+      setFailed(outcome === 'failed');
+      setErrorCode(outcome === 'failed' ? (auth.lastFailureCode?.() ?? null) : null);
+      setAccount(auth.current());
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <View style={styles.root}>
       {account ? (
         <>
           <AppText testID="account-email">{t('onboarding.signedInAs', { email: account.email })}</AppText>
           <IconButton
+            testID="account-switch"
+            icon="loop"
+            variant="ghost"
+            layout="row"
+            disabled={busy}
+            label={t('auth.switchAccount')}
+            accessibilityLabel={t('auth.switchAccount')}
+            onPress={() => runAuth('switch')}
+          />
+          <IconButton
             testID="account-sign-out"
             icon="close"
             layout="row"
+            disabled={busy}
             label={t('auth.signOut')}
             accessibilityLabel={t('auth.signOut')}
-            onPress={async () => {
-              if (ACCOUNT_API_CONFIGURED) {
-                await accountService().signOut();
-              }
-              await googleAuth().signOut();
-              setAccount(googleAuth().current());
-            }}
+            onPress={() => runAuth('signOut')}
           />
         </>
       ) : (
@@ -50,29 +88,14 @@ export function AccountRow() {
             disabled={busy}
             label={t('onboarding.signInButton')}
             accessibilityLabel={t('onboarding.signInButton')}
-            onPress={async () => {
-              if (busy) {
-                return;
-              }
-              setBusy(true);
-              setFailed(false);
-              setErrorCode(null);
-              try {
-                const outcome = await googleAuth().signIn();
-                setFailed(outcome === 'failed');
-                setErrorCode(outcome === 'failed' ? (googleAuth().lastFailureCode?.() ?? null) : null);
-                setAccount(googleAuth().current());
-              } finally {
-                setBusy(false);
-              }
-            }}
+            onPress={() => runAuth('signIn')}
           />
-          {failed ? <AppText accessibilityLiveRegion="polite">{t('onboarding.signInFailed')}</AppText> : null}
-          {failed && errorCode && getBuildEnv() === 'dev' ? (
-            <AppText variant="label" muted>{`code: ${errorCode}`}</AppText>
-          ) : null}
         </>
       )}
+      {failed ? <AppText accessibilityLiveRegion="polite">{t('onboarding.signInFailed')}</AppText> : null}
+      {failed && errorCode && getBuildEnv() === 'dev' ? (
+        <AppText variant="label" muted>{`code: ${errorCode}`}</AppText>
+      ) : null}
     </View>
   );
 }

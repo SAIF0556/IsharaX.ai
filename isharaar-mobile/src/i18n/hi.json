@@ -790,7 +790,8 @@
   "auth": {
     "account": "Google खाता",
     "notSignedIn": "साइन इन नहीं है",
-    "signOut": "साइन आउट"
+    "signOut": "साइन आउट",
+    "switchAccount": "दूसरा खाता चुनें"
   },
   "logExport": {
     "title": "समस्या लॉग",
