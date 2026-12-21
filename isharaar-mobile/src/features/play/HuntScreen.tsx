@@ -10,6 +10,7 @@ import { repos } from '@/data/repositories';
 import type { Word } from '@/data/repositories/wordsRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
+import { LeaveDialog } from '@/design/components/LeaveDialog';
 import { Screen } from '@/design/components/Screen';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
@@ -84,7 +85,7 @@ export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
 
   const done = isComplete(state);
   // Found words are not saved until the hunt is complete.
-  useConfirmLeave(state.found.length > 0 && !done);
+  const leave = useConfirmLeave(state.found.length > 0 && !done, { icon: 'scan' });
 
   const onScanned = (wordId: string | null) => {
     if (!wordId) {
@@ -158,6 +159,7 @@ export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
         )}
       </View>
       <Confetti burst={burst} level="big" />
+      <LeaveDialog {...leave} />
     </Screen>
   );
 }

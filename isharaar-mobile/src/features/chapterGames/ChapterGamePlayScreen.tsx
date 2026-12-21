@@ -14,6 +14,7 @@ import { signMatchId } from '@/chapterGames/signMatch';
 import type { PlayableGame } from '@/chapterGames/types';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
+import { LeaveDialog } from '@/design/components/LeaveDialog';
 import { ProgressBar } from '@/design/components/ProgressBar';
 import { Screen } from '@/design/components/Screen';
 import { Icon } from '@/design/icons/Icon';
@@ -86,7 +87,7 @@ export function ChapterGamePlayScreen({ navigation, route }: ScreenProps<'Chapte
   const last = index === total - 1;
   const title = useMemo(() => game?.title[language] ?? '', [game, language]);
   // Stars are saved only at the end, so ask before a Back swipe throws away answered rounds.
-  useConfirmLeave(finished === null && solved.length > 0);
+  const leave = useConfirmLeave(finished === null && solved.length > 0, { icon: 'games' });
 
   if (game === undefined) {
     return (
@@ -136,12 +137,11 @@ export function ChapterGamePlayScreen({ navigation, route }: ScreenProps<'Chapte
           <StarRow testID="game-stars" stars={finished} size={36} label={t('chapterGames.stars', { count: finished })} />
         </View>
         <View style={styles.buttons}>
-          <IconButton testID="game-back" icon="back" label={t('chapterGames.backToGames')} accessibilityLabel={t('chapterGames.backToGames')} onPress={() => navigation.goBack()} />
+          <IconButton testID="game-back" icon="back" accessibilityLabel={t('chapterGames.backToGames')} onPress={() => navigation.goBack()} />
           <IconButton
             testID="game-again"
             icon="replay"
             variant="primary"
-            label={t('chapterGames.playAgain')}
             accessibilityLabel={t('chapterGames.playAgain')}
             onPress={() => {
               setFinished(null);
@@ -174,14 +174,13 @@ export function ChapterGamePlayScreen({ navigation, route }: ScreenProps<'Chapte
         <IconButton
           testID="game-next"
           icon={last ? 'check' : 'stepForward'}
-          layout="row"
           variant="primary"
-          label={last ? t('chapterGames.finish') : t('chapterGames.next')}
           accessibilityLabel={last ? t('chapterGames.finish') : t('chapterGames.next')}
           disabled={!roundDone}
           onPress={next}
         />
       </View>
+      <LeaveDialog {...leave} />
     </Screen>
   );
 }

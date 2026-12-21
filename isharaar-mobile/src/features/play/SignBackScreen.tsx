@@ -225,7 +225,6 @@ export function SignBackScreen({ route, navigation }: ScreenProps<'SignBack'>) {
           </AppText>
           <IconButton
             icon="back"
-            label={t('common.back')}
             accessibilityLabel={t('common.back')}
             onPress={() => navigation.goBack()}
           />
@@ -365,7 +364,6 @@ function Summary({
           <IconButton
             testID="summary-more"
             icon="replay"
-            label={t('play.playAgain')}
             accessibilityLabel={t('play.playAgain')}
             onPress={onMore}
           />
@@ -373,7 +371,6 @@ function Summary({
             testID="summary-done"
             icon="check"
             variant="primary"
-            label={t('play.done')}
             accessibilityLabel={t('play.done')}
             onPress={onDone}
           />

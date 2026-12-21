@@ -3,32 +3,46 @@
  * a half-written form). Predictive Back is on, so a stray edge swipe by a child would otherwise
  * throw the work away. Covers the header back button, the hardware button and the Back gesture.
  *
- * "Keep going" is the cancel button, so dismissing the dialog keeps the learner where they are.
+ * The screen renders the returned state as `<LeaveDialog {...leave} />`: an icon-first in-app
+ * dialog (audit D-5). "Stay" shows the screen's own icon and is the default; "leave" is a back
+ * arrow. Tapping outside the dialog or pressing Back while it is open keeps the learner here.
  */
-import { useNavigation, usePreventRemove } from '@react-navigation/native';
-import { Alert } from 'react-native';
-import { useTranslation } from '@/i18n';
+import { useNavigation, usePreventRemove, type NavigationAction } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
+import type { IconName } from '@/design/icons/Icon';
 
 export type LeaveKind = 'session' | 'form';
 
-const COPY = {
-  session: { title: 'common.leaveSessionTitle', body: 'common.leaveSessionBody', stay: 'common.keepGoing', leave: 'common.leave' },
-  form: { title: 'common.leaveFormTitle', body: 'common.leaveFormBody', stay: 'common.keepEditing', leave: 'common.discard' },
-} as const satisfies Record<LeaveKind, Record<'title' | 'body' | 'stay' | 'leave', string>>;
+export interface ConfirmLeaveOptions {
+  /** Wording: an unfinished game or lesson, or a half-written form. */
+  kind?: LeaveKind;
+  /** The current screen's icon, shown on the "stay" button. */
+  icon?: IconName;
+}
 
-export function useConfirmLeave(active: boolean, kind: LeaveKind = 'session'): void {
+/** Props for `LeaveDialog`. */
+export interface ConfirmLeave {
+  visible: boolean;
+  kind: LeaveKind;
+  stayIcon: IconName;
+  onStay: () => void;
+  onLeave: () => void;
+}
+
+export function useConfirmLeave(active: boolean, { kind = 'session', icon = 'play' }: ConfirmLeaveOptions = {}): ConfirmLeave {
   const navigation = useNavigation();
-  const { t } = useTranslation();
-  usePreventRemove(active, ({ data }) => {
-    const copy = COPY[kind];
-    Alert.alert(
-      t(copy.title),
-      t(copy.body),
-      [
-        { text: t(copy.stay), style: 'cancel' },
-        { text: t(copy.leave), style: 'destructive', onPress: () => navigation.dispatch(data.action) },
-      ],
-      { cancelable: true },
-    );
-  });
+  // The blocked navigation action, while the dialog is open. Dispatching the same action object
+  // again is not blocked a second time (React Navigation marks this screen as already asked).
+  const [blocked, setBlocked] = useState<NavigationAction | null>(null);
+  usePreventRemove(active, ({ data }) => setBlocked(data.action));
+
+  const onStay = useCallback(() => setBlocked(null), []);
+  const onLeave = useCallback(() => {
+    setBlocked(null);
+    if (blocked) {
+      navigation.dispatch(blocked);
+    }
+  }, [blocked, navigation]);
+
+  return { visible: blocked !== null, kind, stayIcon: icon, onStay, onLeave };
 }

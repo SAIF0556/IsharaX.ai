@@ -64,7 +64,7 @@ async function renderMirror() {
 function expectNoCoach() {
   expect(screen.queryByTestId('mirror-coach-toggle')).toBeNull();
   expect(screen.queryByTestId('hand-coach')).toBeNull();
-  expect(screen.queryByText('Coach (Beta)')).toBeNull();
+  expect(screen.queryByLabelText('Coach (Beta)')).toBeNull();
   // The plain mirror is unchanged.
   expect(screen.getByTestId('mirror-good')).toBeTruthy();
   expect(screen.getByTestId('mirror-retry')).toBeTruthy();
@@ -104,6 +104,10 @@ describe('MirrorScreen coach gate (AGENT-02)', () => {
     // Free Mirror stays the default: the coach waits for the learner to switch it on.
     expect(screen.queryByTestId('hand-coach')).toBeNull();
     expect(source.subscriberCount).toBe(0);
+
+    // Icon-only (W-10): the words are its spoken label, not visible text.
+    expect(screen.getByTestId('mirror-coach-toggle').props.accessibilityLabel).toBe('Coach (Beta)');
+    expect(screen.queryByText('Coach (Beta)')).toBeNull();
 
     await fireEvent.press(screen.getByTestId('mirror-coach-toggle'));
     expect(screen.getByTestId('hand-coach')).toBeTruthy();

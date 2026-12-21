@@ -50,6 +50,10 @@ const STROKE = {
   share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',
   noNetwork: 'M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.1M3 3l18 18',
   keyboard: 'M3 6h18v12H3zM7 10v.1M10.5 10v.1M14 10v.1M17.5 10v.1M8 14.5h8',
+  // Speech bubble with lines of writing (send feedback); askTeacher is the same bubble with a "?".
+  message: 'M4 4h16v12H9l-5 4V4zM8 8.5h8M8 12h5',
+  // In-tray (incoming requests).
+  inbox: 'M3 13l3-8h12l3 8v6H3v-6zM3 13h5l1.5 2.5h5L16 13h5',
 } as const;
 
 const FILLED = {

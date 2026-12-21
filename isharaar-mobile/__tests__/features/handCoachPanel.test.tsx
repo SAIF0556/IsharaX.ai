@@ -68,6 +68,11 @@ describe('HandCoachPanel (AGENT-02)', () => {
 
   it('lets the learner skip, finish and start again', async () => {
     const { onWordDone } = await setup();
+    // Icon-only navigation (W-10): the words are spoken labels, not visible text.
+    expect(screen.getByTestId('coach-skip').props.accessibilityLabel).toBe('Skip letter');
+    expect(screen.getByTestId('coach-finish').props.accessibilityLabel).toBe('Finish');
+    expect(screen.queryByText('Skip letter')).toBeNull();
+    expect(screen.queryByText('Finish')).toBeNull();
     await fireEvent.press(screen.getByTestId('coach-skip'));
     expect(screen.getByTestId('coach-letter-0').props.accessibilityLabel).toBe('A, skipped');
     expect(screen.getByTestId('coach-prompt')).toHaveTextContent('Show the letter B');

@@ -192,8 +192,6 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
           <IconButton
             testID="parent-packs"
             icon="books"
-            layout="row"
-            label={t('parent.packs')}
             accessibilityLabel={t('parent.packs')}
             onPress={() => navigation.navigate('Packs')}
           />
@@ -222,8 +220,6 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
           <IconButton
             testID="parent-find-teacher"
             icon="search"
-            layout="row"
-            label={t('tutors.find')}
             accessibilityLabel={t('tutors.find')}
             onPress={() => navigation.navigate('TutorDirectory')}
           />
@@ -231,17 +227,13 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
             <>
               <IconButton
                 testID="parent-tutor-profile"
-                icon="askTeacher"
-                layout="row"
-                label={t('tutors.myProfile')}
+                icon="adult"
                 accessibilityLabel={t('tutors.myProfile')}
                 onPress={() => navigation.navigate('TutorProfile')}
               />
               <IconButton
                 testID="parent-tutor-requests"
-                icon="parent"
-                layout="row"
-                label={t('tutors.inbox')}
+                icon="inbox"
                 accessibilityLabel={t('tutors.inbox')}
                 onPress={() => navigation.navigate('TutorRequests')}
               />
@@ -254,8 +246,6 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
             <IconButton
               testID="parent-teacher"
               icon="askTeacher"
-              layout="row"
-              label={t('parent.teacherMode')}
               accessibilityLabel={t('parent.teacherMode')}
               onPress={() => navigation.navigate('Teacher')}
             />
@@ -265,33 +255,25 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
         <Section title={t('parent.help')}>
           <IconButton
             testID="parent-feedback"
-            icon="askTeacher"
-            layout="row"
-            label={t('parent.sendFeedback')}
+            icon="message"
             accessibilityLabel={t('parent.sendFeedback')}
             onPress={() => navigation.navigate('Feedback', { kind: 'feedback' })}
           />
           <IconButton
             testID="parent-inquiry"
             icon="question"
-            layout="row"
-            label={t('parent.askQuestion')}
             accessibilityLabel={t('parent.askQuestion')}
             onPress={() => navigation.navigate('Feedback', { kind: 'inquiry' })}
           />
           <IconButton
             testID="parent-log-export"
             icon="share"
-            layout="row"
-            label={t('parent.exportLog')}
             accessibilityLabel={t('parent.exportLog')}
             onPress={() => navigation.navigate('LogExport')}
           />
           <IconButton
             testID="parent-privacy-policy"
             icon="lock"
-            layout="row"
-            label={t('parent.privacyPolicy')}
             accessibilityLabel={t('parent.privacyPolicy')}
             onPress={openPrivacyPolicy}
           />

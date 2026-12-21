@@ -1,5 +1,7 @@
-import { renderHook } from '@testing-library/react-native';
-import { Alert, type AlertButton } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import React from 'react';
+import { LeaveDialog } from '@/design/components/LeaveDialog';
+import type { IconName } from '@/design/icons/Icon';
 import { initI18n } from '@/i18n';
 import { useConfirmLeave, type LeaveKind } from '@/lib/useConfirmLeave';
 
@@ -17,6 +19,18 @@ jest.mock('@react-navigation/native', () => ({
   },
 }));
 
+function Guarded({ active, kind, icon }: { active: boolean; kind?: LeaveKind; icon?: IconName }) {
+  const leave = useConfirmLeave(active, { kind, icon });
+  return <LeaveDialog {...leave} />;
+}
+
+const action = { type: 'GO_BACK' };
+
+/** What React Navigation does on header back, hardware Back or the Back gesture while blocked. */
+async function tryToLeave() {
+  await act(async () => mockOnBeforeRemove?.({ data: { action } }));
+}
+
 beforeAll(() => initI18n('en'));
 beforeEach(() => {
   mockDispatch.mockReset();
@@ -24,41 +38,62 @@ beforeEach(() => {
   mockOnBeforeRemove = null;
 });
 
-async function blockedLeave(active: boolean, kind?: LeaveKind) {
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  await renderHook(() => useConfirmLeave(active, kind));
-  const action = { type: 'GO_BACK' };
-  mockOnBeforeRemove?.({ data: { action } });
-  const [title, body, buttons] = alert.mock.calls[0] ?? [];
-  alert.mockRestore();
-  return { title, body, buttons: (buttons ?? []) as AlertButton[], action };
-}
-
-describe('useConfirmLeave (W-2, W-3)', () => {
-  it('only blocks leaving while work is unfinished', async () => {
-    await renderHook(() => useConfirmLeave(false));
+describe('useConfirmLeave (W-2, W-3, D-5)', () => {
+  it('only blocks leaving while work is unfinished, and shows nothing until a leave is blocked', async () => {
+    const view = await render(<Guarded active={false} />);
     expect(mockActive).toBe(false);
-    await renderHook(() => useConfirmLeave(true));
+    await view.rerender(<Guarded active />);
     expect(mockActive).toBe(true);
+    expect(screen.queryByTestId('leave-dialog')).toBeNull();
   });
 
-  it('asks with "Keep going" as the cancel button, and leaves only on "Leave"', async () => {
-    const { title, body, buttons, action } = await blockedLeave(true);
-    expect(title).toBe('Leave now?');
-    expect(body).toMatch(/not finished/);
-    const [stay, leave] = buttons;
-    expect(stay).toMatchObject({ text: 'Keep going', style: 'cancel' });
-    expect(leave).toMatchObject({ text: 'Leave', style: 'destructive' });
+  it('asks with icon-only buttons whose words are their spoken labels', async () => {
+    await render(<Guarded active icon="games" />);
+    await tryToLeave();
+    expect(screen.getByTestId('leave-dialog')).toBeTruthy();
+    expect(screen.getByText('Leave now?')).toBeTruthy();
+    expect(screen.getByText(/not finished/)).toBeTruthy();
 
-    stay?.onPress?.();
+    const stay = screen.getByTestId('leave-stay');
+    const leave = screen.getByTestId('leave-confirm');
+    expect(stay.props.accessibilityLabel).toBe('Keep going');
+    expect(leave.props.accessibilityLabel).toBe('Leave');
+    // No visible words on the buttons: the design rule for navigation controls.
+    expect(screen.queryByText('Keep going')).toBeNull();
+    expect(screen.queryByText('Leave')).toBeNull();
+  });
+
+  it('"Keep going" stays; "Leave" dispatches the blocked action', async () => {
+    await render(<Guarded active />);
+    await tryToLeave();
+    await fireEvent.press(screen.getByTestId('leave-stay'));
     expect(mockDispatch).not.toHaveBeenCalled();
-    leave?.onPress?.();
+    expect(screen.queryByTestId('leave-dialog')).toBeNull();
+
+    await tryToLeave();
+    await fireEvent.press(screen.getByTestId('leave-confirm'));
     expect(mockDispatch).toHaveBeenCalledWith(action);
+    expect(screen.queryByTestId('leave-dialog')).toBeNull();
+  });
+
+  it('a tap outside the dialog or Back while it is open keeps the learner here', async () => {
+    await render(<Guarded active />);
+    await tryToLeave();
+    await fireEvent.press(screen.getByTestId('leave-dismiss'));
+    expect(screen.queryByTestId('leave-dialog')).toBeNull();
+
+    await tryToLeave();
+    // Android delivers hardware Back (and the Back gesture) to an open Modal as onRequestClose.
+    await fireEvent(screen.getByTestId('leave-dialog'), 'requestClose');
+    expect(screen.queryByTestId('leave-dialog')).toBeNull();
+    expect(mockDispatch).not.toHaveBeenCalled();
   });
 
   it('uses form wording for a half-written form', async () => {
-    const { title, buttons } = await blockedLeave(true, 'form');
-    expect(title).toBe('Discard your message?');
-    expect(buttons.map(b => b.text)).toEqual(['Keep writing', 'Discard']);
+    await render(<Guarded active kind="form" />);
+    await tryToLeave();
+    expect(screen.getByText('Discard your message?')).toBeTruthy();
+    expect(screen.getByTestId('leave-stay').props.accessibilityLabel).toBe('Keep writing');
+    expect(screen.getByTestId('leave-confirm').props.accessibilityLabel).toBe('Discard');
   });
 });

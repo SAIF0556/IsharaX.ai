@@ -171,7 +171,8 @@ notification permission (Android 13+).
 
 ### W-6 · P2 · Camera: torch, focus and photo import on the assignment QR scanner
 
-- **Status:** Planned, blocked (the teacher folder is being changed by other work)
+- **Status:** Done for torch and tap to focus (2026-12-21): checks green. Reading a QR from a photo
+  is still open (native, after W-5).
 - **Where:** `teacher/ReceiveAssignmentScreen.tsx:116`
 - **Fix:** Reuse the scanner's torch button and tap to focus. Reading a QR from a screenshot needs
   ML Kit barcode scanning on a still image (native) and shares the picker from W-5.
@@ -195,17 +196,16 @@ notification permission (Android 13+).
 
 ### W-10 · P1 · Design: icon-only navigation controls
 
-- **Status:** In progress. Done for the scanner zoom chip (zoom icon + level) and the keyboard
-  ("type it") and go buttons. Still to do:
-  - the fingerspelling coach panel's Skip, Finish and Start again buttons
-    (`mirror/handCoach/HandCoachPanel.tsx`);
-  - the Mirror "Coach (Beta)" toggle (`mirror/MirrorScreen.tsx`);
-  - existing navigation buttons that show text: `play/SignBackScreen.tsx:228` (Back),
-    `concepts/ConceptLessonScreen.tsx:157,166` (Back to lessons, Next lesson),
-    `chapterGames/ChapterGamePlayScreen.tsx` (Back to games), `chaincard/ChainCardScreen.tsx:212`
-    (Practise with the mirror), `onboarding/AskParentScreen.tsx:23`;
-  - `parent/ParentAreaScreen.tsx:196-286` and `teacher/ReceiveAssignmentScreen.tsx:130`, which wait
-    for other work in those folders.
+- **Status:** Done (2026-12-21): checks green. Icon-only now: scanner zoom chip, keyboard and go;
+  coach Skip, Finish and Start again; Mirror "Coach (Beta)"; Sign back's Back, Play more and Done;
+  lesson All lessons, Next lesson and Continue/Done; chapter game All games, Play again and
+  Next/Finish; Chain card's mirror button; the parent area's navigation buttons (Packs, find a
+  teacher, my teacher profile, requests, teacher mode, feedback, ask a question, export log, privacy
+  policy); the assignment scanner's "Open My Words". Kept as text on purpose: the AskParent choice
+  cards (they answer a consent question, like the role and age cards); setting values (language,
+  yes/no, speed, video mode); Mirror's "Looks right" / "Try again" (the learner's answer); permission
+  buttons; "Ask teacher"; delete profile; the dev-only picture meaning button; torch and script
+  toggles (camera controls, matching the scanner).
 - **Fix:** Drop the visible `label` and keep `icon` and `accessibilityLabel`. Update tests that find
   these buttons by their text so they use testIDs.
 - **Effort:** small
@@ -219,6 +219,10 @@ notification permission (Android 13+).
 | D-3 | Where does starter-word search live (W-8)? | Top of Browse / Home header / both | Top of Browse |
 | D-4 | Who reviews the new dialog copy, in Hindi and for tone with Deaf children? | Deaf educator review before pilot | Review with the rest of `hi.json` |
 | D-5 | The leave dialog (W-2, W-3) is the system dialog, so its buttons are text. Should it become an icon-first in-app dialog to match the design rule? | Keep the system dialog / build an icon dialog | Icon dialog (stay = the current screen's icon, leave = back arrow), with the text kept as its accessibility label |
+
+**D-5 status:** Decided (build it) and done (2026-12-21): checks green. `useConfirmLeave` now returns
+state for `design/components/LeaveDialog.tsx`, which each screen renders. Stay icons: games (chapter
+game), picture (lesson), scan (hunt), message (feedback). A tap outside or Back while it is open stays.
 
 ## Out of scope / rejected
 

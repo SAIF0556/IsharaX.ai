@@ -137,9 +137,7 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
               <IconButton
                 testID="mirror-coach-toggle"
                 icon="hand"
-                layout="row"
                 selected={coachOn}
-                label={t('mirror.coachToggle')}
                 accessibilityLabel={t('mirror.coachToggle')}
                 onPress={() => setCoachOn(on => !on)}
               />

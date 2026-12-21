@@ -8,6 +8,7 @@ import type { ScreenProps } from '@/app/navigation/types';
 import { APP_VERSION } from '@/app/version';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
+import { LeaveDialog } from '@/design/components/LeaveDialog';
 import { Screen } from '@/design/components/Screen';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
@@ -64,7 +65,7 @@ export function FeedbackScreen({ route }: ScreenProps<'Feedback'>) {
   const [state, setState] = useState<'idle' | 'opened' | 'noEmailApp'>('idle');
   // Ask before Back drops a half-written message, until it has been handed to the mail app.
   const started = message.trim() !== '' || replyTo.trim() !== '' || rating !== undefined || area !== undefined || topic !== undefined;
-  useConfirmLeave(started && state !== 'opened', 'form');
+  const leave = useConfirmLeave(started && state !== 'opened', { kind: 'form', icon: 'message' });
   const to = supportConfig.email.trim();
   const info = phoneInfo();
 
@@ -215,6 +216,7 @@ export function FeedbackScreen({ route }: ScreenProps<'Feedback'>) {
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
+      <LeaveDialog {...leave} />
     </Screen>
   );
 }

@@ -98,8 +98,6 @@ export function HandCoachPanel({ source, word, templates, active, dominantHand, 
             <IconButton
               testID="coach-restart"
               icon="replay"
-              layout="row"
-              label={t('mirror.coachRestart')}
               accessibilityLabel={t('mirror.coachRestart')}
               onPress={coach.restart}
             />
@@ -128,16 +126,12 @@ export function HandCoachPanel({ source, word, templates, active, dominantHand, 
             <IconButton
               testID="coach-skip"
               icon="stepForward"
-              layout="row"
-              label={t('mirror.coachSkip')}
               accessibilityLabel={t('mirror.coachSkip')}
               onPress={coach.skip}
             />
             <IconButton
               testID="coach-finish"
               icon="check"
-              layout="row"
-              label={t('mirror.coachFinish')}
               accessibilityLabel={t('mirror.coachFinish')}
               onPress={coach.finish}
             />
