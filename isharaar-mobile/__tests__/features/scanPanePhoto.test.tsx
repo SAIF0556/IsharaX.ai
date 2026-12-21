@@ -260,3 +260,72 @@ describe('ScanPane gallery photo (W-5)', () => {
     expect(mockRecognize).toHaveBeenLastCalledWith('/data/cache/books/picked/photo-2.jpg', 'latin');
   });
 });
+
+describe('ScanPane gallery photo read like a book page', () => {
+  // Two short sentences on one line, in photo pixels (0.4 dp per pixel on screen).
+  const WORDS = [
+    { text: 'Plants', x: 0, y: 100, width: 150, height: 50 },
+    { text: 'grow.', x: 200, y: 100, width: 150, height: 50 },
+    { text: 'Trees', x: 400, y: 100, width: 150, height: 50 },
+    { text: 'stand.', x: 600, y: 100, width: 150, height: 50 },
+  ];
+  const IDS: Record<string, string> = { Plants: 'w-plant', grow: 'w-grow', Trees: 'w-tree', stand: 'w-stand' };
+
+  beforeEach(() => {
+    mockRecognize.mockResolvedValue(WORDS);
+    mockResolveWord.mockImplementation(async (text: string) => {
+      const key = text.replace(/[^\p{L}]/gu, '');
+      return IDS[key] ? { kind: 'word', wordId: IDS[key] } : { kind: 'notFound', text: key };
+    });
+  });
+
+  it('opens word help for the tapped sentence in Sentence Mode, in Hindi for a Hindi scan', async () => {
+    const onOpenSentence = jest.fn();
+    const onOpenWord = jest.fn();
+    await renderScanner({ onOpenSentence, onOpenWord });
+    expect(screen.queryByTestId('scanner-sentence')).toBeNull();
+    await pickPhoto();
+
+    await fireEvent.press(screen.getByTestId('scanner-sentence'));
+    // "Trees" spans 160–220 dp.
+    await tapPhoto(180, 50);
+    expect(onOpenSentence).toHaveBeenCalledWith('Trees stand.', 'en');
+    expect(onOpenWord).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId('scanner-script'));
+    await flush();
+    await tapPhoto(20, 50);
+    expect(onOpenSentence).toHaveBeenLastCalledWith('Plants grow.', 'hi');
+  });
+
+  it('plays the words in the photo', async () => {
+    const onPlayWords = jest.fn();
+    await renderScanner({ onPlayWords });
+    await pickPhoto();
+    await fireEvent.press(screen.getByTestId('scanner-play'));
+    await flush();
+    expect(onPlayWords).toHaveBeenCalledWith(['w-plant', 'w-grow', 'w-tree', 'w-stand']);
+  });
+
+  it('keeps a held word in My Words', async () => {
+    const onSaveWord = jest.fn();
+    const onOpenWord = jest.fn();
+    await renderScanner({ onSaveWord, onOpenWord });
+    await pickPhoto();
+    await fireEvent(screen.getByTestId('scanner-photo'), 'longPress', { nativeEvent: { locationX: 100, locationY: 50 } });
+    await flush();
+    // Kept as the word, without the full stop printed after it.
+    expect(onSaveWord).toHaveBeenCalledWith('grow');
+    expect(onOpenWord).not.toHaveBeenCalled();
+  });
+
+  it('hides the play control and Sentence Mode once the photo is closed', async () => {
+    await renderScanner({ onOpenSentence: jest.fn(), onPlayWords: jest.fn() });
+    await pickPhoto();
+    expect(screen.getByTestId('scanner-play')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('scanner-photo-close'));
+    await flush();
+    expect(screen.queryByTestId('scanner-play')).toBeNull();
+    expect(screen.queryByTestId('scanner-sentence')).toBeNull();
+  });
+});

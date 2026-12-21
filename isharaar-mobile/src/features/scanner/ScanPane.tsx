@@ -13,6 +13,12 @@
  *   (the book page view). A tapped word opens exactly as a tapped box would. The photo is copied, downscaled
  *   and without metadata, into the app's private cache, OCR'd on the phone and deleted when it is closed,
  *   replaced or the scanner closes. Back closes the photo first.
+ * - A held picture or a photo is a still page, read like a book page: words with a sign are marked
+ *   (phrases too), Sentence Mode opens word help for a tapped sentence, and "play" turns the
+ *   words into a short game. Those controls appear only when the screen that owns the scanner
+ *   handles them (Home does; the scan hunt does not). The live camera only taps and holds: its
+ *   boxes change about 5 times a second, so signs are not looked up for them.
+ * - Press and hold a word (live, held or photo) to keep it in My Words, when the owner handles it.
  * - Auto-pause after 60 s without a tap; Android back pauses the camera instead of exiting.
  * - The camera stops whenever the app is backgrounded or the pane is not visible.
  */
@@ -21,6 +27,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, BackHandler, Linking, Pressable, StyleSheet, TextInput, View, type GestureResponderEvent } from 'react-native';
 import { NitroImage, type Image as NitroImageObject } from 'react-native-nitro-image';
 import { Camera, useCameraDevice, useCameraPermission, type CameraRef } from 'react-native-vision-camera';
+import type { PageWord } from '@/data/repositories/booksRepo';
 import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { settings } from '@/data/kv/settings';
 import { AppText } from '@/design/components/AppText';
@@ -30,14 +37,18 @@ import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { fontSize, radius, space, touch } from '@/design/tokens';
 import { booksNative, type PickedImage } from '@/features/books/booksNative';
+import { PageView } from '@/features/books/PageView';
+import { usePagePlay } from '@/features/books/usePagePlay';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { prefetchChainCard } from '@/features/chaincard/prefetch';
 import { warmVideo } from '@/features/library/libraryCache';
 import { resolveLibrarySign } from '@/features/library/librarySigns';
 import { hitTest, type Size } from '@/features/scanner/geometry';
 import { PhotoScan } from '@/features/scanner/PhotoScan';
+import { readingOrder } from '@/features/scanner/readingOrder';
 import { resolveScannedWord } from '@/features/scanner/resolveWord';
 import { useOcrFrameOutput } from '@/features/scanner/useOcrFrameOutput';
+import { usePhotoWords } from '@/features/scanner/usePhotoWords';
 import { WordBoxOverlay } from '@/features/scanner/WordBoxOverlay';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
@@ -50,6 +61,9 @@ const IDLE_CHECK_MS = 5_000;
 const CONSTRAINTS = [{ fps: 30 }];
 /** Zoom steps the chip cycles through, kept to those the back camera can reach. 2× is enough for footnotes. */
 const ZOOM_STEPS = [1, 2] as const;
+/** As on a book page: how long a press is held before the word is kept. */
+const HOLD_MS = 450;
+const NO_WORDS: readonly PageWord[] = [];
 
 export interface ScannedLibrarySign {
   text: string;
@@ -75,15 +89,26 @@ function useAppIsActive(): boolean {
   return active;
 }
 
+export interface ScanPaneProps {
+  onOpenWord: (target: ChainTarget) => void;
+  onOpenLibrarySign?: (sign: ScannedLibrarySign) => void;
+  /** Sentence Mode on a held picture or a photo: word help for the tapped sentence. No control without it. */
+  onOpenSentence?: (text: string, lang: 'en' | 'hi') => void;
+  /** "Play the words on this page" for a held picture or a photo. No control without it. */
+  onPlayWords?: (wordIds: string[]) => void;
+  /** Press and hold a word to keep it in My Words; `videos` are its library signs, when known. */
+  onSaveWord?: (text: string, videos?: readonly LibraryVideo[]) => void;
+  paused?: boolean;
+}
+
 export function ScanPane({
   onOpenWord,
   onOpenLibrarySign,
+  onOpenSentence,
+  onPlayWords,
+  onSaveWord,
   paused = false,
-}: {
-  onOpenWord: (target: ChainTarget) => void;
-  onOpenLibrarySign?: (sign: ScannedLibrarySign) => void;
-  paused?: boolean;
-}) {
+}: ScanPaneProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { hasPermission, requestPermission, status } = useCameraPermission();
@@ -112,6 +137,9 @@ export function ScanPane({
   const pickingNow = useRef(false);
   const mounted = useRef(true);
   const pendingAction = useRef<Promise<PendingScanAction> | null>(null);
+  // The live box under the finger, for press and hold.
+  const pressedText = useRef<string | null>(null);
+  const [sentenceMode, setSentenceMode] = useState(false);
   const lastInteraction = useRef(Date.now());
 
   const frozen = snapshot !== null;
@@ -120,6 +148,31 @@ export function ScanPane({
   const { frameOutput, boxes, clear } = useOcrFrameOutput(viewSize, cameraActive, camera, script);
   // Stable identity: the scanner re-renders ~5×/s as boxes update.
   const outputs = useMemo(() => [frameOutput], [frameOutput]);
+  const photoWords = usePhotoWords(photo?.path ?? null, script);
+  const lang: 'en' | 'hi' = script === 'devanagari' ? 'hi' : 'en';
+  // A held picture keeps the last boxes. They are put in reading order once, when the picture is held.
+  const frozenPage = useMemo(
+    () =>
+      frozen && viewSize
+        ? {
+            width: viewSize.width,
+            height: viewSize.height,
+            words: readingOrder(boxes).map(({ text, x, y, width, height }) => ({ text, x, y, width, height })),
+          }
+        : null,
+    [frozen, viewSize, boxes],
+  );
+  const still = frozenPage !== null || photo !== null;
+  const stillWords = photo ? (photoWords.status === 'ready' ? photoWords.words : NO_WORDS) : (frozenPage?.words ?? NO_WORDS);
+  const sentenceOn = sentenceMode && still && onOpenSentence !== undefined;
+  const playWords = usePagePlay(onPlayWords);
+
+  // Sentence Mode belongs to one still page; the live camera and the next picture start with words.
+  useEffect(() => {
+    if (!still) {
+      setSentenceMode(false);
+    }
+  }, [still]);
 
   const noteInteraction = () => {
     lastInteraction.current = Date.now();
@@ -220,30 +273,62 @@ export function ScanPane({
     }
   };
 
-  /** What a scanned or typed word opens: its Chain Card, or a Signs Library sign when only the library has it. */
-  const resolveText = (text: string): Promise<PendingScanAction> => {
+  /** What a scanned or typed word stands for: its Chain Card, or a Signs Library sign when only the library has it. */
+  const matchText = (text: string): Promise<PendingScanAction> => {
     const wordPromise = resolveScannedWord(text);
     const libraryPromise = onOpenLibrarySign ? resolveLibrarySign(text).catch(() => null) : Promise.resolve(null);
-    return Promise.all([wordPromise, libraryPromise]).then(([target, match]) => {
-      if (target.kind === 'word' || !match) {
-        prefetchChainCard(target);
-        return { kind: 'card', target };
+    return Promise.all([wordPromise, libraryPromise]).then(([target, match]) =>
+      target.kind === 'word' || !match
+        ? { kind: 'card', target }
+        : { kind: 'library', sign: { text: cleanScannedText(text), videos: match.videos, viaEnglish: match.viaEnglish } },
+    );
+  };
+
+  /** What a scanned or typed word opens, with its Chain Card or sign fetched ahead of the release. */
+  const resolveText = (text: string): Promise<PendingScanAction> =>
+    matchText(text).then(action => {
+      if (action.kind === 'card') {
+        prefetchChainCard(action.target);
+      } else {
+        const first = action.sign.videos[0];
+        if (first) {
+          warmVideo(first.driveId).catch(() => undefined);
+        }
       }
-      const first = match.videos[0];
-      if (first) {
-        warmVideo(first.driveId).catch(() => undefined);
-      }
-      return {
-        kind: 'library',
-        sign: { text: cleanScannedText(text), videos: match.videos, viaEnglish: match.viaEnglish },
-      };
+      return action;
     });
+
+  /**
+   * Press and hold keeps a word in My Words. A word with no sign known yet is matched like a tap:
+   * a Signs Library sign is kept as that sign, anything else as the printed word.
+   */
+  const saveWord = (text: string, videos?: readonly LibraryVideo[]) => {
+    noteInteraction();
+    if (!onSaveWord) {
+      return;
+    }
+    if (videos && videos.length > 0) {
+      onSaveWord(text, videos);
+      return;
+    }
+    matchText(text)
+      .then(action =>
+        action.kind === 'library' ? onSaveWord(action.sign.text, action.sign.videos) : onSaveWord(cleanScannedText(text)),
+      )
+      .catch(error => log.error('scanner.save_word_failed', { error: errorField(error) }));
+  };
+
+  const openSentence = (text: string) => {
+    noteInteraction();
+    haptic('tapConfirm');
+    onOpenSentence?.(text, lang);
   };
 
   const onPressIn = (event: GestureResponderEvent) => {
     noteInteraction();
     const point = { x: event.nativeEvent.locationX, y: event.nativeEvent.locationY };
     const hit = hitTest(boxes, point);
+    pressedText.current = hit?.text ?? null;
     if (!hit) {
       pendingAction.current = null;
       setSelectedId(null);
@@ -276,6 +361,16 @@ export function ScanPane({
     const pending = pendingAction.current;
     pendingAction.current = null;
     openPending(pending);
+  };
+
+  // Held instead of tapped: keep the word, and open nothing.
+  const onLongPress = () => {
+    const text = pressedText.current;
+    pendingAction.current = null;
+    pressedText.current = null;
+    if (text) {
+      saveWord(text);
+    }
   };
 
   const pickPhoto = async () => {
@@ -318,15 +413,35 @@ export function ScanPane({
     setPhoto(null);
   };
 
-  const openPhotoWord = (text: string) => {
+  /** A word tapped on a still page (a held picture or a photo) opens exactly as a tapped box would. */
+  const openStillWord = (text: string) => {
+    noteInteraction();
     haptic('tapConfirm');
     openPending(resolveText(text));
   };
 
-  const openPhotoSign = (videos: readonly LibraryVideo[], text: string, viaEnglish?: string) => {
+  const openStillSign = (videos: readonly LibraryVideo[], text: string, viaEnglish?: string) => {
+    noteInteraction();
     haptic('tapConfirm');
     onOpenLibrarySign?.({ text, videos, viaEnglish });
   };
+
+  // What a still page hands up: the same for a held picture and a photo.
+  const stillHandlers = {
+    onWord: openStillWord,
+    onSign: onOpenLibrarySign ? openStillSign : undefined,
+    sentenceMode: sentenceOn,
+    onSentence: onOpenSentence ? openSentence : undefined,
+    onSaveWord: onSaveWord ? saveWord : undefined,
+  };
+
+  const hint = sentenceOn
+    ? t('sentence.readerHint')
+    : photo
+      ? t('scanner.photoHint')
+      : frozen
+        ? t('scanner.frozenHint')
+        : t('scanner.hint');
 
   const submitTyped = () => {
     noteInteraction();
@@ -393,24 +508,34 @@ export function ScanPane({
         />
         {snapshot ? <NitroImage image={snapshot} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
         {photo && viewSize ? (
-          <PhotoScan
-            key={photo.path}
-            photo={photo}
-            script={script}
-            size={viewSize}
-            onWord={openPhotoWord}
-            onSign={onOpenLibrarySign ? openPhotoSign : undefined}
-          />
+          <PhotoScan key={photo.path} photo={photo} ocr={photoWords} lang={lang} size={viewSize} {...stillHandlers} />
         ) : null}
-        {awake && !photo ? <WordBoxOverlay boxes={boxes} selectedId={selectedId} /> : null}
-        {awake && !photo ? (
+        {awake && !photo && !frozenPage ? <WordBoxOverlay boxes={boxes} selectedId={selectedId} /> : null}
+        {awake && !photo && !frozenPage ? (
           <Pressable
             testID="scanner-surface"
             accessibilityRole="none"
             style={StyleSheet.absoluteFill}
             onPressIn={onPressIn}
             onPress={onPress}
+            onLongPress={onSaveWord ? onLongPress : undefined}
+            delayLongPress={HOLD_MS}
           />
+        ) : null}
+        {awake && !photo && frozenPage ? (
+          // The held picture reads like a book page over the snapshot drawn underneath (memory only).
+          <View style={StyleSheet.absoluteFill}>
+            <PageView
+              page={frozenPage}
+              lang={lang}
+              width={frozenPage.width}
+              label={t('scanner.frozenHint')}
+              testID="scanner-frozen"
+              onUnsupportedTap={() => undefined}
+              outlineWords
+              {...stillHandlers}
+            />
+          </View>
         ) : null}
         {awake && !frozen && !photo && canZoom ? (
           <Pressable
@@ -436,7 +561,7 @@ export function ScanPane({
         {awake ? (
           <View pointerEvents="none" style={[styles.hint, { backgroundColor: colors.scrim }]}>
             <AppText color="#FFFFFF" center>
-              {photo ? t('scanner.photoHint') : t('scanner.hint')}
+              {hint}
             </AppText>
           </View>
         ) : (
@@ -556,6 +681,32 @@ export function ScanPane({
             accessibilityLabel={t('scanner.gallery')}
             onPress={pickPhoto}
           />
+          {still && onOpenSentence ? (
+            <IconButton
+              testID="scanner-sentence"
+              icon="words"
+              variant="ghost"
+              selected={sentenceOn}
+              accessibilityLabel={t('sentence.modeHint')}
+              onPress={() => {
+                noteInteraction();
+                setSentenceMode(on => !on);
+              }}
+            />
+          ) : null}
+          {still && onPlayWords ? (
+            <IconButton
+              testID="scanner-play"
+              icon="games"
+              variant="ghost"
+              disabled={stillWords.length === 0}
+              accessibilityLabel={t('books.questHint')}
+              onPress={() => {
+                noteInteraction();
+                playWords(stillWords).catch(() => undefined);
+              }}
+            />
+          ) : null}
         </View>
       )}
     </View>
@@ -590,7 +741,8 @@ const styles = StyleSheet.create({
   photoClose: { position: 'absolute', right: space(1.5), bottom: space(1.5) },
   controls: { flexDirection: 'row', gap: space(1.5) },
   control: { flex: 1 },
-  extraRow: { flexDirection: 'row', justifyContent: 'center', gap: space(3) },
+  // Up to five icons on a 360 dp phone: keyboard, gallery, then the still-page tools.
+  extraRow: { flexDirection: 'row', justifyContent: 'center', gap: space(1) },
   typeRow: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   typeInput: { flex: 1, minHeight: touch.min, borderWidth: 2, borderRadius: radius.md, paddingHorizontal: space(1.5), fontSize: fontSize.body },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space(3), padding: space(2) },

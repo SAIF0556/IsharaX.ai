@@ -20,12 +20,12 @@ import { Icon } from '@/design/icons/Icon';
 import { haptic } from '@/lib/haptics';
 import { errorField, log } from '@/lib/logger';
 import { BooksPane } from '@/features/books/BooksPane';
-import { SignPopup } from '@/features/books/SignPopup';
+import { ReaderSignPopup, useReaderRoutes, useSaveWord, useSignPopup } from '@/features/books/readerActions';
 import { BrowsePane } from '@/features/browse/BrowsePane';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { MyWordsPane } from '@/features/journal/MyWordsPane';
 import { PlayPane } from '@/features/play/PlayPane';
-import { ScanPane, type ScannedLibrarySign } from '@/features/scanner/ScanPane';
+import { ScanPane } from '@/features/scanner/ScanPane';
 import type { CoachAction } from '@/features/study/studyCoach';
 import { useStudyScope } from '@/features/study/useStudyScope';
 import { useTranslation } from '@/i18n';
@@ -38,7 +38,10 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const profile = useCurrentProfile();
   const setProfile = useSession(s => s.setProfile);
   const [pane, setPane] = useState<Pane>('scan');
-  const [signPopup, setSignPopup] = useState<ScannedLibrarySign | null>(null);
+  // The scanner reads a held picture or a photo like a book page, with the same pop-up and screens.
+  const routes = useReaderRoutes(navigation);
+  const { popup, openSign, closeSign } = useSignPopup();
+  const saveWord = useSaveWord();
   const study = useStudyScope();
   const classLine = study.scope
     ? t('study.classLine', { class: t('library.classN', { n: study.scope.klass }), medium: t(`library.medium.${study.scope.medium}`) })
@@ -137,8 +140,11 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
         {pane === 'scan' ? (
           <ScanPane
             onOpenWord={target => openWord(target, 'scan')}
-            onOpenLibrarySign={setSignPopup}
-            paused={signPopup !== null}
+            onOpenLibrarySign={sign => openSign(sign.videos, sign.text, sign.viaEnglish)}
+            onOpenSentence={routes.openSentence}
+            onPlayWords={routes.playWords}
+            onSaveWord={saveWord}
+            paused={popup !== null}
           />
         ) : null}
         {pane === 'words' ? (
@@ -218,14 +224,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           );
         })}
       </View>
-      {signPopup ? (
-        <SignPopup
-          videos={signPopup.videos}
-          text={signPopup.text}
-          viaEnglish={signPopup.viaEnglish}
-          onClose={() => setSignPopup(null)}
-        />
-      ) : null}
+      {popup ? <ReaderSignPopup popup={popup} onClose={closeSign} onOpenCard={routes.openCard} /> : null}
     </SafeAreaView>
   );
 }

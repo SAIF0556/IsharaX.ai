@@ -36,6 +36,7 @@
     "torchOff": "Light off",
     "freeze": "Hold picture",
     "unfreeze": "Live camera",
+    "frozenHint": "Tap a word in the picture",
     "zoom": "Zoom {{level}}. Tap to change",
     "typeWordHint": "Type a word the camera cannot read",
     "typePlaceholder": "Type a word",
