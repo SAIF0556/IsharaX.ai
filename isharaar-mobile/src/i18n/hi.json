@@ -44,7 +44,13 @@
     "wake": "जगाने के लिए छुएँ",
     "wordBox": "शब्द {{word}}",
     "readHindi": "हिन्दी पढ़ें",
-    "readEnglish": "English पढ़ें"
+    "readEnglish": "English पढ़ें",
+    "gallery": "गैलरी की फ़ोटो में शब्द पढ़ें",
+    "photoHint": "फ़ोटो में किसी शब्द को छुएँ",
+    "photoClose": "फ़ोटो बंद करें और कैमरे पर लौटें",
+    "photoReading": "फ़ोटो पढ़ रहे हैं…",
+    "photoNoWords": "कोई शब्द नहीं मिला। साफ़ फ़ोटो चुनें",
+    "photoFailed": "यह फ़ोटो पढ़ी नहीं जा सकी"
   },
   "chain": {
     "play": "चलाएँ",

@@ -33,6 +33,10 @@ jest.mock('react-native-nitro-image', () => ({
   NitroImage: (props: Record<string, unknown>) => require('react').createElement('NitroImage', props),
 }));
 jest.mock('@isharaar/ocr', () => ({}));
+// The gallery photo flow (W-5) has its own suite (scanPanePhoto.test.tsx); here the Books module is inert.
+jest.mock('@/features/books/booksNative', () => ({ booksNative: {} }));
+jest.mock('@/features/books/signSpans', () => ({ signSpans: async () => [] }));
+jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('@/features/scanner/useOcrFrameOutput', () => ({
   useOcrFrameOutput: () => ({ frameOutput: {}, boxes: mockBoxes, clear: jest.fn() }),
 }));

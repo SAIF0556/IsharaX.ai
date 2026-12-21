@@ -36,6 +36,14 @@ export type RecognisedWord = {
   height: number;
 };
 
+/** A photo picked for the scanner, copied into the app's private cache. */
+export type PickedImage = {
+  /** Absolute path of the copy: upright, longest side at most about 2000 px, no metadata. */
+  path: string;
+  width: number;
+  height: number;
+};
+
 export type ImportProgress = {
   copiedBytes: number;
   /** 0 when the picked file did not report its size. */
@@ -75,8 +83,21 @@ export interface Spec extends TurboModule {
     pageIndex: number,
     widthPx: number,
   ): Promise<RenderedPage>;
-  /** OCR on a rendered page image with the Latin or Devanagari recogniser. Rejects `E_OCR`. */
+  /**
+   * OCR on a rendered page image, or a photo copied by `pickImageForOcr`, with the Latin or
+   * Devanagari recogniser. Rejects `E_OCR`.
+   */
   recognizeWords(imagePath: string, script: string): Promise<ReadonlyArray<RecognisedWord>>;
+  /**
+   * Opens the Android Photo Picker (no storage permission; the system document picker where the
+   * Photo Picker is unavailable) and copies the chosen image into the private cache, upright and
+   * downscaled, with its metadata removed. The copy can be passed to `recognizeWords`.
+   * Rejects: `E_CANCELLED` (picker dismissed), `E_NOT_IMAGE` (unreadable or too large picture),
+   * `E_NO_SPACE`, `E_IMPORT` (anything else).
+   */
+  pickImageForOcr(): Promise<PickedImage>;
+  /** Deletes a copy made by `pickImageForOcr`; refuses any other path. Resolves if it is already gone. */
+  deleteOcrImage(path: string): Promise<void>;
   /** Deletes the PDF and every cached render of it. Resolves even if the file is already gone. */
   deleteBook(path: string): Promise<void>;
   /** Free bytes in the private files directory. */

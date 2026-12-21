@@ -150,7 +150,7 @@ notification permission (Android 13+).
 
 ### W-5 · P1 · Camera: scan words from a photo in the gallery
 
-- **Status:** Planned, blocked on D-1 and D-2
+- **Status:** Done in code (2026-12-21): JS checks green, Kotlin compiles (`:app:compileDevDebugKotlin`); device test pending
 - **Where:** new scanner action; native `android/app/src/main/java/org/isharaar/books/IsharaBooksModule.kt:342-370`
 - **Verified facts:**
   - The live OCR module only reads camera frames (`modules/isharaar-ocr/src/specs/TextRecognizer.nitro.ts:41`).

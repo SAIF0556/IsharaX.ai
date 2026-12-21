@@ -9,6 +9,10 @@
  * - A 1×/2× zoom chip in the preview corner, for small print (hidden if the camera cannot reach 2×).
  * - Keyboard button ("type it"): when the camera cannot read a word (glare, handwriting, a curved page), the learner
  *   types it and it opens exactly as a tapped box would.
+ * - Gallery button (W-5): a photo from the Android Photo Picker replaces the preview, with its words boxed
+ *   (the book page view). A tapped word opens exactly as a tapped box would. The photo is copied, downscaled
+ *   and without metadata, into the app's private cache, OCR'd on the phone and deleted when it is closed,
+ *   replaced or the scanner closes. Back closes the photo first.
  * - Auto-pause after 60 s without a tap; Android back pauses the camera instead of exiting.
  * - The camera stops whenever the app is backgrounded or the pane is not visible.
  */
@@ -21,14 +25,17 @@ import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { settings } from '@/data/kv/settings';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
+import { useToast } from '@/design/components/Toast';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { fontSize, radius, space, touch } from '@/design/tokens';
+import { booksNative, type PickedImage } from '@/features/books/booksNative';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { prefetchChainCard } from '@/features/chaincard/prefetch';
 import { warmVideo } from '@/features/library/libraryCache';
 import { resolveLibrarySign } from '@/features/library/librarySigns';
 import { hitTest, type Size } from '@/features/scanner/geometry';
+import { PhotoScan } from '@/features/scanner/PhotoScan';
 import { resolveScannedWord } from '@/features/scanner/resolveWord';
 import { useOcrFrameOutput } from '@/features/scanner/useOcrFrameOutput';
 import { WordBoxOverlay } from '@/features/scanner/WordBoxOverlay';
@@ -99,11 +106,16 @@ export function ScanPane({
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState('');
+  const [photo, setPhoto] = useState<PickedImage | null>(null);
+  const [picking, setPicking] = useState(false);
+  // Guards a second tap that lands before `picking` re-renders the button disabled.
+  const pickingNow = useRef(false);
+  const mounted = useRef(true);
   const pendingAction = useRef<Promise<PendingScanAction> | null>(null);
   const lastInteraction = useRef(Date.now());
 
   const frozen = snapshot !== null;
-  const cameraActive = hasPermission && focused && appActive && awake && !frozen && !paused;
+  const cameraActive = hasPermission && focused && appActive && awake && !frozen && !paused && photo === null;
   const [script, setScript] = useState<ScanScript>(() => settings.getScanScript());
   const { frameOutput, boxes, clear } = useOcrFrameOutput(viewSize, cameraActive, camera, script);
   // Stable identity: the scanner re-renders ~5×/s as boxes update.
@@ -131,9 +143,33 @@ export function ScanPane({
 
   useEffect(() => () => snapshot?.dispose(), [snapshot]);
 
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  // The photo's copy lives only while it is on screen: closing it, picking another one or
+  // leaving the scanner deletes it.
+  useEffect(() => {
+    if (!photo) {
+      return;
+    }
+    return () => {
+      booksNative
+        .deleteOcrImage(photo.path)
+        .catch(error => log.warn('scanner.photo_delete_failed', { error: errorField(error) }));
+    };
+  }, [photo]);
+
   useFocusEffect(
     useCallback(() => {
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (photo && !paused) {
+          setPhoto(null);
+          return true;
+        }
         if (awake && !frozen && !paused) {
           setAwake(false);
           setTorch(false);
@@ -144,7 +180,7 @@ export function ScanPane({
         return false;
       });
       return () => sub.remove();
-    }, [awake, frozen, paused, clear]),
+    }, [awake, frozen, paused, clear, photo]),
   );
 
   const wake = () => {
@@ -242,6 +278,56 @@ export function ScanPane({
     openPending(pending);
   };
 
+  const pickPhoto = async () => {
+    noteInteraction();
+    if (pickingNow.current) {
+      return;
+    }
+    pickingNow.current = true;
+    setPicking(true);
+    try {
+      const picked = await booksNative.pickImageForOcr();
+      if (!picked) {
+        return; // The picker was closed: nothing changes.
+      }
+      if (!mounted.current) {
+        booksNative.deleteOcrImage(picked.path).catch(() => undefined);
+        return;
+      }
+      setSnapshot(null);
+      setTorch(false);
+      setSelectedId(null);
+      setAwake(true);
+      clear();
+      setPhoto(picked);
+    } catch (error) {
+      log.warn('scanner.photo_pick_failed', { error: errorField(error) });
+      if (mounted.current) {
+        useToast.getState().show('picture', t('scanner.photoFailed'), 'tapConfirm');
+      }
+    } finally {
+      pickingNow.current = false;
+      if (mounted.current) {
+        setPicking(false);
+      }
+    }
+  };
+
+  const closePhoto = () => {
+    noteInteraction();
+    setPhoto(null);
+  };
+
+  const openPhotoWord = (text: string) => {
+    haptic('tapConfirm');
+    openPending(resolveText(text));
+  };
+
+  const openPhotoSign = (videos: readonly LibraryVideo[], text: string, viaEnglish?: string) => {
+    haptic('tapConfirm');
+    onOpenLibrarySign?.({ text, videos, viaEnglish });
+  };
+
   const submitTyped = () => {
     noteInteraction();
     const text = typed.trim();
@@ -290,6 +376,7 @@ export function ScanPane({
   return (
     <View style={styles.root}>
       <View
+        testID="scanner-preview"
         style={[styles.preview, { backgroundColor: colors.videoBackdrop }]}
         onLayout={e => setViewSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
         <Camera
@@ -305,8 +392,18 @@ export function ScanPane({
           onError={error => log.error('scanner.camera_error', { error: errorField(error) })}
         />
         {snapshot ? <NitroImage image={snapshot} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
-        {awake ? <WordBoxOverlay boxes={boxes} selectedId={selectedId} /> : null}
-        {awake ? (
+        {photo && viewSize ? (
+          <PhotoScan
+            key={photo.path}
+            photo={photo}
+            script={script}
+            size={viewSize}
+            onWord={openPhotoWord}
+            onSign={onOpenLibrarySign ? openPhotoSign : undefined}
+          />
+        ) : null}
+        {awake && !photo ? <WordBoxOverlay boxes={boxes} selectedId={selectedId} /> : null}
+        {awake && !photo ? (
           <Pressable
             testID="scanner-surface"
             accessibilityRole="none"
@@ -315,7 +412,7 @@ export function ScanPane({
             onPress={onPress}
           />
         ) : null}
-        {awake && !frozen && canZoom ? (
+        {awake && !frozen && !photo && canZoom ? (
           <Pressable
             testID="scanner-zoom"
             accessibilityRole="button"
@@ -327,10 +424,19 @@ export function ScanPane({
             <AppText variant="label" color="#FFFFFF">{`${zoom}×`}</AppText>
           </Pressable>
         ) : null}
+        {photo ? (
+          <IconButton
+            testID="scanner-photo-close"
+            icon="close"
+            accessibilityLabel={t('scanner.photoClose')}
+            onPress={closePhoto}
+            style={styles.photoClose}
+          />
+        ) : null}
         {awake ? (
           <View pointerEvents="none" style={[styles.hint, { backgroundColor: colors.scrim }]}>
             <AppText color="#FFFFFF" center>
-              {t('scanner.hint')}
+              {photo ? t('scanner.photoHint') : t('scanner.hint')}
             </AppText>
           </View>
         ) : (
@@ -372,7 +478,7 @@ export function ScanPane({
           icon="language"
           size="lg"
           layout="row"
-          disabled={!cameraActive}
+          disabled={!cameraActive && photo === null}
           label={script === 'latin' ? t('scanner.readHindi') : t('scanner.readEnglish')}
           accessibilityLabel={script === 'latin' ? t('scanner.readHindi') : t('scanner.readEnglish')}
           onPress={toggleScript}
@@ -384,7 +490,7 @@ export function ScanPane({
           size="lg"
           layout="row"
           selected={frozen}
-          disabled={!awake}
+          disabled={!awake || photo !== null}
           label={frozen ? t('scanner.unfreeze') : t('scanner.freeze')}
           accessibilityLabel={frozen ? t('scanner.unfreeze') : t('scanner.freeze')}
           onPress={toggleFreeze}
@@ -431,16 +537,26 @@ export function ScanPane({
           />
         </View>
       ) : (
-        <IconButton
-          testID="scanner-type"
-          icon="keyboard"
-          variant="ghost"
-          accessibilityLabel={t('scanner.typeWordHint')}
-          onPress={() => {
-            noteInteraction();
-            setTyping(true);
-          }}
-        />
+        <View style={styles.extraRow}>
+          <IconButton
+            testID="scanner-type"
+            icon="keyboard"
+            variant="ghost"
+            accessibilityLabel={t('scanner.typeWordHint')}
+            onPress={() => {
+              noteInteraction();
+              setTyping(true);
+            }}
+          />
+          <IconButton
+            testID="scanner-gallery"
+            icon="picture"
+            variant="ghost"
+            disabled={picking}
+            accessibilityLabel={t('scanner.gallery')}
+            onPress={pickPhoto}
+          />
+        </View>
       )}
     </View>
   );
@@ -471,8 +587,10 @@ const styles = StyleSheet.create({
     gap: space(0.5),
   },
   sleeping: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: space(1.5) },
+  photoClose: { position: 'absolute', right: space(1.5), bottom: space(1.5) },
   controls: { flexDirection: 'row', gap: space(1.5) },
   control: { flex: 1 },
+  extraRow: { flexDirection: 'row', justifyContent: 'center', gap: space(3) },
   typeRow: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
   typeInput: { flex: 1, minHeight: touch.min, borderWidth: 2, borderRadius: radius.md, paddingHorizontal: space(1.5), fontSize: fontSize.body },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space(3), padding: space(2) },

@@ -3,11 +3,16 @@ package org.isharaar.books
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.pdf.PdfRenderer
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import com.facebook.fbreact.specs.NativeIsharaBooksSpec
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
@@ -35,7 +40,9 @@ import java.util.concurrent.atomic.AtomicLong
  * Everything runs off the JS thread. Nothing here touches the network: books arrive through
  * Android's document picker (or are downloaded by the app into `books/`, then checked by
  * `describePdf`), are kept in app-private storage and are read from there.
- * File names and page content are never logged.
+ * Photos for the scanner arrive through the Android Photo Picker and are copied, downscaled and
+ * without their metadata, into the private cache (`pickImageForOcr`); the scanner deletes the copy.
+ * File names, page content and photos are never logged.
  */
 class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBooksSpec(reactContext) {
 
@@ -51,6 +58,8 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
   private val filesRoot: File get() = reactApplicationContext.filesDir
   private val booksDir: File get() = File(filesRoot, BOOKS_DIR)
   private val renderDir: File get() = File(reactApplicationContext.cacheDir, BOOKS_DIR)
+  // Inside renderDir, so `recognizeWords` reads picked photos under its existing rule.
+  private val pickedDir: File get() = File(renderDir, PICKED_DIR)
 
   @Volatile private var recognizerClient: TextRecognizer? = null
 
@@ -68,6 +77,10 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     }
 
   private var pickerPromise: Promise? = null
+  private var imagePickerPromise: Promise? = null
+
+  // Copies left by an earlier run that ended before the scanner could delete them.
+  @Volatile private var stalePhotosCleared = false
 
   // Progress of the import in flight, polled from JS. Only the import thread writes the counters.
   private val copiedBytes = AtomicLong(0)
@@ -76,6 +89,10 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
 
   private val activityListener = object : ActivityEventListener {
     override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
+      if (requestCode == REQUEST_PICK_IMAGE) {
+        onImagePicked(resultCode, data)
+        return
+      }
       if (requestCode != REQUEST_PICK) return
       val promise = pickerPromise ?: return
       pickerPromise = null
@@ -100,7 +117,7 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
       promise.reject(E_IMPORT, "No foreground activity")
       return
     }
-    if (pickerPromise != null) {
+    if (pickerPromise != null || imagePickerPromise != null) {
       promise.reject(E_IMPORT, "A file picker is already open")
       return
     }
@@ -343,7 +360,8 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     renderWorker.execute {
       try {
         val image = File(imagePath)
-        // Only images this module rendered may be recognised.
+        // Only images this module wrote may be recognised: rendered pages, and photos it copied
+        // from the picker into renderDir/picked.
         require(image.canonicalPath.startsWith(renderDir.canonicalPath + File.separator)) { "Not a rendered page" }
         val client = if (script == "devanagari") devanagariRecognizer() else recognizer()
         val text = Tasks.await(client.process(InputImage.fromFilePath(reactApplicationContext, Uri.fromFile(image))))
@@ -368,6 +386,156 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
       }
     }
   }
+
+  override fun pickImageForOcr(promise: Promise) {
+    val activity = reactApplicationContext.currentActivity
+    if (activity == null) {
+      promise.reject(E_IMPORT, "No foreground activity")
+      return
+    }
+    if (pickerPromise != null || imagePickerPromise != null) {
+      promise.reject(E_IMPORT, "A file picker is already open")
+      return
+    }
+    imagePickerPromise = promise
+    try {
+      // The Android Photo Picker: no storage permission. Where it is not available, AndroidX
+      // builds the system document picker intent instead, limited to images.
+      val request = PickVisualMediaRequest.Builder()
+        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly)
+        .build()
+      val intent = ActivityResultContracts.PickVisualMedia().createIntent(activity, request)
+      activity.startActivityForResult(intent, REQUEST_PICK_IMAGE)
+    } catch (e: Exception) {
+      imagePickerPromise = null
+      promise.reject(E_IMPORT, e.message, e)
+    }
+  }
+
+  private fun onImagePicked(resultCode: Int, data: Intent?) {
+    val promise = imagePickerPromise ?: return
+    imagePickerPromise = null
+    val uri = ActivityResultContracts.PickVisualMedia().parseResult(resultCode, data)
+    if (uri == null) {
+      promise.reject(E_CANCELLED, "No photo was chosen")
+      return
+    }
+    // The render thread: it holds at most one large bitmap at a time, and OCR follows there.
+    renderWorker.execute { copyImageForOcr(uri, promise) }
+  }
+
+  /**
+   * Decodes the picked photo, applies its EXIF rotation, scales it so the longest side is at most
+   * OCR_IMAGE_MAX_SIDE and re-encodes it as a plain JPEG (which drops all metadata, location included).
+   */
+  private fun copyImageForOcr(uri: Uri, promise: Promise) {
+    val resolver = reactApplicationContext.contentResolver
+    var target: File? = null
+    var decoded: Bitmap? = null
+    var output: Bitmap? = null
+    try {
+      val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+      (resolver.openInputStream(uri) ?: throw IOException("Cannot open the chosen photo")).use {
+        BitmapFactory.decodeStream(it, null, bounds)
+      }
+      if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+        promise.reject(E_NOT_IMAGE, "This file is not a readable picture")
+        return
+      }
+      val orientation = try {
+        resolver.openInputStream(uri)?.use {
+          ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+        } ?: ExifInterface.ORIENTATION_NORMAL
+      } catch (e: Exception) {
+        ExifInterface.ORIENTATION_NORMAL
+      }
+      // Decode at the smallest power-of-two step that still keeps the longest side at or above the
+      // target, so a 50 MP photo never sits in memory at full size; then scale exactly.
+      val longest = maxOf(bounds.outWidth, bounds.outHeight)
+      var sample = 1
+      while (longest / (sample * 2) >= OCR_IMAGE_MAX_SIDE) sample *= 2
+      val options = BitmapFactory.Options().apply { inSampleSize = sample }
+      val source = (resolver.openInputStream(uri) ?: throw IOException("Cannot open the chosen photo")).use {
+        BitmapFactory.decodeStream(it, null, options)
+      }
+      if (source == null) {
+        promise.reject(E_NOT_IMAGE, "This file is not a readable picture")
+        return
+      }
+      decoded = source
+      val scale = minOf(1f, OCR_IMAGE_MAX_SIDE.toFloat() / maxOf(source.width, source.height))
+      val matrix = exifMatrix(orientation).apply { postScale(scale, scale) }
+      val result = Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
+      output = result
+
+      pickedDir.mkdirs()
+      if (!stalePhotosCleared) {
+        stalePhotosCleared = true
+        pickedDir.listFiles()?.forEach { it.delete() }
+      }
+      val file = File(pickedDir, "${UUID.randomUUID()}.jpg")
+      target = file
+      val ok = file.outputStream().use { result.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+      if (!ok) throw IOException("Cannot keep the photo")
+      promise.resolve(
+        Arguments.createMap().apply {
+          putString("path", file.path)
+          putInt("width", result.width)
+          putInt("height", result.height)
+        },
+      )
+    } catch (e: OutOfMemoryError) {
+      target?.delete()
+      promise.reject(E_NOT_IMAGE, "This photo is too large to open", e)
+    } catch (e: Exception) {
+      target?.delete()
+      val full = e is IOException && e.message?.contains("ENOSPC") == true
+      promise.reject(if (full) E_NO_SPACE else E_IMPORT, e.message, e)
+    } finally {
+      // createBitmap may hand back its source unchanged; recycle each bitmap once.
+      if (output !== decoded) output?.recycle()
+      decoded?.recycle()
+    }
+  }
+
+  override fun deleteOcrImage(path: String, promise: Promise) {
+    // On the render thread, so it runs after any OCR still reading the file.
+    renderWorker.execute {
+      try {
+        val file = File(path).canonicalFile
+        // Only a copy made by pickImageForOcr: nothing else in the cache or app storage.
+        require(file.parentFile == pickedDir.canonicalFile) { "Not a picked photo" }
+        file.delete()
+        promise.resolve(null)
+      } catch (e: Exception) {
+        promise.reject(E_IMPORT, e.message, e)
+      }
+    }
+  }
+
+  /** The transform that turns stored pixels upright, for each EXIF orientation. */
+  private fun exifMatrix(orientation: Int): Matrix =
+    Matrix().apply {
+      when (orientation) {
+        ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> setScale(-1f, 1f)
+        ExifInterface.ORIENTATION_ROTATE_180 -> setRotate(180f)
+        ExifInterface.ORIENTATION_FLIP_VERTICAL -> {
+          setRotate(180f)
+          postScale(-1f, 1f)
+        }
+        ExifInterface.ORIENTATION_TRANSPOSE -> {
+          setRotate(90f)
+          postScale(-1f, 1f)
+        }
+        ExifInterface.ORIENTATION_ROTATE_90 -> setRotate(90f)
+        ExifInterface.ORIENTATION_TRANSVERSE -> {
+          setRotate(-90f)
+          postScale(-1f, 1f)
+        }
+        ExifInterface.ORIENTATION_ROTATE_270 -> setRotate(-90f)
+        else -> Unit
+      }
+    }
 
   override fun deleteBook(path: String, promise: Promise) {
     importWorker.execute {
@@ -438,6 +606,10 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     private const val ASSET_BOOKS_DIR = "books"
     private val BUNDLED_NAME = Regex("[A-Za-z0-9_-]{1,40}\\.pdf")
     private const val REQUEST_PICK = 7311
+    private const val REQUEST_PICK_IMAGE = 7312
+    private const val PICKED_DIR = "picked"
+    /** Longest side of a picked photo's copy: sharp enough for textbook print, small enough for 2 GB phones. */
+    private const val OCR_IMAGE_MAX_SIDE = 2000
     private const val COPY_BUFFER = 256 * 1024
     private const val MIN_FREE_AFTER_IMPORT = 200L * 1024 * 1024
     private const val MIN_RENDER_WIDTH = 200
@@ -447,6 +619,7 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     private const val MAX_WORDS_PER_PAGE = 1500
     private const val E_CANCELLED = "E_CANCELLED"
     private const val E_NOT_PDF = "E_NOT_PDF"
+    private const val E_NOT_IMAGE = "E_NOT_IMAGE"
     private const val E_PASSWORD = "E_PASSWORD"
     private const val E_NO_SPACE = "E_NO_SPACE"
     private const val E_IMPORT = "E_IMPORT"

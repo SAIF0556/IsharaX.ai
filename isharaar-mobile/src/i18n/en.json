@@ -44,7 +44,13 @@
     "wake": "Tap to wake",
     "wordBox": "Word {{word}}",
     "readHindi": "Read Hindi",
-    "readEnglish": "Read English"
+    "readEnglish": "Read English",
+    "gallery": "Read words in a photo from the gallery",
+    "photoHint": "Tap a word in the photo",
+    "photoClose": "Close the photo and go back to the camera",
+    "photoReading": "Reading the photo…",
+    "photoNoWords": "No words found. Try a clearer photo",
+    "photoFailed": "Could not read this photo"
   },
   "chain": {
     "play": "Play",
