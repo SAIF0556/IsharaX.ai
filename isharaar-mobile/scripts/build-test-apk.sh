@@ -5,8 +5,15 @@
 #   - arm64-v8a + armeabi-v7a, so it installs on 32- and 64-bit phones.
 #   - Signed with the internal-testing key (NOT the Play upload key). Keep using the same
 #     key, or testers must uninstall before installing a newer APK.
-# Usage: scripts/build-test-apk.sh
+# Usage: scripts/build-test-apk.sh [--arm64]
 set -euo pipefail
+
+GRADLE_ARGS=()
+SUFFIX=""
+if [[ "${1:-}" == "--arm64" ]]; then
+  GRADLE_ARGS+=("-PreactNativeArchitectures=arm64-v8a")
+  SUFFIX="-arm64"
+fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SIGNING_ENV="${ISHARA_SIGNING_ENV:-$HOME/.isharaar/internal-test-signing.env}"
@@ -24,10 +31,10 @@ if [[ -x "$BREW_JDK21/bin/java" ]]; then DEFAULT_JDK="$BREW_JDK21"; else DEFAULT
 export JAVA_HOME="${ISHARA_JAVA_HOME:-$DEFAULT_JDK}"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 
-(cd "$ROOT/android" && ./gradlew assembleDevRelease --console=plain)
+(cd "$ROOT/android" && ./gradlew assembleDevRelease ${GRADLE_ARGS[@]+"${GRADLE_ARGS[@]}"} --console=plain)
 
 VERSION="$(node -p "require('$ROOT/package.json').version")"
-OUT="$ROOT/dist/IsharaX.ai-test-v$VERSION.apk"
+OUT="$ROOT/dist/IsharaX.ai-test-v${VERSION}${SUFFIX}.apk"
 mkdir -p "$ROOT/dist"
 cp "$ROOT/android/app/build/outputs/apk/dev/release/app-dev-release.apk" "$OUT"
 

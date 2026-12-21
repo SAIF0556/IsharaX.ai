@@ -13,7 +13,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 $BUNDLETOOL build-apks --bundle="$AAB" --output="$WORK/app.apks" --overwrite
 # Output: "MIN,MAX" header then byte counts.
-MAX_BYTES="$($BUNDLETOOL get-size total --apks="$WORK/app.apks" | tail -1 | cut -d, -f2)"
+MAX_BYTES="$($BUNDLETOOL get-size total --apks="$WORK/app.apks" | tail -1 | cut -d, -f2 | tr -d '\r')"
 MAX_MB=$(( MAX_BYTES / 1024 / 1024 ))
 
 echo "Estimated max download: ${MAX_MB} MB (budget ${BUDGET_MB} MB)"
