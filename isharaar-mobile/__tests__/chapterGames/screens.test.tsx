@@ -30,6 +30,7 @@ jest.mock('@/data/kv/settings', () => ({
 }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: () => {} }),
+  usePreventRemove: () => {},
   useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));
 jest.mock('@/data/repositories', () => ({

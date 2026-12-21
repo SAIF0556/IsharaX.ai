@@ -4,7 +4,8 @@ import { AppState, BackHandler, type AppStateStatus } from 'react-native';
 import { ScanPane } from '@/features/scanner/ScanPane';
 import { initI18n } from '@/i18n';
 
-const mockCameraProps: Array<{ isActive: boolean }> = [];
+const mockCameraProps: Array<{ isActive: boolean; zoom?: number }> = [];
+let mockDevice: { minZoom: number; maxZoom: number } | undefined = { minZoom: 1, maxZoom: 8 };
 const mockDispose = jest.fn();
 const mockTakeSnapshot = jest.fn();
 let mockFocused = true;
@@ -14,7 +15,7 @@ let mockBoxes: Array<{ id: number; text: string; x: number; y: number; width: nu
 
 jest.mock('react-native-vision-camera', () => {
   const ReactMod = require('react');
-  const Camera = ReactMod.forwardRef((props: { isActive: boolean }, ref: React.Ref<unknown>) => {
+  const Camera = ReactMod.forwardRef((props: { isActive: boolean; zoom?: number }, ref: React.Ref<unknown>) => {
     mockCameraProps.push(props);
     ReactMod.useImperativeHandle(ref, () => ({
       takeSnapshot: (...args: unknown[]) => mockTakeSnapshot(...args),
@@ -25,6 +26,7 @@ jest.mock('react-native-vision-camera', () => {
   return {
     Camera,
     useCameraPermission: () => ({ hasPermission: true, requestPermission: jest.fn(), status: 'granted' }),
+    useCameraDevice: () => mockDevice,
   };
 });
 jest.mock('react-native-nitro-image', () => ({
@@ -68,6 +70,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockCameraProps.length = 0;
   mockFocused = true;
+  mockDevice = { minZoom: 1, maxZoom: 8 };
   appListener = null;
   backListener = null;
   mockBoxes = [];
@@ -166,6 +169,48 @@ describe('ScanPane lifecycle', () => {
   });
 });
 
+describe('ScanPane zoom (W-1)', () => {
+  const latestZoom = () => mockCameraProps[mockCameraProps.length - 1]?.zoom;
+
+  it('cycles 1× → 2× → 1×, passes the zoom to the camera, and goes back to 1× when the camera sleeps', async () => {
+    await render(<ScanPane onOpenWord={jest.fn()} />);
+    const chip = () => screen.getByTestId('scanner-zoom');
+    expect(chip().props.accessibilityLabel).toBe('Zoom 1×. Tap to change');
+    expect(latestZoom()).toBe(1);
+
+    await fireEvent.press(chip());
+    expect(latestZoom()).toBe(2);
+    expect(screen.getByText('2×')).toBeTruthy();
+    await fireEvent.press(chip());
+    expect(latestZoom()).toBe(1);
+
+    await fireEvent.press(chip());
+    await act(async () => {
+      backListener?.();
+    });
+    expect(screen.queryByTestId('scanner-zoom')).toBeNull();
+    await fireEvent.press(screen.getByTestId('scanner-wake'));
+    expect(latestZoom()).toBe(1);
+  });
+
+  it('hides the chip when the camera cannot reach 2× or is not known yet, and while frozen', async () => {
+    mockDevice = { minZoom: 1, maxZoom: 1.5 };
+    const view = await render(<ScanPane onOpenWord={jest.fn()} />);
+    expect(screen.queryByTestId('scanner-zoom')).toBeNull();
+    expect(latestZoom()).toBeUndefined();
+
+    mockDevice = undefined;
+    await view.rerender(<ScanPane onOpenWord={jest.fn()} />);
+    expect(screen.queryByTestId('scanner-zoom')).toBeNull();
+
+    mockDevice = { minZoom: 1, maxZoom: 8 };
+    await view.rerender(<ScanPane onOpenWord={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId('scanner-freeze'));
+    await act(async () => {});
+    expect(screen.queryByTestId('scanner-zoom')).toBeNull();
+  });
+});
+
 describe('ScanPane tap routing', () => {
   beforeEach(() => {
     mockBoxes = [{ id: 1, text: 'Photosynthesis,', x: 20, y: 20, width: 120, height: 40 }];
@@ -219,5 +264,62 @@ describe('ScanPane tap routing', () => {
     expect(mockPrefetch).toHaveBeenCalledWith({ kind: 'notFound', text: 'photosynthesis' });
     expect(onOpenWord).toHaveBeenCalledWith({ kind: 'notFound', text: 'photosynthesis' });
     expect(onOpenLibrarySign).not.toHaveBeenCalled();
+  });
+});
+
+describe('ScanPane "Type it" (W-4)', () => {
+  const flush = () =>
+    act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+  it('opens a typed word exactly as a tapped box would', async () => {
+    mockResolveWord.mockResolvedValue({ kind: 'word', wordId: 'w-plant' });
+    mockResolveLibrary.mockResolvedValue(null);
+    const onOpenWord = jest.fn();
+    await render(<ScanPane onOpenWord={onOpenWord} onOpenLibrarySign={jest.fn()} />);
+
+    await fireEvent.press(screen.getByTestId('scanner-type'));
+    const input = screen.getByTestId('scanner-type-input');
+    expect(input.props.returnKeyType).toBe('go');
+    await fireEvent.changeText(input, '  plant ');
+    await fireEvent(input, 'submitEditing');
+    await flush();
+
+    expect(mockResolveWord).toHaveBeenCalledWith('plant');
+    expect(onOpenWord).toHaveBeenCalledWith({ kind: 'word', wordId: 'w-plant' });
+    // The field closes after opening, ready for the camera again.
+    expect(screen.queryByTestId('scanner-type-input')).toBeNull();
+  });
+
+  it('opens a Signs Library sign for a typed word only the library has', async () => {
+    const video = { id: 7, title: 'Cell', lang: 'en', variant: 1, driveId: 'drive-cell', bytes: 10, inBooks: true, gloss: '' };
+    mockResolveWord.mockResolvedValue({ kind: 'notFound', text: 'cell' });
+    mockResolveLibrary.mockResolvedValue({ videos: [video] });
+    const onOpenLibrarySign = jest.fn();
+    await render(<ScanPane onOpenWord={jest.fn()} onOpenLibrarySign={onOpenLibrarySign} />);
+
+    await fireEvent.press(screen.getByTestId('scanner-type'));
+    await fireEvent.changeText(screen.getByTestId('scanner-type-input'), 'Cell');
+    await fireEvent.press(screen.getByTestId('scanner-type-go'));
+    await flush();
+
+    expect(onOpenLibrarySign).toHaveBeenCalledWith({ text: 'Cell', videos: [video], viaEnglish: undefined });
+  });
+
+  it('does nothing for empty input, and the field can be closed', async () => {
+    const onOpenWord = jest.fn();
+    await render(<ScanPane onOpenWord={onOpenWord} />);
+    await fireEvent.press(screen.getByTestId('scanner-type'));
+    expect(screen.getByTestId('scanner-type-go').props.accessibilityState?.disabled).toBe(true);
+    await fireEvent(screen.getByTestId('scanner-type-input'), 'submitEditing');
+    await flush();
+    expect(mockResolveWord).not.toHaveBeenCalled();
+    expect(onOpenWord).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId('scanner-type-close'));
+    expect(screen.queryByTestId('scanner-type-input')).toBeNull();
+    expect(screen.getByTestId('scanner-type')).toBeTruthy();
   });
 });

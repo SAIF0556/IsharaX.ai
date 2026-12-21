@@ -28,6 +28,7 @@ import { Confetti } from '@/features/play/Confetti';
 import { useContentLanguage } from '@/features/study/useContentLanguage';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
+import { useConfirmLeave } from '@/lib/useConfirmLeave';
 import { topicIdOf } from '@/lineart/lessons/subjects';
 import type { Lang } from '@/lineart/scene';
 
@@ -84,6 +85,8 @@ export function ChapterGamePlayScreen({ navigation, route }: ScreenProps<'Chapte
   const roundDone = solved[index] !== undefined;
   const last = index === total - 1;
   const title = useMemo(() => game?.title[language] ?? '', [game, language]);
+  // Stars are saved only at the end, so ask before a Back swipe throws away answered rounds.
+  useConfirmLeave(finished === null && solved.length > 0);
 
   if (game === undefined) {
     return (

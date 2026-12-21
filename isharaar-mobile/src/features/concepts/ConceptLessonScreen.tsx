@@ -29,6 +29,7 @@ import { frameAt } from '@/lineart/frame';
 import { chapterOfLesson, lessonById } from '@/lineart/lessons';
 import { haptic } from '@/lib/haptics';
 import { errorField, log } from '@/lib/logger';
+import { useConfirmLeave } from '@/lib/useConfirmLeave';
 
 const MAX_CHIPS = 4;
 
@@ -92,6 +93,9 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
       setSolved(prev => new Set(prev).add(stepId));
     }
   }, [stepId]);
+
+  // The lesson counts as done only at the end, so ask before leaving part-way.
+  useConfirmLeave(!finished && (index > 0 || solved.size > 0));
 
   if (!lesson || !current || !frame) {
     return (

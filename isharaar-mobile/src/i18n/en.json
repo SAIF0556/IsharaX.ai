@@ -7,7 +7,15 @@
     "delete": "Delete",
     "yes": "Yes",
     "no": "No",
-    "loading": "Opening…"
+    "loading": "Opening…",
+    "leaveSessionTitle": "Leave now?",
+    "leaveSessionBody": "You have not finished. If you leave, this starts again next time.",
+    "keepGoing": "Keep going",
+    "leave": "Leave",
+    "leaveFormTitle": "Discard your message?",
+    "leaveFormBody": "What you wrote will be lost.",
+    "keepEditing": "Keep writing",
+    "discard": "Discard"
   },
   "home": {
     "scan": "Scan",
@@ -28,6 +36,10 @@
     "torchOff": "Light off",
     "freeze": "Hold picture",
     "unfreeze": "Live camera",
+    "zoom": "Zoom {{level}}. Tap to change",
+    "typeWordHint": "Type a word the camera cannot read",
+    "typePlaceholder": "Type a word",
+    "typeGo": "Open this word",
     "sleeping": "Camera paused",
     "wake": "Tap to wake",
     "wordBox": "Word {{word}}",

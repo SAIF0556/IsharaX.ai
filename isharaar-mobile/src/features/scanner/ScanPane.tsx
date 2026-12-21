@@ -6,21 +6,24 @@
  * - Torch and freeze-frame are large buttons in the lower half. Freeze keeps an in-memory
  *   preview snapshot and the last boxes so a learner can steady a worn page. The snapshot
  *   is never written to disk.
+ * - A 1×/2× zoom chip in the preview corner, for small print (hidden if the camera cannot reach 2×).
+ * - Keyboard button ("type it"): when the camera cannot read a word (glare, handwriting, a curved page), the learner
+ *   types it and it opens exactly as a tapped box would.
  * - Auto-pause after 60 s without a tap; Android back pauses the camera instead of exiting.
  * - The camera stops whenever the app is backgrounded or the pane is not visible.
  */
 import { useFocusEffect, useIsFocused } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, Linking, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { AppState, BackHandler, Linking, Pressable, StyleSheet, TextInput, View, type GestureResponderEvent } from 'react-native';
 import { NitroImage, type Image as NitroImageObject } from 'react-native-nitro-image';
-import { Camera, useCameraPermission, type CameraRef } from 'react-native-vision-camera';
+import { Camera, useCameraDevice, useCameraPermission, type CameraRef } from 'react-native-vision-camera';
 import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { settings } from '@/data/kv/settings';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
-import { radius, space } from '@/design/tokens';
+import { fontSize, radius, space, touch } from '@/design/tokens';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { prefetchChainCard } from '@/features/chaincard/prefetch';
 import { warmVideo } from '@/features/library/libraryCache';
@@ -38,6 +41,8 @@ const IDLE_PAUSE_MS = 60_000;
 const IDLE_CHECK_MS = 5_000;
 // 30 fps target; the session falls back (e.g. to 24) when a device cannot reach it.
 const CONSTRAINTS = [{ fps: 30 }];
+/** Zoom steps the chip cycles through, kept to those the back camera can reach. 2× is enough for footnotes. */
+const ZOOM_STEPS = [1, 2] as const;
 
 export interface ScannedLibrarySign {
   text: string;
@@ -81,9 +86,19 @@ export function ScanPane({
 
   const [awake, setAwake] = useState(true);
   const [torch, setTorch] = useState(false);
+  const [zoomIndex, setZoomIndex] = useState(0);
+  const backDevice = useCameraDevice('back');
+  const zoomLevels = useMemo(
+    () => (backDevice ? ZOOM_STEPS.filter(z => z >= backDevice.minZoom && z <= backDevice.maxZoom) : []),
+    [backDevice],
+  );
+  const canZoom = zoomLevels.length > 1;
+  const zoom = zoomLevels[zoomIndex] ?? 1;
   const [snapshot, setSnapshot] = useState<NitroImageObject | null>(null);
   const [viewSize, setViewSize] = useState<Size | null>(null);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [typing, setTyping] = useState(false);
+  const [typed, setTyped] = useState('');
   const pendingAction = useRef<Promise<PendingScanAction> | null>(null);
   const lastInteraction = useRef(Date.now());
 
@@ -107,6 +122,7 @@ export function ScanPane({
       if (Date.now() - lastInteraction.current >= IDLE_PAUSE_MS) {
         setAwake(false);
         setTorch(false);
+        setZoomIndex(0);
         clear();
       }
     }, IDLE_CHECK_MS);
@@ -121,6 +137,7 @@ export function ScanPane({
         if (awake && !frozen && !paused) {
           setAwake(false);
           setTorch(false);
+          setZoomIndex(0);
           clear();
           return true;
         }
@@ -133,6 +150,12 @@ export function ScanPane({
   const wake = () => {
     noteInteraction();
     setAwake(true);
+  };
+
+  const cycleZoom = () => {
+    noteInteraction();
+    haptic('tapConfirm');
+    setZoomIndex(i => (i + 1) % zoomLevels.length);
   };
 
   const toggleScript = () => {
@@ -161,6 +184,26 @@ export function ScanPane({
     }
   };
 
+  /** What a scanned or typed word opens: its Chain Card, or a Signs Library sign when only the library has it. */
+  const resolveText = (text: string): Promise<PendingScanAction> => {
+    const wordPromise = resolveScannedWord(text);
+    const libraryPromise = onOpenLibrarySign ? resolveLibrarySign(text).catch(() => null) : Promise.resolve(null);
+    return Promise.all([wordPromise, libraryPromise]).then(([target, match]) => {
+      if (target.kind === 'word' || !match) {
+        prefetchChainCard(target);
+        return { kind: 'card', target };
+      }
+      const first = match.videos[0];
+      if (first) {
+        warmVideo(first.driveId).catch(() => undefined);
+      }
+      return {
+        kind: 'library',
+        sign: { text: cleanScannedText(text), videos: match.videos, viaEnglish: match.viaEnglish },
+      };
+    });
+  };
+
   const onPressIn = (event: GestureResponderEvent) => {
     noteInteraction();
     const point = { x: event.nativeEvent.locationX, y: event.nativeEvent.locationY };
@@ -175,30 +218,13 @@ export function ScanPane({
     }
     haptic('tapConfirm');
     setSelectedId(hit.id);
-    const wordPromise = resolveScannedWord(hit.text);
-    const libraryPromise = onOpenLibrarySign ? resolveLibrarySign(hit.text).catch(() => null) : Promise.resolve(null);
-    const promise: Promise<PendingScanAction> = Promise.all([wordPromise, libraryPromise]).then(([target, match]) => {
-      if (target.kind === 'word' || !match) {
-        prefetchChainCard(target);
-        return { kind: 'card', target };
-      }
-      const first = match.videos[0];
-      if (first) {
-        warmVideo(first.driveId).catch(() => undefined);
-      }
-      return {
-        kind: 'library',
-        sign: { text: cleanScannedText(hit.text), videos: match.videos, viaEnglish: match.viaEnglish },
-      };
-    });
+    const promise = resolveText(hit.text);
     // Prevent an unhandled rejection if the finger drags off before onPress fires.
     promise.catch(() => undefined);
     pendingAction.current = promise;
   };
 
-  const onPress = () => {
-    const pending = pendingAction.current;
-    pendingAction.current = null;
+  const openPending = (pending: Promise<PendingScanAction> | null) => {
     pending
       ?.then(action => {
         if (action.kind === 'library' && onOpenLibrarySign) {
@@ -208,6 +234,24 @@ export function ScanPane({
         }
       })
       .catch(error => log.error('scanner.resolve_failed', { error: errorField(error) }));
+  };
+
+  const onPress = () => {
+    const pending = pendingAction.current;
+    pendingAction.current = null;
+    openPending(pending);
+  };
+
+  const submitTyped = () => {
+    noteInteraction();
+    const text = typed.trim();
+    if (text === '') {
+      return;
+    }
+    haptic('tapConfirm');
+    setTyped('');
+    setTyping(false);
+    openPending(resolveText(text));
   };
 
   if (!hasPermission) {
@@ -256,6 +300,7 @@ export function ScanPane({
           outputs={outputs}
           constraints={CONSTRAINTS}
           torchMode={torch && cameraActive ? 'on' : 'off'}
+          zoom={canZoom ? zoom : undefined}
           resizeMode="cover"
           onError={error => log.error('scanner.camera_error', { error: errorField(error) })}
         />
@@ -269,6 +314,18 @@ export function ScanPane({
             onPressIn={onPressIn}
             onPress={onPress}
           />
+        ) : null}
+        {awake && !frozen && canZoom ? (
+          <Pressable
+            testID="scanner-zoom"
+            accessibilityRole="button"
+            accessibilityLabel={t('scanner.zoom', { level: `${zoom}×` })}
+            onPress={cycleZoom}
+            hitSlop={8}
+            style={[styles.zoom, { backgroundColor: colors.scrim }]}>
+            <Icon name="zoom" color="#FFFFFF" size={22} />
+            <AppText variant="label" color="#FFFFFF">{`${zoom}×`}</AppText>
+          </Pressable>
         ) : null}
         {awake ? (
           <View pointerEvents="none" style={[styles.hint, { backgroundColor: colors.scrim }]}>
@@ -334,6 +391,57 @@ export function ScanPane({
           style={styles.control}
         />
       </View>
+
+      {typing ? (
+        <View style={styles.typeRow}>
+          <TextInput
+            testID="scanner-type-input"
+            value={typed}
+            onChangeText={text => {
+              noteInteraction();
+              setTyped(text);
+            }}
+            onSubmitEditing={submitTyped}
+            placeholder={t('scanner.typePlaceholder')}
+            placeholderTextColor={colors.textMuted}
+            accessibilityLabel={t('scanner.typePlaceholder')}
+            autoFocus
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="go"
+            maxLength={40}
+            style={[styles.typeInput, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
+          />
+          <IconButton
+            testID="scanner-type-go"
+            icon="stepForward"
+            variant="primary"
+            disabled={typed.trim() === ''}
+            accessibilityLabel={t('scanner.typeGo')}
+            onPress={submitTyped}
+          />
+          <IconButton
+            testID="scanner-type-close"
+            icon="close"
+            accessibilityLabel={t('common.close')}
+            onPress={() => {
+              setTyping(false);
+              setTyped('');
+            }}
+          />
+        </View>
+      ) : (
+        <IconButton
+          testID="scanner-type"
+          icon="keyboard"
+          variant="ghost"
+          accessibilityLabel={t('scanner.typeWordHint')}
+          onPress={() => {
+            noteInteraction();
+            setTyping(true);
+          }}
+        />
+      )}
     </View>
   );
 }
@@ -349,8 +457,23 @@ const styles = StyleSheet.create({
     paddingVertical: space(0.75),
     borderRadius: radius.pill,
   },
+  zoom: {
+    position: 'absolute',
+    right: space(1.5),
+    bottom: space(1.5),
+    minWidth: touch.min,
+    height: touch.min,
+    paddingHorizontal: space(1),
+    borderRadius: radius.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space(0.5),
+  },
   sleeping: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: space(1.5) },
   controls: { flexDirection: 'row', gap: space(1.5) },
   control: { flex: 1 },
+  typeRow: { flexDirection: 'row', alignItems: 'center', gap: space(1) },
+  typeInput: { flex: 1, minHeight: touch.min, borderWidth: 2, borderRadius: radius.md, paddingHorizontal: space(1.5), fontSize: fontSize.body },
   centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space(3), padding: space(2) },
 });

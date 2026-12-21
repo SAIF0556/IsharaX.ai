@@ -23,6 +23,7 @@ import { ScanPane } from '@/features/scanner/ScanPane';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import { errorField, log } from '@/lib/logger';
+import { useConfirmLeave } from '@/lib/useConfirmLeave';
 
 export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
   const { t } = useTranslation();
@@ -82,6 +83,8 @@ export function HuntScreen({ route }: ScreenProps<'Hunt'>) {
   }, [profile.id, round, route.params?.wordIds, appLanguage]);
 
   const done = isComplete(state);
+  // Found words are not saved until the hunt is complete.
+  useConfirmLeave(state.found.length > 0 && !done);
 
   const onScanned = (wordId: string | null) => {
     if (!wordId) {

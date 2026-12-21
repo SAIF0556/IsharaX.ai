@@ -49,6 +49,7 @@ const STROKE = {
   games: 'M7 8h10a4 4 0 0 1 4 4v2a3 3 0 0 1-5.2 2l-1-1.2H9.2l-1 1.2A3 3 0 0 1 3 14v-2a4 4 0 0 1 4-4zM8 10.5v3M6.5 12h3M16 11.5v.1M18 13v.1',
   share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8',
   noNetwork: 'M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5v.1M3 3l18 18',
+  keyboard: 'M3 6h18v12H3zM7 10v.1M10.5 10v.1M14 10v.1M17.5 10v.1M8 14.5h8',
 } as const;
 
 const FILLED = {

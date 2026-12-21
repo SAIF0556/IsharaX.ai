@@ -7,7 +7,15 @@
     "delete": "मिटाएँ",
     "yes": "हाँ",
     "no": "नहीं",
-    "loading": "खुल रहा है…"
+    "loading": "खुल रहा है…",
+    "leaveSessionTitle": "अभी छोड़ें?",
+    "leaveSessionBody": "आपने अभी पूरा नहीं किया। छोड़ने पर अगली बार यह फिर से शुरू होगा।",
+    "keepGoing": "जारी रखें",
+    "leave": "छोड़ें",
+    "leaveFormTitle": "संदेश हटा दें?",
+    "leaveFormBody": "आपने जो लिखा है, वह मिट जाएगा।",
+    "keepEditing": "लिखते रहें",
+    "discard": "हटाएँ"
   },
   "home": {
     "scan": "स्कैन",
@@ -28,6 +36,10 @@
     "torchOff": "रोशनी बंद",
     "freeze": "तस्वीर रोकें",
     "unfreeze": "लाइव कैमरा",
+    "zoom": "ज़ूम {{level}}। बदलने के लिए छुएँ",
+    "typeWordHint": "जो शब्द कैमरा नहीं पढ़ पा रहा, उसे लिखें",
+    "typePlaceholder": "शब्द लिखें",
+    "typeGo": "यह शब्द खोलें",
     "sleeping": "कैमरा रुका हुआ है",
     "wake": "जगाने के लिए छुएँ",
     "wordBox": "शब्द {{word}}",
