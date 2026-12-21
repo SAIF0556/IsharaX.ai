@@ -82,6 +82,23 @@ describe('the ID token for the account server', () => {
     expect(mockSilent).toHaveBeenCalledTimes(2);
   });
 
+  it('uses the fresh interactive signIn token once on the next idToken call and clears it on signOut', async () => {
+    mockSignIn.mockResolvedValue(user('a@x.in'));
+    mockSilent.mockResolvedValue({ type: 'success', data: { user: { id: 'g-1', email: 'a@x.in', name: 'Name', photo: null }, idToken: 'refreshed-token', scopes: [] } });
+    const provider = createNativeGoogleProvider('id');
+    await provider.signIn();
+    expect(await provider.idToken?.()).toBe('secret-token');
+    expect(mockSilent).not.toHaveBeenCalled();
+
+    expect(await provider.idToken?.()).toBe('refreshed-token');
+    expect(mockSilent).toHaveBeenCalledTimes(1);
+
+    await provider.signIn();
+    await provider.signOut();
+    expect(await provider.idToken?.()).toBe('refreshed-token');
+    expect(mockSilent).toHaveBeenCalledTimes(2);
+  });
+
   it('gives null when Google has no grant, and lets other failures through', async () => {
     mockSilent.mockRejectedValueOnce({ code: 'REQUIRED' });
     expect(await createNativeGoogleProvider('id').idToken?.()).toBeNull();

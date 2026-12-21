@@ -11,8 +11,12 @@ import type { GoogleAccount, GoogleProvider } from '@/features/auth/googleAuth';
  * - The app keeps only the account id and email. The ID token is never stored: `idToken()` asks Google for a
  *   fresh one each time the account server needs to verify who is signed in.
  */
+const RECENT_TOKEN_TTL_MS = 60_000;
+
 export function createNativeGoogleProvider(webClientId: string): GoogleProvider {
   let configured = false;
+  // One-shot memory buffer so `account().begin()` right after `signIn()` doesn't fail if Credential Manager skips silent sign-in.
+  let recentToken: { value: string; at: number } | null = null;
   const configure = () => {
     if (!configured) {
       GoogleSignin.configure({ webClientId });
@@ -24,12 +28,19 @@ export function createNativeGoogleProvider(webClientId: string): GoogleProvider 
   return {
     async signIn() {
       configure();
+      recentToken = null;
       try {
         if (typeof GoogleSignin.hasPlayServices === 'function') {
           await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
         }
         const response = await GoogleSignin.signIn();
-        return response.type === 'success' ? account(response.data) : null;
+        if (response.type === 'success') {
+          if (response.data.idToken) {
+            recentToken = { value: response.data.idToken, at: Date.now() };
+          }
+          return account(response.data);
+        }
+        return null;
       } catch (error) {
         if (isErrorWithCode(error) && error.code === statusCodes.SIGN_IN_CANCELLED) {
           return null;
@@ -53,6 +64,11 @@ export function createNativeGoogleProvider(webClientId: string): GoogleProvider 
 
     async idToken() {
       configure();
+      const buffered = recentToken;
+      recentToken = null;
+      if (buffered && Date.now() - buffered.at < RECENT_TOKEN_TTL_MS) {
+        return buffered.value;
+      }
       try {
         const response = await GoogleSignin.signInSilently();
         return response.type === 'success' ? (response.data.idToken ?? null) : null;
@@ -66,6 +82,7 @@ export function createNativeGoogleProvider(webClientId: string): GoogleProvider 
 
     async signOut() {
       configure();
+      recentToken = null;
       await GoogleSignin.signOut();
     },
   };
