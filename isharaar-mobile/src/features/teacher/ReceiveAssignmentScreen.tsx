@@ -16,6 +16,7 @@ import { repos } from '@/data/repositories';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
+import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { createPartCollector, decodeAssignment, QrDecodeError } from '@/features/teacher/qrCodec';
@@ -36,6 +37,7 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
+  const showToast = useToast(s => s.show);
   const focused = useIsFocused();
   const { hasPermission, requestPermission } = useCameraPermission();
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
@@ -68,10 +70,12 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
           setStatus({ kind: 'invalid' });
         } else {
           log.error('assignment.receive_failed', { error: errorField(error) });
+          // Never fail silently: the code was read but the words could not be saved.
+          showToast('close', t('boot.fatal'), 'tryAgain');
         }
       }
     },
-    [profile.id],
+    [profile.id, showToast, t],
   );
 
   const onScanned = useCallback(
@@ -148,7 +152,8 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
               style={styles.torch}
             />
           )}
-          <AppText center variant="title" style={styles.status}>
+          {/* Read out when it changes: "part 2 of 3", "words received", "not a class code". */}
+          <AppText testID="assignment-status" center variant="title" style={styles.status} accessibilityLiveRegion="polite">
             {status.kind === 'progress' ? t('assignment.partProgress', { have: status.have, total: status.total }) : null}
             {status.kind === 'received' ? t('assignment.received', { count: status.count }) : null}
             {status.kind === 'again' ? t('assignment.again') : null}

@@ -75,7 +75,7 @@ export function GardenView({ garden }: { garden: GardenState }) {
     <View
       style={[styles.garden, { backgroundColor: colors.surface, borderColor: colors.border }]}
       accessible
-      accessibilityLabel={t('rewards.garden')}>
+      accessibilityLabel={`${t('rewards.garden')}, ${t('rewards.flowers', { count: garden.plants.length })}`}>
       {plants.map(plant => (
         <View key={plant.wordId} style={styles.plant}>
           <Flower kind={plant.kind} />

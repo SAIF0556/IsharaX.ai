@@ -182,6 +182,12 @@ export function SentenceScreen({ navigation, route }: ScreenProps<'Sentence'>) {
           </>
         ) : null}
 
+        {!data && !error ? (
+          <AppText testID="sentence-loading" muted center accessibilityLiveRegion="polite">
+            {t('play.loading')}
+          </AppText>
+        ) : null}
+
         {data && data.help.items.length === 0 ? (
           <AppText muted center>
             {t('sentence.noWords')}

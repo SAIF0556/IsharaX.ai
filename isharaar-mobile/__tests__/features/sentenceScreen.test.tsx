@@ -44,5 +44,17 @@ describe('SentenceScreen error state (M-misc-8)', () => {
 
     await render(<SentenceScreen {...props} />);
     await waitFor(() => expect(screen.getByTestId('sentence-retry')).toBeTruthy());
+    expect(screen.queryByTestId('sentence-loading')).toBeNull();
+  });
+
+  it('says it is getting ready while the word help loads (audit W-9)', async () => {
+    mockLookupSurfaceForm.mockReturnValue(new Promise(() => {}));
+    const props = {
+      route: { params: { text: 'Plants grow', lang: 'en' } },
+      navigation: { navigate: jest.fn(), goBack: jest.fn() },
+    } as unknown as ComponentProps<typeof SentenceScreen>;
+
+    await render(<SentenceScreen {...props} />);
+    expect(screen.getByTestId('sentence-loading').props.children).toBe('Getting ready…');
   });
 });

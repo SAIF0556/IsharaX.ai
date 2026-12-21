@@ -77,6 +77,8 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
               .catch(error => log.warn('db.vacuum_failed', { error: errorField(error) }));
           } catch (error) {
             log.error('profile.delete_failed', { error: errorField(error) });
+            // Never fail silently: the parent asked for the data to go and must learn that it did not.
+            showToast('close', t('boot.fatal'), 'tryAgain');
           }
         },
       },

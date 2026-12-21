@@ -5,7 +5,7 @@
  */
 import { FlashList } from '@shopify/flash-list';
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useCurrentProfile, useSession } from '@/app/session';
 import { mediaUri } from '@/data/content/media';
 import { repos } from '@/data/repositories';
@@ -31,10 +31,11 @@ export function TeachMummyScreen() {
   const showToast = useToast(s => s.show);
   const [picked, setPicked] = useState<Word | null>(null);
 
-  const { data: words = [] } = useLocalQuery(async () => {
+  const { data } = useLocalQuery(async () => {
     const entries = await repos().journal.list(profile.id);
     return (await repos().words.getMany(entries.map(e => e.wordId))).filter(w => Boolean(w.signVideo ?? w.signWebp));
   }, [profile.id]);
+  const words = data ?? [];
 
   const judge = async (kind: 'taught_up' | 'taught_down') => {
     if (!picked) {
@@ -53,7 +54,8 @@ export function TeachMummyScreen() {
   return (
     <Screen title={t('family.teachTitle')} back>
       {picked ? (
-        <View style={styles.teach}>
+        // Scrolls only when the sign, word and thumbs no longer fit (200% font): the thumbs must stay reachable.
+        <ScrollView contentContainerStyle={styles.teach}>
           <SignVideoFrame playing accessibilityLabel={wordLabel(picked, language)}>
             <ClipSequence clips={[signClip(picked)]} tier={tier} loop />
           </SignVideoFrame>
@@ -82,8 +84,8 @@ export function TeachMummyScreen() {
               onPress={() => judge('taught_up')}
             />
           </View>
-        </View>
-      ) : words.length === 0 ? (
+        </ScrollView>
+      ) : data === undefined ? null : words.length === 0 ? (
         <AppText muted center style={styles.empty}>
           {t('play.needWords')}
         </AppText>
@@ -112,7 +114,7 @@ export function TeachMummyScreen() {
 }
 
 const styles = StyleSheet.create({
-  teach: { flex: 1, gap: space(1.5) },
+  teach: { flexGrow: 1, gap: space(1.5) },
   thumbs: { flexDirection: 'row', gap: space(3), justifyContent: 'center', marginTop: 'auto', paddingBottom: space(2) },
   empty: { marginTop: space(6) },
   pick: { marginBottom: space(1) },

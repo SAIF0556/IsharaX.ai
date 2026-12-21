@@ -103,6 +103,7 @@
   "create": {
     "avatarTitle": "Choose your picture",
     "avatarTaken": "Picture already used",
+    "avatarN": "Picture {{number}}",
     "ageTitle": "How old are you?",
     "under18": "Under 18",
     "adult": "18 or older",
@@ -140,6 +141,7 @@
     "submit": "Done",
     "working": "Checking…",
     "digit": "Number {{digit}}",
+    "entered": "{{count}} of {{max}} numbers entered",
     "createTitle": "Choose a 6-digit PIN",
     "createBody": "You will use this PIN to open the Parent area and teacher tools. Your learner never needs it.",
     "enterBody": "Enter your 6-digit PIN to continue.",
@@ -293,6 +295,10 @@
   "rewards": {
     "garden": "Sign garden",
     "gardenEmpty": "Words you know well grow into flowers here.",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "flowers_one": "{{count}} flower",
+    "flowers_other": "{{count}} flowers",
     "streakActive": "{{count}} days of practice",
     "streakPaused": "Welcome back! {{count}} days so far",
     "plant": {

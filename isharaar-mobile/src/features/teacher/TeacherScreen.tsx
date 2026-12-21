@@ -20,6 +20,7 @@ import { IconButton } from '@/design/components/IconButton';
 import { PinPad } from '@/design/components/PinPad';
 import { Screen } from '@/design/components/Screen';
 import { Tile } from '@/design/components/Tile';
+import { useToast } from '@/design/components/Toast';
 import { space } from '@/design/tokens';
 import { makeStudySummary } from '@/features/parent/makeStudySummary';
 import { StudySummaryCard } from '@/features/parent/StudySummaryCard';
@@ -42,6 +43,7 @@ type Stage =
 export function TeacherScreen({ navigation }: ScreenProps<'Teacher'>) {
   const { t } = useTranslation();
   const profile = useCurrentProfile();
+  const showToast = useToast(s => s.show);
   const { data, reload } = useLocalQuery(async () => ({
     teacher: await repos().teacher.get(profile.id),
     packs: (await repos().packs.list()).filter(p => p.kind === 'chapter'),
@@ -71,6 +73,7 @@ export function TeacherScreen({ navigation }: ScreenProps<'Teacher'>) {
         setStage({ kind: 'words', pack, words, selected: new Set(words.map(w => w.id)) });
       } catch (error) {
         log.error('teacher.load_pack_failed', { error: errorField(error) });
+        showToast('close', t('boot.fatal'), 'tryAgain');
       }
     }} teacherId={profile.id} />;
   }
@@ -91,10 +94,27 @@ export function TeacherScreen({ navigation }: ScreenProps<'Teacher'>) {
 
 function Setup({ profileId, onDone }: { profileId: string; onDone: () => void }) {
   const { t } = useTranslation();
+  const showToast = useToast(s => s.show);
   const [grade, setGrade] = useState<number>(6);
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
   const valid = /^\d{4,6}$/.test(pin);
+  const create = async () => {
+    if (!valid || busy) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const hashed = await pinService().hashNewPin(pin);
+      await repos().teacher.create(profileId, hashed, t('teacher.classOption', { grade }));
+      onDone();
+    } catch (error) {
+      log.error('teacher.create_failed', { error: errorField(error) });
+      showToast('close', t('boot.fatal'), 'tryAgain');
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Screen title={t('teacher.title')} back>
       <ScrollView contentContainerStyle={styles.content}>
@@ -118,7 +138,8 @@ function Setup({ profileId, onDone }: { profileId: string; onDone: () => void })
         <AppText variant="label" muted>
           {t('teacher.enterPin')}
         </AppText>
-        <PinPad value={pin} onChange={setPin} onSubmit={() => undefined} />
+        {/* The keypad's tick does the same as the button below (it used to do nothing). */}
+        <PinPad value={pin} onChange={setPin} onSubmit={create} disabled={busy} />
         <IconButton
           testID="teacher-create"
           icon="check"
@@ -127,18 +148,7 @@ function Setup({ profileId, onDone }: { profileId: string; onDone: () => void })
           disabled={!valid || busy}
           label={t('teacher.create')}
           accessibilityLabel={t('teacher.create')}
-          onPress={async () => {
-            setBusy(true);
-            try {
-              const hashed = await pinService().hashNewPin(pin);
-              await repos().teacher.create(profileId, hashed, t('teacher.classOption', { grade }));
-              onDone();
-            } catch (error) {
-              log.error('teacher.create_failed', { error: errorField(error) });
-            } finally {
-              setBusy(false);
-            }
-          }}
+          onPress={create}
         />
       </ScrollView>
     </Screen>
@@ -172,17 +182,23 @@ function PinStep({ profileId, onOk, onCancel }: { profileId: string; onOk: () =>
   };
   return (
     <Screen title={t('teacher.enterPin')} back>
-      <View style={styles.content}>
-        {message ? <AppText center>{message}</AppText> : null}
+      {/* Scrolls so the keypad is never cut off at 200% font. */}
+      <ScrollView contentContainerStyle={styles.content}>
+        {message ? (
+          <AppText testID="teacher-pin-message" center accessibilityLiveRegion="polite">
+            {message}
+          </AppText>
+        ) : null}
         <PinPad value={pin} onChange={setPin} onSubmit={submit} disabled={busy} />
         <IconButton icon="back" variant="ghost" accessibilityLabel={t('common.cancel')} onPress={onCancel} />
-      </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 function PackStep({ packs, onPick, teacherId }: { packs: InstalledPackRow[]; onPick: (p: InstalledPackRow) => void; teacherId: string }) {
   const { t } = useTranslation();
+  const showToast = useToast(s => s.show);
   const language = useSession(s => s.language);
   const [region, setRegion] = useState<string | null>(null);
   const { data } = useLocalQuery(() => repos().teacher.schoolDefaultRegion(), [teacherId, region]);
@@ -215,8 +231,13 @@ function PackStep({ packs, onPick, teacherId }: { packs: InstalledPackRow[]; onP
             accessibilityLabel={t('teacher.regionStandard')}
             selected={(region ?? data) === 'standard'}
             onPress={async () => {
-              await repos().teacher.setSchoolDefaultRegion(teacherId, 'standard');
-              setRegion('standard');
+              try {
+                await repos().teacher.setSchoolDefaultRegion(teacherId, 'standard');
+                setRegion('standard');
+              } catch (error) {
+                log.error('teacher.region_failed', { error: errorField(error) });
+                showToast('close', t('boot.fatal'), 'tryAgain');
+              }
             }}
           />
         </View>
@@ -261,6 +282,7 @@ function WordStep({ stage, onChange, onMake }: { stage: Extract<Stage, { kind: '
             accessibilityLabel={wordLabel(item, language)}
             pictureUri={mediaUri(item.picture)}
             starred={stage.selected.has(item.id)}
+            selected={stage.selected.has(item.id)}
             onPress={() => toggle(item.id)}
           />
         )}
@@ -285,7 +307,8 @@ function CodeStep({ stage, onIndex, onDone }: { stage: Extract<Stage, { kind: 'c
   const last = stage.index === stage.codes.length - 1;
   return (
     <Screen title={t('teacher.makeCode')} back>
-      <View style={styles.codeBox}>
+      {/* Scrolls only when the code and text no longer fit (200% font). */}
+      <ScrollView contentContainerStyle={styles.codeBox}>
         <View style={styles.qr}>
           <QRCode value={stage.codes[stage.index] as string} size={260} ecl="M" color="#000000" backgroundColor="#FFFFFF" />
         </View>
@@ -297,16 +320,16 @@ function CodeStep({ stage, onIndex, onDone }: { stage: Extract<Stage, { kind: 'c
         <AppText muted center>
           {t('teacher.codeHint')}
         </AppText>
+        {/* Navigation, so icon only (audit W-10 rule); the words stay as the spoken label. */}
         <IconButton
           testID="teacher-next-code"
           icon={last ? 'check' : 'stepForward'}
           variant="primary"
-          layout="row"
-          label={last ? t('play.done') : t('teacher.next')}
+          size="lg"
           accessibilityLabel={last ? t('play.done') : t('teacher.next')}
           onPress={() => (last ? onDone() : onIndex(stage.index + 1))}
         />
-      </View>
+      </ScrollView>
     </Screen>
   );
 }
@@ -315,7 +338,7 @@ const styles = StyleSheet.create({
   content: { gap: space(2), paddingBottom: space(4) },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
   bottom: { marginVertical: space(1) },
-  codeBox: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space(2) },
+  codeBox: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space(2), paddingBottom: space(2) },
   // A QR code needs a white quiet zone in every theme, including high contrast.
   qr: { padding: space(2), borderRadius: 16, backgroundColor: '#FFFFFF' },
 });

@@ -38,7 +38,8 @@ export function GardenScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         {data ? (
           <>
-            <View style={styles.row}>
+            {/* One TalkBack stop: "12 stars", not a bare "12". */}
+            <View testID="garden-stars" style={styles.row} accessible accessibilityLabel={t('rewards.stars', { count: data.stars })}>
               <Icon name="starFilled" color={colors.accent} size={32} />
               <AppText variant="title">{data.stars}</AppText>
             </View>

@@ -2,7 +2,7 @@
  * Tutor mode, part 1: a teacher (18+) manages their own profile: what they teach, fee, when they are
  * free, and whether they are taking students. A profile is reviewed before parents can see it.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { repos } from '@/data/repositories';
@@ -96,6 +96,13 @@ export function TutorProfileScreen(_props: ScreenProps<'TutorProfile'>) {
   const [feeText, setFeeText] = useState('0');
   const [yearsText, setYearsText] = useState('0');
   const [problems, setProblems] = useState<DraftProblem[]>([]);
+  // The keyboard's "next" key goes name → about, and subjects → city → fee → years (→ contact); the last says "done".
+  // (About is several lines, so its Enter key starts a new line.)
+  const bioRef = useRef<TextInput>(null);
+  const cityRef = useRef<TextInput>(null);
+  const feeRef = useRef<TextInput>(null);
+  const yearsRef = useRef<TextInput>(null);
+  const contactRef = useRef<TextInput>(null);
 
   useEffect(() => {
     if (mine) {
@@ -145,6 +152,7 @@ export function TutorProfileScreen(_props: ScreenProps<'TutorProfile'>) {
         setProblems(error.problems.filter((p): p is DraftProblem => p in PROBLEM_KEYS));
       } else {
         log.error('tutors.save_failed', { error: errorField(error) });
+        showToast('close', t('boot.fatal'), 'tryAgain');
       }
       return false;
     }
@@ -152,7 +160,13 @@ export function TutorProfileScreen(_props: ScreenProps<'TutorProfile'>) {
 
   const submit = async () => {
     if (await save()) {
-      await repos().tutors.submitForReview(actor);
+      try {
+        await repos().tutors.submitForReview(actor);
+      } catch (error) {
+        log.error('tutors.submit_failed', { error: errorField(error) });
+        showToast('close', t('boot.fatal'), 'tryAgain');
+        return;
+      }
       if (ACCOUNT_API_CONFIGURED) {
         syncTeacherProfile(account(), current(), { submit: true }).catch(() => undefined);
       }
@@ -160,6 +174,7 @@ export function TutorProfileScreen(_props: ScreenProps<'TutorProfile'>) {
       showToast('check', t('tutors.edit.saved'));
     }
   };
+  const contactShown = draft.contactMethod !== 'none';
 
   return (
     <Screen title={t('tutors.myProfile')} back>
@@ -173,18 +188,49 @@ export function TutorProfileScreen(_props: ScreenProps<'TutorProfile'>) {
           </AppText>
 
           <Field label={t('tutors.edit.name')}>
-            <TextInput testID="edit-name" value={draft.displayName} onChangeText={v => set('displayName', v)} maxLength={40} editable={!locked} accessibilityLabel={t('tutors.edit.name')} style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} />
+            <TextInput
+              testID="edit-name"
+              value={draft.displayName}
+              onChangeText={v => set('displayName', v)}
+              maxLength={40}
+              editable={!locked}
+              accessibilityLabel={t('tutors.edit.name')}
+              autoComplete="name"
+              textContentType="name"
+              autoCapitalize="words"
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => bioRef.current?.focus()}
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
+            />
           </Field>
           <Field label={t('tutors.edit.bio')}>
-            <TextInput testID="edit-bio" value={draft.bio} onChangeText={v => set('bio', v)} maxLength={MAX_BIO} multiline editable={!locked} accessibilityLabel={t('tutors.edit.bio')} style={[styles.input, styles.multiline, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} />
+            <TextInput ref={bioRef} testID="edit-bio" value={draft.bio} onChangeText={v => set('bio', v)} maxLength={MAX_BIO} multiline editable={!locked} accessibilityLabel={t('tutors.edit.bio')} style={[styles.input, styles.multiline, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} />
           </Field>
           <Field label={t('tutors.edit.subjects')}>
-            <TextInput testID="edit-subjects" value={subjectsText} onChangeText={setSubjectsText} editable={!locked} accessibilityLabel={t('tutors.edit.subjects')} style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} />
+            <TextInput
+              testID="edit-subjects"
+              value={subjectsText}
+              onChangeText={setSubjectsText}
+              editable={!locked}
+              accessibilityLabel={t('tutors.edit.subjects')}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => cityRef.current?.focus()}
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
+            />
           </Field>
           <Field label={t('tutors.edit.classes')}>
             <View style={styles.chips}>
               {CLASSES.map(c => (
-                <Chip key={c} testID={`edit-class-${c}`} label={String(c)} selected={draft.classes.includes(c)} onPress={() => set('classes', draft.classes.includes(c) ? draft.classes.filter(x => x !== c) : [...draft.classes, c])} />
+                <Chip
+                  key={c}
+                  testID={`edit-class-${c}`}
+                  label={String(c)}
+                  accessibilityLabel={t('onboarding.classN', { n: c })}
+                  selected={draft.classes.includes(c)}
+                  onPress={() => set('classes', draft.classes.includes(c) ? draft.classes.filter(x => x !== c) : [...draft.classes, c])}
+                />
               ))}
             </View>
           </Field>
@@ -196,13 +242,53 @@ export function TutorProfileScreen(_props: ScreenProps<'TutorProfile'>) {
             </View>
           </Field>
           <Field label={t('tutors.edit.city')}>
-            <TextInput testID="edit-city" value={draft.city} onChangeText={v => set('city', v)} maxLength={40} editable={!locked} accessibilityLabel={t('tutors.edit.city')} style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} />
+            <TextInput
+              ref={cityRef}
+              testID="edit-city"
+              value={draft.city}
+              onChangeText={v => set('city', v)}
+              maxLength={40}
+              editable={!locked}
+              accessibilityLabel={t('tutors.edit.city')}
+              autoComplete="postal-address-locality"
+              textContentType="addressCity"
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => feeRef.current?.focus()}
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
+            />
           </Field>
           <Field label={t('tutors.edit.fee')}>
-            <TextInput testID="edit-fee" value={feeText} onChangeText={setFeeText} keyboardType="number-pad" maxLength={5} editable={!locked} accessibilityLabel={t('tutors.edit.fee')} style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} />
+            <TextInput
+              ref={feeRef}
+              testID="edit-fee"
+              value={feeText}
+              onChangeText={setFeeText}
+              keyboardType="number-pad"
+              maxLength={5}
+              editable={!locked}
+              accessibilityLabel={t('tutors.edit.fee')}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => yearsRef.current?.focus()}
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
+            />
           </Field>
           <Field label={t('tutors.edit.experience')}>
-            <TextInput testID="edit-years" value={yearsText} onChangeText={setYearsText} keyboardType="number-pad" maxLength={2} editable={!locked} accessibilityLabel={t('tutors.edit.experience')} style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} />
+            <TextInput
+              ref={yearsRef}
+              testID="edit-years"
+              value={yearsText}
+              onChangeText={setYearsText}
+              keyboardType="number-pad"
+              maxLength={2}
+              editable={!locked}
+              accessibilityLabel={t('tutors.edit.experience')}
+              returnKeyType={contactShown ? 'next' : 'done'}
+              submitBehavior={contactShown ? 'submit' : 'blurAndSubmit'}
+              onSubmitEditing={contactShown ? () => contactRef.current?.focus() : undefined}
+              style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
+            />
           </Field>
           <Field label={t('tutors.edit.availability')}>
             <AvailabilityGrid value={draft.availability} onToggle={(day, slot) => set('availability', toggleSlot(draft.availability, day, slot))} />
@@ -215,9 +301,22 @@ export function TutorProfileScreen(_props: ScreenProps<'TutorProfile'>) {
               ))}
             </View>
           </Field>
-          {draft.contactMethod !== 'none' ? (
+          {contactShown ? (
             <Field label={t('tutors.edit.contactValue')}>
-              <TextInput testID="edit-contact-value" value={draft.contactValue} onChangeText={v => set('contactValue', v)} keyboardType="phone-pad" maxLength={16} editable={!locked} accessibilityLabel={t('tutors.edit.contactValue')} style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]} />
+              <TextInput
+                ref={contactRef}
+                testID="edit-contact-value"
+                value={draft.contactValue}
+                onChangeText={v => set('contactValue', v)}
+                keyboardType="phone-pad"
+                maxLength={16}
+                editable={!locked}
+                accessibilityLabel={t('tutors.edit.contactValue')}
+                autoComplete="tel"
+                textContentType="telephoneNumber"
+                returnKeyType="done"
+                style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}
+              />
             </Field>
           ) : null}
 

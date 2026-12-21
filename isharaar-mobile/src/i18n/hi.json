@@ -103,6 +103,7 @@
   "create": {
     "avatarTitle": "अपनी तस्वीर चुनें",
     "avatarTaken": "यह तस्वीर पहले से ली गई है",
+    "avatarN": "तस्वीर {{number}}",
     "ageTitle": "आपकी उम्र कितनी है?",
     "under18": "18 से कम",
     "adult": "18 या ज़्यादा",
@@ -140,6 +141,7 @@
     "submit": "हो गया",
     "working": "जाँच हो रही है…",
     "digit": "अंक {{digit}}",
+    "entered": "{{max}} में से {{count}} अंक डाले गए",
     "createTitle": "6 अंकों का PIN चुनें",
     "createBody": "इस PIN से आप अभिभावक क्षेत्र और शिक्षक के औज़ार खोलेंगे। विद्यार्थी को इसकी ज़रूरत नहीं है।",
     "enterBody": "आगे बढ़ने के लिए अपना 6 अंकों का PIN डालें।",
@@ -293,6 +295,10 @@
   "rewards": {
     "garden": "साइन बगीचा",
     "gardenEmpty": "जो शब्द अच्छे से आ गए, वे यहाँ फूल बनेंगे।",
+    "stars_one": "{{count}} तारा",
+    "stars_other": "{{count}} तारे",
+    "flowers_one": "{{count}} फूल",
+    "flowers_other": "{{count}} फूल",
     "streakActive": "{{count}} दिन का अभ्यास",
     "streakPaused": "वापस आए, स्वागत है! अब तक {{count}} दिन",
     "plant": {

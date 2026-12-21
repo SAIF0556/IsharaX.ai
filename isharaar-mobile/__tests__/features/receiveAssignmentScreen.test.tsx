@@ -82,6 +82,8 @@ describe('ReceiveAssignmentScreen', () => {
     await act(async () => mockOnScanned?.([{ value: code }]));
 
     expect(screen.getByText('2 new words from your teacher')).toBeTruthy();
+    // TalkBack reads the result out when it appears (audit W-9).
+    expect(screen.getByTestId('assignment-status').props.accessibilityLiveRegion).toBe('polite');
     expect(latestCamera()).toMatchObject({ isActive: false, torchMode: 'off' });
     expect(screen.queryByTestId('assignment-torch')).toBeNull();
 

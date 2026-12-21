@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { ChoiceCard } from '@/design/components/ChoiceCard';
 import { Screen } from '@/design/components/Screen';
@@ -26,16 +26,16 @@ export function CreateAgeScreen({ navigation }: ScreenProps<'CreateAge'>) {
 
   return (
     <Screen title={role === 'parent' ? t('onboarding.ageTitleLearner') : t('create.ageTitle')} back>
-      <View style={styles.choices}>
+      <ScrollView contentContainerStyle={styles.choices}>
         <ChoiceCard testID="age-u18" icon="child" label={t('create.under18')} onPress={() => choose('u18')} />
         <ChoiceCard testID="age-18plus" icon="adult" label={t('create.adult')} onPress={() => choose('18plus')} />
         <ChoiceCard testID="age-unsure" icon="question" label={t('create.unsure')} onPress={() => choose('unsure')} />
-      </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  // Choices sit in the lower part of the screen for one-handed use.
-  choices: { flex: 1, justifyContent: 'flex-end', gap: space(2), paddingBottom: space(4) },
+  // Choices sit in the lower part of the screen for one-handed use; they scroll if they no longer fit (200% font).
+  choices: { flexGrow: 1, justifyContent: 'flex-end', gap: space(2), paddingBottom: space(4) },
 });

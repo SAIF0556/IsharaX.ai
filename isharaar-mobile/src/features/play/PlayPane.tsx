@@ -90,11 +90,16 @@ export function PlayPane({
       </View>
 
       <View style={[styles.stats, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <View style={styles.stat}>
+        {/* Each count is one TalkBack stop with its meaning ("12 stars", "3 flowers"), not a bare number. */}
+        <View testID="play-stars" style={styles.stat} accessible accessibilityLabel={t('rewards.stars', { count: data?.stars ?? 0 })}>
           <Icon name="starFilled" color={colors.accent} size={28} />
           <AppText variant="title">{data?.stars ?? 0}</AppText>
         </View>
-        <View style={styles.stat}>
+        <View
+          testID="play-flowers"
+          style={styles.stat}
+          accessible
+          accessibilityLabel={t('rewards.flowers', { count: data?.garden.plants.length ?? 0 })}>
           <Icon name="garden" color={colors.primaryText} size={28} />
           <AppText variant="title">{data?.garden.plants.length ?? 0}</AppText>
         </View>

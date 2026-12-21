@@ -86,6 +86,15 @@ describe('Play tab entry', () => {
     await press('play-chapter-games');
     expect(onChapterGames).toHaveBeenCalled();
   });
+
+  it('reads the star and flower counts with their meaning, not as bare numbers (audit W-9)', async () => {
+    const noop = () => {};
+    await render(
+      <PlayPane onSignBack={noop} onGame={noop} onGarden={noop} onHunt={noop} onTeachMummy={noop} onTeacherWords={noop} onSignName={noop} />,
+    );
+    expect(screen.getByTestId('play-stars').props).toMatchObject({ accessible: true, accessibilityLabel: '0 stars' });
+    expect(screen.getByTestId('play-flowers').props).toMatchObject({ accessible: true, accessibilityLabel: '0 flowers' });
+  });
 });
 
 describe('ChapterGamesScreen (class, then subject)', () => {

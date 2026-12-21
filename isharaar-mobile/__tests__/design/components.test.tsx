@@ -7,9 +7,15 @@ import { ChoiceCard } from '@/design/components/ChoiceCard';
 import { IconButton } from '@/design/components/IconButton';
 import { PinPad } from '@/design/components/PinPad';
 import { SignVideoFrame } from '@/design/components/SignVideoFrame';
+import { Tile } from '@/design/components/Tile';
 import { ToastHost, useToast } from '@/design/components/Toast';
 import { SIGN_VIDEO_MIN_WIDTH_RATIO, touch } from '@/design/tokens';
 import { initI18n } from '@/i18n';
+
+// Tile draws pictures with expo-image, which needs native modules; a plain element stands in.
+jest.mock('expo-image', () => ({
+  Image: (p: Record<string, unknown>) => require('react').createElement('Image', p),
+}));
 
 beforeAll(() => {
   initI18n('en');
@@ -26,6 +32,25 @@ describe('IconButton', () => {
     expect(style.minHeight).toBeGreaterThanOrEqual(touch.min);
     await fireEvent.press(button);
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets a long label wrap in full at large font sizes instead of cutting it off (audit W-9)', async () => {
+    const consent = 'I am the parent or guardian. I agree.';
+    await render(<IconButton icon="check" layout="row" label={consent} accessibilityLabel={consent} onPress={jest.fn()} />);
+    expect(screen.getByText(consent).props.numberOfLines).toBeUndefined();
+  });
+});
+
+describe('Tile', () => {
+  it('tells TalkBack when a toggling tile is selected, and says nothing about selection otherwise', async () => {
+    await render(
+      <>
+        <Tile testID="chosen" accessibilityLabel="plant" selected onPress={jest.fn()} />
+        <Tile testID="plain" accessibilityLabel="water" onPress={jest.fn()} />
+      </>,
+    );
+    expect(screen.getByTestId('chosen')).toBeSelected();
+    expect(screen.getByTestId('plain').props.accessibilityState).toEqual({ disabled: false });
   });
 });
 
@@ -50,6 +75,17 @@ describe('PinPad', () => {
 
     await fireEvent.press(done);
     expect(onSubmit).toHaveBeenCalledWith('1234');
+  });
+
+  it('says how many numbers are in (never which), as one live TalkBack stop', async () => {
+    await render(<Harness onSubmit={jest.fn()} />);
+    const dots = screen.getByTestId('pin-dots');
+    expect(dots.props.accessible).toBe(true);
+    expect(dots.props.accessibilityLiveRegion).toBe('polite');
+    expect(dots.props.accessibilityLabel).toBe('0 of 6 numbers entered');
+    await fireEvent.press(screen.getByRole('button', { name: 'Number 7' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Number 3' }));
+    expect(screen.getByTestId('pin-dots').props.accessibilityLabel).toBe('2 of 6 numbers entered');
   });
 
   it('caps input at 6 digits and supports backspace', async () => {
