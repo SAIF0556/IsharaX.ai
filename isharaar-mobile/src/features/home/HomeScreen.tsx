@@ -26,6 +26,7 @@ import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { MyWordsPane } from '@/features/journal/MyWordsPane';
 import { PlayPane } from '@/features/play/PlayPane';
 import { ScanPane } from '@/features/scanner/ScanPane';
+import { useSaveScan } from '@/features/scans/useSaveScan';
 import type { CoachAction } from '@/features/study/studyCoach';
 import { useStudyScope } from '@/features/study/useStudyScope';
 import { useTranslation } from '@/i18n';
@@ -42,6 +43,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const routes = useReaderRoutes(navigation);
   const { popup, openSign, closeSign } = useSignPopup();
   const saveWord = useSaveWord();
+  const saveScan = useSaveScan();
   const study = useStudyScope();
   const classLine = study.scope
     ? t('study.classLine', { class: t('library.classN', { n: study.scope.klass }), medium: t(`library.medium.${study.scope.medium}`) })
@@ -144,6 +146,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
             onOpenSentence={routes.openSentence}
             onPlayWords={routes.playWords}
             onSaveWord={saveWord}
+            onSaveScan={saveScan}
             paused={popup !== null}
           />
         ) : null}
@@ -183,6 +186,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           <BooksPane
             onOpenBook={book => navigation.navigate('BookReader', { bookId: book.id })}
             onLearnBook={chapter => navigation.navigate('ConceptList', { chapter: chapter.number, subject: chapter.subject })}
+            onOpenScan={scan => navigation.navigate('SavedScan', { scanId: scan.id })}
           />
         ) : null}
       </View>

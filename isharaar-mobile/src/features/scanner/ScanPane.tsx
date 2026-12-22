@@ -19,6 +19,9 @@
  *   handles them (Home does; the scan hunt does not). The live camera only taps and holds: its
  *   boxes change about 5 times a second, so signs are not looked up for them.
  * - Press and hold a word (live, held or photo) to keep it in My Words, when the owner handles it.
+ * - "Save" keeps a still page in My scans (Books), when the owner handles it. A held camera picture is
+ *   saved as its words and their boxes only, never as a picture; a gallery photo (the learner's own)
+ *   is kept as a private copy with its words.
  * - Auto-pause after 60 s without a tap; Android back pauses the camera instead of exiting.
  * - The camera stops whenever the app is backgrounded or the pane is not visible.
  */
@@ -43,6 +46,7 @@ import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { prefetchChainCard } from '@/features/chaincard/prefetch';
 import { warmVideo } from '@/features/library/libraryCache';
 import { resolveLibrarySign } from '@/features/library/librarySigns';
+import type { ScanToSave } from '@/features/scans/saveScan';
 import { hitTest, type Size } from '@/features/scanner/geometry';
 import { PhotoScan } from '@/features/scanner/PhotoScan';
 import { readingOrder } from '@/features/scanner/readingOrder';
@@ -98,6 +102,8 @@ export interface ScanPaneProps {
   onPlayWords?: (wordIds: string[]) => void;
   /** Press and hold a word to keep it in My Words; `videos` are its library signs, when known. */
   onSaveWord?: (text: string, videos?: readonly LibraryVideo[]) => void;
+  /** Saves the still page to My scans; resolves the saved scan's id, or null if it was not saved. No control without it. */
+  onSaveScan?: (scan: ScanToSave) => Promise<string | null>;
   paused?: boolean;
 }
 
@@ -107,6 +113,7 @@ export function ScanPane({
   onOpenSentence,
   onPlayWords,
   onSaveWord,
+  onSaveScan,
   paused = false,
 }: ScanPaneProps) {
   const { t } = useTranslation();
@@ -140,6 +147,10 @@ export function ScanPane({
   // The live box under the finger, for press and hold.
   const pressedText = useRef<string | null>(null);
   const [sentenceMode, setSentenceMode] = useState(false);
+  // The still page in My scans, with the words it was saved with. A new still page starts unsaved.
+  const [saved, setSaved] = useState<{ id: string; words: readonly PageWord[] } | null>(null);
+  const stillPage = useRef(0);
+  const savingNow = useRef(false);
   const lastInteraction = useRef(Date.now());
 
   const frozen = snapshot !== null;
@@ -173,6 +184,13 @@ export function ScanPane({
       setSentenceMode(false);
     }
   }, [still]);
+
+  useEffect(() => {
+    stillPage.current += 1;
+    setSaved(null);
+  }, [photo, snapshot]);
+  // Saved, and the words have not been read again since (a photo is read again in the other script).
+  const savedNow = saved !== null && saved.words === stillWords;
 
   const noteInteraction = () => {
     lastInteraction.current = Date.now();
@@ -433,6 +451,37 @@ export function ScanPane({
     sentenceMode: sentenceOn,
     onSentence: onOpenSentence ? openSentence : undefined,
     onSaveWord: onSaveWord ? saveWord : undefined,
+  };
+
+  const saveStill = async () => {
+    noteInteraction();
+    if (!onSaveScan || savingNow.current || stillWords.length === 0) {
+      return;
+    }
+    if (savedNow) {
+      useToast.getState().show('check', t('scans.savedToast'));
+      return;
+    }
+    const words = stillWords;
+    const base = { id: saved?.id, script, words };
+    const scan: ScanToSave | null = photo
+      ? { ...base, kind: 'photo', imagePath: photo.path, width: photo.width, height: photo.height }
+      : frozenPage
+        ? { ...base, kind: 'camera', width: frozenPage.width, height: frozenPage.height }
+        : null;
+    if (!scan) {
+      return;
+    }
+    const page = stillPage.current;
+    savingNow.current = true;
+    try {
+      const id = await onSaveScan(scan);
+      if (id && mounted.current && page === stillPage.current) {
+        setSaved({ id, words });
+      }
+    } finally {
+      savingNow.current = false;
+    }
   };
 
   const hint = sentenceOn
@@ -704,6 +753,19 @@ export function ScanPane({
               onPress={() => {
                 noteInteraction();
                 playWords(stillWords).catch(() => undefined);
+              }}
+            />
+          ) : null}
+          {still && onSaveScan ? (
+            <IconButton
+              testID="scanner-save"
+              icon="save"
+              variant="ghost"
+              selected={savedNow}
+              disabled={stillWords.length === 0}
+              accessibilityLabel={savedNow ? t('scans.saved') : t('scans.save')}
+              onPress={() => {
+                saveStill().catch(error => log.error('scanner.save_scan_failed', { error: errorField(error) }));
               }}
             />
           ) : null}

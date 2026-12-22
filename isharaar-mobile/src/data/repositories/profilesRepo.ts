@@ -166,14 +166,20 @@ export function createProfilesRepo(db: SqlDb) {
      * Deletes every row belonging to the profile in one transaction (FE-1.5, "one-tap delete").
      * Explicit per-table deletes rather than relying on ON DELETE CASCADE, so the guarantee
      * holds even on a connection where foreign keys are off. Returns orphaned file paths (books
-     * no longer referenced by any remaining profile, plus this profile's practice clips) for
-     * the caller to remove after commit.
+     * no longer referenced by any remaining profile, plus this profile's practice clips) and the
+     * photos of this profile's saved scans (`scans/…`, never shared) for the caller to remove
+     * after commit.
      */
-    async deleteProfileData(id: string): Promise<{ orphanedFiles: string[] }> {
+    async deleteProfileData(id: string): Promise<{ orphanedFiles: string[]; scanImages: string[] }> {
       let orphanedFiles: string[] = [];
+      let scanImages: string[] = [];
       await db.transaction(async tx => {
         const bookRows = await tx.execute('SELECT DISTINCT file_path FROM books WHERE profile_id = ?', [id]);
         const clipRows = await tx.execute('SELECT DISTINCT file_path FROM practice_clips WHERE profile_id = ?', [id]);
+        const scanRows = await tx.execute(
+          'SELECT DISTINCT image_path FROM saved_scans WHERE profile_id = ? AND image_path IS NOT NULL',
+          [id],
+        );
 
         await tx.execute('DELETE FROM journal WHERE profile_id = ?', [id]);
         await tx.execute('DELETE FROM flags WHERE profile_id = ?', [id]);
@@ -186,6 +192,7 @@ export function createProfilesRepo(db: SqlDb) {
           'library_words',
           'practice_attempts',
           'practice_clips',
+          'saved_scans',
         ]) {
           await tx.execute(`DELETE FROM ${table} WHERE profile_id = ?`, [id]);
         }
@@ -224,8 +231,9 @@ export function createProfilesRepo(db: SqlDb) {
           }
         }
         orphanedFiles = [...orphaned];
+        scanImages = scanRows.rows.map(row => String(row.image_path ?? '')).filter(path => path.length > 0);
       });
-      return { orphanedFiles };
+      return { orphanedFiles, scanImages };
     },
 
     /** Reclaims the freed pages so deleted rows cannot be recovered from the file. */

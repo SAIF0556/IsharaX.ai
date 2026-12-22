@@ -83,6 +83,11 @@ export const booksNative = {
   },
   deleteOcrImage: (path: string) =>
     call('import', () => NativeIsharaBooks.deleteOcrImage(path)),
+  /** Keeps a picked photo as a saved scan; resolves `scans/<uuid>.jpg` (relative to private files). */
+  keepScanImage: (path: string) =>
+    call('import', () => NativeIsharaBooks.keepScanImage(path)),
+  deleteScanImage: (path: string) =>
+    call('import', () => NativeIsharaBooks.deleteScanImage(path)),
   getFreeBytes: () => NativeIsharaBooks.getFreeBytes(),
   getImportProgress: () => NativeIsharaBooks.getImportProgress(),
   cancelImport: () => NativeIsharaBooks.cancelImport(),

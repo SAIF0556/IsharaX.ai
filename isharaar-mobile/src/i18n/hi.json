@@ -221,6 +221,24 @@
     "pages_one": "{{count}} पृष्ठ",
     "pages_other": "{{count}} पृष्ठ"
   },
+  "scans": {
+    "title": "मेरे स्कैन",
+    "count_one": "{{count}} स्कैन",
+    "count_other": "{{count}} स्कैन",
+    "save": "यह पन्ना मेरे स्कैन में सहेजें",
+    "saved": "मेरे स्कैन में सहेजा गया",
+    "savedToast": "किताबें में, मेरे स्कैन में सहेजा गया",
+    "saveFailed": "यह पन्ना सहेजा नहीं जा सका।",
+    "kindPhoto": "फ़ोटो",
+    "kindCamera": "कैमरे के शब्द",
+    "cameraNote": "कैमरे से लिए गए शब्द। तस्वीर नहीं रखी गई।",
+    "rename": "इस स्कैन का नाम बदलें",
+    "renameField": "स्कैन का नाम",
+    "renameSave": "नाम सहेजें",
+    "removeAsk": "यह स्कैन हटाएँ?",
+    "removed": "स्कैन हटा दिया गया",
+    "openFailed": "यह स्कैन खोला नहीं जा सका।"
+  },
   "study": {
     "playingFrom": "{{scope}} से खेल रहे हैं",
     "subjectTitle": "विषय चुनें",

@@ -505,6 +505,52 @@ describe('ScanPane held picture (read like a book page)', () => {
     expect(mockToast).toHaveBeenCalledWith('question', 'Not enough signs for the words on this page yet.', 'tapConfirm');
   });
 
+  it('saves the held picture as its words and boxes only, in reading order, and shows it is saved', async () => {
+    const onSaveScan = jest.fn(async () => 'scan-1');
+    await renderHeld({ onSaveScan });
+
+    const save = screen.getByTestId('scanner-save');
+    expect(save.props.accessibilityLabel).toBe('Save this page to My scans');
+    await fireEvent.press(save);
+    await flush();
+
+    expect(onSaveScan).toHaveBeenCalledTimes(1);
+    const scan = (onSaveScan.mock.calls[0] as unknown as [Record<string, unknown>])[0];
+    expect(scan).toEqual({
+      id: undefined,
+      kind: 'camera',
+      script: 'latin',
+      width: 400,
+      height: 400,
+      words: ['Plants', 'make', 'food.', 'They', 'grow.'].map(text => expect.objectContaining({ text })),
+    });
+    // No picture of any kind is handed over.
+    expect(scan).not.toHaveProperty('imagePath');
+    expect(screen.getByTestId('scanner-save').props.accessibilityLabel).toBe('Saved in My scans');
+    expect(screen.getByTestId('scanner-save').props.accessibilityState?.selected).toBe(true);
+
+    // Pressing again does not save a second copy.
+    await fireEvent.press(screen.getByTestId('scanner-save'));
+    await flush();
+    expect(onSaveScan).toHaveBeenCalledTimes(1);
+
+    // The next held picture starts unsaved.
+    await fireEvent.press(screen.getByTestId('scanner-freeze'));
+    await fireEvent.press(screen.getByTestId('scanner-freeze'));
+    await flush();
+    expect(screen.getByTestId('scanner-save').props.accessibilityState?.selected).toBe(false);
+  });
+
+  it('shows no save control where nobody handles it, and cannot save a picture with no words', async () => {
+    await renderHeld();
+    expect(screen.queryByTestId('scanner-save')).toBeNull();
+    await screen.unmount();
+
+    mockBoxes = [];
+    await renderHeld({ onSaveScan: jest.fn() });
+    expect(screen.getByTestId('scanner-save').props.accessibilityState?.disabled).toBe(true);
+  });
+
   it('keeps a held word in My Words, with its sign when it is marked', async () => {
     mockSignSpans.mockResolvedValue([{ start: 0, end: 0, videos: [VIDEO] }]);
     const onSaveWord = jest.fn();

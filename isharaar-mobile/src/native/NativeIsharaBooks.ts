@@ -5,8 +5,9 @@
  * Do not import this file from features. Use `@/features/books/booksNative` instead, which adds
  * typed errors and keeps the native surface in one place.
  *
- * All paths are RELATIVE to the app's private files directory (for example `books/<id>.pdf`).
- * The module refuses any path that resolves outside `books/`.
+ * Book paths are RELATIVE to the app's private files directory (for example `books/<id>.pdf`), and
+ * the module refuses any book path that resolves outside `books/`. A saved scan's photo is kept as
+ * `scans/<uuid>.jpg`, relative in the same way; scan methods refuse anything outside `scans/`.
  */
 import type { TurboModule } from 'react-native';
 import { TurboModuleRegistry } from 'react-native';
@@ -84,8 +85,8 @@ export interface Spec extends TurboModule {
     widthPx: number,
   ): Promise<RenderedPage>;
   /**
-   * OCR on a rendered page image, or a photo copied by `pickImageForOcr`, with the Latin or
-   * Devanagari recogniser. Rejects `E_OCR`.
+   * OCR on a rendered page image, a photo copied by `pickImageForOcr`, or a saved scan's photo
+   * (absolute path), with the Latin or Devanagari recogniser. Rejects `E_OCR`.
    */
   recognizeWords(imagePath: string, script: string): Promise<ReadonlyArray<RecognisedWord>>;
   /**
@@ -98,6 +99,14 @@ export interface Spec extends TurboModule {
   pickImageForOcr(): Promise<PickedImage>;
   /** Deletes a copy made by `pickImageForOcr`; refuses any other path. Resolves if it is already gone. */
   deleteOcrImage(path: string): Promise<void>;
+  /**
+   * Keeps a photo copied by `pickImageForOcr` as a saved scan: copies it into private files storage
+   * and resolves its path relative to the private files directory (`scans/<uuid>.jpg`). Refuses any
+   * other path. Rejects `E_NO_SPACE` or `E_IMPORT`. The cache copy is still deleted by its owner.
+   */
+  keepScanImage(path: string): Promise<string>;
+  /** Deletes a saved scan's photo (`scans/<file>`); refuses any other path. Resolves if it is already gone. */
+  deleteScanImage(path: string): Promise<void>;
   /** Deletes the PDF and every cached render of it. Resolves even if the file is already gone. */
   deleteBook(path: string): Promise<void>;
   /** Free bytes in the private files directory. */

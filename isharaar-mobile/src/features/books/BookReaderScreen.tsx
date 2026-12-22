@@ -30,10 +30,14 @@ import type { PageWord } from '@/data/repositories/booksRepo';
 import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
-import { prefetchChainCard } from '@/features/chaincard/prefetch';
-import { resolveScannedWord } from '@/features/scanner/resolveWord';
 import { BookPageView } from '@/features/books/BookPageView';
-import { ReaderSignPopup, useReaderRoutes, useSaveWord, useSignPopup } from '@/features/books/readerActions';
+import {
+  ReaderSignPopup,
+  useOpenPrintedWord,
+  useReaderRoutes,
+  useSaveWord,
+  useSignPopup,
+} from '@/features/books/readerActions';
 import { usePagePlay } from '@/features/books/usePagePlay';
 import { usePinchZoom } from '@/features/books/usePinchZoom';
 import { doubleTapZoom, zoomedPageWidth } from '@/features/books/zoom';
@@ -94,20 +98,8 @@ export function BookReaderScreen({
     return () => clearTimeout(timer);
   }, [zoom]);
 
-  const openWord = useCallback(
-    (text: string) => {
-      resolveScannedWord(text)
-        .then(target => {
-          prefetchChainCard(target);
-          // A word tapped in a textbook is a printed word, recorded like a scanned one.
-          navigation.navigate('ChainCard', { target, source: 'scan' });
-        })
-        .catch(error =>
-          log.error('books.resolve_failed', { error: errorField(error) }),
-        );
-    },
-    [navigation],
-  );
+  // A word tapped in a textbook is a printed word, recorded like a scanned one.
+  const openWord = useOpenPrintedWord(routes.openCard);
 
   const rememberPageWords = useCallback((index: number, words: readonly PageWord[]) => {
     pageWordsRef.current.set(index, words);

@@ -319,6 +319,46 @@ describe('ScanPane gallery photo read like a book page', () => {
     expect(onOpenWord).not.toHaveBeenCalled();
   });
 
+  it('saves the photo with its words, and updates the same saved scan after reading it in Hindi', async () => {
+    const onSaveScan = jest.fn(async () => 'scan-1');
+    await renderScanner({ onSaveScan });
+    await pickPhoto();
+
+    await fireEvent.press(screen.getByTestId('scanner-save'));
+    await flush();
+    expect(onSaveScan).toHaveBeenLastCalledWith({
+      id: undefined,
+      kind: 'photo',
+      imagePath: PHOTO.path,
+      script: 'latin',
+      width: 1000,
+      height: 1000,
+      words: WORDS,
+    });
+    expect(screen.getByTestId('scanner-save').props.accessibilityState?.selected).toBe(true);
+
+    // Read again in the other script: the words changed, so it can be saved again, as the same scan.
+    await fireEvent.press(screen.getByTestId('scanner-script'));
+    await flush();
+    expect(screen.getByTestId('scanner-save').props.accessibilityState?.selected).toBe(false);
+    await fireEvent.press(screen.getByTestId('scanner-save'));
+    await flush();
+    expect(onSaveScan).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'scan-1', kind: 'photo', script: 'devanagari' }));
+    // The scanner still deletes only its own cache copy when the photo closes.
+    await fireEvent.press(screen.getByTestId('scanner-photo-close'));
+    await flush();
+    expect(mockDelete).toHaveBeenCalledWith(PHOTO.path);
+  });
+
+  it('stays unsaved when saving fails', async () => {
+    const onSaveScan = jest.fn(async () => null);
+    await renderScanner({ onSaveScan });
+    await pickPhoto();
+    await fireEvent.press(screen.getByTestId('scanner-save'));
+    await flush();
+    expect(screen.getByTestId('scanner-save').props.accessibilityState?.selected).toBe(false);
+  });
+
   it('hides the play control and Sentence Mode once the photo is closed', async () => {
     await renderScanner({ onOpenSentence: jest.fn(), onPlayWords: jest.fn() });
     await pickPhoto();

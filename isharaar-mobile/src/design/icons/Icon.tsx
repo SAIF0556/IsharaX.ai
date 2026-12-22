@@ -54,6 +54,10 @@ const STROKE = {
   message: 'M4 4h16v12H9l-5 4V4zM8 8.5h8M8 12h5',
   // In-tray (incoming requests).
   inbox: 'M3 13l3-8h12l3 8v6H3v-6zM3 13h5l1.5 2.5h5L16 13h5',
+  // Bookmark (keep this page in My scans).
+  save: 'M6 3h12v18l-6-4.5L6 21V3z',
+  // Pencil (rename).
+  edit: 'M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4',
 } as const;
 
 const FILLED = {

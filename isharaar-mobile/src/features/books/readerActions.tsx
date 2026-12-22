@@ -13,6 +13,7 @@ import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { useToast } from '@/design/components/Toast';
 import { SignPopup } from '@/features/books/SignPopup';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
+import { prefetchChainCard } from '@/features/chaincard/prefetch';
 import { resolveScannedWord } from '@/features/scanner/resolveWord';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
@@ -30,6 +31,21 @@ export function readerRoutes(navigation: ReaderNavigation) {
 
 export function useReaderRoutes(navigation: ReaderNavigation) {
   return useMemo(() => readerRoutes(navigation), [navigation]);
+}
+
+/** A tapped printed word opens its Chain Card, fetched ahead (fingerspelling when the pack lacks the word). */
+export function useOpenPrintedWord(openCard: (target: ChainTarget) => void): (text: string) => void {
+  return useCallback(
+    (text: string) => {
+      resolveScannedWord(text)
+        .then(target => {
+          prefetchChainCard(target);
+          openCard(target);
+        })
+        .catch(error => log.error('books.resolve_failed', { error: errorField(error) }));
+    },
+    [openCard],
+  );
 }
 
 /**

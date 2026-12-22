@@ -42,6 +42,8 @@ import java.util.concurrent.atomic.AtomicLong
  * `describePdf`), are kept in app-private storage and are read from there.
  * Photos for the scanner arrive through the Android Photo Picker and are copied, downscaled and
  * without their metadata, into the private cache (`pickImageForOcr`); the scanner deletes the copy.
+ * A photo the learner saves as a scan is kept in private files storage (`scans/`, `keepScanImage`)
+ * until they delete the scan. Camera pictures are never written anywhere.
  * File names, page content and photos are never logged.
  */
 class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBooksSpec(reactContext) {
@@ -60,6 +62,8 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
   private val renderDir: File get() = File(reactApplicationContext.cacheDir, BOOKS_DIR)
   // Inside renderDir, so `recognizeWords` reads picked photos under its existing rule.
   private val pickedDir: File get() = File(renderDir, PICKED_DIR)
+  // Saved photo scans: the learner's own photos, kept until they delete the scan or the profile.
+  private val scansDir: File get() = File(filesRoot, SCANS_DIR)
 
   @Volatile private var recognizerClient: TextRecognizer? = null
 
@@ -360,9 +364,9 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     renderWorker.execute {
       try {
         val image = File(imagePath)
-        // Only images this module wrote may be recognised: rendered pages, and photos it copied
-        // from the picker into renderDir/picked.
-        require(image.canonicalPath.startsWith(renderDir.canonicalPath + File.separator)) { "Not a rendered page" }
+        // Only images this module wrote may be recognised: rendered pages, photos it copied from
+        // the picker into renderDir/picked, and those photos once kept as saved scans in scans/.
+        require(image.isInside(renderDir) || image.isInside(scansDir)) { "Not a rendered page or a saved scan" }
         val client = if (script == "devanagari") devanagariRecognizer() else recognizer()
         val text = Tasks.await(client.process(InputImage.fromFilePath(reactApplicationContext, Uri.fromFile(image))))
         val out: WritableArray = Arguments.createArray()
@@ -513,6 +517,51 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     }
   }
 
+  /**
+   * Keeps a photo copied by `pickImageForOcr` as a saved scan: copies it into `scans/` and resolves
+   * the new file's path relative to the private files directory. The scanner still deletes its own
+   * cache copy when the photo is closed, so once the photo is closed the copy has moved.
+   */
+  override fun keepScanImage(path: String, promise: Promise) {
+    // On the render thread, after any OCR still reading the cache copy.
+    renderWorker.execute {
+      var target: File? = null
+      try {
+        val source = File(path).canonicalFile
+        // Only a copy made by pickImageForOcr: nothing else in the cache or app storage.
+        require(source.parentFile == pickedDir.canonicalFile && source.isFile) { "Not a picked photo" }
+        scansDir.mkdirs()
+        val file = File(scansDir, "${UUID.randomUUID()}.jpg")
+        target = file
+        source.inputStream().use { input -> file.outputStream().use { input.copyTo(it, COPY_BUFFER) } }
+        promise.resolve("$SCANS_DIR/${file.name}")
+      } catch (e: Exception) {
+        target?.delete()
+        val full = e is IOException && e.message?.contains("ENOSPC") == true
+        promise.reject(if (full) E_NO_SPACE else E_IMPORT, e.message, e)
+      }
+    }
+  }
+
+  override fun deleteScanImage(path: String, promise: Promise) {
+    // On the render thread, so it runs after any OCR still reading the file.
+    renderWorker.execute {
+      try {
+        val file = File(filesRoot, path).canonicalFile
+        // Only a saved scan's photo: nothing else in app storage.
+        require(file.parentFile == scansDir.canonicalFile) { "Not a saved scan photo" }
+        file.delete()
+        promise.resolve(null)
+      } catch (e: Exception) {
+        promise.reject(E_IMPORT, e.message, e)
+      }
+    }
+  }
+
+  /** True when this file resolves to somewhere inside `dir` (never `dir` itself). */
+  private fun File.isInside(dir: File): Boolean =
+    canonicalPath.startsWith(dir.canonicalPath + File.separator)
+
   /** The transform that turns stored pixels upright, for each EXIF orientation. */
   private fun exifMatrix(orientation: Int): Matrix =
     Matrix().apply {
@@ -608,6 +657,7 @@ class IsharaBooksModule(reactContext: ReactApplicationContext) : NativeIsharaBoo
     private const val REQUEST_PICK = 7311
     private const val REQUEST_PICK_IMAGE = 7312
     private const val PICKED_DIR = "picked"
+    private const val SCANS_DIR = "scans"
     /** Longest side of a picked photo's copy: sharp enough for textbook print, small enough for 2 GB phones. */
     private const val OCR_IMAGE_MAX_SIDE = 2000
     private const val COPY_BUFFER = 256 * 1024

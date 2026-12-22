@@ -58,13 +58,21 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
         style: 'destructive',
         onPress: async () => {
           try {
-            const { orphanedFiles } = await repos().profiles.deleteProfileData(profile.id);
+            const { orphanedFiles, scanImages } = await repos().profiles.deleteProfileData(profile.id);
             settings.clearProfileData(profile.id);
             for (const path of orphanedFiles) {
               try {
                 await booksNative.deleteBook(path);
               } catch (error) {
                 log.warn('profile.orphan_file_delete_failed', { error: errorField(error) });
+              }
+            }
+            // The private copies of photos this learner saved as scans.
+            for (const path of scanImages) {
+              try {
+                await booksNative.deleteScanImage(path);
+              } catch (error) {
+                log.warn('profile.scan_image_delete_failed', { error: errorField(error) });
               }
             }
             log.info('profile.deleted');

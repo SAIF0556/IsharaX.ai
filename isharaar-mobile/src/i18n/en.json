@@ -221,6 +221,24 @@
     "pages_one": "{{count}} page",
     "pages_other": "{{count}} pages"
   },
+  "scans": {
+    "title": "My scans",
+    "count_one": "{{count}} scan",
+    "count_other": "{{count}} scans",
+    "save": "Save this page to My scans",
+    "saved": "Saved in My scans",
+    "savedToast": "Saved to My scans in Books",
+    "saveFailed": "This page could not be saved.",
+    "kindPhoto": "Photo",
+    "kindCamera": "Camera words",
+    "cameraNote": "Words from the camera. The picture was not kept.",
+    "rename": "Rename this scan",
+    "renameField": "Scan name",
+    "renameSave": "Save the name",
+    "removeAsk": "Delete this scan?",
+    "removed": "Scan deleted",
+    "openFailed": "This scan could not be opened."
+  },
   "study": {
     "playingFrom": "Playing from {{scope}}",
     "subjectTitle": "Choose a subject",
