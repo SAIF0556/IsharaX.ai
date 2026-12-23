@@ -17,15 +17,26 @@ export function TutorCard({ tutor, onPress }: { tutor: PublicTutor; onPress: () 
   const { t } = useTranslation();
   const { colors } = useTheme();
   const feeLabel = useFeeLabel();
+  // The card is one TalkBack stop, so its label carries everything the card shows (sample badge, subjects, how and where).
+  const spoken = [
+    tutor.displayName,
+    tutor.isDemo ? t('tutors.demo') : null,
+    tutor.subjects.join(', '),
+    feeLabel(tutor.monthlyFeeInr),
+    t(`tutors.mode.${tutor.mode}`),
+    tutor.city || null,
+    tutor.accepting ? t('tutors.takingStudents') : t('tutors.full'),
+  ].filter((part): part is string => Boolean(part));
   return (
     <Pressable
       testID={`tutor-${tutor.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`${tutor.displayName}, ${feeLabel(tutor.monthlyFeeInr)}, ${tutor.accepting ? t('tutors.takingStudents') : t('tutors.full')}`}
+      accessibilityLabel={spoken.join(', ')}
       onPress={onPress}
       style={({ pressed }) => [styles.card, { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.85 : 1 }]}>
       <View style={styles.top}>
-        <AppText variant="title" style={styles.name} numberOfLines={1}>
+        {/* No line limit: the teacher's name wraps at 200% font instead of ending in "…". */}
+        <AppText variant="title" style={styles.name}>
           {tutor.displayName}
         </AppText>
         {tutor.isDemo ? (

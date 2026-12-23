@@ -9,7 +9,13 @@ const mockCrash = { setCrashReporting: jest.fn(), on: false };
 
 jest.mock('@/features/feedback/supportConfig.json', () => ({ email: 'help@example.org' }));
 const support = require('@/features/feedback/supportConfig.json') as { email: string };
-jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ goBack: jest.fn() }) }));
+let mockLeaveGuard = false;
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({ goBack: jest.fn() }),
+  usePreventRemove: (active: boolean) => {
+    mockLeaveGuard = active;
+  },
+}));
 jest.mock('@/lib/crash', () => ({
   crashReportingAvailable: () => true,
   setCrashReporting: (on: boolean) => mockCrash.setCrashReporting(on),
@@ -30,6 +36,23 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('FeedbackScreen', () => {
+  it('asks before Back drops a half-written message, but not for an empty or sent one (W-3)', async () => {
+    await open();
+    expect(mockLeaveGuard).toBe(false);
+    await fireEvent.changeText(screen.getByTestId('feedback-message'), 'The camera is too dark');
+    expect(mockLeaveGuard).toBe(true);
+    await fireEvent.changeText(screen.getByTestId('feedback-message'), '   ');
+    expect(mockLeaveGuard).toBe(false);
+    await fireEvent.press(screen.getByTestId('feedback-rating-great'));
+    expect(mockLeaveGuard).toBe(true);
+    await fireEvent.changeText(screen.getByTestId('feedback-message'), 'Loved the pictures');
+    await fireEvent.press(screen.getByTestId('feedback-area-books'));
+    await fireEvent.press(screen.getByTestId('feedback-send'));
+    await act(async () => {});
+    expect(screen.getByTestId('feedback-opened')).toBeTruthy();
+    expect(mockLeaveGuard).toBe(false);
+  });
+
   it('opens the email app with feedback written out, and says nothing was sent by the app', async () => {
     await open();
     await fireEvent.press(screen.getByTestId('feedback-rating-great'));

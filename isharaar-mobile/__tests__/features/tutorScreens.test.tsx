@@ -40,6 +40,10 @@ jest.mock('@/data/repositories', () => ({
 jest.mock('@/features/teacher/teacherPin', () => ({
   teacherPinService: () => ({ verify: (...args: unknown[]) => mockPinVerify(...args) }),
 }));
+const mockHashNewPin = jest.fn();
+jest.mock('@/features/pin', () => ({
+  pinService: () => ({ hashNewPin: (...args: unknown[]) => mockHashNewPin(...args) }),
+}));
 jest.mock('@/data/kv/settings', () => ({ settings: { getStudyClass: () => 6 } }));
 
 const admin = { role: 'admin' as const, profileId: 'admin', ageBand: '18plus' as const };
@@ -80,6 +84,15 @@ describe('directory (parent)', () => {
     await fireEvent.press(screen.getByTestId('filter-fee-500'));
     await settle();
     expect(screen.getByText(/No teachers match/)).toBeTruthy();
+  });
+
+  it('reads a bare class number chip as "Class 6", and gives each teacher card everything it shows', async () => {
+    await render(<TutorDirectoryScreen {...props<ComponentProps<typeof TutorDirectoryScreen>>()} />);
+    await settle();
+    expect(screen.getByTestId('filter-class-6').props.accessibilityLabel).toBe('Class 6');
+    const card = screen.getByTestId('tutor-demo-tutor-1').props.accessibilityLabel as string;
+    expect(card).toMatch(/^Sample Teacher A, Sample, /);
+    expect(card).toMatch(/Online|In person/);
   });
 
   it('opens a teacher', async () => {
@@ -150,6 +163,8 @@ describe('request and answer, end to end', () => {
     await render(<TutorDetailScreen {...props<ComponentProps<typeof TutorDetailScreen>>({ route: { params: { tutorId: mine?.id } } })} />);
     await settle();
     expect(screen.getAllByTestId('tutor-contact').at(-1)?.props.children).toBe('WhatsApp: 9876543210');
+    // TalkBack says what the button shows (it used to say "Call" for WhatsApp).
+    expect(screen.getAllByTestId('tutor-contact-open').at(-1)?.props.accessibilityLabel).toBe('WhatsApp');
   });
 
   it('keeps a profile under 18 out of tutor mode', async () => {
@@ -251,6 +266,21 @@ describe('request and answer, end to end', () => {
     await fireEvent.press(screen.getByLabelText('Done'));
     await settle();
     expect(screen.getByLabelText('Number 1').props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('starts teacher mode from the keypad tick as well as the button (the tick used to do nothing)', async () => {
+    mockProfile = { id: 'teacherA', ageBand: '18plus' };
+    mockTeacherRepo = { get: jest.fn().mockResolvedValue(null), create: jest.fn().mockResolvedValue(undefined) };
+    mockHashNewPin.mockResolvedValue({ hash: 'h', salt: 's', iterations: 1 });
+    await render(<TeacherScreen {...props<ComponentProps<typeof TeacherScreen>>()} />);
+    await settle();
+    for (const d of ['2', '4', '6', '8']) {
+      await fireEvent.press(screen.getByLabelText(`Number ${d}`));
+    }
+    await fireEvent.press(screen.getByLabelText('Done'));
+    await settle();
+    expect(mockHashNewPin).toHaveBeenCalledWith('2468');
+    expect(mockTeacherRepo.create).toHaveBeenCalledWith('teacherA', { hash: 'h', salt: 's', iterations: 1 }, 'Class 6');
   });
 
   it('marks busy availability slots non-accessible in read-only mode and uses >=48dp editable slots', async () => {

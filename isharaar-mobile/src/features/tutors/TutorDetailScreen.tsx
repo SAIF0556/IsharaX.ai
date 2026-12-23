@@ -85,6 +85,7 @@ export function TutorDetailScreen({ route }: ScreenProps<'TutorDetail'>) {
         setProblem(first && first in ERROR_KEYS ? ERROR_KEYS[first as keyof typeof ERROR_KEYS] : 'tutors.error.notFound');
       } else {
         log.error('tutors.request_failed', { error: errorField(error) });
+        showToast('close', t('boot.fatal'), 'tryAgain');
       }
     }
   };
@@ -142,7 +143,15 @@ export function TutorDetailScreen({ route }: ScreenProps<'TutorDetail'>) {
                   <AppText testID="tutor-contact" variant="body">
                     {t('tutors.contactIs', { how: contact.method === 'whatsapp' ? t('tutors.whatsapp') : t('tutors.call'), value: contact.value })}
                   </AppText>
-                  <IconButton testID="tutor-contact-open" icon="phone" layout="row" variant="primary" label={contact.method === 'whatsapp' ? t('tutors.whatsapp') : t('tutors.call')} accessibilityLabel={t('tutors.call')} onPress={open} />
+                  <IconButton
+                    testID="tutor-contact-open"
+                    icon="phone"
+                    layout="row"
+                    variant="primary"
+                    label={contact.method === 'whatsapp' ? t('tutors.whatsapp') : t('tutors.call')}
+                    accessibilityLabel={contact.method === 'whatsapp' ? t('tutors.whatsapp') : t('tutors.call')}
+                    onPress={open}
+                  />
                 </>
               ) : (
                 <AppText variant="label" muted>
@@ -157,7 +166,14 @@ export function TutorDetailScreen({ route }: ScreenProps<'TutorDetail'>) {
               </AppText>
               <View style={styles.chips}>
                 {tutor.classes.map(c => (
-                  <Chip key={c} testID={`request-class-${c}`} label={String(c)} selected={childClass === c} onPress={() => setChildClass(c)} />
+                  <Chip
+                    key={c}
+                    testID={`request-class-${c}`}
+                    label={String(c)}
+                    accessibilityLabel={t('onboarding.classN', { n: c })}
+                    selected={childClass === c}
+                    onPress={() => setChildClass(c)}
+                  />
                 ))}
               </View>
               <TextInput

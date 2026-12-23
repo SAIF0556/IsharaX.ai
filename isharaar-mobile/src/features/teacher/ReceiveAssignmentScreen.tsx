@@ -3,17 +3,20 @@
  * code scanner. Everything is validated against the strict IA1 grammar before anything is
  * stored; the words join My Words and the daily review, and their chapter pack is kept on
  * the phone. No network, and nothing about the student leaves the phone.
+ *
+ * For a code shown in a dim classroom: a torch button and tap to focus, as on the word scanner.
  */
 import { useIsFocused } from '@react-navigation/native';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
-import { Camera, useCameraPermission, useObjectOutput, type ScannedObject } from 'react-native-vision-camera';
+import { Linking, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { Camera, useCameraPermission, useObjectOutput, type CameraRef, type ScannedObject } from 'react-native-vision-camera';
 import { useCurrentProfile } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
 import { repos } from '@/data/repositories';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
+import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { createPartCollector, decodeAssignment, QrDecodeError } from '@/features/teacher/qrCodec';
@@ -34,9 +37,12 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
+  const showToast = useToast(s => s.show);
   const focused = useIsFocused();
   const { hasPermission, requestPermission } = useCameraPermission();
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  const [torch, setTorch] = useState(false);
+  const camera = useRef<CameraRef>(null);
   const collector = useRef(createPartCollector());
   const busy = useRef(false);
   const lastValue = useRef('');
@@ -64,10 +70,12 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
           setStatus({ kind: 'invalid' });
         } else {
           log.error('assignment.receive_failed', { error: errorField(error) });
+          // Never fail silently: the code was read but the words could not be saved.
+          showToast('close', t('boot.fatal'), 'tryAgain');
         }
       }
     },
-    [profile.id],
+    [profile.id, showToast, t],
   );
 
   const onScanned = useCallback(
@@ -92,6 +100,13 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
   const output = useObjectOutput({ types: QR_ONLY, onObjectsScanned: onScanned });
   const outputs = useMemo(() => [output], [output]);
   const done = status.kind === 'received' || status.kind === 'again';
+  const cameraActive = focused && !done;
+
+  const focusAt = (event: GestureResponderEvent) => {
+    if (cameraActive) {
+      camera.current?.focusTo({ x: event.nativeEvent.locationX, y: event.nativeEvent.locationY }).catch(() => {});
+    }
+  };
 
   return (
     <Screen title={t('assignment.title')} back>
@@ -113,9 +128,32 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
       ) : (
         <>
           <View style={[styles.preview, { backgroundColor: colors.videoBackdrop }]}>
-            <Camera style={StyleSheet.absoluteFill} device="back" isActive={focused && !done} outputs={outputs} resizeMode="cover" />
+            <Camera
+              ref={camera}
+              style={StyleSheet.absoluteFill}
+              device="back"
+              isActive={cameraActive}
+              outputs={outputs}
+              torchMode={torch && cameraActive ? 'on' : 'off'}
+              resizeMode="cover"
+            />
+            <Pressable testID="assignment-surface" accessibilityRole="none" style={StyleSheet.absoluteFill} onPressIn={focusAt} />
           </View>
-          <AppText center variant="title" style={styles.status}>
+          {done ? null : (
+            <IconButton
+              testID="assignment-torch"
+              icon="torch"
+              size="lg"
+              layout="row"
+              selected={torch}
+              label={torch ? t('scanner.torchOff') : t('scanner.torchOn')}
+              accessibilityLabel={torch ? t('scanner.torchOff') : t('scanner.torchOn')}
+              onPress={() => setTorch(on => !on)}
+              style={styles.torch}
+            />
+          )}
+          {/* Read out when it changes: "part 2 of 3", "words received", "not a class code". */}
+          <AppText testID="assignment-status" center variant="title" style={styles.status} accessibilityLiveRegion="polite">
             {status.kind === 'progress' ? t('assignment.partProgress', { have: status.have, total: status.total }) : null}
             {status.kind === 'received' ? t('assignment.received', { count: status.count }) : null}
             {status.kind === 'again' ? t('assignment.again') : null}
@@ -125,9 +163,8 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
             <IconButton
               testID="assignment-done"
               icon="words"
+              size="lg"
               variant="primary"
-              layout="row"
-              label={t('assignment.open')}
               accessibilityLabel={t('assignment.open')}
               onPress={() => navigation.goBack()}
             />
@@ -145,5 +182,6 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   preview: { flex: 1, borderRadius: radius.md, overflow: 'hidden' },
+  torch: { alignSelf: 'center', marginTop: space(1.5) },
   status: { marginVertical: space(1.5), minHeight: space(4) },
 });

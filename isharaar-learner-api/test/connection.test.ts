@@ -1,3 +1,4 @@
+import pg from 'pg';
 import { describe, expect, it, vi } from 'vitest';
 import { createPool, poolConfigFromEnv } from '../src/db/connection.ts';
 
@@ -29,6 +30,46 @@ describe('database settings from the environment', () => {
     const { connectionString } = poolConfigFromEnv({ DATABASE_URL: `${SUPABASE}?sslmode=require&application_name=api` });
     expect(connectionString).not.toContain('sslmode');
     expect(connectionString).toContain('application_name=api');
+  });
+
+  it('passes discrete fields when DATABASE_PASSWORD is set so raw special characters need no encoding', () => {
+    const password = 'raw/pass@word?1#2:3%4';
+    const config = poolConfigFromEnv({
+      DATABASE_URL: 'postgresql://postgres.abcd@aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require&application_name=api',
+      DATABASE_PASSWORD: password,
+    });
+    expect(config.connectionString).toBeUndefined();
+    expect(config).toMatchObject({
+      host: 'aws-0-ap-south-1.pooler.supabase.com',
+      port: 5432,
+      user: 'postgres.abcd',
+      password,
+      database: 'postgres',
+      application_name: 'api',
+      max: 5,
+      ssl: { rejectUnauthorized: false },
+    });
+    expect(new pg.Client(config).password).toBe(password);
+    expect(poolConfigFromEnv({ DATABASE_URL: SUPABASE, DATABASE_PASSWORD: '' }).connectionString).toBe(SUPABASE);
+  });
+
+  it('recovers discrete fields when DATABASE_URL itself contains an unencoded / and @ in the password', () => {
+    const password = 'raw/pass@word';
+    const config = poolConfigFromEnv({
+      DATABASE_URL: `postgresql://postgres.abcd:${password}@aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require&application_name=api`,
+    });
+    expect(config.connectionString).toBeUndefined();
+    expect(config).toMatchObject({
+      host: 'aws-0-ap-south-1.pooler.supabase.com',
+      port: 5432,
+      user: 'postgres.abcd',
+      password,
+      database: 'postgres',
+      application_name: 'api',
+      max: 5,
+      ssl: { rejectUnauthorized: false },
+    });
+    expect(new pg.Client(config).password).toBe(password);
   });
 
   it('keeps a small pool by default, and validates the settings', () => {

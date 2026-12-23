@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
@@ -69,49 +69,58 @@ export function PinScreen({ navigation, route }: ScreenProps<'Pin'>) {
 
   return (
     <Screen title={title} back>
-      <AppText>{body}</AppText>
-      {message ? (
-        <AppText testID="pin-message" accessibilityLiveRegion="polite" style={styles.message}>
-          {message}
-        </AppText>
-      ) : null}
-      <View style={styles.pad}>
-        <PinPad value={value} onChange={setValue} onSubmit={submit} minLength={PIN_LENGTH} maxLength={PIN_LENGTH} disabled={busy} />
-      </View>
-      <View style={styles.actions}>
-        {mode === 'enter' ? (
-          <IconButton
-            testID="pin-forgot"
-            icon="question"
-            variant="ghost"
-            layout="row"
-            label={t('pin.forgot')}
-            accessibilityLabel={t('pin.forgot')}
-            onPress={() => {
-              setMode('reset');
-              setValue('');
-              setMessage(null);
-            }}
-          />
+      {/* Scrolls only when the keypad and text no longer fit (200% font). */}
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <AppText>{body}</AppText>
+        {message ? (
+          <AppText testID="pin-message" accessibilityLiveRegion="polite" style={styles.message}>
+            {message}
+          </AppText>
         ) : null}
-        {canContinueOffline ? (
-          <IconButton
-            testID="pin-continue-offline"
-            icon="stepForward"
-            variant="ghost"
-            layout="row"
-            label={t('pin.continueOffline')}
-            accessibilityLabel={t('pin.continueOffline')}
-            onPress={() => continueAfterSignIn(navigation, route.params.next)}
-          />
+        {busy ? (
+          <AppText testID="pin-busy" accessibilityLiveRegion="polite" style={styles.message}>
+            {t('pin.working')}
+          </AppText>
         ) : null}
-      </View>
+        <View style={styles.pad}>
+          <PinPad value={value} onChange={setValue} onSubmit={submit} minLength={PIN_LENGTH} maxLength={PIN_LENGTH} disabled={busy} />
+        </View>
+        <View style={styles.actions}>
+          {mode === 'enter' ? (
+            <IconButton
+              testID="pin-forgot"
+              icon="question"
+              variant="ghost"
+              layout="row"
+              label={t('pin.forgot')}
+              accessibilityLabel={t('pin.forgot')}
+              onPress={() => {
+                setMode('reset');
+                setValue('');
+                setMessage(null);
+              }}
+            />
+          ) : null}
+          {canContinueOffline ? (
+            <IconButton
+              testID="pin-continue-offline"
+              icon="stepForward"
+              variant="ghost"
+              layout="row"
+              label={t('pin.continueOffline')}
+              accessibilityLabel={t('pin.continueOffline')}
+              onPress={() => continueAfterSignIn(navigation, route.params.next)}
+            />
+          ) : null}
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: { flexGrow: 1 },
   message: { marginTop: space(1) },
-  pad: { flex: 1, justifyContent: 'flex-end', paddingBottom: space(2) },
+  pad: { flexGrow: 1, justifyContent: 'flex-end', paddingBottom: space(2) },
   actions: { gap: space(1), paddingBottom: space(2) },
 });

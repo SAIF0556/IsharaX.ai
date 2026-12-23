@@ -18,6 +18,8 @@ export interface PinPadProps {
 }
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'submit'] as const;
+/** The 32 sp digits are already large; 1.5× (48 sp) still fits inside a 72 dp key. */
+const DIGIT_MAX_SCALE = 1.5;
 
 /** Large numeric keypad. Entered digits are never shown, only filled/empty dots. */
 export function PinPad({ value, onChange, onSubmit, minLength = 4, maxLength = 6, disabled = false }: PinPadProps) {
@@ -40,7 +42,13 @@ export function PinPad({ value, onChange, onSubmit, minLength = 4, maxLength = 6
 
   return (
     <View style={styles.root}>
-      <View style={styles.dots} accessibilityLabel={`${value.length} / ${maxLength}`}>
+      {/* One TalkBack stop that says how many numbers are in, and says it again after each key (never the digits). */}
+      <View
+        testID="pin-dots"
+        style={styles.dots}
+        accessible
+        accessibilityLabel={t('pin.entered', { count: value.length, max: maxLength })}
+        accessibilityLiveRegion="polite">
         {Array.from({ length: maxLength }, (_, i) => (
           <View
             key={i}
@@ -81,7 +89,10 @@ export function PinPad({ value, onChange, onSubmit, minLength = 4, maxLength = 6
               ) : isSubmit ? (
                 <Icon name="check" color={colors.onPrimary} size={30} />
               ) : (
-                <AppText variant="display">{key}</AppText>
+                // Capped at 1.5× so the digit is never cut off inside its fixed 72 dp key at 200% font (audit W-9).
+                <AppText variant="display" maxFontSizeMultiplier={DIGIT_MAX_SCALE}>
+                  {key}
+                </AppText>
               )}
             </Pressable>
           );
