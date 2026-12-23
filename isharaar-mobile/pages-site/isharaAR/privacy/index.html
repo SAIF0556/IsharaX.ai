@@ -21,7 +21,7 @@
 </div></header>
 <main><div class="wrap">
 <h1>Privacy Policy: IsharaX.ai by S M Saif</h1>
-<p class="meta">Effective and last updated: 9 November 2026 &middot; Applies to the IsharaX.ai app for Android (version 0.1.0 and later until replaced)</p>
+<p class="meta">Effective and last updated: 23 December 2026 &middot; Applies to the IsharaX.ai app for Android (version 0.1.0 and later until replaced)</p>
 
 <h2>In short</h2>
 <ul>
@@ -29,7 +29,7 @@
 <li><strong>We run no server that stores learner information.</strong> What the app knows about a learner stays on that learner's phone.</li>
 <li><strong>No ads, no analytics, no trackers, no selling of data.</strong></li>
 <li>The camera is used live on the phone. <strong>Nothing from the camera is saved or sent.</strong></li>
-<li>The app connects to the internet to play sign videos and download books from Google Drive, to sign in with Google, and, only if a parent turns it on, to send anonymous crash reports.</li>
+<li>The app connects to the internet to play sign videos (from Cloudflare, or Google Drive as a backup), to download books from Google Drive, to sign in with Google, and, only if a parent turns it on, to send anonymous crash reports.</li>
 <li>A parent can delete a learner's data at any time, and uninstalling the app removes everything on the phone.</li>
 </ul>
 
@@ -70,7 +70,8 @@
 <h2>What goes over the internet</h2>
 <p>We have no server that holds learner data. The app connects to:</p>
 <ul>
-<li><strong>Google Drive</strong>, to stream sign videos in the Signs Library (and to save them to the phone if the learner asks), and to download textbook PDFs if the learner chooses to. Google can see the phone's internet address and the file requested, as it does for anyone opening a Drive link. <strong>We add no information about the learner to these requests.</strong></li>
+<li><strong>Cloudflare</strong>, which hosts our copies of the sign videos, to stream them in the Signs Library (and to save them to the phone if the learner asks). Cloudflare can see the phone's internet address and the file requested, as for any web address the phone opens. <strong>We add no information about the learner to these requests.</strong></li>
+<li><strong>Google Drive</strong>, to stream a sign video that is not on Cloudflare yet, and to download textbook PDFs if the learner chooses to. Google can see the phone's internet address and the file requested, as it does for anyone opening a Drive link. <strong>We add no information about the learner to these requests.</strong></li>
 <li><strong>Google sign-in</strong>, when a parent or teacher signs in, as described above.</li>
 <li><strong>Sentry</strong>, only if a parent turns on crash reports (next section).</li>
 </ul>
@@ -93,13 +94,14 @@
 
 <h2>Third-party services</h2>
 <ul>
+<li><a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a> (hosting for sign videos)</li>
 <li><a href="https://policies.google.com/privacy">Google</a> (Google Drive for videos and books, Google Sign-In, Google Play services)</li>
 <li><a href="https://sentry.io/privacy/">Sentry</a> (crash and speed reports, only when a parent turns them on)</li>
 </ul>
 <p>The app's open-source libraries run on the phone and send no data of their own.</p>
 
 <h2>Sharing and disclosure</h2>
-<p>We do not sell, rent or trade information. We share information only as described above: with Google when the app uses Google services, and with Sentry if a parent turns on crash reports. We may disclose information if the law requires it, although we hold almost nothing that could be disclosed.</p>
+<p>We do not sell, rent or trade information. We share information only as described above: with Cloudflare when a sign video plays, with Google when the app uses Google services, and with Sentry if a parent turns on crash reports. We may disclose information if the law requires it, although we hold almost nothing that could be disclosed.</p>
 
 <h2>Keeping information safe</h2>
 <p>Learner data lives in the app's private storage in an encrypted database, with its key in the phone's secure key store. Cloud backup is off. Data sent over the internet uses HTTPS. Please also keep your phone's lock screen on.</p>
@@ -121,7 +123,7 @@
 <li>A learner 18 or over agrees for themselves.</li>
 <li>Learners under 18 do not need to sign in and cannot use the teacher directory. Parents manage it.</li>
 <li>There is no chat, no ads and no purchases. The Parent Area holds feedback forms, sharing, reminders and crash reports.</li>
-<li>Nothing about a child leaves the phone, except the requests to Google Drive described above and, only if a parent turns it on, the anonymous crash reports.</li>
+<li>Nothing about a child leaves the phone, except the requests to Cloudflare and Google Drive described above and, only if a parent turns it on, the anonymous crash reports.</li>
 </ul>
 <p>If you believe a child's personal information has reached us, email us and we will delete it.</p>
 
