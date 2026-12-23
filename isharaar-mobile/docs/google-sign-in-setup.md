@@ -3,7 +3,7 @@
 **In the app (done):** the library `@react-native-google-signin/google-signin` 17.0.0 (pinned), a provider for it
 (`src/features/auth/nativeProvider.ts`), quiet restore at launch, the sign-in screen, and a "Google account" row with
 Sign out in the Parent Area. All of it switches on when **one constant is filled in**:
-`GOOGLE_WEB_CLIENT_ID` in `src/features/auth/config.ts` (empty today, so sign-in is off and everyone can continue).
+`GOOGLE_WEB_CLIENT_ID` in `src/features/auth/config.ts` (filled in, so sign-in is on; empty would turn it off).
 The app stores only the account id and email, never the ID token.
 
 **What you need to do (about 20 minutes, in a browser):**
@@ -36,12 +36,17 @@ The app stores only the account id and email, never the ID token.
 | Android Studio / `npm run android` (emulator, USB phone), dev flavour | `org.isharaar.app.dev` | `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` (debug key) |
 | The shareable test APK (`scripts/build-test-apk.sh`, dev flavour, internal test key) | `org.isharaar.app.dev` | `9E:55:86:7C:D9:43:EF:CF:D3:BB:4F:16:DA:39:17:8E:64:A8:15:E9` (internal test key) |
 | Pilot flavour (when you build it) | `org.isharaar.app.pilot` | the key you sign pilot builds with |
-| Play Store release | `org.isharaar.app` | **Play Console > Setup > App signing**: both the *app signing key* and the *upload key* SHA-1 (Google re-signs with its own key) |
+| Play Store (every track: internal, closed, open testing, production), prod flavour | `org.isharaar.app` | `0B:1F:9D:A4:88:40:35:9D:1B:83:52:13:6D:B5:AF:19:2E:14:45:A4` (Play app signing key) |
+| A build you sign yourself with the upload key and install without Play | `org.isharaar.app` | the *upload key* SHA-1 from **Play Console > Setup > App signing** (only if you do this) |
 
-The two fingerprints above were read from the keystores on this Mac (`android/app/debug.keystore` and
-`~/.isharaar/isharaar-internal-test.keystore`). SHA-256 values, if Google asks: debug
+The debug and internal test fingerprints were read from the keystores on this Mac (`android/app/debug.keystore` and
+`~/.isharaar/isharaar-internal-test.keystore`). The Play app signing key belongs to Google: everything Play delivers is
+re-signed with it, so testers' installs need its client even though the upload key is yours. Its fingerprints are copied
+from **Play Console > Test and release > App integrity > App signing** (older menus: Setup > App signing).
+Google Cloud asks for the SHA-1; SHA-256 values, if something else asks: debug
 `FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C`, internal test
-`29:80:40:8C:DA:58:9E:3D:B7:90:CC:27:BD:DA:C2:EF:9F:AF:D0:FE:FE:55:FB:1F:7C:FB:41:E4:BC:2F:BD:3F`.
+`29:80:40:8C:DA:58:9E:3D:B7:90:CC:27:BD:DA:C2:EF:9F:AF:D0:FE:FE:55:FB:1F:7C:FB:41:E4:BC:2F:BD:3F`, Play app signing
+`DE:88:E0:9C:F2:DA:C1:F4:B7:CD:E1:12:B5:86:0E:EA:6A:57:CD:34:00:A6:0A:66:6A:BA:35:BC:39:8C:86:59`.
 Keep the internal test keystore backed up: a build signed with another key needs its own Android client.
 
 ## 3. Turn it on and test
@@ -62,6 +67,9 @@ Keep the internal test keystore backed up: a build signed with another key needs
 - **The account picker shows no accounts or closes at once:** no Google account on the device, or Play services missing.
 - **Works for you, not for testers:** the consent screen is still in Testing and they are not in the test-user list.
 - **Works on debug, not on the APK (or the reverse):** each signing key needs its own Android client.
+- **Works on your dev build, not for Play testers:** the Play build is `org.isharaar.app` signed with Google's app signing
+  key, so it needs its own Android client (section 2); the `.dev` clients do not cover it. An open test also lets anyone
+  join, so the consent screen must be **In production**, not Testing.
 
 ## 5. Not done yet (needs a server)
 
