@@ -9,6 +9,7 @@ import { m007BookScript } from './007_book_script';
 import { m008LibraryWords } from './008_library_words';
 import { m009Tutors } from './009_tutors';
 import { m010BookFolder } from './010_book_folder';
+import { m011SavedScans } from './011_saved_scans';
 
 /**
  * Append only. Every released migration is permanent; CI tests the upgrade path from
@@ -25,6 +26,7 @@ export const learnerMigrations: readonly Migration[] = [
   m008LibraryWords,
   m009Tutors,
   m010BookFolder,
+  m011SavedScans,
 ];
 
 export const LEARNER_SCHEMA_VERSION = learnerMigrations.length;

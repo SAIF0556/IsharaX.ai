@@ -36,6 +36,7 @@ jest.mock('@/data/kv/settings', () => ({
 }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: mockBack }),
+  usePreventRemove: () => {},
   useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));
 const defaultByLowerTitles = async (keys: string[]) =>

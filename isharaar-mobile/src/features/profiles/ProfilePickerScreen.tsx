@@ -51,7 +51,8 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
   };
 
   const items: Item[] = profiles.map((profile, index) => ({ kind: 'profile', profile, index }));
-  if (profiles.length < MAX_PROFILES) {
+  // Only once the list has loaded: otherwise "New learner" flashes up (and can be tapped) before the profiles.
+  if (data !== undefined && profiles.length < MAX_PROFILES) {
     items.push({ kind: 'add' });
   }
 

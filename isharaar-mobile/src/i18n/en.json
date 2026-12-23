@@ -7,7 +7,15 @@
     "delete": "Delete",
     "yes": "Yes",
     "no": "No",
-    "loading": "Opening…"
+    "loading": "Opening…",
+    "leaveSessionTitle": "Leave now?",
+    "leaveSessionBody": "You have not finished. If you leave, this starts again next time.",
+    "keepGoing": "Keep going",
+    "leave": "Leave",
+    "leaveFormTitle": "Discard your message?",
+    "leaveFormBody": "What you wrote will be lost.",
+    "keepEditing": "Keep writing",
+    "discard": "Discard"
   },
   "home": {
     "scan": "Scan",
@@ -28,11 +36,22 @@
     "torchOff": "Light off",
     "freeze": "Hold picture",
     "unfreeze": "Live camera",
+    "frozenHint": "Tap a word in the picture",
+    "zoom": "Zoom {{level}}. Tap to change",
+    "typeWordHint": "Type a word the camera cannot read",
+    "typePlaceholder": "Type a word",
+    "typeGo": "Open this word",
     "sleeping": "Camera paused",
     "wake": "Tap to wake",
     "wordBox": "Word {{word}}",
     "readHindi": "Read Hindi",
-    "readEnglish": "Read English"
+    "readEnglish": "Read English",
+    "gallery": "Read words in a photo from the gallery",
+    "photoHint": "Tap a word in the photo",
+    "photoClose": "Close the photo and go back to the camera",
+    "photoReading": "Reading the photo…",
+    "photoNoWords": "No words found. Try a clearer photo",
+    "photoFailed": "Could not read this photo"
   },
   "chain": {
     "play": "Play",
@@ -69,7 +88,12 @@
     "thisWeek": "This week"
   },
   "browse": {
-    "empty": "No words in this group yet."
+    "empty": "No words in this group yet.",
+    "searchPlaceholder": "Find a word",
+    "searchFocus": "Type a word to find it",
+    "clearSearch": "Clear search",
+    "searchEmpty": "No word or sign found.",
+    "starterWords": "Starter words"
   },
   "profiles": {
     "pickTitle": "Who is learning today?",
@@ -80,6 +104,7 @@
   "create": {
     "avatarTitle": "Choose your picture",
     "avatarTaken": "Picture already used",
+    "avatarN": "Picture {{number}}",
     "ageTitle": "How old are you?",
     "under18": "Under 18",
     "adult": "18 or older",
@@ -117,6 +142,7 @@
     "submit": "Done",
     "working": "Checking…",
     "digit": "Number {{digit}}",
+    "entered": "{{count}} of {{max}} numbers entered",
     "createTitle": "Choose a 6-digit PIN",
     "createBody": "You will use this PIN to open the Parent area and teacher tools. Your learner never needs it.",
     "enterBody": "Enter your 6-digit PIN to continue.",
@@ -195,6 +221,24 @@
     "pages_one": "{{count}} page",
     "pages_other": "{{count}} pages"
   },
+  "scans": {
+    "title": "My scans",
+    "count_one": "{{count}} scan",
+    "count_other": "{{count}} scans",
+    "save": "Save this page to My scans",
+    "saved": "Saved in My scans",
+    "savedToast": "Saved to My scans in Books",
+    "saveFailed": "This page could not be saved.",
+    "kindPhoto": "Photo",
+    "kindCamera": "Camera words",
+    "cameraNote": "Words from the camera. The picture was not kept.",
+    "rename": "Rename this scan",
+    "renameField": "Scan name",
+    "renameSave": "Save the name",
+    "removeAsk": "Delete this scan?",
+    "removed": "Scan deleted",
+    "openFailed": "This scan could not be opened."
+  },
   "study": {
     "playingFrom": "Playing from {{scope}}",
     "subjectTitle": "Choose a subject",
@@ -270,6 +314,10 @@
   "rewards": {
     "garden": "Sign garden",
     "gardenEmpty": "Words you know well grow into flowers here.",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "flowers_one": "{{count}} flower",
+    "flowers_other": "{{count}} flowers",
     "streakActive": "{{count}} days of practice",
     "streakPaused": "Welcome back! {{count}} days so far",
     "plant": {
@@ -383,7 +431,20 @@
     "markerPast": "Time sign: before (past)",
     "markerFuture": "Time sign: later (future)",
     "noWords": "No key words found in this sentence.",
-    "noSign": "{{word}}: no sign yet"
+    "noSign": "{{word}}: no sign yet",
+    "simplifyButton": "Simplify & explain",
+    "simplifyUnavailable": "Needs internet and a signed-in account",
+    "simplifyLoading": "Making it simpler…",
+    "simplifyBadge": "Reading & word help, made by AI. Not ISL grammar, and it can be wrong.",
+    "simplifySteps": "In simple words",
+    "simplifyTerms": "Key words",
+    "simplifyExample": "Picture it",
+    "simplifyNoSign": "{{word}}: no sign yet, fingerspell it",
+    "simplifyBusy": "The helper is busy. Try again in a minute.",
+    "simplifyQuota": "That's all the help for today. Try again tomorrow.",
+    "simplifyOffline": "No internet right now. The word help above still works.",
+    "simplifySignIn": "Sign in from the Parent area to use this.",
+    "simplifyFailed": "Couldn't make it simpler this time."
   },
   "mirror": {
     "open": "Practise with the mirror",
@@ -392,7 +453,24 @@
     "tryAgain": "Try again",
     "savedGood": "Nice! Saved.",
     "savedRetry": "Keep practising. Saved.",
-    "privacy": "Your camera stays on this phone. Nothing is recorded."
+    "privacy": "Your camera stays on this phone. Nothing is recorded.",
+    "coachToggle": "Coach (Beta)",
+    "coachPrompt": "Show the letter {{letter}}",
+    "coachShowHands": "Show your hands to the camera",
+    "coachMoveCentre": "Move your hands to the middle",
+    "coachHoldSteady": "Hold steady",
+    "coachRepeat": "Same letter again: show it once more",
+    "coachHolding": "Holding {{letter}}",
+    "coachSkip": "Skip letter",
+    "coachFinish": "Finish",
+    "coachRestart": "Start again",
+    "coachWordDone": "{{done}} of {{total}} letters done",
+    "coachAdvisory": "The coach can be wrong. You can always judge yourself below.",
+    "coachUnavailable": "The coach is not working right now. Use the mirror as usual.",
+    "coachLetterPending": "{{letter}}, not yet",
+    "coachLetterCurrent": "{{letter}}, now",
+    "coachLetterDone": "{{letter}}, done",
+    "coachLetterSkipped": "{{letter}}, skipped"
   },
   "library": {
     "title": "Signs library",
@@ -869,5 +947,40 @@
     "itemOf": "Card {{n}} of {{total}}",
     "signFailed": "This sign could not be played. Choose the word you think it is, or go on.",
     "picture": "Picture for this question"
+  },
+  "parentSummary": {
+    "title": "This week's practice plan",
+    "intro": "Three short ideas from this learner's practice on this phone. Only counts are used, never names.",
+    "button": "Create this week's practice plan",
+    "loading": "Making the plan…",
+    "again": "Make it again",
+    "failed": "Couldn't read this week's practice right now.",
+    "sourceOnDevice": "Made on this phone by AI. It can be wrong.",
+    "sourceOnline": "Made online by AI from counts only, no names. It can be wrong.",
+    "sourceTemplate": "Made on this phone from this week's practice.",
+    "chapterTopic": "{{subject}} ch. {{chapter}}",
+    "tplPractice_one": "About {{minutes}} min of practice this week, and {{count}} word seen. Well done!",
+    "tplPractice_other": "About {{minutes}} min of practice this week, and {{count}} words seen. Well done!",
+    "tplWords_one": "{{count}} word was seen in the app this week. A good start!",
+    "tplWords_other": "{{count}} words were seen in the app this week. Nice steady progress!",
+    "tplMastered_one": "{{count}} sign is remembered well. A good base to build on.",
+    "tplMastered_other": "{{count}} signs are remembered well. A good base to build on.",
+    "tplFreshStart": "A fresh start this week: every new sign is a step forward.",
+    "tplActivityTopic": "At home, find three things from “{{topic}}” and look up their signs together, in 5 to 10 minutes.",
+    "tplActivity": "At home, pick three things you use every day and look up their signs together, in 5 to 10 minutes.",
+    "tplReview_one": "{{count}} sign is ready for a short review in the app. A few calm minutes are enough.",
+    "tplReview_other": "{{count}} signs are ready for a short review in the app. A few calm minutes are enough.",
+    "tplRoutine": "Use a sign you both know during a daily routine, like meals, to keep it fresh."
+  },
+  "coach": {
+    "subtitle": "Your next step",
+    "reviewDue_one": "{{count}} sign is ready for a quick review",
+    "reviewDue_other": "{{count}} signs are ready for a 2-minute refresher",
+    "trickyWords_one": "Let's practise {{count}} tricky sign again",
+    "trickyWords_other": "Let's practise {{count}} tricky signs again",
+    "newWords_one": "Find {{count}} of your new words in your book",
+    "newWords_other": "Find {{count}} of your new words in your book",
+    "mirrorAgain": "Try signing “{{word}}” in the mirror again",
+    "chapterGame": "A new game from chapter {{chapter}} is ready"
   }
 }

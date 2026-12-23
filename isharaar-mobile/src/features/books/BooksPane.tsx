@@ -1,5 +1,6 @@
 /**
  * "Books" tab: add a PDF from the phone or download NCERT books, see your books, open or remove one.
+ * Pages saved from the scanner are listed above the books ("My scans").
  * Learner-imported PDFs never leave the phone; only catalogued NCERT downloads touch Drive.
  */
 import React, { useEffect, useRef, useState } from 'react';
@@ -14,6 +15,7 @@ import { useCurrentProfile } from '@/app/session';
 import { settings } from '@/data/kv/settings';
 import { repos } from '@/data/repositories';
 import type { Book } from '@/data/repositories/booksRepo';
+import type { SavedScanSummary } from '@/data/repositories/savedScansRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { useToast } from '@/design/components/Toast';
@@ -35,6 +37,7 @@ import { NcertDownloadCard, useAskNcertDownload } from '@/features/books/NcertDo
 import { useNcertDownload } from '@/features/books/ncertStore';
 import { BookChooser } from '@/features/books/BookChooser';
 import { chapterProgress } from '@/features/concepts/progress';
+import { MyScans } from '@/features/scans/MyScans';
 import { useTranslation } from '@/i18n';
 import { chapterForBook, type Chapter } from '@/lineart/lessons';
 import { newId } from '@/lib/id';
@@ -63,11 +66,14 @@ function errorKeyFor(code: BooksErrorCode): ErrorKey {
 export function BooksPane({
   onOpenBook,
   onLearnBook,
+  onOpenScan,
 }: {
   /** Opens the PDF reader (also straight after a book is added). */
   onOpenBook: (book: Book) => void;
   /** Opens the picture lessons of a book's chapter. */
   onLearnBook?: (chapter: Chapter) => void;
+  /** Opens a page saved from the scanner. My scans is shown only with it. */
+  onOpenScan?: (scan: SavedScanSummary) => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -277,16 +283,17 @@ export function BooksPane({
         </AppText>
       ) : null}
 
-      {books.length === 0 && !importing && !preparing ? (
-        <View style={styles.empty}>
-          <Icon name="books" size={72} color={colors.textMuted} />
-          <AppText muted center>
-            {t('books.empty')}
-          </AppText>
-        </View>
-      ) : (
-        <ScrollView contentContainerStyle={styles.folders}>
-          {folders.map(({ folder, books: inFolder }) => {
+      <ScrollView contentContainerStyle={[styles.folders, styles.grow]}>
+        {onOpenScan ? <MyScans onOpenScan={onOpenScan} /> : null}
+        {books.length === 0 && !importing && !preparing ? (
+          <View style={styles.empty}>
+            <Icon name="books" size={72} color={colors.textMuted} />
+            <AppText muted center>
+              {t('books.empty')}
+            </AppText>
+          </View>
+        ) : (
+          folders.map(({ folder, books: inFolder }) => {
             const open = isOpen(folder);
             const label = folder === '' ? t('books.loose') : folder;
             return (
@@ -321,9 +328,9 @@ export function BooksPane({
                 ) : null}
               </View>
             );
-          })}
-        </ScrollView>
-      )}
+          })
+        )}
+      </ScrollView>
       {choosing ? (
         <BookChooser
           book={choosing}
@@ -364,6 +371,7 @@ const styles = StyleSheet.create({
   studyRow: { flexDirection: 'row', alignItems: 'center' },
   studyToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 48 },
   folders: { gap: space(2), paddingBottom: space(2) },
+  grow: { flexGrow: 1 },
   folder: { gap: space(1) },
   folderHeader: { flexDirection: 'row', alignItems: 'center', gap: space(1), minHeight: 56, paddingHorizontal: space(1.5), borderRadius: radius.md, borderWidth: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space(1.5) },

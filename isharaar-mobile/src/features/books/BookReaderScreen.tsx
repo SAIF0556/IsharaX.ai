@@ -15,7 +15,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  PanResponder,
   ScrollView,
   StyleSheet,
   useWindowDimensions,
@@ -31,14 +30,17 @@ import type { PageWord } from '@/data/repositories/booksRepo';
 import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
-import { prefetchChainCard } from '@/features/chaincard/prefetch';
-import { pageWordIds, QUEST_MIN_WORDS } from '@/features/books/pageGame';
-import { resolveScannedWord } from '@/features/scanner/resolveWord';
 import { BookPageView } from '@/features/books/BookPageView';
-import { SignPopup } from '@/features/books/SignPopup';
-import type { LibraryVideo } from '@/data/repositories/libraryRepo';
-import type { ChainTarget } from '@/features/chaincard/loadChainCard';
-import { clampZoom, doubleTapZoom, pinchZoom, touchDistance, zoomedPageWidth } from '@/features/books/zoom';
+import {
+  ReaderSignPopup,
+  useOpenPrintedWord,
+  useReaderRoutes,
+  useSaveWord,
+  useSignPopup,
+} from '@/features/books/readerActions';
+import { usePagePlay } from '@/features/books/usePagePlay';
+import { usePinchZoom } from '@/features/books/usePinchZoom';
+import { doubleTapZoom, zoomedPageWidth } from '@/features/books/zoom';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
@@ -71,51 +73,14 @@ export function BookReaderScreen({
     () => Array.from({ length: book?.pageCount ?? 0 }, (_, i) => i),
     [book?.pageCount],
   );
-  const [zoom, setZoom] = useState<number>(1);
-  // While two fingers are down the page is only scaled visually (cheap); the real width, which
-  // relays out every page, is committed once when they lift.
-  const [pinchScale, setPinchScale] = useState(1);
-  const zoomRef = useRef(1);
-  zoomRef.current = zoom;
-  const pinch = useRef({ startDistance: 0, startZoom: 1, zoom: 1 });
-  const pinchResponder = useMemo(() => {
-    const twoFingers = (e: { nativeEvent: { touches: ArrayLike<{ pageX: number; pageY: number }> } }) =>
-      e.nativeEvent.touches.length === 2;
-    return PanResponder.create({
-      // Capture only a two-finger touch: one finger keeps scrolling, panning and tapping words.
-      onStartShouldSetPanResponderCapture: twoFingers,
-      onMoveShouldSetPanResponderCapture: twoFingers,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: e => {
-        const [a, b] = Array.from(e.nativeEvent.touches);
-        pinch.current = {
-          startDistance: a && b ? touchDistance(a, b) : 0,
-          startZoom: zoomRef.current,
-          zoom: zoomRef.current,
-        };
-      },
-      onPanResponderMove: e => {
-        const [a, b] = Array.from(e.nativeEvent.touches);
-        if (e.nativeEvent.touches.length !== 2 || !a || !b) {
-          return;
-        }
-        const next = pinchZoom(pinch.current.startZoom, pinch.current.startDistance, touchDistance(a, b));
-        pinch.current.zoom = next;
-        setPinchScale(next / pinch.current.startZoom);
-      },
-      onPanResponderRelease: () => {
-        setPinchScale(1);
-        setZoom(clampZoom(pinch.current.zoom));
-      },
-      onPanResponderTerminate: () => {
-        setPinchScale(1);
-        setZoom(clampZoom(pinch.current.zoom));
-      },
-    });
-  }, []);
+  // Two fingers pinch the pages; the real width is committed when they lift.
+  const { zoom, setZoom, pinchScale, panHandlers } = usePinchZoom();
+  const routes = useReaderRoutes(navigation);
   const [sentenceMode, setSentenceMode] = useState(false);
   const pageWordsRef = useRef(new Map<number, readonly PageWord[]>());
-  const [popup, setPopup] = useState<{ videos: readonly LibraryVideo[]; text: string; viaEnglish?: string; card: ChainTarget | null } | null>(null);
+  const { popup, openSign, closeSign } = useSignPopup();
+  const saveWord = useSaveWord();
+  const playWords = usePagePlay(routes.playWords);
   const pageWidth = zoomedPageWidth(width, zoom);
   const listRef = useRef<FlashListRef<number>>(null);
   const pageRef = useRef(0);
@@ -133,20 +98,8 @@ export function BookReaderScreen({
     return () => clearTimeout(timer);
   }, [zoom]);
 
-  const openWord = useCallback(
-    (text: string) => {
-      resolveScannedWord(text)
-        .then(target => {
-          prefetchChainCard(target);
-          // A word tapped in a textbook is a printed word, recorded like a scanned one.
-          navigation.navigate('ChainCard', { target, source: 'scan' });
-        })
-        .catch(error =>
-          log.error('books.resolve_failed', { error: errorField(error) }),
-        );
-    },
-    [navigation],
-  );
+  // A word tapped in a textbook is a printed word, recorded like a scanned one.
+  const openWord = useOpenPrintedWord(routes.openCard);
 
   const rememberPageWords = useCallback((index: number, words: readonly PageWord[]) => {
     pageWordsRef.current.set(index, words);
@@ -156,63 +109,21 @@ export function BookReaderScreen({
     if (!book || book.lang === 'other') {
       return;
     }
-    const words = pageWordsRef.current.get(pageRef.current) ?? [];
-    const ids = await pageWordIds(words, resolveScannedWord);
-    if (ids.length < QUEST_MIN_WORDS) {
-      useToast.getState().show('question', t('books.questTooFew'), 'tapConfirm');
-      return;
-    }
-    navigation.navigate('SignBack', { wordIds: ids });
-  }, [book, navigation, t]);
-
-  // A highlighted word: play its sign in a pop-up on this page, and check for a full word card.
-  const openSign = useCallback((videos: readonly LibraryVideo[], text: string, viaEnglish?: string) => {
-    setPopup({ videos, text, viaEnglish, card: null });
-    resolveScannedWord(text.split(' ')[0] ?? text)
-      .then(target => target.kind === 'word' && setPopup(p => (p && p.text === text ? { ...p, card: target } : p)))
-      .catch(() => undefined);
-  }, []);
-
-  // Press and hold on a word keeps it in My Words, with or without a sign of its own.
-  const saveWord = useCallback(
-    async (text: string, videos?: readonly LibraryVideo[]) => {
-      try {
-        const video = videos?.[0];
-        if (video) {
-          await repos().libraryWords.recordView(
-            profile.id,
-            { driveId: video.driveId, title: video.title, gloss: video.gloss },
-            Date.now(),
-          );
-          useToast.getState().show('check', t('books.wordSaved'));
-          return;
-        }
-        const target = await resolveScannedWord(text);
-        if (target.kind === 'word') {
-          await repos().journal.recordView(profile.id, target.wordId, 'scan', Date.now());
-          useToast.getState().show('check', t('books.wordSaved'));
-        } else {
-          useToast.getState().show('question', t('books.wordNotSaved'), 'tapConfirm');
-        }
-      } catch (error) {
-        log.error('books.save_word_failed', { error: errorField(error) });
-      }
-    },
-    [profile.id, t],
-  );
+    await playWords(pageWordsRef.current.get(pageRef.current) ?? []);
+  }, [book, playWords]);
 
   const toggleZoom = useCallback(() => {
-    setPopup(null);
+    closeSign();
     setZoom(z => doubleTapZoom(z));
-  }, []);
+  }, [closeSign, setZoom]);
 
   const openSentence = useCallback(
     (text: string) => {
       if (book && book.lang !== 'other') {
-        navigation.navigate('Sentence', { text, lang: book.lang });
+        routes.openSentence(text, book.lang);
       }
     },
-    [navigation, book],
+    [routes, book],
   );
 
   const onUnsupportedTap = useCallback(
@@ -283,23 +194,11 @@ export function BookReaderScreen({
         ) : undefined
       }
     >
-      {popup ? (
-        <SignPopup
-          videos={popup.videos}
-          text={popup.text}
-          viaEnglish={popup.viaEnglish}
-          onClose={() => setPopup(null)}
-          onOpenCard={
-            popup.card
-              ? () => navigation.navigate('ChainCard', { target: popup.card as ChainTarget, source: 'scan' })
-              : undefined
-          }
-        />
-      ) : null}
+      {popup ? <ReaderSignPopup popup={popup} onClose={closeSign} onOpenCard={routes.openCard} /> : null}
       {book ? (
         <View
           style={styles.root}
-          {...pinchResponder.panHandlers}
+          {...panHandlers}
         >
           {/* One always-mounted horizontal scroller: panning only when zoomed, and the page
               list keeps its place when the zoom level changes. */}

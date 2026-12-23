@@ -30,6 +30,8 @@ export type RootStackParamList = {
   CategoryWords: { categoryId: string; title: string };
   ParentArea: undefined;
   BookReader: { bookId: string };
+  /** A page saved from the scanner (My scans in Books), read like a book page. */
+  SavedScan: { scanId: string };
   /** Sign Back daily session (no mode) or a single game. */
   SignBack: { mode?: GameMode; /** A chapter quest: play exactly these words. */ wordIds?: string[] } | undefined;
   Garden: undefined;

@@ -33,6 +33,21 @@ export function createPracticeRepo(db: SqlDb) {
       return { good: count('self_good'), retry: count('self_retry') };
     },
 
+    /** Words marked "try again" more often than "good" in Mirror Mode, most recently practised first (Study Coach). */
+    async wordsToRetry(profileId: string, limit: number): Promise<string[]> {
+      const { rows } = await db.execute(
+        `SELECT word_id,
+                SUM(CASE WHEN hint_result = 'self_retry' THEN 1 ELSE 0 END) AS retry,
+                SUM(CASE WHEN hint_result = 'self_good' THEN 1 ELSE 0 END) AS good,
+                MAX(ts) AS last_ts
+         FROM practice_attempts WHERE profile_id = ?
+         GROUP BY word_id HAVING retry > good
+         ORDER BY last_ts DESC LIMIT ?`,
+        [profileId, limit],
+      );
+      return rows.map(r => String(r.word_id));
+    },
+
     async addClip(profileId: string, wordId: string, filePath: string, now: number): Promise<void> {
       await db.execute(
         'INSERT INTO practice_clips(profile_id, word_id, file_path, ts, expires_at) VALUES (?, ?, ?, ?, ?)',

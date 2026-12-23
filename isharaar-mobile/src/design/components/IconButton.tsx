@@ -89,10 +89,11 @@ export function IconButton({
       ]}>
       <Icon name={icon} color={look.fg} size={size === 'lg' ? 32 : 26} />
       {label ? (
+        // No line limit: at 200% font a consent or action label (e.g. "I am the parent or guardian. I agree.")
+        // must wrap in full, never end in "…" (audit W-9).
         <AppText
           variant="label"
           color={look.fg}
-          numberOfLines={2}
           center={layout === 'column'}
           style={filled ? styles.upper : undefined}>
           {label}

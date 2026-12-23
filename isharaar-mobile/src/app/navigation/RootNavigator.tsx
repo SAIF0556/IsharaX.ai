@@ -22,6 +22,7 @@ import { TutorRequestsScreen } from '@/features/tutors/TutorRequestsScreen';
 import { SignNameScreen } from '@/features/signname/SignNameScreen';
 import { PictureMeaningDemoScreen } from '@/features/sentence/PictureMeaningDemoScreen';
 import { SentenceScreen } from '@/features/sentence/SentenceScreen';
+import { SavedScanScreen } from '@/features/scans/SavedScanScreen';
 import { ConsentParentScreen } from '@/features/consent/ConsentParentScreen';
 import { ConsentSelfScreen } from '@/features/consent/ConsentSelfScreen';
 import { PacksScreen } from '@/features/packs/PacksScreen';
@@ -74,6 +75,7 @@ export function RootNavigator() {
       <Stack.Screen name="CategoryWords" component={CategoryWordsScreen} />
       <Stack.Screen name="ParentArea" component={ParentAreaScreen} />
       <Stack.Screen name="BookReader" component={BookReaderScreen} />
+      <Stack.Screen name="SavedScan" component={SavedScanScreen} />
       <Stack.Screen name="SignBack" component={SignBackScreen} />
       <Stack.Screen name="Garden" component={GardenScreen} />
       <Stack.Screen name="TeachMummy" component={TeachMummyScreen} />

@@ -11,6 +11,7 @@ import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { repos } from '@/data/repositories';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
+import { LeaveDialog } from '@/design/components/LeaveDialog';
 import { ProgressBar } from '@/design/components/ProgressBar';
 import { Screen } from '@/design/components/Screen';
 import { Icon } from '@/design/icons/Icon';
@@ -29,6 +30,7 @@ import { frameAt } from '@/lineart/frame';
 import { chapterOfLesson, lessonById } from '@/lineart/lessons';
 import { haptic } from '@/lib/haptics';
 import { errorField, log } from '@/lib/logger';
+import { useConfirmLeave } from '@/lib/useConfirmLeave';
 
 const MAX_CHIPS = 4;
 
@@ -93,6 +95,9 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
     }
   }, [stepId]);
 
+  // The lesson counts as done only at the end, so ask before leaving part-way.
+  const leave = useConfirmLeave(!finished && (index > 0 || solved.size > 0), { icon: 'picture' });
+
   if (!lesson || !current || !frame) {
     return (
       <Screen title={t('concepts.title')} back>
@@ -150,7 +155,6 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
           <IconButton
             testID="concept-all"
             icon="back"
-            label={t('concepts.backToLessons')}
             accessibilityLabel={t('concepts.backToLessons')}
             onPress={() => navigation.goBack()}
           />
@@ -159,7 +163,6 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
               testID="concept-finish-next"
               icon="stepForward"
               variant="primary"
-              label={t('concepts.nextLesson')}
               accessibilityLabel={t('concepts.nextLesson')}
               onPress={() => navigation.replace('ConceptLesson', { lessonId: nextLesson.id })}
             />
@@ -231,16 +234,15 @@ export function ConceptLessonScreen({ navigation, route }: ScreenProps<'ConceptL
           <IconButton
             testID="concept-next"
             icon={last ? 'check' : 'stepForward'}
-            layout="row"
             variant="primary"
             style={styles.continue}
-            label={last ? t('concepts.done') : t('concepts.continue')}
             accessibilityLabel={last ? t('concepts.done') : t('concepts.continue')}
             disabled={waiting}
             onPress={goNext}
           />
         </View>
       </View>
+      <LeaveDialog {...leave} />
     </Screen>
   );
 }

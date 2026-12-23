@@ -3,7 +3,7 @@
  * The key words are signed one after another, with a time word first when the tense needs one.
  * It is labelled as word help and is NOT a translation of the sentence.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import { useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
@@ -23,7 +23,10 @@ import { LibrarySignAction } from '@/features/library/LibrarySignAction';
 import { findLibrarySigns } from '@/features/library/librarySigns';
 import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { normaliseKey } from '@/features/books/signHighlights';
+import { simplifySentence, studyHelpAvailable } from '@/features/online/studyHelp';
 import { PictureMeaning } from '@/features/sentence/PictureMeaning';
+import { SimplifyCard } from '@/features/sentence/SimplifyCard';
+import { readStudyScope } from '@/features/study/studyScope';
 import { buildSentenceHelp, type SentenceHelp } from '@/features/sentence/sentenceHelp';
 import { useTranslation } from '@/i18n';
 import { DEFAULT_HINDI_RULES } from '@/lib/lemmatiser/hindiRules';
@@ -85,6 +88,20 @@ export function SentenceScreen({ navigation, route }: ScreenProps<'Sentence'>) {
   const [restart, setRestart] = useState(0);
   const [clipIndex, setClipIndex] = useState(0);
   const { data, error, reload } = useLocalQuery(() => load(text, lang), [text, lang]);
+  const profileId = useSession(s => s.profile?.id ?? null);
+  // AGENT-01 extras: class and subject help the model pitch the reading level; on-screen words it can reuse.
+  const study = useMemo(() => {
+    try {
+      const scope = profileId ? readStudyScope(profileId, language) : null;
+      return scope ? { grade: scope.klass, subject: scope.subjectId ?? undefined } : {};
+    } catch {
+      return {};
+    }
+  }, [profileId, language]);
+  const knownWords = useMemo(
+    () => (data ? data.help.items.filter(item => item.wordId !== null).map(item => item.surface) : undefined),
+    [data],
+  );
 
   // Whose sign is playing right now: its word is marked in the sentence, in the list and below the video.
   const currentItem = data ? (data.owner[clipIndex] ?? -1) : -1;
@@ -112,6 +129,18 @@ export function SentenceScreen({ navigation, route }: ScreenProps<'Sentence'>) {
             )}
           </AppText>
         </View>
+
+        <SimplifyCard
+          text={text}
+          lang={lang}
+          available={studyHelpAvailable()}
+          simplify={simplifySentence()}
+          grade={study.grade}
+          subject={study.subject}
+          knownWords={knownWords}
+          onOpenWord={wordId => navigation.navigate('ChainCard', { target: { kind: 'word', wordId }, source: 'scan' })}
+          onOpenLibrary={videoId => navigation.navigate('LibraryVideo', { videoId })}
+        />
 
         {lang === 'en' ? <PictureMeaning text={text} /> : null}
 
@@ -151,6 +180,12 @@ export function SentenceScreen({ navigation, route }: ScreenProps<'Sentence'>) {
               />
             </View>
           </>
+        ) : null}
+
+        {!data && !error ? (
+          <AppText testID="sentence-loading" muted center accessibilityLiveRegion="polite">
+            {t('play.loading')}
+          </AppText>
         ) : null}
 
         {data && data.help.items.length === 0 ? (

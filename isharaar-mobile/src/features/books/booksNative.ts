@@ -4,6 +4,7 @@
  */
 import NativeIsharaBooks, {
   type ImportedPdf,
+  type PickedImage,
   type RecognisedWord,
   type RenderedPage,
 } from '@/native/NativeIsharaBooks';
@@ -11,6 +12,7 @@ import NativeIsharaBooks, {
 export type BooksErrorCode =
   | 'cancelled'
   | 'notPdf'
+  | 'notImage'
   | 'password'
   | 'noSpace'
   | 'import'
@@ -27,6 +29,7 @@ export class BooksError extends Error {
 const CODES: Record<string, BooksErrorCode> = {
   E_CANCELLED: 'cancelled',
   E_NOT_PDF: 'notPdf',
+  E_NOT_IMAGE: 'notImage',
   E_PASSWORD: 'password',
   E_NO_SPACE: 'noSpace',
   E_IMPORT: 'import',
@@ -51,7 +54,7 @@ async function call<T>(
   }
 }
 
-export type { ImportedPdf, RecognisedWord, RenderedPage };
+export type { ImportedPdf, PickedImage, RecognisedWord, RenderedPage };
 
 export const booksNative = {
   pickAndImportPdf: () =>
@@ -67,6 +70,24 @@ export const booksNative = {
     call('ocr', () => NativeIsharaBooks.recognizeWords(imagePath, script)),
   deleteBook: (path: string) =>
     call('import', () => NativeIsharaBooks.deleteBook(path)),
+  /** A photo from the gallery, copied for OCR; `null` when the learner closes the picker. */
+  pickImageForOcr: async (): Promise<PickedImage | null> => {
+    try {
+      return await call('import', () => NativeIsharaBooks.pickImageForOcr());
+    } catch (error) {
+      if (error instanceof BooksError && error.code === 'cancelled') {
+        return null;
+      }
+      throw error;
+    }
+  },
+  deleteOcrImage: (path: string) =>
+    call('import', () => NativeIsharaBooks.deleteOcrImage(path)),
+  /** Keeps a picked photo as a saved scan; resolves `scans/<uuid>.jpg` (relative to private files). */
+  keepScanImage: (path: string) =>
+    call('import', () => NativeIsharaBooks.keepScanImage(path)),
+  deleteScanImage: (path: string) =>
+    call('import', () => NativeIsharaBooks.deleteScanImage(path)),
   getFreeBytes: () => NativeIsharaBooks.getFreeBytes(),
   getImportProgress: () => NativeIsharaBooks.getImportProgress(),
   cancelImport: () => NativeIsharaBooks.cancelImport(),

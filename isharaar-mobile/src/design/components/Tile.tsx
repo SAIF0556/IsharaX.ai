@@ -19,6 +19,8 @@ export interface TileProps {
   onPressIn?: () => void;
   /** Shows a star badge: shape + colour, never colour alone. */
   starred?: boolean;
+  /** For a tile that toggles (a chosen word): TalkBack says "selected". Draws nothing by itself. */
+  selected?: boolean;
   disabled?: boolean;
   testID?: string;
   /**
@@ -37,6 +39,7 @@ export function Tile({
   onPress,
   onPressIn,
   starred,
+  selected,
   disabled,
   testID,
   columns,
@@ -47,7 +50,7 @@ export function Tile({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
-        accessibilityState={{ disabled: Boolean(disabled) }}
+        accessibilityState={selected === undefined ? { disabled: Boolean(disabled) } : { disabled: Boolean(disabled), selected }}
         disabled={disabled}
         testID={testID}
         onPressIn={onPressIn}

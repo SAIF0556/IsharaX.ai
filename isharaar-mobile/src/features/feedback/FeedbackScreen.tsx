@@ -8,6 +8,7 @@ import type { ScreenProps } from '@/app/navigation/types';
 import { APP_VERSION } from '@/app/version';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
+import { LeaveDialog } from '@/design/components/LeaveDialog';
 import { Screen } from '@/design/components/Screen';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
@@ -31,6 +32,7 @@ import supportConfig from '@/features/feedback/supportConfig.json';
 import { Chip } from '@/features/tutors/Chip';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
+import { useConfirmLeave } from '@/lib/useConfirmLeave';
 
 const PROBLEM_KEYS = {
   empty: 'feedback.problem.empty',
@@ -61,6 +63,9 @@ export function FeedbackScreen({ route }: ScreenProps<'Feedback'>) {
   const [includeInfo, setIncludeInfo] = useState(true);
   const [problems, setProblems] = useState<FormProblem[]>([]);
   const [state, setState] = useState<'idle' | 'opened' | 'noEmailApp'>('idle');
+  // Ask before Back drops a half-written message, until it has been handed to the mail app.
+  const started = message.trim() !== '' || replyTo.trim() !== '' || rating !== undefined || area !== undefined || topic !== undefined;
+  const leave = useConfirmLeave(started && state !== 'opened', { kind: 'form', icon: 'message' });
   const to = supportConfig.email.trim();
   const info = phoneInfo();
 
@@ -211,6 +216,7 @@ export function FeedbackScreen({ route }: ScreenProps<'Feedback'>) {
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
+      <LeaveDialog {...leave} />
     </Screen>
   );
 }

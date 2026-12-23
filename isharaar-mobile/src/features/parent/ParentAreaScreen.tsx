@@ -1,6 +1,7 @@
 /**
- * Parent area (no PIN gate; see docs/onboarding.md section 5): language, high contrast, default sign speed, video mode
- * (device-tier override, FE-1.11), and one-tap "delete this learner" (FE-1.5 step 5).
+ * Parent area (no PIN gate; see docs/onboarding.md section 5): this week's practice plan for the current learner
+ * (AGENT-03 Part B), language, high contrast, default sign speed, video mode (device-tier override, FE-1.11), and
+ * one-tap "delete this learner" (FE-1.5 step 5).
  */
 import { CommonActions } from '@react-navigation/native';
 import React, { useState } from 'react';
@@ -21,7 +22,9 @@ import { booksNative } from '@/features/books/booksNative';
 import { CrashReportingSection } from '@/features/feedback/CrashReportingSection';
 import { FamilySection } from '@/features/family/FamilySection';
 import { openPrivacyPolicy } from '@/features/legal/privacy';
+import { makeStudySummary } from '@/features/parent/makeStudySummary';
 import { ReminderSection } from '@/features/parent/ReminderSection';
+import { StudySummaryCard } from '@/features/parent/StudySummaryCard';
 import { useTranslation } from '@/i18n';
 import type { DeviceTier } from '@/lib/deviceTier';
 import { errorField, log } from '@/lib/logger';
@@ -55,13 +58,21 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
         style: 'destructive',
         onPress: async () => {
           try {
-            const { orphanedFiles } = await repos().profiles.deleteProfileData(profile.id);
+            const { orphanedFiles, scanImages } = await repos().profiles.deleteProfileData(profile.id);
             settings.clearProfileData(profile.id);
             for (const path of orphanedFiles) {
               try {
                 await booksNative.deleteBook(path);
               } catch (error) {
                 log.warn('profile.orphan_file_delete_failed', { error: errorField(error) });
+              }
+            }
+            // The private copies of photos this learner saved as scans.
+            for (const path of scanImages) {
+              try {
+                await booksNative.deleteScanImage(path);
+              } catch (error) {
+                log.warn('profile.scan_image_delete_failed', { error: errorField(error) });
               }
             }
             log.info('profile.deleted');
@@ -74,6 +85,8 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
               .catch(error => log.warn('db.vacuum_failed', { error: errorField(error) }));
           } catch (error) {
             log.error('profile.delete_failed', { error: errorField(error) });
+            // Never fail silently: the parent asked for the data to go and must learn that it did not.
+            showToast('close', t('boot.fatal'), 'tryAgain');
           }
         },
       },
@@ -90,6 +103,8 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
   return (
     <Screen title={t('parent.title')} back>
       <ScrollView contentContainerStyle={styles.content}>
+        <StudySummaryCard profileId={profile.id} lang={language} make={makeStudySummary} />
+
         <Section title={t('parent.language')}>
           <IconButton
             icon="language"
@@ -187,8 +202,6 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
           <IconButton
             testID="parent-packs"
             icon="books"
-            layout="row"
-            label={t('parent.packs')}
             accessibilityLabel={t('parent.packs')}
             onPress={() => navigation.navigate('Packs')}
           />
@@ -217,8 +230,6 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
           <IconButton
             testID="parent-find-teacher"
             icon="search"
-            layout="row"
-            label={t('tutors.find')}
             accessibilityLabel={t('tutors.find')}
             onPress={() => navigation.navigate('TutorDirectory')}
           />
@@ -226,17 +237,13 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
             <>
               <IconButton
                 testID="parent-tutor-profile"
-                icon="askTeacher"
-                layout="row"
-                label={t('tutors.myProfile')}
+                icon="adult"
                 accessibilityLabel={t('tutors.myProfile')}
                 onPress={() => navigation.navigate('TutorProfile')}
               />
               <IconButton
                 testID="parent-tutor-requests"
-                icon="parent"
-                layout="row"
-                label={t('tutors.inbox')}
+                icon="inbox"
                 accessibilityLabel={t('tutors.inbox')}
                 onPress={() => navigation.navigate('TutorRequests')}
               />
@@ -249,8 +256,6 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
             <IconButton
               testID="parent-teacher"
               icon="askTeacher"
-              layout="row"
-              label={t('parent.teacherMode')}
               accessibilityLabel={t('parent.teacherMode')}
               onPress={() => navigation.navigate('Teacher')}
             />
@@ -260,33 +265,25 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
         <Section title={t('parent.help')}>
           <IconButton
             testID="parent-feedback"
-            icon="askTeacher"
-            layout="row"
-            label={t('parent.sendFeedback')}
+            icon="message"
             accessibilityLabel={t('parent.sendFeedback')}
             onPress={() => navigation.navigate('Feedback', { kind: 'feedback' })}
           />
           <IconButton
             testID="parent-inquiry"
             icon="question"
-            layout="row"
-            label={t('parent.askQuestion')}
             accessibilityLabel={t('parent.askQuestion')}
             onPress={() => navigation.navigate('Feedback', { kind: 'inquiry' })}
           />
           <IconButton
             testID="parent-log-export"
             icon="share"
-            layout="row"
-            label={t('parent.exportLog')}
             accessibilityLabel={t('parent.exportLog')}
             onPress={() => navigation.navigate('LogExport')}
           />
           <IconButton
             testID="parent-privacy-policy"
             icon="lock"
-            layout="row"
-            label={t('parent.privacyPolicy')}
             accessibilityLabel={t('parent.privacyPolicy')}
             onPress={openPrivacyPolicy}
           />

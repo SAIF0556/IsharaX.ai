@@ -169,6 +169,12 @@ describe('profilesRepo', () => {
        VALUES ('gone', 'p1', 'qr', '["w_cat"]', 10), ('kept', 'p1', 'qr', '["w_cat"]', 10)`,
     );
     await db.execute(
+      `INSERT INTO saved_scans(id, profile_id, kind, image_path, width, height, script, words_json, title, created_at, last_opened_at)
+       VALUES ('s_photo', 'gone', 'photo', 'scans/gone.jpg', 100, 100, 'latin', '[]', 'Photo', 10, 10),
+              ('s_camera', 'gone', 'camera', NULL, 100, 100, 'latin', '[]', 'Camera', 10, 10),
+              ('s_kept', 'kept', 'photo', 'scans/kept.jpg', 100, 100, 'latin', '[]', 'Kept', 10, 10)`,
+    );
+    await db.execute(
       `INSERT INTO teacher_profile(profile_id, pin_hash, pin_salt, pin_iterations, class_label)
        VALUES ('gone', 'h', 's', 100, '6'), ('kept', 'h', 's', 100, '6')`,
     );
@@ -194,6 +200,8 @@ describe('profilesRepo', () => {
     await db.execute('PRAGMA foreign_keys = ON');
 
     expect(result.orphanedFiles.sort()).toEqual(['books/only-gone.pdf', 'clips/gone.mp4']);
+    // Only this learner's saved photos; a camera scan never had a picture.
+    expect(result.scanImages).toEqual(['scans/gone.jpg']);
 
     for (const [table, where] of [
       ['profiles', 'id = ?'],
@@ -212,6 +220,7 @@ describe('profilesRepo', () => {
       ['teacher_profile', 'profile_id = ?'],
       ['family_marks', 'child_profile_id = ?'],
       ['tutor_profiles', 'owner_profile_id = ?'],
+      ['saved_scans', 'profile_id = ?'],
     ] as const) {
       expect(await db.count(table, where, ['gone'])).toBe(0);
     }
@@ -223,5 +232,6 @@ describe('profilesRepo', () => {
     expect(await db.count('books', 'profile_id = ?', ['kept'])).toBe(1);
     expect(await db.count('book_pages', "book_id = 'b_shared_k'")).toBe(1);
     expect(await db.count('tutor_requests', "id = 'r3'")).toBe(1);
+    expect(await db.count('saved_scans', 'profile_id = ?', ['kept'])).toBe(1);
   });
 });
