@@ -17,11 +17,19 @@ export type {
 } from '@/features/online/studyHelp/parentSummaryClient';
 
 /**
+ * Build switch for online study help, separate from the account server. Off: the server answers with the Gemini API,
+ * whose terms do not allow apps directed at or likely used by people under 18, and this is a children's app. Turning
+ * the account server on must not turn this on. When off, the Sentence screen shows no "Simplify & explain" card and
+ * the weekly plan is made on the phone (on-device model or template).
+ */
+export const ONLINE_STUDY_HELP_ENABLED: boolean = false;
+
+/**
  * Whether online study help ("Simplify & explain", the weekly practice plan) can be offered at all on this build
  * and sign-in (network is checked on tap).
  */
 export function studyHelpAvailable(): boolean {
-  if (!ACCOUNT_API_CONFIGURED || !GOOGLE_SIGN_IN_CONFIGURED) {
+  if (!ONLINE_STUDY_HELP_ENABLED || !ACCOUNT_API_CONFIGURED || !GOOGLE_SIGN_IN_CONFIGURED) {
     return false;
   }
   try {

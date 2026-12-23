@@ -23,7 +23,7 @@ import { LibrarySignAction } from '@/features/library/LibrarySignAction';
 import { findLibrarySigns } from '@/features/library/librarySigns';
 import type { LibraryVideo } from '@/data/repositories/libraryRepo';
 import { normaliseKey } from '@/features/books/signHighlights';
-import { simplifySentence, studyHelpAvailable } from '@/features/online/studyHelp';
+import { ONLINE_STUDY_HELP_ENABLED, simplifySentence, studyHelpAvailable } from '@/features/online/studyHelp';
 import { PictureMeaning } from '@/features/sentence/PictureMeaning';
 import { SimplifyCard } from '@/features/sentence/SimplifyCard';
 import { readStudyScope } from '@/features/study/studyScope';
@@ -130,17 +130,19 @@ export function SentenceScreen({ navigation, route }: ScreenProps<'Sentence'>) {
           </AppText>
         </View>
 
-        <SimplifyCard
-          text={text}
-          lang={lang}
-          available={studyHelpAvailable()}
-          simplify={simplifySentence()}
-          grade={study.grade}
-          subject={study.subject}
-          knownWords={knownWords}
-          onOpenWord={wordId => navigation.navigate('ChainCard', { target: { kind: 'word', wordId }, source: 'scan' })}
-          onOpenLibrary={videoId => navigation.navigate('LibraryVideo', { videoId })}
-        />
+        {ONLINE_STUDY_HELP_ENABLED ? (
+          <SimplifyCard
+            text={text}
+            lang={lang}
+            available={studyHelpAvailable()}
+            simplify={simplifySentence()}
+            grade={study.grade}
+            subject={study.subject}
+            knownWords={knownWords}
+            onOpenWord={wordId => navigation.navigate('ChainCard', { target: { kind: 'word', wordId }, source: 'scan' })}
+            onOpenLibrary={videoId => navigation.navigate('LibraryVideo', { videoId })}
+          />
+        ) : null}
 
         {lang === 'en' ? <PictureMeaning text={text} /> : null}
 
