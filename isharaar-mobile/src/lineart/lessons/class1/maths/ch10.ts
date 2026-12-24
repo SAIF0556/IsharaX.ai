@@ -76,7 +76,7 @@ const afternoon: Lesson = {
   steps: [
     step(
       'noon',
-      bi('The sun is high in the sky. It is afternoon. Pihu washes her hands and eats lunch.', 'सूरज आकाश में ऊपर है। दोपहर है। पीहू हाथ धोकर दोपहर का खाना खाती है।'),
+      bi('Afternoon: the sun is right above us. Pihu washes her hands, then has lunch.', 'दोपहर: सूरज ठीक ऊपर है। पीहू हाथ धोती है, फिर खाना खाती है।'),
       d => skyPicture(d, 'afternoon', { label: true }),
       ['afternoon', 'lunch', 'sun'],
       pickWord(bi('Where is the sun in the afternoon?', 'दोपहर में सूरज कहाँ होता है?'), [bi('High up', 'ऊपर'), bi('Low down', 'नीचे')], bi('High up', 'ऊपर'), bi('At lunch time the sun is high.', 'दोपहर के खाने के समय सूरज ऊपर होता है।')),
@@ -148,7 +148,7 @@ const sky: Lesson = {
         TIME_WORDS[t],
         {
           morning: bi('The sun is just coming up.', 'सूरज अभी उग रहा है।'),
-          afternoon: bi('The sun is high in the sky.', 'सूरज आकाश में ऊपर है।'),
+          afternoon: bi('The sun is right above us.', 'सूरज ठीक ऊपर है।'),
           evening: bi('The sun is going down.', 'सूरज नीचे जा रहा है।'),
           night: bi('We see the moon and stars.', 'चाँद और तारे दिख रहे हैं।'),
         }[t],

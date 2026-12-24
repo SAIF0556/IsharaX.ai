@@ -240,7 +240,7 @@ const topBottom: Lesson = {
       d => flagPicture(d, { labels: true }),
       ['flag', 'top', 'middle', 'bottom', 'white', 'green'],
       pickWord(
-        bi('Which colour is at the top of the flag?', 'झंडे में सबसे ऊपर कौन-सा रंग है?'),
+        bi('Which colour is the top band?', 'सबसे ऊपर की पट्टी किस रंग की है?'),
         [bi('Saffron', 'केसरिया'), bi('White', 'सफ़ेद'), bi('Green', 'हरा')],
         bi('Saffron', 'केसरिया'),
         bi('The saffron band is at the top. Green is at the bottom.', 'केसरिया पट्टी सबसे ऊपर है। हरी सबसे नीचे है।'),
