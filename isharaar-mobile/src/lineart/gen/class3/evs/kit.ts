@@ -652,3 +652,90 @@ export function hollowTrunk(d: Draw, x: number, y0: number, hy: number, o: Opts 
   d.line([x + 20, 196], [x + 16, y0], { stroke: 3.5, at });
   d.poly(arc([x, hy], 10, 0, 360, 16, 14), { stroke: 2.5, fill: 'ink', fillOpacity: 0.7, at: at + 0.2 });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 6 (Living in Harmony).
+
+/** A spider from above: two body parts and eight legs (four on each side). */
+export const spider: Glyph = p => {
+  p.line(arc([0, 0.22], 0.3, 0, 360, 16), 'ink', 3, true, 'tint');
+  p.line(arc([0, -0.25], 0.17, 0, 360, 12), 'ink', 3, true, 'tint');
+  [-0.2, -0.05, 0.1, 0.25].forEach((a, i) => {
+    [-1, 1].forEach(s => p.line([[s * 0.2, a], [s * 0.58, a - 0.32 + i * 0.12], [s * 0.92, a + 0.1 + (i - 1.5) * 0.25]], 'ink', 2.5));
+  });
+};
+
+/** A grey wagtail from the side: a small bird with a long tail and a yellow belly. */
+export const wagtail: Glyph = p => {
+  p.line([[-0.2, -0.02], [-0.95, 0.16], [-0.93, 0.26], [-0.18, 0.1]], 'ink', 2.5, true, 'tint');
+  p.line(arc([0.1, 0], 0.4, 0, 360, 16, 0.22), 'ink', 3, true, 'tint');
+  p.line(arc([0.12, 0.06], 0.28, 25, 155, 8, 0.12), 'accent', 3);
+  p.ring([0.52, -0.22], 0.15, 'ink', 3, true);
+  p.line([[0.66, -0.24], [0.86, -0.2]], 'accent', 2.5);
+  p.line([[0.05, 0.2], [0, 0.5]], 'ink', 2);
+  p.line([[0.22, 0.2], [0.27, 0.5]], 'ink', 2);
+};
+
+/** A ripe mango with its stalk. */
+export const mangoFruit: Glyph = p => {
+  p.line([[0, -0.8], [0.45, -0.6], [0.6, -0.1], [0.4, 0.5], [0, 0.8], [-0.4, 0.55], [-0.55, 0], [-0.35, -0.55]], 'accent', 3, true, 'accent');
+  p.line([[0, -0.8], [0.06, -1]], 'primary', 3);
+};
+
+/** A nut with a cap. */
+export const nut: Glyph = p => {
+  p.line(arc([0, 0.1], 0.55, 0, 180, 10, 0.75), 'ink', 3, true, 'tint');
+  p.line(arc([0, 0.1], 0.65, 180, 360, 10, 0.4), 'accent', 3, true, 'accent');
+  p.line([[0, -0.3], [0.06, -0.55]], 'ink', 3);
+};
+
+/** A small heap of sugar. */
+export const sugarHeap: Glyph = p => {
+  p.line([[-0.85, 0.5], [-0.35, -0.25], [0.35, -0.25], [0.85, 0.5]], 'ink', 3, true, 'tint');
+  ([[-0.35, 0.25], [0, 0.05], [0.35, 0.3], [-0.05, 0.38], [0.15, -0.1], [-0.2, -0.05]] as Pt[]).forEach(c => p.ring(c, 0.06, 'ink', 2, true));
+};
+
+/** A round papad with bubbles. */
+export const papad: Glyph = p => {
+  p.line(arc([0, 0], 0.85, 0, 360, 20, 0.85), 'accent', 3, true, 'tint');
+  ([[-0.4, -0.3], [0.3, -0.4], [0.1, 0.1], [-0.3, 0.4], [0.45, 0.35]] as Pt[]).forEach(c => p.ring(c, 0.1, 'accent', 2, false));
+};
+
+/** A chapati with brown spots. */
+export const chapati: Glyph = p => {
+  p.line(arc([0, 0], 0.85, 0, 360, 20, 0.85), 'ink', 3, true, 'accent');
+  ([[-0.35, -0.25], [0.25, -0.35], [0.05, 0.15], [-0.25, 0.4], [0.4, 0.3]] as Pt[]).forEach(c => p.ring(c, 0.08, 'ink', 2, true));
+};
+
+/** A small plant in a pot (the pot stands on y = 1). */
+export const pottedPlant: Glyph = p => {
+  p.line([[-0.45, 0.35], [0.45, 0.35], [0.32, 1], [-0.32, 1]], 'accent', 3, true, 'accent');
+  p.line([[0, 0.35], [0, -0.6]], 'primary', 3);
+  ([[-1, -0.1], [1, -0.3], [-1, -0.55], [1, -0.75]] as Pt[]).forEach(([s, y]) =>
+    p.line([[0, y + 0.2], [s * 0.3, y - 0.05], [s * 0.6, y], [s * 0.3, y + 0.15]], 'primary', 2.5, true, 'primary'),
+  );
+};
+
+/** A stack of three logs (wood), seen from the end. */
+export const logs: Glyph = p => {
+  ([[-0.45, 0.4], [0.45, 0.4], [0, -0.35]] as Pt[]).forEach(c => {
+    p.line(arc(c, 0.42, 0, 360, 16), 'accent', 3, true, 'tint');
+    p.ring(c, 0.18, 'accent', 2, false);
+  });
+};
+
+/** A shirt (clothes, from fibre). */
+export const shirt: Glyph = p => {
+  p.line([[-0.3, -0.8], [-0.9, -0.45], [-0.7, -0.1], [-0.5, -0.25], [-0.5, 0.85], [0.5, 0.85], [0.5, -0.25], [0.7, -0.1], [0.9, -0.45], [0.3, -0.8], [0, -0.55]], 'ink', 3, true, 'tint');
+};
+
+/** An ant from above: head, middle and back, with six legs (three on each side) on the middle part. */
+export const antTop: Glyph = p => {
+  p.line(arc([0, -0.62], 0.17, 0, 360, 12), 'ink', 3, true, 'tint');
+  p.line(arc([0, -0.2], 0.13, 0, 360, 12, 0.2), 'ink', 3, true, 'tint');
+  p.line(arc([0, 0.42], 0.26, 0, 360, 16, 0.4), 'ink', 3, true, 'tint');
+  [-0.3, -0.2, -0.1].forEach((y, i) => {
+    [-1, 1].forEach(s => p.line([[s * 0.1, y], [s * 0.5, y - 0.22 + i * 0.22], [s * 0.85, y - 0.4 + i * 0.5]], 'ink', 2.5));
+  });
+  [-1, 1].forEach(s => p.line([[s * 0.08, -0.76], [s * 0.25, -0.98]], 'ink', 2));
+};
