@@ -419,3 +419,133 @@ export function dayStrip(d: Draw, x0: number, y: number, from: number, to: numbe
   }
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 2 (Exploring Our Neighbourhood): messages, metro and flyover, bank, barter, maps.
+
+/** A rock with carved pictures (an old way to leave a message). */
+export const carvedRock: Glyph = p => {
+  p.line([[-1, 0.8], [-0.85, -0.3], [-0.3, -0.85], [0.5, -0.8], [0.95, -0.1], [1, 0.8]], 'ink', 3, true, 'grid');
+  p.ring([-0.45, -0.25], 0.12, 'accent', 2);
+  p.line([[-0.45, -0.13], [-0.45, 0.25], [-0.6, 0.5]], 'accent', 2);
+  p.line([[-0.45, 0.25], [-0.3, 0.5]], 'accent', 2);
+  p.line([[-0.62, 0], [-0.28, 0]], 'accent', 2);
+  p.line([[0.1, 0.3], [0.35, -0.1], [0.6, 0.3]], 'accent', 2, true);
+  p.line([[0.2, 0.5], [0.7, 0.5]], 'accent', 2);
+};
+
+/** A radio set. */
+export const radio: Glyph = p => {
+  p.line([[-1, -0.45], [1, -0.45], [1, 0.75], [-1, 0.75]], 'ink', 3, true);
+  p.ring([-0.45, 0.15], 0.35, 'ink', 2);
+  [0.25, 0.45, 0.65].forEach(x => p.line([[x, -0.2], [x, 0.5]], 'grid', 1.5));
+  p.line([[0.4, -0.45], [0.85, -1]], 'ink', 2);
+};
+
+/** A television set on short legs. */
+export const tv: Glyph = p => {
+  p.line([[-1, -0.75], [1, -0.75], [1, 0.6], [-1, 0.6]], 'ink', 3, true);
+  p.line([[-0.8, -0.55], [0.8, -0.55], [0.8, 0.4], [-0.8, 0.4]], 'grid', 2, true);
+  p.line([[-0.6, 0.6], [-0.75, 0.95]], 'ink', 2.5);
+  p.line([[0.6, 0.6], [0.75, 0.95]], 'ink', 2.5);
+};
+
+/** A mobile phone with a speech mark on its screen. */
+export const mobile: Glyph = p => {
+  p.line([[-0.5, -1], [0.5, -1], [0.5, 1], [-0.5, 1]], 'ink', 3, true);
+  p.line([[-0.38, -0.78], [0.38, -0.78], [0.38, 0.62], [-0.38, 0.62]], 'grid', 2, true);
+  p.line([[-0.25, -0.45], [0.25, -0.45], [0.25, -0.1], [-0.05, -0.1], [-0.2, 0.05], [-0.15, -0.1], [-0.25, -0.1]], 'primary', 2, true);
+  p.ring([0, 0.81], 0.08, 'ink', 2);
+};
+
+/** A desktop computer. */
+export const computer: Glyph = p => {
+  p.line([[-1, -0.8], [1, -0.8], [1, 0.4], [-1, 0.4]], 'ink', 3, true);
+  p.line([[-0.82, -0.62], [0.82, -0.62], [0.82, 0.22], [-0.82, 0.22]], 'grid', 2, true);
+  p.line([[0, 0.4], [0, 0.7]], 'ink', 3);
+  p.line([[-0.45, 0.75], [0.45, 0.75]], 'ink', 3);
+  p.line([[-0.9, 0.95], [0.9, 0.95]], 'ink', 2);
+};
+
+/** An ATM machine standing on y = 1, with a screen, keys and a slot. */
+export const atm: Glyph = p => {
+  p.line([[-0.6, 1], [-0.6, -1], [0.6, -1], [0.6, 1]], 'ink', 3, true);
+  p.line([[-0.4, -0.8], [0.4, -0.8], [0.4, -0.3], [-0.4, -0.3]], 'grid', 2, true);
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      p.ring([-0.25 + c * 0.25, -0.05 + r * 0.2], 0.06, 'ink', 1.5);
+    }
+  }
+  p.line([[-0.35, 0.6], [0.35, 0.6]], 'accent', 3);
+};
+
+/** A piggy bank (गुल्लक) with a coin slot. */
+export const piggyBank: Glyph = p => {
+  p.line(arc([0, 0.1], 0.85, 0, 360, 18, 0.62), 'ink', 3, true, 'accent');
+  p.line([[-0.2, -0.5], [0.2, -0.5]], 'ink', 3);
+  p.ring([0.95, 0.05], 0.15, 'ink', 2);
+  p.line([[-0.5, 0.65], [-0.5, 0.95]], 'ink', 3);
+  p.line([[0.45, 0.65], [0.45, 0.95]], 'ink', 3);
+  p.ring([0.45, -0.1], 0.06, 'ink', 2, true);
+};
+
+/** A coin with ₹ on it. */
+export const coin: Glyph = p => {
+  p.ring([0, 0], 0.9, 'accent', 3);
+  p.text([0, 0.3], '₹', 16, 'ink');
+};
+
+/** A milk can. */
+export const milkCan: Glyph = p => {
+  p.line([[-0.45, -0.55], [-0.6, -0.2], [-0.6, 0.95], [0.6, 0.95], [0.6, -0.2], [0.45, -0.55]], 'ink', 3, true);
+  p.line([[-0.35, -0.55], [-0.35, -0.85], [0.35, -0.85], [0.35, -0.55]], 'ink', 2.5);
+  p.line([[-0.6, 0.2], [0.6, 0.2]], 'ink', 1.5);
+};
+
+/** A flyover: a raised road on pillars from x0 to x1 at height `deck`, over a road on `y`. */
+export function flyover(d: Draw, x0: number, x1: number, deck: number, y: number, o: { at?: number } = {}): void {
+  const at = o.at ?? d.t;
+  d.line([16, y], [304, y], { stroke: 2.5, at });
+  d.line([16, y - 22], [304, y - 22], { stroke: 2, role: 'grid', at });
+  d.path([[x0 - 40, y - 22], [x0, deck], [x1, deck], [x1 + 40, y - 22]], { stroke: 3, at: at + 0.2 });
+  d.path([[x0 - 34, y - 30], [x0 + 4, deck - 10], [x1 - 4, deck - 10], [x1 + 34, y - 30]], { stroke: 2, at: at + 0.2 });
+  [x0 + 30, (x0 + x1) / 2, x1 - 30].forEach(x => d.rect([x - 5, deck], [x + 5, y - 22], { stroke: 2, at: at + 0.4 }));
+}
+
+/** A banner on two poles with a sign. */
+export function banner(d: Draw, x: number, y: number, w: number, text: Bi, o: { at?: number; ground?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const foot = o.ground ?? y + 60;
+  d.line([x - w / 2, foot], [x - w / 2, y - 14], { stroke: 2.5, at });
+  d.line([x + w / 2, foot], [x + w / 2, y - 14], { stroke: 2.5, at });
+  d.rect([x - w / 2, y - 14], [x + w / 2, y + 14], { stroke: 2.5, role: 'accent', fill: 'tint', fillOpacity: 0.6, at });
+  d.text([x, y + 5], text, { size: 13, at: at + 0.2 });
+}
+
+/** An eye (for the eye camp): an almond shape with an iris. */
+export const eye: Glyph = p => {
+  p.line([[-1, 0], ...arc([0, 0.9], 1.35, 222, 318, 10).slice(1), [1, 0], ...arc([0, -0.9], 1.35, 42, 138, 10).slice(1)], 'ink', 3, true);
+  p.ring([0, 0], 0.32, 'ink', 2.5, true);
+};
+
+/** Four direction letters around a centre: N up, E right, S down, W left (both languages). */
+export const DIRECTIONS = {
+  N: cap('North', 'उत्तर'),
+  E: cap('East', 'पूर्व'),
+  S: cap('South', 'दक्षिण'),
+  W: cap('West', 'पश्चिम'),
+} as const;
+
+/** A direction cross: arrows from `c` to N, E, S, W with the words at the ends. */
+export function directionCross(d: Draw, c: Pt, r: number, o: { at?: number; size?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const size = o.size ?? 13;
+  arrow(d, c, [c[0], c[1] - r], { at });
+  arrow(d, c, [c[0] + r, c[1]], { at: at + 0.3 });
+  arrow(d, c, [c[0], c[1] + r], { at: at + 0.6 });
+  arrow(d, c, [c[0] - r, c[1]], { at: at + 0.9 });
+  d.text([c[0], c[1] - r - 6], DIRECTIONS.N, { size, at });
+  d.text([c[0] + r + 6, c[1] + 5], DIRECTIONS.E, { size, anchor: 'start', at: at + 0.3 });
+  d.text([c[0], c[1] + r + 16], DIRECTIONS.S, { size, at: at + 0.6 });
+  d.text([c[0] - r - 6, c[1] + 5], DIRECTIONS.W, { size, anchor: 'end', at: at + 0.9 });
+}
