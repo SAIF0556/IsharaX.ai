@@ -240,3 +240,53 @@ export const firefly: Glyph = p => {
   p.line([[0.05, -0.15], [0.3, -0.8], [0.35, -0.2]], 'ink', 2, true);
   p.ring([-0.42, -0.02], 0.1, 'ink', 2, true);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4: बया हमारी चिड़िया रानी!
+
+/** A baya's nest: a woven bottle hanging from a string, with its long doorway tube at the bottom. */
+export const bayaNest: Glyph = p => {
+  p.line([[0, -1], [0, -0.75]], 'ink', 2.5);
+  p.line(arc([0, -0.15], 0.48, 0, 360, 20, 0.6), 'accent', 3, true);
+  p.line([[-0.12, 0.42], [-0.1, 0.98], [0.1, 0.98], [0.12, 0.42]], 'accent', 3);
+  [-0.45, -0.2, 0.05, 0.3].forEach(y => p.line([[-0.4, y], [0.4, y + 0.1]], 'accent', 1.5));
+};
+
+/** A dry straw (तिनका). */
+export const straw: Glyph = p => {
+  p.line([[-1, 0.3], [1, -0.3]], 'accent', 3);
+  p.line([[0.4, -0.12], [0.6, -0.4]], 'accent', 2);
+};
+
+/** An egg. */
+export const egg: Glyph = p => {
+  p.line(arc([0, 0.1], 0.6, 0, 360, 18, 0.85), 'ink', 3, true);
+};
+
+/** A water tank (हौज) full of water. */
+export const tank: Glyph = p => {
+  p.line([[-0.9, -0.5], [-0.9, 0.8], [0.9, 0.8], [0.9, -0.5]], 'ink', 3);
+  p.line(wave([-0.85, -0.25], [0.85, -0.25], 0.06, 3, 24), 'primary', 2.5);
+  p.line(wave([-0.85, 0.2], [0.85, 0.2], 0.06, 3, 24), 'primary', 2);
+};
+
+/** A parrot (तोता): green body, curved red beak (faces right). */
+export const parrot: Glyph = p => {
+  p.line(arc([0, 0], 0.4, 0, 360, 16, 0.55), 'primary', 3, true, 'primary');
+  p.ring([0.25, -0.55], 0.25, 'primary', 3, true);
+  p.line([[0.45, -0.62], [0.68, -0.5], [0.5, -0.38]], 'accent', 3, true, 'accent');
+  p.ring([0.28, -0.6], 0.05, 'ink', 2, true);
+  p.line([[-0.25, 0.45], [-0.6, 1]], 'primary', 4);
+  p.line([[0, 0.55], [0, 0.75]], 'ink', 2.5);
+};
+
+/** A black bird on a perch: a crow (कौआ), or a koel (कोयल) when `koel` is set (a gold eye). */
+export const blackBird = (koel: boolean): Glyph => p => {
+  p.line(arc([0, 0.05], 0.5, 0, 360, 16, 0.35), 'ink', 3, true, 'ink');
+  p.ring([0.5, -0.3], 0.22, 'ink', 3, true);
+  p.line([[0.68, -0.36], [0.98, -0.28], [0.68, -0.22]], 'ink', 3, true);
+  p.ring([0.55, -0.34], 0.06, koel ? 'accent' : 'tint', 2, true);
+  p.line([[-0.45, 0.05], [-0.95, 0.3]], 'ink', 4);
+  p.line([[0, 0.4], [0, 0.65]], 'ink', 2.5);
+  p.line([[-0.8, 0.65], [0.8, 0.65]], 'ink', 3);
+};
