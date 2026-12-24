@@ -254,7 +254,7 @@ export function bicycle(d: Draw, cx: number, groundY: number, s = 1, o: Opts & {
 const KIT_ANIMAL = new Set(['dog', 'cat', 'horse', 'lamb']);
 const GLYPH_ANIMAL = new Set(['ant', 'bird', 'fish', 'butterfly', 'snail', 'frog', 'elephant', 'hen', 'cow']);
 const STANDING_THING = new Set(['tree', 'house', 'school', 'table', 'bed', 'mat', 'hut', 'mountain', 'pole', 'goal', 'plant']);
-const ALIAS: Record<string, GName> = { mouse: 'rat' };
+const ALIAS: Record<string, GName> = { mouse: 'rat', rags: 'rag' };
 
 /** True when `pic` can draw `word` (tests use it to check every word list). */
 export const hasPic = (word: string): boolean =>
@@ -264,8 +264,20 @@ export const hasPic = (word: string): boolean =>
  * Draws the picture for a word (an animal, a kit thing or one of this unit's glyphs) in a box of half-width
  * `size` centred at `c`; animals and standing things stand on the box's bottom edge.
  */
-export function pic(d: Draw, word: string, c: Pt, size: number, start?: number, o: { facing?: 'left' | 'right'; role?: Opts['role'] } = {}): Draw {
+export function pic(d: Draw, word: string, c: Pt, size: number, start?: number, o: { facing?: 'left' | 'right'; role?: Opts['role']; move?: Opts['move']; hideAt?: number; rotate?: number } = {}): Draw {
   const base: Pt = [c[0], c[1] + size];
+  const first = d.items.length;
+  drawPic(d, word, c, base, size, start, o);
+  if (o.move || o.hideAt !== undefined) {
+    d.items.slice(first).forEach(item => {
+      item.move = o.move ?? item.move;
+      item.hideAt = o.hideAt ?? item.hideAt;
+    });
+  }
+  return d;
+}
+
+function drawPic(d: Draw, word: string, c: Pt, base: Pt, size: number, start: number | undefined, o: { facing?: 'left' | 'right'; role?: Opts['role']; rotate?: number }): Draw {
   if (KIT_ANIMAL.has(word)) {
     return animal(d, word as AnimalKind, { at: base, scale: size / 40, start, facing: o.facing });
   }
@@ -280,10 +292,10 @@ export function pic(d: Draw, word: string, c: Pt, size: number, start?: number, 
   }
   const own = ALIAS[word] ?? (word in G ? (word as GName) : undefined);
   if (own) {
-    return glyph(d, G[own], { at: STANDING.has(own) ? base : c, size, start, facing: o.facing, standing: STANDING.has(own), role: o.role });
+    return glyph(d, G[own], { at: STANDING.has(own) ? base : c, size, start, facing: o.facing, standing: STANDING.has(own), role: o.role, rotate: o.rotate });
   }
   if ((THING_NAMES as readonly string[]).includes(word)) {
-    return thing(d, word as ThingName, { at: STANDING_THING.has(word) ? base : c, size, start, facing: o.facing, role: o.role });
+    return thing(d, word as ThingName, { at: STANDING_THING.has(word) ? base : c, size, start, facing: o.facing, role: o.role, rotate: o.rotate });
   }
   throw new Error(`No picture for "${word}"`);
 }
