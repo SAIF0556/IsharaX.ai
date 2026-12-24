@@ -774,3 +774,107 @@ export function lifeWeb(d: Draw, names: readonly Bi[], links: ReadonlyArray<read
   });
   return pts;
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4 (Growing up with Nature): Palash, village houses, natural colours, storing grain, care for nature.
+
+/** A Palash tree standing on y = 1: a bare trunk with clusters of flame-like flowers. */
+export const palashTree: Glyph = p => {
+  p.line([[0, 1], [0, -0.1]], 'ink', 4);
+  p.line([[0, 0.1], [-0.5, -0.4]], 'ink', 3);
+  p.line([[0, 0], [0.55, -0.45]], 'ink', 3);
+  p.line([[0, -0.1], [0.05, -0.6]], 'ink', 3);
+  ([[-0.55, -0.5], [-0.3, -0.75], [0.05, -0.8], [0.4, -0.7], [0.62, -0.5], [-0.7, -0.2], [0.72, -0.2]] as Pt[]).forEach(c => {
+    p.line([[c[0] - 0.08, c[1] + 0.1], [c[0], c[1] - 0.14], [c[0] + 0.08, c[1] + 0.1]], 'accent', 2.5, true, 'accent');
+  });
+};
+
+/** A village house of clay and hay standing on y = 1, with a painted pattern on its wall. */
+export const clayHouse: Glyph = p => {
+  p.line([[-0.85, 1], [-0.85, -0.15], [0.85, -0.15], [0.85, 1]], 'ink', 3, false);
+  p.line([[-1, -0.1], [0, -0.85], [1, -0.1]], 'ink', 3, true, 'tint');
+  [-0.6, -0.3, 0, 0.3, 0.6].forEach(x => p.line([[x, -0.1 - (0.6 - Math.abs(x)) * 0.9], [x + 0.08, -0.12]], 'grid', 1.5));
+  p.line([[-0.2, 1], [-0.2, 0.45], [0.2, 0.45], [0.2, 1]], 'ink', 2.5);
+  [-0.6, 0.5].forEach(x => {
+    p.ring([x, 0.35], 0.12, 'ink', 1.5);
+    [0, 60, 120, 180, 240, 300].forEach(a => {
+      const r = (a * Math.PI) / 180;
+      p.ring([x + 0.2 * Math.cos(r), 0.35 + 0.2 * Math.sin(r)], 0.04, 'ink', 1.5, true);
+    });
+  });
+};
+
+/** A Gond-style deer: its body filled with lines and dots, the way Gond artists pattern their animals. */
+export const gondDeer: Glyph = p => {
+  p.line([[-0.75, -0.1], [0.4, -0.2], [0.55, 0.2], [-0.7, 0.25]], 'ink', 3, true);
+  for (let i = 0; i < 7; i++) {
+    const x = -0.6 + i * 0.17;
+    p.line([[x, -0.1], [x + 0.03, 0.2]], 'accent', 1.5);
+  }
+  ([[-0.5, 0.05], [-0.15, 0.05], [0.2, 0.0]] as Pt[]).forEach(c => p.ring(c, 0.04, 'primary', 2, true));
+  p.line([[0.4, -0.2], [0.6, -0.55], [0.9, -0.5], [0.68, -0.35]], 'ink', 3);
+  p.line([[0.62, -0.55], [0.5, -0.9]], 'ink', 2);
+  p.line([[0.66, -0.58], [0.8, -0.92]], 'ink', 2);
+  [-0.6, -0.45, 0.3, 0.45].forEach(x => p.line([[x, 0.23], [x, 0.95]], 'ink', 2.5));
+};
+
+/** An earthen pot for storing grain, lined with neem leaves at its mouth. */
+export const grainPot: Glyph = p => {
+  p.line([[-0.35, -0.75], [-0.75, -0.2], [-0.7, 0.6], [-0.35, 0.95], [0.35, 0.95], [0.7, 0.6], [0.75, -0.2], [0.35, -0.75]], 'ink', 3, true, 'tint');
+  p.line([[-0.42, -0.75], [0.42, -0.75]], 'ink', 3);
+  [-0.3, 0, 0.3].forEach(x => p.line([[x - 0.12, -0.75], [x, -1], [x + 0.12, -0.75]], 'primary', 2, true, 'primary'));
+};
+
+/** A bamboo basket coated with cow dung on the outside (the coat is the shaded band). */
+export const grainBasket: Glyph = p => {
+  p.line([[-0.85, -0.5], [-0.6, 0.9], [0.6, 0.9], [0.85, -0.5]], 'ink', 3, true, 'grid');
+  [-0.2, 0.2, 0.55].forEach(y => p.line([[-0.85 + (y + 0.5) * 0.18, y], [0.85 - (y + 0.5) * 0.18, y]], 'ink', 1.5));
+  p.line(arc([0, -0.5], 0.85, 180, 360, 10, 0.18), 'ink', 2.5);
+  ([[-0.3, -0.62], [0, -0.66], [0.3, -0.62]] as Pt[]).forEach(c => p.ring(c, 0.07, 'accent', 2, true));
+};
+
+/** A tumri: a container made from a dried bottle gourd, with a stopper. */
+export const tumri: Glyph = p => {
+  p.line([...arc([0, 0.45], 0.55, -60, 240, 14), [-0.15, -0.3], [-0.15, -0.65], [0.15, -0.65], [0.15, -0.3]], 'ink', 3, true, 'tint');
+  p.ring([0, -0.1], 0.25, 'ink', 2.5);
+  p.line([[-0.1, -0.65], [-0.1, -0.85], [0.1, -0.85], [0.1, -0.65]], 'ink', 2.5, true, 'accent');
+};
+
+/** A first-aid box with a plus sign. */
+export const firstAidBox: Glyph = p => {
+  p.line([[-0.95, -0.55], [0.95, -0.55], [0.95, 0.8], [-0.95, 0.8]], 'ink', 3, true);
+  p.line([[-0.35, -0.55], [-0.35, -0.8], [0.35, -0.8], [0.35, -0.55]], 'ink', 3);
+  p.line([[-0.12, -0.25], [0.12, -0.25], [0.12, 0], [0.37, 0], [0.37, 0.25], [0.12, 0.25], [0.12, 0.5], [-0.12, 0.5], [-0.12, 0.25], [-0.37, 0.25], [-0.37, 0], [-0.12, 0]], 'accent', 2.5, true, 'accent');
+};
+
+/** A string of lights hanging between two points, each bulb a small ring. */
+export function lights(d: Draw, a: Pt, b: Pt, n: number, o: { at?: number; sag?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const sag = o.sag ?? 18;
+  const pts = Array.from({ length: n + 2 }, (_, i): Pt => {
+    const t = i / (n + 1);
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + sag * 4 * t * (1 - t)];
+  });
+  d.path(pts, { stroke: 1.5, at });
+  pts.slice(1, -1).forEach((c, i) => d.circle([c[0], c[1] + 6], 4, { stroke: 2, role: 'accent', fill: 'accent', fillOpacity: 0.6, at: at + 0.2 + i * 0.08 }));
+}
+
+/** A cotton boll: fluffy rings on a short stalk. */
+export const cotton: Glyph = p => {
+  ([[-0.35, -0.1], [0.35, -0.1], [0, -0.45], [0, 0.15]] as Pt[]).forEach(c => p.ring(c, 0.35, 'ink', 2.5));
+  p.line([[0, 0.5], [0, 1]], 'primary', 3);
+  p.line([[-0.3, 0.45], [0, 0.6], [0.3, 0.45]], 'primary', 2.5);
+};
+
+/** A plastic bag. */
+export const plasticBag: Glyph = p => {
+  p.line([[-0.7, 0.95], [-0.75, -0.3], [-0.45, -0.45], [-0.35, -0.95], [-0.15, -0.95], [-0.15, -0.45], [0.15, -0.45], [0.15, -0.95], [0.35, -0.95], [0.45, -0.45], [0.75, -0.3], [0.7, 0.95]], 'ink', 2.5, true);
+};
+
+/** A small dish of water and grain for birds. */
+export const birdDish: Glyph = p => {
+  p.line(arc([0, 0.2], 0.9, 0, 180, 10, 0.55), 'ink', 3, true, 'tint');
+  p.line([[-0.9, 0.2], [0.9, 0.2]], 'ink', 3);
+  p.line(arc([-0.35, 0.2], 0.3, 200, 340, 6, 0.08), 'primary', 2);
+  ([[0.3, 0.12], [0.45, 0.08], [0.6, 0.12]] as Pt[]).forEach(c => p.ring(c, 0.05, 'accent', 2, true));
+};
