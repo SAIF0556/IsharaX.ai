@@ -105,5 +105,76 @@ const stall: Glyph = p => {
   ([[-0.55, 0.2], [-0.3, 0.2], [0.05, 0.2], [0.3, 0.2], [0.6, 0.2]] as Pt[]).forEach((c, i) => p.ring(c, 0.13, i % 2 ? 'primary' : 'accent', 2, true));
 };
 
+/** A flat round roti (or paratha, with `lines`), seen from above. */
+const flatbread =
+  (lines: boolean): Glyph =>
+  p => {
+    p.line(arc([0, 0], 0.85, 0, 360, 20, 0.6), 'accent', 3, true, 'tint');
+    ([[-0.35, -0.15], [0.2, 0.2], [0.4, -0.2], [-0.1, 0.3]] as Pt[]).forEach(c => p.ring(c, 0.05, 'accent', 1.5, true));
+    if (lines) {
+      p.line(arc([0, 0], 0.55, 0, 360, 16, 0.38), 'accent', 1.5, true);
+      p.line(arc([0, 0], 0.28, 0, 360, 12, 0.2), 'accent', 1.5, true);
+    }
+  };
+const roti = flatbread(false);
+const paratha = flatbread(true);
+const poori: Glyph = p => {
+  p.line([...arc([0, 0.3], 0.85, 180, 360, 14, 0.75), [0.85, 0.3], [-0.85, 0.3]], 'accent', 3, true, 'accent');
+  p.line(arc([0, 0.3], 0.85, 0, 180, 10, 0.2), 'accent', 2.5);
+};
+const idli: Glyph = p => {
+  ([[-0.42, 0.25], [0.42, 0.25], [0, -0.2]] as Pt[]).forEach(([x, y]) => {
+    p.line(arc([x, y], 0.42, 0, 360, 14, 0.24), 'ink', 2.5, true, 'tint');
+    p.line(arc([x, y - 0.05], 0.42, 180, 360, 8, 0.2), 'ink', 1.5);
+  });
+};
+const chilla: Glyph = p => {
+  p.line([[-0.95, 0.2], [-0.4, -0.15], [0.5, -0.2], [0.95, 0.15], [0.4, 0.4], [-0.5, 0.4]], 'accent', 3, true, 'accent');
+  ([[-0.3, 0.1], [0.1, 0.05], [0.45, 0.12]] as Pt[]).forEach(c => p.ring(c, 0.05, 'primary', 1.5, true));
+};
+const lunchbox: Glyph = p => {
+  p.line([[-0.9, -0.2], [0.9, -0.2], [0.9, 0.7], [-0.9, 0.7]], 'ink', 3, true, 'tint');
+  p.line([[-0.95, -0.45], [0.95, -0.45], [0.95, -0.2], [-0.95, -0.2]], 'accent', 3, true, 'accent');
+  p.line([[-0.3, -0.45], [-0.25, -0.7], [0.25, -0.7], [0.3, -0.45]], 'ink', 2.5);
+};
+const samosa: Glyph = p => {
+  p.line([[0, -0.8], [0.85, 0.65], [-0.85, 0.65]], 'accent', 3, true, 'accent');
+  p.line([[0, -0.8], [0, 0.65]], 'accent', 1.5);
+};
+const bread: Glyph = p => {
+  p.line([[-0.65, -0.3], [-0.75, -0.6], [-0.4, -0.85], [0.4, -0.85], [0.75, -0.6], [0.65, -0.3], [0.65, 0.8], [-0.65, 0.8]], 'accent', 3, true, 'tint');
+  p.line([[-0.5, -0.2], [0.5, -0.2], [0.5, 0.65], [-0.5, 0.65]], 'accent', 1.5, true);
+};
+const biscuit: Glyph = p => {
+  p.line([[-0.95, -0.45], [0.95, -0.45], [0.95, 0.45], [-0.95, 0.45]], 'accent', 3, true, 'tint');
+  ([[-0.55, 0], [0, 0], [0.55, 0]] as Pt[]).forEach(c => p.ring(c, 0.06, 'accent', 1.5, true));
+};
+const honey: Glyph = p => {
+  p.line([[-0.55, -0.35], [0.55, -0.35], [0.6, 0.85], [-0.6, 0.85]], 'accent', 3, true, 'accent');
+  p.line([[-0.6, -0.7], [0.6, -0.7], [0.6, -0.38], [-0.6, -0.38]], 'ink', 3, true, 'tint');
+  p.line([[-0.6, -0.2], [-0.3, 0.05], [0, -0.2], [0.3, 0.05], [0.6, -0.2]], 'accent', 2);
+};
+const curd: Glyph = p => {
+  p.line([...arc([0, -0.1], 0.85, 0, 180, 14, 0.85)], 'ink', 3, true, 'tint');
+  p.line(arc([0, -0.1], 0.85, 180, 360, 14, 0.2), 'ink', 2.5, true);
+  p.line(arc([0, -0.25], 0.5, 200, 340, 8, 0.25), 'grid', 2);
+};
+const butter: Glyph = p => {
+  p.line([[-0.8, 0.0], [0.4, 0.0], [0.4, 0.6], [-0.8, 0.6]], 'accent', 3, true, 'tint');
+  p.line([[-0.8, 0.0], [-0.5, -0.3], [0.7, -0.3], [0.4, 0.0]], 'accent', 3, true, 'tint');
+  p.line([[0.7, -0.3], [0.7, 0.3], [0.4, 0.6]], 'accent', 3);
+};
+const coconut: Glyph = p => {
+  p.line(arc([0, 0], 0.8, 0, 360, 18, 0.75), 'accent', 3, true, 'accent');
+  ([[-0.22, -0.3], [0.12, -0.38], [-0.04, -0.08]] as Pt[]).forEach(c => p.ring(c, 0.07, 'ink', 1.5, true));
+  p.line(arc([0, 0], 0.8, 200, 250, 4, 0.75).map(([x, y]) => [x * 0.7, y * 0.7] as Pt), 'ink', 1.5);
+};
+const jeep: Glyph = p => {
+  p.line([[-0.95, 0.4], [-0.95, -0.05], [-0.5, -0.1], [-0.35, -0.6], [0.45, -0.6], [0.5, -0.1], [0.95, -0.05], [0.95, 0.4]], 'primary', 3, true, 'primary');
+  p.line([[-0.25, -0.5], [0.35, -0.5], [0.38, -0.15], [-0.35, -0.15]], 'ink', 2, true, 'tint');
+  p.ring([-0.55, 0.45], 0.24, 'ink', 3, true);
+  p.ring([0.55, 0.45], 0.24, 'ink', 3, true);
+};
+
 /** This file's glyphs by name. */
-export const FOOD = { potato, onion, cabbage, peas, brinjal, cauliflower, radish, guava, pineapple, watermelon, pumpkin, grapes, squirrel, marigold, jasmine, stall } satisfies Record<string, Glyph>;
+export const FOOD = { potato, onion, cabbage, peas, brinjal, cauliflower, radish, guava, pineapple, watermelon, pumpkin, grapes, squirrel, marigold, jasmine, stall, roti, paratha, poori, idli, chilla, lunchbox, samosa, bread, biscuit, honey, curd, butter, coconut, jeep } satisfies Record<string, Glyph>;
