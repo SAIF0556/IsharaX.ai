@@ -482,3 +482,80 @@ export function tilesFor(d: Draw, n: number, x: number, y: number, o: TileOpts =
 
 /** Hundreds, tens and ones of a number. */
 export const placeValues = (n: number) => ({ h: Math.floor(n / 100), t: Math.floor((n % 100) / 10), o: n % 10 });
+
+// ---------------------------------------------------------------------------------------------------
+// Vessels and the pan balance (chapter 11, 14).
+
+/**
+ * A glass (a cup narrower at the bottom) with its rim from x to x + w at height `top`, `h` tall, filled to `fill`
+ * (0 to 1) with a lightly shaded liquid whose top edge is drawn, so the level reads without colour.
+ */
+export function glass(d: Draw, x: number, top: number, w: number, h: number, fill: number, at: number, o: { hideAt?: number; dash?: boolean } = {}): void {
+  const inset = w * 0.14;
+  const yAt = (f: number) => top + h - h * f;
+  const xl = (f: number) => x + inset * (1 - f);
+  const xr = (f: number) => x + w - inset * (1 - f);
+  if (fill > 0) {
+    d.poly(
+      [
+        [xl(0), yAt(0)],
+        [xr(0), yAt(0)],
+        [xr(fill), yAt(fill)],
+        [xl(fill), yAt(fill)],
+      ],
+      { role: 'primary', stroke: 0.5, fill: 'primary', fillOpacity: 0.25, at: at + 0.2, hideAt: o.hideAt },
+    );
+    d.line([xl(fill), yAt(fill)], [xr(fill), yAt(fill)], { role: 'primary', stroke: 2.5, at: at + 0.2, hideAt: o.hideAt });
+  }
+  d.path(
+    [
+      [x, top],
+      [xl(0), yAt(0)],
+      [xr(0), yAt(0)],
+      [x + w, top],
+    ],
+    { role: 'ink', stroke: 2.5, at, dur: 0.3, hideAt: o.hideAt, dash: o.dash },
+  );
+}
+
+export type Tilt = 'left' | 'level' | 'right';
+
+/**
+ * A pan balance standing on y = `base`, beam centred on cx, half-width `arm`. `tilt` says which pan is lower
+ * (the heavier side). Returns where the two pans' tops are, to stand things on.
+ */
+export function balance(d: Draw, cx: number, base: number, arm: number, tilt: Tilt, at: number): { left: Pt; right: Pt } {
+  const top = base - 120;
+  const dy = tilt === 'level' ? 0 : tilt === 'left' ? 14 : -14;
+  const l: Pt = [cx - arm, top + dy];
+  const r: Pt = [cx + arm, top - dy];
+  d.line([cx, base], [cx, top - 6], { role: 'ink', stroke: 3, at, dur: 0.3 });
+  d.line([cx - 26, base], [cx + 26, base], { role: 'ink', stroke: 3, at, dur: 0.2 });
+  d.circle([cx, top], 4, { role: 'ink', fill: 'ink', fillOpacity: 1, at });
+  d.line(l, r, { role: 'ink', stroke: 3, at, dur: 0.3 });
+  const pan = (p: Pt): Pt => {
+    const y = p[1] + 52;
+    d.line(p, [p[0] - 30, y], { role: 'ink', stroke: 1.2, at: at + 0.2 });
+    d.line(p, [p[0] + 30, y], { role: 'ink', stroke: 1.2, at: at + 0.2 });
+    d.path(
+      [
+        [p[0] - 36, y],
+        [p[0] - 26, y + 9],
+        [p[0] + 26, y + 9],
+        [p[0] + 36, y],
+      ],
+      { role: 'ink', stroke: 2.5, fill: 'tint', fillOpacity: 0.8, at: at + 0.2 },
+    );
+    d.line([p[0] - 36, y], [p[0] + 36, y], { role: 'ink', stroke: 1.5, at: at + 0.2 });
+    return [p[0], y];
+  };
+  return { left: pan(l), right: pan(r) };
+}
+
+/** A packet standing on (x, y) (its bottom centre), `w` x `h`, with a short label. */
+export function packet(d: Draw, x: number, y: number, w: number, h: number, label: string | Bi, at: number, role: Role = 'ink'): void {
+  d.rect([x - w / 2, y - h], [x + w / 2, y], { role, stroke: 2, fill: 'glow', fillOpacity: 0.6, at, dur: 0.2 });
+  if ((typeof label === 'string' ? label : label.en) !== '') {
+    d.text([x, y - h / 2 + 4], label, { size: 12, at: at + 0.1 });
+  }
+}
