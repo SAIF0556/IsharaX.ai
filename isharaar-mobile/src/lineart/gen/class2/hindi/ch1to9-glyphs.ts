@@ -149,3 +149,33 @@ export const plate: Glyph = p => {
   p.line(arc([-0.25, -0.05], 0.4, 0, 360, 14, 0.2), 'accent', 2.5, true);
   p.line(arc([0.3, 0.05], 0.35, 0, 360, 14, 0.18), 'primary', 2.5, true);
 };
+
+/** A silver anklet (पायल): a chain loop with tiny bells (घुँघरू) hanging from it. */
+export const anklet: Glyph = p => {
+  p.line(arc([0, -0.15], 0.85, 0, 360, 24, 0.45), 'ink', 3, true);
+  arc([0, -0.15], 0.85, 20, 160, 6, 0.45).forEach(([x, y]) => {
+    p.line([[x, y], [x, y + 0.18]], 'ink', 1.5);
+    p.ring([x, y + 0.3], 0.12, 'accent', 2.5);
+  });
+};
+
+/** A small box (डिब्बी) with its lid. `open` lifts the lid. */
+const box = (open: boolean): Glyph => p => {
+  p.line([[-0.7, -0.1], [0.7, -0.1], [0.7, 0.8], [-0.7, 0.8]], 'ink', 3, true);
+  if (open) {
+    p.line([[-0.75, -0.25], [-0.55, -0.95], [0.85, -0.95], [0.65, -0.25]], 'ink', 3, true);
+  } else {
+    p.line([[-0.8, -0.35], [0.8, -0.35], [0.8, -0.1], [-0.8, -0.1]], 'ink', 3, true);
+    p.line([[0, -0.35], [0, 0.8]], 'accent', 2.5);
+    p.line([[-0.2, -0.55], [0, -0.35], [0.2, -0.55]], 'accent', 2.5);
+  }
+};
+export const smallBox = box(false);
+export const openBox = box(true);
+
+/** A letter in an envelope (चिट्ठी), as a postman carries. */
+export const envelope: Glyph = p => {
+  p.line([[-0.9, -0.55], [0.9, -0.55], [0.9, 0.55], [-0.9, 0.55]], 'ink', 3, true);
+  p.line([[-0.9, -0.55], [0, 0.1], [0.9, -0.55]], 'ink', 2.5);
+  p.line([[0.45, -0.4], [0.75, -0.4], [0.75, -0.15], [0.45, -0.15]], 'accent', 2, true);
+};
