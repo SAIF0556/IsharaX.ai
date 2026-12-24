@@ -868,8 +868,72 @@ const juice: Glyph = p => {
   p.line([[-0.25, -0.95], [0.25, -0.95]], 'ink', 3);
 };
 
+// Chapter 12: Little Drops of Water (the ocean and the land, liquids, kitchen things).
+const ocean: Glyph = p => {
+  [-0.55, -0.15, 0.25, 0.65].forEach((y, r) => p.line(Array.from({ length: 13 }, (_, i) => [-1 + i / 6, y + 0.1 * Math.sin(i * 1.3 + r)] as [number, number]), 'primary', 2.5));
+  p.line([[-1, 0.95], [1, 0.95]], 'primary', 2);
+};
+const sand: Glyph = p => {
+  p.line([...arc([0, 1], 0.95, 180, 360, 14, 0.75)], 'accent', 3, true, 'tint');
+  [[-0.5, 0.75], [-0.2, 0.6], [0.15, 0.7], [0.45, 0.8], [-0.05, 0.45], [0.3, 0.5], [-0.35, 0.9], [0.6, 0.92], [0.0, 0.85]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.035, 'accent', 1.5, true));
+};
+const bread: Glyph = p => {
+  p.line([...arc([-0.35, -0.35], 0.4, 150, 290, 7), ...arc([0.35, -0.35], 0.4, 250, 390, 7), [0.7, 0.85], [-0.7, 0.85]], 'accent', 3, true, 'tint');
+  p.line([...arc([-0.3, -0.25], 0.28, 160, 290, 6), ...arc([0.3, -0.25], 0.28, 250, 380, 6), [0.55, 0.7], [-0.55, 0.7]], 'accent', 1.5, true);
+};
+const toothpaste: Glyph = p => {
+  p.line([[-0.85, -0.3], [0.45, -0.4], [0.45, 0.4], [-0.85, 0.3]], 'primary', 3, true, 'tint');
+  p.line([[-0.85, -0.35], [-0.85, 0.35]], 'primary', 4);
+  p.line([[0.45, -0.18], [0.75, -0.18], [0.75, 0.18], [0.45, 0.18]], 'ink', 2.5, true, 'ink');
+  p.line([[-0.5, 0], [0.2, 0]], 'primary', 1.5);
+};
+const salt: Glyph = p => {
+  p.line([[-0.4, -0.3], [0.4, -0.3], [0.5, 1], [-0.5, 1]], 'ink', 3, true);
+  p.line(arc([0, -0.3], 0.4, 180, 360, 10, 0.45), 'ink', 3, true, 'tint');
+  [[-0.15, -0.5], [0.15, -0.5], [0, -0.62]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.04, 'ink', 1.5, true));
+  p.text([0, 0.45], 'S', 13, 'ink');
+};
+const oil: Glyph = p => {
+  p.line([[-0.18, -0.85], [0.18, -0.85], [0.18, -0.55], [0.45, -0.3], [0.45, 1], [-0.45, 1], [-0.45, -0.3], [-0.18, -0.55]], 'ink', 3, true);
+  p.line([[-0.45, -0.1], [0.45, -0.1], [0.45, 1], [-0.45, 1]], 'accent', 2, true, 'tint');
+  p.line([[0.7, -0.35], ...arc([0.7, 0.0], 0.16, -30, 210, 10)], 'accent', 2, true, 'accent');
+};
+const rice: Glyph = p => {
+  p.line([[-0.95, 0.0], [0.95, 0.0], ...arc([0, 0.0], 0.95, 0, 180, 12, 0.85)], 'ink', 3, true);
+  p.line(arc([0, 0.0], 0.8, 180, 360, 12, 0.35), 'ink', 2, true, 'tint');
+  [[-0.4, -0.12], [-0.1, -0.2], [0.25, -0.15], [0.5, -0.05], [-0.6, -0.02], [0.05, -0.05]].forEach(([x, y]) => p.line(arc([x ?? 0, y ?? 0], 0.08, 0, 360, 8, 0.035), 'ink', 1.5, true));
+};
+const cotton: Glyph = p => {
+  p.line([...arc([-0.4, 0.15], 0.42, 100, 260, 8), ...arc([0, -0.25], 0.45, 200, 340, 8), ...arc([0.42, 0.15], 0.42, 280, 440, 8), ...arc([0, 0.45], 0.4, 20, 160, 8)], 'ink', 3, true, 'tint');
+};
+const flour: Glyph = p => {
+  p.line([[-0.5, -0.6], [-0.65, 1], [0.65, 1], [0.5, -0.6]], 'accent', 3, true, 'tint');
+  p.line([[-0.5, -0.6], [-0.3, -0.85], [0, -0.65], [0.3, -0.85], [0.5, -0.6]], 'accent', 2.5);
+  p.text([0, 0.45], 'atta', 12, 'accent');
+};
+const wheat: Glyph = p => {
+  p.line([[0, 1], [0, -0.9]], 'accent', 2.5);
+  for (let i = 0; i < 5; i++) {
+    const y = -0.75 + i * 0.25;
+    p.line(arc([-0.15, y], 0.15, 0, 360, 8, 0.09), 'accent', 2, true, 'tint');
+    p.line(arc([0.15, y], 0.15, 0, 360, 8, 0.09), 'accent', 2, true, 'tint');
+  }
+};
+const smile: Glyph = p => {
+  p.ring([0, 0], 0.9, 'accent', 3);
+  p.ring([-0.32, -0.25], 0.09, 'ink', 2, true);
+  p.ring([0.32, -0.25], 0.09, 'ink', 2, true);
+  p.line(arc([0, 0.05], 0.5, 20, 160, 10), 'ink', 3);
+};
+const pencils: Glyph = p => {
+  [-0.45, -0.15, 0.15, 0.45].forEach((x, i) => {
+    p.line([[x - 0.1, 0.0], [x - 0.1, -0.7], [x, -0.92], [x + 0.1, -0.7], [x + 0.1, 0.0]], i % 2 ? 'accent' : 'primary', 2, true);
+  });
+  p.line([[-0.75, -0.05], [0.75, -0.05], [0.75, 0.9], [-0.75, 0.9]], 'ink', 3, true, 'tint');
+};
+
 /** Glyphs of this unit by name. */
-export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box, monkey, snake, squirrel, duck, turtle, dolphin, octopus, starfish, submarine, inkpot, igloo, pin, list, bin, ring, ship, inch, milk, otter, orange, fox, dot, top, clock, frock, scarf, rose, tv, mobile, sugar, biscuits, eye, nose, tongue, hand, glasses, bus, train, boat, plane, taxi, car, rocket, jeep, helicopter, truck, yacht, cart, raft, tractor, umbrella, jug, mug, rug, bicycle, paddy, lizard, chart, chalk, chair, lunch, chips, gate, hospital, bank, town, street, rooms, room, fan, wall, shirt, shell, shoe, shawl, shorts, bear, tick: tickMark, pack: backpack, fly, bee, grass, blanket, plum, plate, lion, crow, sparrow, feather, peacock, parrot, park, farm, village, theatre, bench, packet, groundnut, peel, flag, floor, clap, broom, shop, juice } satisfies Record<string, Glyph>;
+export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box, monkey, snake, squirrel, duck, turtle, dolphin, octopus, starfish, submarine, inkpot, igloo, pin, list, bin, ring, ship, inch, milk, otter, orange, fox, dot, top, clock, frock, scarf, rose, tv, mobile, sugar, biscuits, eye, nose, tongue, hand, glasses, bus, train, boat, plane, taxi, car, rocket, jeep, helicopter, truck, yacht, cart, raft, tractor, umbrella, jug, mug, rug, bicycle, paddy, lizard, chart, chalk, chair, lunch, chips, gate, hospital, bank, town, street, rooms, room, fan, wall, shirt, shell, shoe, shawl, shorts, bear, tick: tickMark, pack: backpack, fly, bee, grass, blanket, plum, plate, lion, crow, sparrow, feather, peacock, parrot, park, farm, village, theatre, bench, packet, groundnut, peel, flag, floor, clap, broom, shop, juice, ocean, sand, bread, toothpaste, salt, oil, rice, cotton, flour, wheat, smile, pencils } satisfies Record<string, Glyph>;
 export type GName = keyof typeof G;
 
 /** Glyphs that stand on `at` (feet or wheels on the ground). */
