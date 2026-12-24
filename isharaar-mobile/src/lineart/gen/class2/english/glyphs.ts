@@ -740,9 +740,77 @@ const sparrow: Glyph = p => {
   p.line([[0.15, 0.7], [0.15, 1]], 'ink', 2);
 };
 
+// Chapter 10: The Crow (feathers, birds and places to go).
+const feather: Glyph = p => {
+  p.line([[0, 1], [0, -0.85]], 'ink', 2);
+  p.line(arc([0, -0.3], 0.36, 0, 360, 16, 0.62), 'primary', 2.5, true, 'tint');
+  p.ring([0, -0.45], 0.2, 'accent', 2.5, true);
+  p.ring([0, -0.45], 0.08, 'ink', 1.5, true);
+};
+const peacock: Glyph = p => {
+  const tips = arc([-0.25, 0.35], 0.8, 190, 350, 7);
+  tips.forEach(([x, y]) => {
+    p.line([[-0.25, 0.35], [x, y]], 'primary', 1.5);
+    p.ring([x, y], 0.1, 'accent', 2, true);
+  });
+  p.line(arc([-0.25, 0.35], 0.8, 190, 350, 14), 'primary', 2.5);
+  p.line(arc([0.2, 0.4], 0.3, 0, 360, 12, 0.2), 'primary', 3, true, 'tint');
+  p.line([[0.4, 0.3], [0.5, -0.1]], 'primary', 3);
+  p.ring([0.52, -0.2], 0.1, 'primary', 2.5, true);
+  p.line([[0.6, -0.22], [0.75, -0.18]], 'ink', 2);
+  [-0.06, 0, 0.06].forEach(dx => p.line([[0.52, -0.3], [0.52 + dx * 2, -0.45]], 'primary', 1.5));
+  p.line([[0.15, 0.6], [0.15, 1]], 'ink', 2);
+  p.line([[0.28, 0.6], [0.28, 1]], 'ink', 2);
+};
+const parrot: Glyph = p => {
+  p.line([[-0.85, 0.55], [0.85, 0.55]], 'ink', 3);
+  p.line([[-0.12, 0.4], [-0.3, 1], [0.05, 0.45]], 'primary', 2.5, true, 'tint');
+  p.line(arc([0, 0.05], 0.28, 0, 360, 14, 0.48), 'primary', 3, true, 'tint');
+  p.ring([0.12, -0.5], 0.24, 'primary', 3, true);
+  p.ring([0.18, -0.55], 0.05, 'ink', 1.5, true);
+  p.line([[0.33, -0.62], [0.52, -0.5], [0.4, -0.3], [0.32, -0.42]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.15, -0.1], [0.05, 0.3]], 'primary', 2);
+  p.line([[0, 0.5], [0, 0.55]], 'ink', 3);
+};
+const park: Glyph = p => {
+  p.line([[-0.75, 1], [-0.75, 0.2]], 'ink', 3);
+  p.line(arc([-0.75, -0.2], 0.4, 0, 360, 14), 'primary', 3, true, 'tint');
+  p.line([[0.05, 1], [0.25, -0.2], [0.45, 1]], 'ink', 2.5);
+  p.line([[0.45, 1], [0.65, -0.2], [0.85, 1]], 'ink', 2.5);
+  p.line([[0.25, -0.2], [0.65, -0.2]], 'ink', 3);
+  p.line([[0.4, -0.2], [0.4, 0.55]], 'ink', 1.5);
+  p.line([[0.5, -0.2], [0.5, 0.55]], 'ink', 1.5);
+  p.line([[0.33, 0.55], [0.57, 0.55]], 'accent', 3);
+  p.line([[-0.4, 0.75], [0.0, 0.75]], 'accent', 3);
+  p.line([[-0.35, 0.75], [-0.35, 1]], 'accent', 2);
+  p.line([[-0.05, 0.75], [-0.05, 1]], 'accent', 2);
+};
+const farm: Glyph = p => {
+  p.line([[-0.9, 1], [-0.9, 0.0], [-0.55, -0.4], [-0.2, 0.0], [-0.2, 1]], 'accent', 3);
+  p.line([[-0.65, 1], [-0.65, 0.5], [-0.45, 0.5], [-0.45, 1]], 'accent', 2);
+  [0.25, 0.5, 0.75, 1].forEach(y => p.line([[0, y], [0.95, y]], 'primary', 2));
+  [0.15, 0.4, 0.65, 0.9].forEach(x => [0.25, 0.5, 0.75].forEach(y => p.line([[x, y], [x - 0.05, y - 0.15]], 'primary', 1.5)));
+};
+const village: Glyph = p => {
+  [[-0.5, 0.45], [0.35, 0.55]].forEach(([cx, w]) => {
+    const x = cx ?? 0;
+    const h = w ?? 0.5;
+    p.line([[x - h, 1], [x - h, 0.25], [x + h, 0.25], [x + h, 1]], 'ink', 2.5);
+    p.line([[x - h - 0.12, 0.3], [x, -0.3], [x + h + 0.12, 0.3]], 'accent', 3, true, 'tint');
+    p.line([[x - 0.1, 1], [x - 0.1, 0.6], [x + 0.1, 0.6], [x + 0.1, 1]], 'ink', 2);
+  });
+};
+const theatre: Glyph = p => {
+  p.line([[-0.95, -0.85], [0.95, -0.85], [0.95, 0.6], [-0.95, 0.6]], 'ink', 3, true);
+  p.line([[-0.95, -0.85], [-0.55, -0.85], [-0.7, 0.6], [-0.95, 0.6]], 'accent', 2.5, true, 'tint');
+  p.line([[0.95, -0.85], [0.55, -0.85], [0.7, 0.6], [0.95, 0.6]], 'accent', 2.5, true, 'tint');
+  p.line([[-0.95, 0.6], [-0.95, 1], [0.95, 1], [0.95, 0.6]], 'ink', 3);
+  [-0.6, -0.2, 0.2, 0.6].forEach(x => p.ring([x, 0.8], 0.08, 'ink', 1.5, true));
+};
+
 /** Glyphs of this unit by name. */
-export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box, monkey, snake, squirrel, duck, turtle, dolphin, octopus, starfish, submarine, inkpot, igloo, pin, list, bin, ring, ship, inch, milk, otter, orange, fox, dot, top, clock, frock, scarf, rose, tv, mobile, sugar, biscuits, eye, nose, tongue, hand, glasses, bus, train, boat, plane, taxi, car, rocket, jeep, helicopter, truck, yacht, cart, raft, tractor, umbrella, jug, mug, rug, bicycle, paddy, lizard, chart, chalk, chair, lunch, chips, gate, hospital, bank, town, street, rooms, room, fan, wall, shirt, shell, shoe, shawl, shorts, bear, tick: tickMark, pack: backpack, fly, bee, grass, blanket, plum, plate, lion, crow, sparrow } satisfies Record<string, Glyph>;
+export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box, monkey, snake, squirrel, duck, turtle, dolphin, octopus, starfish, submarine, inkpot, igloo, pin, list, bin, ring, ship, inch, milk, otter, orange, fox, dot, top, clock, frock, scarf, rose, tv, mobile, sugar, biscuits, eye, nose, tongue, hand, glasses, bus, train, boat, plane, taxi, car, rocket, jeep, helicopter, truck, yacht, cart, raft, tractor, umbrella, jug, mug, rug, bicycle, paddy, lizard, chart, chalk, chair, lunch, chips, gate, hospital, bank, town, street, rooms, room, fan, wall, shirt, shell, shoe, shawl, shorts, bear, tick: tickMark, pack: backpack, fly, bee, grass, blanket, plum, plate, lion, crow, sparrow, feather, peacock, parrot, park, farm, village, theatre } satisfies Record<string, Glyph>;
 export type GName = keyof typeof G;
 
 /** Glyphs that stand on `at` (feet or wheels on the ground). */
-export const STANDING = new Set<GName>(['rat', 'tricycle', 'wheelchair', 'well', 'engine', 'monkey', 'squirrel', 'igloo', 'otter', 'fox', 'bus', 'train', 'taxi', 'car', 'jeep', 'truck', 'cart', 'tractor', 'bicycle', 'paddy', 'chair', 'gate', 'hospital', 'bank', 'town', 'street', 'rooms', 'wall', 'grass', 'crow', 'sparrow']);
+export const STANDING = new Set<GName>(['rat', 'tricycle', 'wheelchair', 'well', 'engine', 'monkey', 'squirrel', 'igloo', 'otter', 'fox', 'bus', 'train', 'taxi', 'car', 'jeep', 'truck', 'cart', 'tractor', 'bicycle', 'paddy', 'chair', 'gate', 'hospital', 'bank', 'town', 'street', 'rooms', 'wall', 'grass', 'crow', 'sparrow', 'peacock', 'park', 'farm', 'village', 'theatre']);
