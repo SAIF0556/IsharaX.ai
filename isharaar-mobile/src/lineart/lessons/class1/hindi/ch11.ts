@@ -186,7 +186,7 @@ const boil: Lesson = {
     ),
     step(
       'eat',
-      b('नाना and नानी eat भुट्टे till they are full.', 'नाना और नानी ने जी भरकर भुट्टे खाए।'),
+      b('नाना and नानी eat भुट्टे till they are full.', 'नाना-नानी ने भी पेट भरकर भुट्टों का मज़ा लिया।'),
       d => {
         const n = d.items.length;
         front(d, { at: [104, G], pose: 'sitCrossed', look: 'adult', height: 120 });

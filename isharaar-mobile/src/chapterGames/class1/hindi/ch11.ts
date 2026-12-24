@@ -85,7 +85,7 @@ export const CHAPTER_11_GAMES: ChapterGames = {
         { statement: bi('नाना brings mangoes.', 'नाना आम लाए।'), isTrue: false, why: bi('He brings भुट्टे, not mangoes.', 'नाना आम नहीं, भुट्टे लाए।') },
         { statement: bi(`${BOILER} roasts the भुट्टे.`, `${BOILER} ने भुट्टे भूने।`), isTrue: false, why: bi(`${ROASTER} roasts them. ${BOILER} boils them.`, `${ROASTER} ने भूने। ${BOILER} ने उबाले।`) },
         { statement: bi('नीना eats a lot of भुट्टे.', 'नीना ने जी भरकर भुट्टे खाए।'), isTrue: true, why: bi('She eats till she is full (जी भरकर).', 'नीना ने जी भरकर भुट्टे खाए।') },
-        { statement: bi('नाना and नानी eat भुट्टे too.', 'नाना और नानी ने भी भुट्टे खाए।'), isTrue: true, why: bi('They eat till they are full.', 'नाना और नानी ने जी भरकर भुट्टे खाए।') },
+        { statement: bi('नाना and नानी eat भुट्टे too.', 'नाना और नानी ने भी भुट्टे खाए।'), isTrue: true, why: bi('They eat till they are full.', 'पेट भरने तक दोनों ने भुट्टे खाए।') },
         {
           statement: bi(`The story has ${PEOPLE.length + 1} people.`, `कहानी में ${PEOPLE.length + 1} लोग हैं।`),
           isTrue: false,

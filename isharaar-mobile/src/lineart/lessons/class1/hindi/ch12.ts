@@ -104,7 +104,7 @@ const kitchen: Lesson = {
   steps: [
     step(
       'kitchen',
-      b('जमाल’s माँ is cooking in the kitchen (रसोई). जमाल watches her.', 'जमाल की माँ रसोई में खाना बना रही थीं। जमाल माँ को देख रहा था।'),
+      b('जमाल’s माँ is cooking in the kitchen (रसोई). जमाल watches her.', 'रसोई में माँ खाना पका रही हैं। जमाल पास खड़ा होकर देखता है।'),
       d => {
         lab(d, [160, 30], hi('रसोई'), { size: 20, role: 'primary' });
         named(d, 'माँ', () => person(d, { at: [80, G], pose: 'squat', look: 'woman', height: 96 }));
@@ -118,7 +118,7 @@ const kitchen: Lesson = {
     ),
     step(
       'jay',
-      b('जमाल’s friend जय plays with the pots (बर्तन).', 'जमाल का मित्र जय बर्तनों के साथ खेल रहा था।'),
+      b('जमाल’s friend जय plays with the pots (बर्तन).', 'जय, जमाल का दोस्त, बर्तनों से खेलता है।'),
       d => {
         named(d, 'जय', () => person(d, { at: [100, G], pose: 'squat', look: 'boy', height: 80 }));
         d.after(0.4);
@@ -130,7 +130,7 @@ const kitchen: Lesson = {
       },
       ['friend', 'play'],
       {
-        question: b('Who plays with the pots?', 'बर्तनों के साथ कौन खेल रहा था?'),
+        question: b('Who plays with the pots?', 'बर्तनों से कौन खेलता है?'),
         options: STORY_PEOPLE.map(hi),
         answer: indexIn(STORY_PEOPLE, 'जय'),
         why: b('जय, जमाल’s friend, plays with the pots.', 'जमाल का मित्र जय बर्तनों से खेल रहा था।'),
@@ -146,7 +146,7 @@ const loi: Lesson = {
   steps: [
     step(
       'want',
-      b('माँ makes rotis. जमाल wants to make one too. He asks for आटा (dough).', 'माँ रोटी बना रही थीं। जमाल भी रोटी बनाना चाहता था। उसने आटा माँगा।'),
+      b('माँ makes rotis. जमाल wants to make one too. He asks for आटा (dough).', 'माँ को रोटी बनाते देखकर जमाल का मन भी हुआ। वह आटा माँगता है।'),
       d => {
         named(d, 'माँ', () => person(d, { at: [76, G], pose: 'squat', look: 'woman', height: 96 }));
         board(d, [150, 186], 30);
@@ -189,7 +189,7 @@ const rolling: Lesson = {
   steps: [
     step(
       'roll',
-      b('जमाल rolls the roti with a बेलन. He puts dry आटा on it.', 'जमाल रोटी बेलने लगा। उसने रोटी पर सूखा आटा लगाया।'),
+      b('जमाल rolls the roti with a बेलन. He puts dry आटा on it.', 'बेलन चलाते हुए जमाल रोटी पर थोड़ा सूखा आटा डालता है।'),
       d => {
         board(d, [160, 140], 96);
         glyph(d, wobblyRoti, { at: [160, 136], size: 56 });
@@ -203,7 +203,7 @@ const rolling: Lesson = {
     ),
     step(
       'not-round',
-      b('Look: his roti is not round (गोल).', 'देखो: जमाल से रोटी गोल नहीं बन रही थी।'),
+      b('Look: his roti is not round (गोल).', 'देखो: जमाल की रोटी टेढ़ी-मेढ़ी है, गोल नहीं।'),
       d => {
         glyph(d, wobblyRoti, { at: [110, 116], size: 62 });
         d.after(0.6);
@@ -249,7 +249,7 @@ const katori: Lesson = {
     ),
     step(
       'cut',
-      b('जमाल puts the कटोरी on the roti and turns it. Now the roti is round!', 'जमाल ने कटोरी रोटी पर रखकर घुमा दी। रोटी गोल हो गई।'),
+      b('जमाल puts the कटोरी on the roti and turns it. Now the roti is round!', 'जमाल रोटी के ऊपर कटोरी रखकर उसे घुमाता है। अब रोटी एकदम गोल है!'),
       d => {
         glyph(d, wobblyRoti, { at: [160, 116], size: 72, hideAt: 2.6 });
         d.after(0.6);
@@ -300,7 +300,7 @@ const puffed: Lesson = {
     ),
     step(
       'puff',
-      b('It puffs up (फूली)! जमाल and जय eat it happily.', 'जमाल की रोटी खूब फूली। जमाल और जय खुशी से रोटी खाने लगे।'),
+      b('It puffs up (फूली)! जमाल and जय eat it happily.', 'रोटी फूलकर गुब्बारे जैसी हो गई! दोनों दोस्त मज़े से उसे खाते हैं।'),
       d => {
         glyph(d, puffedRoti, { at: [160, 84], size: 52 });
         lab(d, [160, 30], hi('फूली रोटी'), { size: 20, role: 'primary' });
