@@ -245,3 +245,56 @@ export const sprout: Glyph = p => {
   p.line(arc([-0.32, 0.05], 0.32, 0, 360, 12, 0.18), 'primary', 2.5, true, 'tint');
   p.line(arc([0.32, -0.1], 0.32, 0, 360, 12, 0.18), 'primary', 2.5, true, 'tint');
 };
+
+/** A string cot (खाट / चारपाई) seen from the side: a frame on four legs, woven top; standing on y = 1. */
+export const cot: Glyph = p => {
+  p.line([[-1, 0.2], [1, 0.2]], 'ink', 3.5);
+  p.line([[-0.9, 0.35], [0.9, 0.35]], 'ink', 2);
+  for (let x = -0.8; x <= 0.81; x += 0.2) p.line([[x, 0.2], [x + 0.1, 0.35]], 'grid', 2);
+  [-0.9, -0.75, 0.75, 0.9].forEach(x => p.line([[x, 0.2], [x, 1]], 'ink', 3));
+};
+
+/** A scarecrow (बिजूका): a pot head on a pole, arms out on a cross stick, an old shirt; standing on y = 1. */
+export const scarecrow: Glyph = p => {
+  p.line([[0, 1], [0, -0.55]], 'ink', 3);
+  p.line([[-0.75, -0.3], [0.75, -0.3]], 'ink', 3);
+  p.ring([0, -0.75], 0.22, 'ink', 3);
+  [-0.08, 0.08].forEach(x => p.ring([x, -0.78], 0.03, 'ink', 2, true));
+  p.line([[-0.08, -0.66], [0.08, -0.66]], 'ink', 2);
+  p.line([[-0.3, -0.95], [0.3, -0.95], [0.18, -1], [-0.18, -1]], 'accent', 3, true, 'accent');
+  p.line([[-0.6, -0.36], [-0.3, -0.22], [-0.32, 0.35], [0.32, 0.35], [0.3, -0.22], [0.6, -0.36]], 'accent', 3);
+  p.line([[-0.75, -0.3], [-0.85, -0.15]], 'grid', 2);
+  p.line([[0.75, -0.3], [0.85, -0.15]], 'grid', 2);
+};
+
+/** A tava (तवा): a flat iron griddle with a handle, seen a little from above, centred. */
+export const tava: Glyph = p => {
+  p.line(arc([0, 0], 0.8, 0, 360, 24, 0.3), 'ink', 4, true, 'grid');
+  p.line([[0.78, -0.05], [1.2, -0.2]], 'ink', 4);
+};
+
+/** A sleeping bird in a nest: eyes shut, head tucked; centred. */
+export const sleepingBird: Glyph = p => {
+  p.line(arc([0, 0.45], 0.7, 0, 180, 10, 0.35), 'grid', 3);
+  p.line([[-0.7, 0.45], [0.7, 0.45]], 'grid', 3);
+  p.line(arc([0, 0.25], 0.45, 180, 360, 12, 0.4), 'ink', 3);
+  p.line([[0.3, 0.0], [0.45, 0.05]], 'ink', 2);
+  p.line([[0.12, 0.05], [0.26, 0.05]], 'ink', 2);
+};
+
+/** A paddy (धान) plant: thin leaves from the ground and one stalk bending over with hanging grains; standing on y = 1. */
+export const paddy: Glyph = p => {
+  [[-0.5, -0.3], [0.45, -0.4], [-0.2, -0.6]].forEach(([x, y]) => p.line([[0, 1], [(x ?? 0) * 0.5, 0.2], [x ?? 0, y ?? 0]], 'primary', 2.5));
+  const stalk: Pt[] = [[0, 1], [0.05, 0], [0.2, -0.7], [0.5, -0.9], [0.75, -0.6]];
+  p.line(stalk, 'ink', 2.5);
+  [[0.28, -0.78], [0.42, -0.86], [0.56, -0.84], [0.66, -0.74], [0.74, -0.62]].forEach(([x, y]) => p.line(arc([x ?? 0, (y ?? 0) + 0.08], 0.06, 0, 360, 8, 0.1), 'accent', 2, true, 'accent'));
+};
+
+/** A maize cob (मक्का / भुट्टा): kernels in a grid, two husk leaves; centred. */
+export const cob: Glyph = p => {
+  p.line(arc([0, -0.1], 0.3, 0, 360, 16, 0.8), 'accent', 3, true, 'tint');
+  [-0.5, -0.25, 0, 0.25].forEach(y => p.line([[-0.26, y], [0.26, y]], 'accent', 1.5));
+  p.line([[0, -0.85], [0, 0.65]], 'accent', 1.5);
+  p.line([[0, 0.9], [-0.45, 0.3], [-0.4, -0.4]], 'primary', 2.5);
+  p.line([[0, 0.9], [0.45, 0.3], [0.4, -0.4]], 'primary', 2.5);
+};
