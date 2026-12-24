@@ -535,3 +535,33 @@ export const UMBRELLA: Glyph = p => {
   p.line([[0, -0.95], [0, 0.85]], 'ink', 2.5);
   p.line(arc([-0.15, 0.85], 0.15, 0, 180, 6), 'ink', 2.5);
 };
+
+/** A ladybird seen from above with `n` dots (1 to 9) on its back, in the dot-card patterns. */
+export const ladybird = (n: number): Glyph => p => {
+  p.line(ellipse([-0.95, 0], 0.32, 0.36, 12), 'ink', 2.5, true, 'ink');
+  p.line([[-1.15, -0.3], [-1.35, -0.6]], 'ink', 2);
+  p.line([[-1.15, 0.3], [-1.35, 0.6]], 'ink', 2);
+  [-0.45, 0, 0.45].forEach(x => {
+    p.line([[x, -0.7], [x - 0.1, -1]], 'ink', 2);
+    p.line([[x, 0.7], [x - 0.1, 1]], 'ink', 2);
+  });
+  p.line(ellipse([0.05, 0], 0.85, 0.75, 22), 'ink', 3, true, 'accent');
+  p.line([[-0.8, 0], [0.9, 0]], 'ink', 2);
+  (DOT_SPOTS[n] ?? []).forEach(q => p.ring([0.05 + q[0] * 0.82, q[1] * 0.75], 0.14, 'ink', 1.5, true));
+};
+
+/** A round bead with a hole. */
+export const BEAD: Glyph = p => {
+  p.line(ellipse([0, 0], 0.9, 0.8, 16), 'ink', 2.5, true, 'accent');
+  p.ring([0, 0], 0.18, 'ink', 1.5, false);
+};
+
+/** A small round stone (the book's dark stones split by a stick). */
+export const STONE: Glyph = p => {
+  p.line([[-0.9, 0.5], [-0.75, -0.35], [-0.2, -0.8], [0.45, -0.7], [0.9, -0.1], [0.8, 0.55], [0.1, 0.8], [-0.5, 0.75]], 'ink', 2.5, true, 'ink');
+};
+
+/** A thin stick standing up. */
+export const STICK: Glyph = p => {
+  p.line([[-0.08, -1], [0.08, -1], [0.08, 1], [-0.08, 1]], 'ink', 2, true, 'accent');
+};

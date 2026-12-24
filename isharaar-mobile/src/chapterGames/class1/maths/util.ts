@@ -9,10 +9,10 @@ export const num = (n: number): Bi => ({ en: String(n), hi: String(n) });
 
 /**
  * Three numbers in a row that include `answer`, in counting order. `variant` (0, 1, 2) moves where the answer sits
- * (middle, first, last), so the right option is not always in the same place. Never below `min`.
+ * (middle, first, last), so the right option is not always in the same place. Never below `min` or above `max`.
  */
-export function nearNumbers(answer: number, variant = 0, min = 0): number[] {
-  const lo = Math.max(min, answer - ([1, 0, 2][variant % 3] ?? 1));
+export function nearNumbers(answer: number, variant = 0, min = 0, max = Number.POSITIVE_INFINITY): number[] {
+  const lo = Math.min(max - 2, Math.max(min, answer - ([1, 0, 2][variant % 3] ?? 1)));
   return [lo, lo + 1, lo + 2];
 }
 
