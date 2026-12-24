@@ -6,6 +6,7 @@
  */
 import type { Draw, Opts } from '@/lineart/draw';
 import { arc, glyph, type Glyph, type Placement } from '@/lineart/gen/figures';
+import type { Check } from '@/lineart/lessons/types';
 import type { Bi, Pt, Role } from '@/lineart/scene';
 
 export type { Glyph } from '@/lineart/gen/figures';
@@ -19,6 +20,19 @@ export interface Box {
 
 /** `{ en, hi }` in one call. */
 export const bi = (en: string, hi: string): Bi => ({ en, hi });
+
+/** A number in both languages (Western digits in Hindi too, as the book prints them). */
+export const num = (n: number): Bi => ({ en: String(n), hi: String(n) });
+
+/** A lesson check with number options; the answer index is found from the value, never typed by hand. */
+export function pickNumber(question: Bi, values: number[], right: number, why: Bi): Check {
+  return { question, options: values.map(num), answer: values.indexOf(right), why };
+}
+
+/** A lesson check with word options; `right` is matched by its English. */
+export function pickWord(question: Bi, options: Bi[], right: Bi, why: Bi): Check {
+  return { question, options, answer: options.findIndex(o => o.en === right.en), why };
+}
 
 const rot = (p: Pt, deg: number): Pt => {
   const a = (deg * Math.PI) / 180;
@@ -226,4 +240,124 @@ export const bogie = (fill?: Role): Glyph => p => {
   p.line([[-0.6, -0.35], [-0.15, -0.35], [-0.15, 0.1], [-0.6, 0.1]], 'ink', 2, true);
   p.line([[0.15, -0.35], [0.6, -0.35], [0.6, 0.1], [0.15, 0.1]], 'ink', 2, true);
   [-0.55, 0.55].forEach(x => p.ring([x, 0.7], 0.22, 'ink', 2.5));
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Everyday things by shape (chapter 2, and later chapters). Unit box, y down.
+
+/** A pencil box: long and flat, with a lid line and a clasp. */
+export const PENCIL_BOX: Glyph = p => {
+  p.line([[-1, -0.32], [1, -0.32], [1, 0.32], [-1, 0.32]], 'ink', 3, true, 'tint');
+  p.line([[-1, -0.08], [1, -0.08]], 'ink', 1.5);
+  p.ring([0.8, 0.12], 0.07, 'ink', 1.5, true);
+};
+
+/** A ball (round all over), with two seams. */
+export const BALL: Glyph = p => {
+  p.ring([0, 0], 0.95, 'ink', 3);
+  p.line(arc([-1.25, 0], 0.85, -45, 45, 8), 'ink', 1.8);
+  p.line(arc([1.25, 0], 0.85, 135, 225, 8), 'ink', 1.8);
+};
+
+/** A watermelon: round, with wavy stripes. */
+export const WATERMELON: Glyph = p => {
+  p.line(ellipse([0, 0], 0.95, 0.9, 24), 'ink', 3, true, 'primary');
+  [-0.5, 0, 0.5].forEach(x =>
+    p.line(
+      Array.from({ length: 9 }, (_, i) => [x + (i % 2 ? 0.08 : -0.08) * (1 - Math.abs(x)), -0.85 + (1.7 * i) / 8] as Pt),
+      'ink',
+      1.5,
+    ),
+  );
+};
+
+/** An orange with a small leaf. */
+export const ORANGE: Glyph = p => {
+  p.line(ellipse([0, 0.1], 0.85, 0.82, 22), 'ink', 3, true, 'accent');
+  p.line([[0, -0.72], [0, -0.92]], 'ink', 2);
+  p.line([[0, -0.86], [0.3, -1], [0.45, -0.85], [0.15, -0.78]], 'primary', 2, true, 'primary');
+};
+
+/** A birthday cap: a cone, point up, with dots and a pom-pom. */
+export const CAP: Glyph = p => {
+  p.line([[0, -0.85], [0.7, 0.85], [-0.7, 0.85]], 'ink', 3, true, 'accent');
+  const dots: Pt[] = [[-0.15, 0.1], [0.2, 0.35], [-0.3, 0.6], [0.05, -0.3]];
+  dots.forEach(c => p.ring(c, 0.07, 'ink', 1.5, true));
+  p.ring([0, -0.92], 0.12, 'ink', 2, true);
+};
+
+/** An ice-cream cone: a cone, point down, with a scoop. */
+export const ICE_CREAM: Glyph = p => {
+  p.line([[-0.55, -0.2], [0.55, -0.2], [0, 1]], 'ink', 3, true, 'accent');
+  p.line([[-0.3, -0.2], [0.15, 0.55]], 'ink', 1.2);
+  p.line([[0.3, -0.2], [-0.15, 0.55]], 'ink', 1.2);
+  p.line([...arc([0, -0.2], 0.55, 180, 360, 12)], 'ink', 3, true, 'tint');
+};
+
+/** A paper cone (rolled paper), point down. */
+export const PAPER_CONE: Glyph = p => {
+  p.line([[-0.5, -0.9], [0.5, -0.9], [0.05, 1]], 'ink', 3, true, 'tint');
+  p.line([[0.1, -0.9], [0.05, 1]], 'ink', 1.2);
+  p.line(arc([0, -0.9], 0.5, 0, 180, 10, 0.12), 'ink', 2);
+};
+
+/** A drinking glass, standing. */
+export const TUMBLER: Glyph = p => {
+  p.line([[-0.5, -0.9], [-0.4, 0.95], [0.4, 0.95], [0.5, -0.9]], 'ink', 3);
+  p.line(ellipse([0, -0.9], 0.5, 0.12, 16), 'ink', 2, true);
+  p.line([[-0.44, -0.2], [0.44, -0.2]], 'grid', 1.5);
+};
+
+/** A water bottle, standing. */
+export const BOTTLE: Glyph = p => {
+  p.line([[-0.4, 1], [-0.4, -0.35], [-0.18, -0.6], [-0.18, -0.78], [0.18, -0.78], [0.18, -0.6], [0.4, -0.35], [0.4, 1]], 'ink', 3, true, 'tint');
+  p.line([[-0.2, -0.78], [-0.2, -1], [0.2, -1], [0.2, -0.78]], 'ink', 2.5, true, 'primary');
+};
+
+/** A candle with a flame. */
+export const CANDLE: Glyph = p => {
+  p.line([[-0.28, -0.45], [0.28, -0.45], [0.28, 1], [-0.28, 1]], 'ink', 3, true, 'tint');
+  p.line([[0, -0.52], [0.16, -0.76], [0, -1], [-0.16, -0.76]], 'accent', 2, true, 'accent');
+};
+
+/** A dholak (a barrel drum) lying on its side, so it can roll. */
+export const DHOLAK: Glyph = p => {
+  p.line([[-0.75, -0.6], [-0.2, -0.68], [0.2, -0.68], [0.75, -0.6]], 'ink', 3);
+  p.line([[-0.75, 0.6], [-0.2, 0.68], [0.2, 0.68], [0.75, 0.6]], 'ink', 3);
+  p.line(ellipse([-0.75, 0], 0.22, 0.6, 16), 'ink', 3, true, 'tint');
+  p.line(arc([0.75, 0], 0.22, -90, 90, 8, 0.6), 'ink', 3);
+  [-0.45, -0.05, 0.35].forEach(x => p.line([[x, -0.66], [x + 0.25, 0.66]], 'accent', 1.5));
+};
+
+/** A matchbox: a small flat box, seen a little from above. */
+export const MATCHBOX: Glyph = p => {
+  p.line([[-1, -0.25], [0.7, -0.25], [1, -0.55], [-0.7, -0.55]], 'ink', 2.5, true);
+  p.line([[-1, -0.25], [0.7, -0.25], [0.7, 0.45], [-1, 0.45]], 'ink', 3, true, 'tint');
+  p.line([[0.7, -0.25], [1, -0.55], [1, 0.15], [0.7, 0.45]], 'ink', 2.5, true);
+  p.line([[-0.8, 0.1], [0.5, 0.1]], 'grid', 1.5);
+};
+
+/** A gift box with a ribbon. */
+export const GIFT_BOX: Glyph = p => {
+  p.line([[-0.85, -0.3], [0.85, -0.3], [0.85, 0.9], [-0.85, 0.9]], 'ink', 3, true, 'tint');
+  p.line([[-0.95, -0.55], [0.95, -0.55], [0.95, -0.3], [-0.95, -0.3]], 'ink', 3, true, 'accent');
+  p.line([[0, -0.55], [0, 0.9]], 'accent', 3);
+  p.line([[0, -0.55], [-0.4, -0.9], [-0.15, -0.55]], 'accent', 2);
+  p.line([[0, -0.55], [0.4, -0.9], [0.15, -0.55]], 'accent', 2);
+};
+
+/** A closed book lying flat, seen a little from above. */
+export const BOOK: Glyph = p => {
+  p.line([[-0.95, -0.2], [0.75, -0.2], [0.95, -0.5], [-0.75, -0.5]], 'ink', 2.5, true, 'primary');
+  p.line([[-0.95, -0.2], [0.75, -0.2], [0.75, 0.3], [-0.95, 0.3]], 'ink', 3, true, 'tint');
+  p.line([[0.75, -0.2], [0.95, -0.5], [0.95, 0], [0.75, 0.3]], 'ink', 2.5, true);
+  [-0.05, 0.1].forEach(y => p.line([[-0.85, y], [0.65, y]], 'grid', 1.2));
+};
+
+/** A carrom striker: a flat disc that slides. */
+export const STRIKER: Glyph = p => {
+  p.line(ellipse([0, 0], 0.95, 0.35, 20), 'ink', 3, true, 'tint');
+  p.line([[-0.95, 0], [-0.95, 0.25]], 'ink', 2);
+  p.line([[0.95, 0], [0.95, 0.25]], 'ink', 2);
+  p.line(arc([0, 0.25], 0.95, 0, 180, 12, 0.35), 'ink', 2.5);
 };
