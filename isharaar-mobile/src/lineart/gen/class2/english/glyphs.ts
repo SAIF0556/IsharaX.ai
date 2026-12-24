@@ -657,8 +657,29 @@ const shorts: Glyph = p => {
   p.line([[-0.7, -0.4], [0.7, -0.4]], 'primary', 2);
 };
 
+// Chapter 8: A Show of Clouds (the cloud animals and the ck words).
+const bear: Glyph = p => {
+  p.ring([0, -0.25], 0.55, 'ink', 3);
+  p.ring([-0.45, -0.72], 0.18, 'ink', 3);
+  p.ring([0.45, -0.72], 0.18, 'ink', 3);
+  p.ring([-0.2, -0.35], 0.05, 'ink', 2, true);
+  p.ring([0.2, -0.35], 0.05, 'ink', 2, true);
+  p.line(arc([0, -0.05], 0.2, 0, 360, 10, 0.14), 'ink', 2.5);
+  p.ring([0, -0.1], 0.05, 'ink', 2, true);
+  p.line([[-0.08, 0.02], [0, 0.06], [0.08, 0.02]], 'ink', 1.5);
+  p.line(arc([0, 0.6], 0.5, 180, 360, 10, 0.4), 'ink', 3);
+};
+const tickMark: Glyph = p => {
+  p.line([[-0.7, 0.05], [-0.2, 0.55], [0.75, -0.55]], 'primary', 5);
+};
+const backpack: Glyph = p => {
+  p.line([[-0.6, -0.5], [0.6, -0.5], [0.65, 0.9], [-0.65, 0.9]], 'accent', 3, true);
+  p.line(arc([0, -0.5], 0.3, 180, 360, 8, 0.3), 'accent', 3);
+  p.line([[-0.45, 0.2], [0.45, 0.2], [0.45, 0.65], [-0.45, 0.65]], 'accent', 2, true);
+};
+
 /** Glyphs of this unit by name. */
-export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box, monkey, snake, squirrel, duck, turtle, dolphin, octopus, starfish, submarine, inkpot, igloo, pin, list, bin, ring, ship, inch, milk, otter, orange, fox, dot, top, clock, frock, scarf, rose, tv, mobile, sugar, biscuits, eye, nose, tongue, hand, glasses, bus, train, boat, plane, taxi, car, rocket, jeep, helicopter, truck, yacht, cart, raft, tractor, umbrella, jug, mug, rug, bicycle, paddy, lizard, chart, chalk, chair, lunch, chips, gate, hospital, bank, town, street, rooms, room, fan, wall, shirt, shell, shoe, shawl, shorts } satisfies Record<string, Glyph>;
+export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box, monkey, snake, squirrel, duck, turtle, dolphin, octopus, starfish, submarine, inkpot, igloo, pin, list, bin, ring, ship, inch, milk, otter, orange, fox, dot, top, clock, frock, scarf, rose, tv, mobile, sugar, biscuits, eye, nose, tongue, hand, glasses, bus, train, boat, plane, taxi, car, rocket, jeep, helicopter, truck, yacht, cart, raft, tractor, umbrella, jug, mug, rug, bicycle, paddy, lizard, chart, chalk, chair, lunch, chips, gate, hospital, bank, town, street, rooms, room, fan, wall, shirt, shell, shoe, shawl, shorts, bear, tick: tickMark, pack: backpack } satisfies Record<string, Glyph>;
 export type GName = keyof typeof G;
 
 /** Glyphs that stand on `at` (feet or wheels on the ground). */
