@@ -2,7 +2,7 @@
  * Line-art glyphs for the Class 1 Hindi (Sarangi) lessons and games, chapters 1 to 10: the animals of the stories
  * (bear, rabbit, squirrel, donkey, snake, crocodile, owl, tortoise, parrot, rooster) and things a child
  * knows (a door, a plate, a small cup, a comb, slippers, a school bag, a cloth bag, a honey pot, a mango,
- * a swing, the fruit and food of the word games...). Each draws in the -1..1 unit box (y down); animals stand
+ * a swing, the fruit and food of the word games, a padlock, a reel of thread, a road, a net...). Each draws in the -1..1 unit box (y down); animals stand
  * on y = 1, so place them with `glyph(d, g, { at: [x, groundY], size, standing: true })`. Facing right;
  * `facing: 'left'` mirrors.
  */
@@ -364,4 +364,39 @@ export const sweetShop: Glyph = p => {
 export const tamarind: Glyph = p => {
   ([[-0.5, 0], [0, 0.12], [0.5, 0]] as Pt[]).forEach(c => p.line(arc(c, 0.32, 0, 360, 16, 0.24), 'accent', 3, true));
   p.line([[-0.82, -0.02], [-1, -0.15]], 'ink', 2.5);
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 7 things.
+
+/** A padlock (ताला): a square body, a curved shackle on top and a keyhole. */
+export const padlock: Glyph = p => {
+  p.line([[-0.36, -0.05], ...arc([0, -0.05], 0.36, 180, 360, 12, 0.6), [0.36, -0.05]], 'ink', 4);
+  p.line([[-0.6, -0.05], [0.6, -0.05], [0.6, 0.85], [-0.6, 0.85]], 'accent', 3.5, true, 'tint');
+  p.ring([0, 0.3], 0.1, 'ink', 2.5, true);
+  p.line([[0, 0.38], [0, 0.6]], 'ink', 3);
+};
+
+/** A reel of thread (धागा): a spool with wound thread and a loose end. */
+export const spool: Glyph = p => {
+  p.line([[-0.6, -0.75], [0.6, -0.75]], 'ink', 4);
+  p.line([[-0.6, 0.75], [0.6, 0.75]], 'ink', 4);
+  p.line([[-0.42, -0.65], [0.42, -0.65], [0.42, 0.65], [-0.42, 0.65]], 'accent', 3, true, 'tint');
+  [-0.4, -0.15, 0.1, 0.35].forEach(y => p.line([[-0.42, y], [0.42, y + 0.18]], 'accent', 2));
+  p.line([[0.42, 0.3], [0.75, 0.45], [0.9, 0.85]], 'accent', 2.5);
+};
+
+/** A road (सड़क) going into the distance, with a dashed middle line; stands on y = 1. */
+export const road: Glyph = p => {
+  p.line([[-1, 1], [-0.12, -0.6]], 'ink', 3);
+  p.line([[1, 1], [0.12, -0.6]], 'ink', 3);
+  ([[0.75, 0.45], [0.25, 0], [-0.15, -0.3], [-0.42, -0.5]] as Pt[]).forEach(([y0, y1]) => p.line([[0, y0], [0, y1]], 'accent', 3));
+};
+
+/** A fishing net (जाल): a square mesh with floats along the top. */
+export const net: Glyph = p => {
+  p.line([[-0.8, -0.7], [0.8, -0.7], [0.65, 0.8], [-0.65, 0.8]], 'ink', 3, true);
+  [-0.4, 0, 0.4].forEach(x => p.line([[x, -0.7], [x * 0.82, 0.8]], 'grid', 2));
+  [-0.32, 0.05, 0.42].forEach(y => p.line([[-0.76 + (y + 0.7) * 0.1, y], [0.76 - (y + 0.7) * 0.1, y]], 'grid', 2));
+  [-0.6, 0, 0.6].forEach(x => p.ring([x, -0.7], 0.09, 'accent', 2.5, true));
 };
