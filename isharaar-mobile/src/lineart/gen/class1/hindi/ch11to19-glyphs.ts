@@ -95,3 +95,112 @@ export const steam: Glyph = p => {
     p.line(Array.from({ length: 9 }, (_, i) => [x + 0.15 * Math.sin(i * 1.2), 1 - i * 0.25] as Pt), 'grid', 2.5),
   );
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 12: rotis, the kitchen and the letter pictures.
+
+/** A rolling pin (बेलन), lying flat. */
+export const rollingPin: Glyph = p => {
+  p.line([[-0.62, -0.16], [0.62, -0.16], [0.62, 0.16], [-0.62, 0.16]], 'ink', 3, true);
+  p.line([[-0.62, 0], [-1, 0]], 'ink', 5);
+  p.line([[0.62, 0], [1, 0]], 'ink', 5);
+};
+
+/** A tawa (तवा): a flat round iron pan seen from the side, with a handle. */
+export const tawa: Glyph = p => {
+  p.line(arc([0, 0], 0.8, 0, 360, 20, 0.22), 'ink', 3.5, true);
+  p.line([[0.78, -0.05], [1.05, -0.2]], 'ink', 4);
+};
+
+/** A puffed-up roti (फूली रोटी): a dome with brown spots. */
+export const puffedRoti: Glyph = p => {
+  p.line([[-0.9, 0.35], ...arc([0, 0.35], 0.9, 180, 360, 14, 0.75), [0.9, 0.35]], 'accent', 3, true, 'tint');
+  p.line(arc([0, 0.35], 0.9, 0, 180, 10, 0.2), 'accent', 2.5);
+  ([[-0.35, -0.05], [0.2, -0.2], [0.45, 0.1]] as Pt[]).forEach(c => p.ring(c, 0.06, 'accent', 2, true));
+};
+
+/** A roti that is not round: a wobbly shape. */
+export const wobblyRoti: Glyph = p => {
+  p.line([[-0.85, -0.1], [-0.6, -0.65], [-0.05, -0.55], [0.3, -0.85], [0.8, -0.45], [0.7, 0.1], [0.95, 0.5], [0.35, 0.75], [-0.2, 0.55], [-0.7, 0.7], [-0.95, 0.3]], 'ink', 3, true);
+};
+
+/** A lock (ताला) with its curved shackle. */
+export const lock: Glyph = p => {
+  p.line([[-0.55, -0.1], [0.55, -0.1], [0.55, 0.9], [-0.55, 0.9]], 'ink', 3.5, true, 'tint');
+  p.line([[-0.32, -0.1], ...arc([0, -0.4], 0.32, 180, 360, 10), [0.32, -0.1]], 'ink', 4);
+  p.ring([0, 0.3], 0.1, 'ink', 2.5, true);
+  p.line([[0, 0.35], [0, 0.6]], 'ink', 3);
+};
+
+/** A swing (झूला) hanging from a branch; the seat is at y = 0.8. */
+export const swing: Glyph = p => {
+  p.line([[-1, -0.95], [1, -0.85]], 'ink', 4);
+  p.line([[-0.45, -0.92], [-0.45, 0.8]], 'ink', 2);
+  p.line([[0.45, -0.88], [0.45, 0.8]], 'ink', 2);
+  p.line([[-0.6, 0.8], [0.6, 0.8], [0.6, 0.92], [-0.6, 0.92]], 'ink', 3, true);
+};
+
+/** Toys (खिलौने): a doll and a ball. */
+export const toys: Glyph = p => {
+  p.ring([-0.4, -0.55], 0.22, 'ink', 3);
+  p.line([[-0.4, -0.33], [-0.75, 0.75], [-0.05, 0.75]], 'accent', 3, true);
+  p.line([[-0.62, 0], [-0.18, 0]], 'ink', 2.5);
+  p.ring([0.55, 0.45], 0.32, 'primary', 3);
+  p.line([[0.23, 0.45], [0.87, 0.45]], 'primary', 2);
+};
+
+/** A damru (डमरू): a small two-headed hand drum shaped like an hourglass. */
+export const damru: Glyph = p => {
+  p.line([[-0.6, -0.75], [0.6, -0.75], [0.08, 0], [0.6, 0.75], [-0.6, 0.75], [-0.08, 0]], 'accent', 3, true);
+  p.line([[0.08, 0], [0.75, 0.2]], 'ink', 2);
+  p.ring([0.8, 0.22], 0.07, 'ink', 2, true);
+};
+
+/** An onion (प्याज). */
+export const onion: Glyph = p => {
+  p.line([[0, -0.95], [0.12, -0.55], ...arc([0, 0.2], 0.75, -70, 250, 18), [-0.12, -0.55]], 'accent', 3, true);
+  p.line([[0, -0.5], [0, 0.85]], 'accent', 1.5);
+};
+
+/** A tomato (टमाटर): round, with a green star of leaves on top. */
+export const tomato: Glyph = p => {
+  p.line(arc([0, 0.1], 0.85, 0, 360, 20, 0.75), 'accent', 3, true);
+  p.line([[-0.35, -0.6], [0, -0.5], [0.35, -0.6]], 'primary', 3);
+  p.line([[0, -0.5], [0, -0.85]], 'primary', 3);
+};
+
+/** A pumpkin (कद्दू): a wide round with grooves and a short stem. */
+export const pumpkin: Glyph = p => {
+  p.line(arc([0, 0.15], 0.95, 0, 360, 22, 0.7), 'accent', 3, true);
+  p.line(arc([0, 0.15], 0.45, 0, 360, 16, 0.7), 'accent', 2, true);
+  p.line([[0, -0.55], [0.1, -0.9]], 'primary', 4);
+};
+
+/** A brinjal (बैंगन): a long curved body with a green cap. */
+export const brinjal: Glyph = p => {
+  p.line([...arc([0.25, 0.3], 0.55, -60, 200, 16, 0.6), [-0.35, -0.3], [0, -0.5]], 'ink', 3, true, 'ink');
+  p.line([[-0.1, -0.55], [0.35, -0.3], [0.5, -0.55]], 'primary', 3);
+  p.line([[0.2, -0.45], [0.05, -0.95]], 'primary', 3);
+};
+
+/** A ladle (करछी): a long handle and a small round cup. */
+export const ladle: Glyph = p => {
+  p.line([[0.9, -0.9], [-0.25, 0.3]], 'ink', 3.5);
+  p.line(arc([-0.45, 0.5], 0.35, -20, 200, 10), 'ink', 3, true);
+};
+
+/** Puffed rice (मुरमुरे): a small heap of grains. */
+export const puffedRice: Glyph = p => {
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c <= r; c++) {
+      p.line(arc([(c - r / 2) * 0.42, -0.6 + r * 0.42], 0.16, 0, 360, 8, 0.1), 'ink', 2, true);
+    }
+  }
+};
+
+/** Sev (सेव): thin crunchy strands in a heap. */
+export const sev: Glyph = p => {
+  [-0.5, -0.2, 0.1, 0.4].forEach((y, i) =>
+    p.line(Array.from({ length: 9 }, (_, k) => [-0.8 + k * 0.2 + i * 0.05, y + 0.12 * Math.sin(k * 1.7 + i)] as Pt), 'accent', 2.5),
+  );
+};
