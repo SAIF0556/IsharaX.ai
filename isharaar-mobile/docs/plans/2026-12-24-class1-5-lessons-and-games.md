@@ -360,19 +360,19 @@ filled in by the coordinator as chapters land.
 
 | Class | Subject | Ch | English title | Hindi title | Title source (en/hi) | Book files | Games | Lessons |
 |---|---|---|---|---|---|---|---|---|
-| 1 | maths | 1 | Finding the Furry Cat! (Pre-number Concepts) | मेरी प्यारी बिल्ली ढूँढ़ो (संख्या पूर्व अवधारणाएँ) | book/book | aejm101.pdf / ahjm101.pdf | stub | stub |
-| 1 | maths | 2 | What is Long? What is Round? (Shapes) | क्या है लंबा? क्या है गोल? (आकृतियाँ) | book/book | aejm102.pdf / ahjm102.pdf | stub | stub |
-| 1 | maths | 3 | Mango Treat (Numbers 1 to 9) | स्वादिष्ट आम (1 से 9 तक की संख्याएँ) | book/book | aejm103.pdf / ahjm103.pdf | stub | stub |
-| 1 | maths | 4 | Making 10 (Numbers 10 to 20) | 10 बनाएँ (10 से 20 तक की संख्याएँ) | book/book | aejm104.pdf / ahjm104.pdf | stub | stub |
-| 1 | maths | 5 | How Many? (Addition and Subtraction of Single Digit Numbers) | कितने? (एक अंक वाली संख्याओं का जोड़ और घटाव) | book/book | aejm105.pdf / ahjm105.pdf | stub | stub |
-| 1 | maths | 6 | Vegetable Farm (Addition and Subtraction up to 20) | सब्ज़ियों की खेती (20 तक के जोड़ और घटाव) | book/book | aejm106.pdf / ahjm106.pdf | stub | stub |
-| 1 | maths | 7 | Lina’s Family (Measurement) | लीना का परिवार (मापन) | book/book | aejm107.pdf / ahjm107.pdf | stub | stub |
-| 1 | maths | 8 | Fun with Numbers (Numbers 21 to 99) | संख्याओं के साथ खेल (21 से 99 तक की संख्याएँ) | book/book | aejm108.pdf / ahjm108.pdf | stub | stub |
-| 1 | maths | 9 | Utsav (Patterns) | उत्सव (पैटर्न) | book/book | aejm109.pdf / ahjm109.pdf | stub | stub |
-| 1 | maths | 10 | How do I Spend my Day? (Time) | मेरी दिनचर्या (समय) | book/book | aejm110.pdf / ahjm110.pdf | stub | stub |
-| 1 | maths | 11 | How Many Times? (Multiplication) | कितनी बार? (गुणा) | book/book | aejm111.pdf / ahjm111.pdf | stub | stub |
-| 1 | maths | 12 | How Much Can We Spend? (Money) | हम कितना खर्च कर सकते हैं? (रुपये और पैसे) | book/book | aejm112.pdf / ahjm112.pdf | stub | stub |
-| 1 | maths | 13 | So Many Toys (Data Handling) | खिलौने ही खिलौने (आँकड़ों के साथ कार्य) | book/book | aejm113.pdf / ahjm113.pdf | stub | stub |
+| 1 | maths | 1 | Finding the Furry Cat! (Pre-number Concepts) | मेरी प्यारी बिल्ली ढूँढ़ो (संख्या पूर्व अवधारणाएँ) | book/book | aejm101.pdf / ahjm101.pdf | 6 games | 8 lessons |
+| 1 | maths | 2 | What is Long? What is Round? (Shapes) | क्या है लंबा? क्या है गोल? (आकृतियाँ) | book/book | aejm102.pdf / ahjm102.pdf | 6 games | 4 lessons |
+| 1 | maths | 3 | Mango Treat (Numbers 1 to 9) | स्वादिष्ट आम (1 से 9 तक की संख्याएँ) | book/book | aejm103.pdf / ahjm103.pdf | 6 games | 6 lessons |
+| 1 | maths | 4 | Making 10 (Numbers 10 to 20) | 10 बनाएँ (10 से 20 तक की संख्याएँ) | book/book | aejm104.pdf / ahjm104.pdf | 6 games | 10 lessons |
+| 1 | maths | 5 | How Many? (Addition and Subtraction of Single Digit Numbers) | कितने? (एक अंक वाली संख्याओं का जोड़ और घटाव) | book/book | aejm105.pdf / ahjm105.pdf | 6 games | 8 lessons |
+| 1 | maths | 6 | Vegetable Farm (Addition and Subtraction up to 20) | सब्ज़ियों की खेती (20 तक के जोड़ और घटाव) | book/book | aejm106.pdf / ahjm106.pdf | 6 games | 6 lessons |
+| 1 | maths | 7 | Lina’s Family (Measurement) | लीना का परिवार (मापन) | book/book | aejm107.pdf / ahjm107.pdf | 7 games | 6 lessons |
+| 1 | maths | 8 | Fun with Numbers (Numbers 21 to 99) | संख्याओं के साथ खेल (21 से 99 तक की संख्याएँ) | book/book | aejm108.pdf / ahjm108.pdf | 6 games | 7 lessons |
+| 1 | maths | 9 | Utsav (Patterns) | उत्सव (पैटर्न) | book/book | aejm109.pdf / ahjm109.pdf | 5 games | 7 lessons |
+| 1 | maths | 10 | How do I Spend my Day? (Time) | मेरी दिनचर्या (समय) | book/book | aejm110.pdf / ahjm110.pdf | 5 games | 6 lessons |
+| 1 | maths | 11 | How Many Times? (Multiplication) | कितनी बार? (गुणा) | book/book | aejm111.pdf / ahjm111.pdf | 5 games | 5 lessons |
+| 1 | maths | 12 | How Much Can We Spend? (Money) | हम कितना खर्च कर सकते हैं? (रुपये और पैसे) | book/book | aejm112.pdf / ahjm112.pdf | 6 games | 7 lessons |
+| 1 | maths | 13 | So Many Toys (Data Handling) | खिलौने ही खिलौने (आँकड़ों के साथ कार्य) | book/book | aejm113.pdf / ahjm113.pdf | 6 games | 6 lessons |
 | 1 | hindi | 1 | Meena’s Family | मीना का परिवार | ours/book | ahsr101.pdf | 6 games | 10 lessons |
 | 1 | hindi | 2 | Grandpa and Grandma | दादा-दादी | ours/book | ahsr102.pdf | 6 games | 7 lessons |
 | 1 | hindi | 3 | Reena’s Day | रीना का दिन | ours/book | ahsr103.pdf | 6 games | 7 lessons |
@@ -810,6 +810,20 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Skipped: questions about the learner's own family, home or relatives; going outside to observe; drawing and
     hands-on tasks; sound activities (Orchestra).
 
+- *Class 1 Maths (Joyful Mathematics), ch 1–13.*
+  - Numbers read from book pictures: the ₹10 toy in ch 12 looks like sticks and is read as flutes (बाँसुरी); the ch 13
+    flower counts cannot be read from the picture, so the counts are ours, and "4 elephants" counts the small one on
+    top.
+  - Colour: the kit has no red, blue or purple, so each ch 13 flower colour has its own flower shape plus the colour
+    word, and the ch 1 red bogie is drawn gold with the label "red" (see item 9).
+  - The book misprints "29 Twenty one" on p. 89 (ch 8); our content uses the right pairing.
+  - Hindi words that are ours, not the book's: थाली (tray), क्रेट, पैकेट, बड़ा झूला, and oblique plurals such as गाड़ियों
+    before से.
+  - Skipped in the ch 13 puzzles: the log illusion (ambiguous on purpose), the word search (spelling, not maths), the
+    4×4 object grid (same idea as an earlier puzzle), mirror numbers (the text renderer cannot flip digits), pot
+    pieces and shadow match (need detailed art), and hexagons (same skill as Gillu's sort). Project work is skipped in
+    every chapter.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -872,3 +886,5 @@ Not needed for this branch; worth doing next, roughly in order.
     which were reworded before merge; four short maths questions remain and were accepted. The book text is not in
     the repo, so CI cannot run it today: either keep the check as a local pre-merge step for content, or store
     n-gram hashes of the book text (not the text) so the check can run anywhere.
+20. **Mirror and flip for text in the drawing kit.** Class 1 Maths has a mirror-numbers puzzle that could not be
+    drawn because the text renderer cannot flip a digit. A flip transform on `text` would make it possible.
