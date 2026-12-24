@@ -336,3 +336,76 @@ export const chick: Glyph = p => {
   p.line([[-0.15, 0.74], [-0.15, 1]], 'ink', 2);
   p.line([[0.1, 0.74], [0.1, 1]], 'ink', 2);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 15: Holi.
+
+/** A pichkari (पिचकारी): a squirt gun for coloured water, nozzle to the right, with a jet. */
+export const pichkari: Glyph = p => {
+  p.line([[-0.7, -0.15], [0.35, -0.15], [0.35, 0.15], [-0.7, 0.15]], 'accent', 3, true, 'tint');
+  p.line([[0.35, -0.05], [0.65, -0.03], [0.65, 0.03], [0.35, 0.05]], 'ink', 2.5, true);
+  p.line([[-0.7, 0], [-0.95, 0]], 'ink', 3);
+  p.line([[-0.95, -0.2], [-0.95, 0.2]], 'ink', 3);
+  ([[0.78, -0.08], [0.9, -0.16], [1, -0.26]] as Pt[]).forEach((c, i) => p.ring(c, 0.04 + i * 0.015, 'primary', 2, true));
+};
+
+/** Gulal (गुलाल): a heap of colour powder on a plate. */
+export const gulal: Glyph = p => {
+  p.line(arc([0, 0.45], 0.9, 0, 180, 14, 0.25), 'ink', 3);
+  p.line([[-0.9, 0.45], [0.9, 0.45]], 'ink', 3);
+  p.line([[-0.6, 0.45], ...arc([0, 0.45], 0.6, 180, 360, 12, 0.6), [0.6, 0.45]], 'accent', 3, true, 'accent');
+};
+
+/** A pua (पुआ): a round fried sweet pancake with a ridged edge. */
+export const pua: Glyph = p => {
+  p.line(arc([0, 0], 0.85, 0, 360, 24, 0.5), 'accent', 3, true, 'tint');
+  p.line(arc([0, 0], 0.55, 0, 360, 18, 0.3), 'accent', 2);
+};
+
+/** A modak (मोदक): a sweet dumpling with a pointed top and pleats. */
+export const modak: Glyph = p => {
+  p.line([[0, -0.9], [0.55, 0.1], ...arc([0, 0.25], 0.62, -15, 195, 12, 0.6), [-0.55, 0.1]], 'ink', 3, true, 'tint');
+  [-0.3, 0, 0.3].forEach(x => p.line([[0, -0.85], [x, 0.75]], 'grid', 2));
+};
+
+/** A potli (पोटली): a cloth bundle tied at the neck. */
+export const potli: Glyph = p => {
+  p.line([...arc([0, 0.3], 0.7, 200, 340, 8, 0.25), ...arc([0, 0.3], 0.7, -20, 200, 14, 0.62)], 'accent', 3, true, 'tint');
+  p.line([[-0.3, -0.25], [-0.45, -0.75], [0, -0.45], [0.45, -0.75], [0.3, -0.25]], 'accent', 3);
+  p.line([[-0.32, -0.25], [0.32, -0.25]], 'ink', 3.5);
+};
+
+/** A hammer (हथौड़ा): a handle and a heavy head. */
+export const hammer: Glyph = p => {
+  p.line([[-0.08, -0.4], [0.08, -0.4], [0.08, 0.95], [-0.08, 0.95]], 'accent', 3, true);
+  p.line([[-0.6, -0.8], [0.6, -0.8], [0.6, -0.4], [-0.6, -0.4]], 'ink', 3.5, true, 'tint');
+};
+
+/** An okhli (ओखली): a mortar with a pestle standing in it; stands on y = 1. */
+export const okhli: Glyph = p => {
+  p.line([[-0.55, -0.2], [0.55, -0.2], [0.35, 0.6], [0.5, 1], [-0.5, 1], [-0.35, 0.6]], 'accent', 3, true, 'tint');
+  p.line([[0.1, -0.2], [0.45, -0.95]], 'ink', 5);
+};
+
+/** A cauliflower (गोभी): a bumpy white head in green leaves. */
+export const cauliflower: Glyph = p => {
+  p.line([[-0.85, 0], [-0.5, 0.75], [0.5, 0.75], [0.85, 0]], 'primary', 3);
+  ([[-0.4, -0.1], [0, -0.3], [0.4, -0.1], [-0.2, 0.25], [0.2, 0.25]] as Pt[]).forEach(c => p.ring(c, 0.3, 'ink', 2.5));
+};
+
+/** A lauki (लौकी): a long bottle gourd lying down, stalk on the left. */
+export const lauki: Glyph = p => {
+  p.line([...arc([-0.45, 0], 0.3, 90, 270, 8, 0.25), ...arc([0.35, 0], 0.6, -90, 90, 12, 0.42)], 'primary', 3, true, 'tint');
+  p.line([[-0.75, 0], [-0.95, -0.12]], 'primary', 3);
+};
+
+/** A garland (माला) of flowers hanging in a loop. */
+export const garland: Glyph = p => {
+  arc([0, -0.3], 0.75, -10, 190, 12, 1.1).forEach((c, i) => p.ring(c, 0.13, i % 2 ? 'accent' : 'primary', 2.5));
+};
+
+/** A pea pod (मटर) open, showing four peas. */
+export const peaPod: Glyph = p => {
+  p.line([...arc([0, 0], 0.95, 180, 360, 14, 0.4), ...arc([0, 0], 0.95, 0, 180, 14, 0.15)], 'primary', 3, true);
+  [-0.54, -0.18, 0.18, 0.54].forEach(x => p.ring([x, -0.06], 0.16, 'primary', 2.5, true));
+};
