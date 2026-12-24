@@ -2,7 +2,7 @@
  * Line-art glyphs for the Class 1 Hindi (Sarangi) lessons and games, chapters 1 to 10: the animals of the stories
  * (bear, rabbit, squirrel, donkey, snake, crocodile, owl, tortoise, parrot, rooster) and things a child
  * knows (a door, a plate, a small cup, a comb, slippers, a school bag, a cloth bag, a honey pot, a mango,
- * a swing, the fruit and food of the word games, a padlock, a reel of thread, a road, a net...). Each draws in the -1..1 unit box (y down); animals stand
+ * a swing, the fruit and food of the word games, a padlock, a reel of thread, a road, a net, a toy train...). Each draws in the -1..1 unit box (y down); animals stand
  * on y = 1, so place them with `glyph(d, g, { at: [x, groundY], size, standing: true })`. Facing right;
  * `facing: 'left'` mirrors.
  */
@@ -399,4 +399,16 @@ export const net: Glyph = p => {
   [-0.4, 0, 0.4].forEach(x => p.line([[x, -0.7], [x * 0.82, 0.8]], 'grid', 2));
   [-0.32, 0.05, 0.42].forEach(y => p.line([[-0.76 + (y + 0.7) * 0.1, y], [0.76 - (y + 0.7) * 0.1, y]], 'grid', 2));
   [-0.6, 0, 0.6].forEach(x => p.ring([x, -0.7], 0.09, 'accent', 2.5, true));
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 8 things.
+
+/** A toy train (रेल): an engine with a chimney and a cab, two coaches, round wheels. */
+export const train: Glyph = p => {
+  p.line([[-1, -0.15], [-0.35, -0.15], [-0.35, 0.55], [-1, 0.55]], 'ink', 3, true);
+  p.line([[-0.6, -0.15], [-0.6, -0.6], [-0.35, -0.6], [-0.35, -0.15]], 'ink', 3, true);
+  p.line([[-0.88, -0.15], [-0.88, -0.45]], 'ink', 4);
+  ([[-0.25, 0.3], [0.42, 1]] as Pt[]).forEach(([x0, x1]) => p.line([[x0, -0.15], [x1, -0.15], [x1, 0.55], [x0, 0.55]], 'accent', 3, true));
+  [-0.85, -0.5, -0.1, 0.15, 0.57, 0.85].forEach(x => p.ring([x, 0.68], 0.12, 'ink', 2.5));
 };
