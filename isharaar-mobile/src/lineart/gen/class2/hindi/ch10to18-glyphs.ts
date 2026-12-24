@@ -298,3 +298,14 @@ export const cob: Glyph = p => {
   p.line([[0, 0.9], [-0.45, 0.3], [-0.4, -0.4]], 'primary', 2.5);
   p.line([[0, 0.9], [0.45, 0.3], [0.4, -0.4]], 'primary', 2.5);
 };
+
+/** A radish (मूली): a long white root tapering down, a bunch of leaves on top; the root's top is at y = -0.3. */
+export const radish: Glyph = p => {
+  p.line([[-0.2, -0.3], [0.2, -0.3], [0.16, 0.3], [0.06, 0.8], [0, 1], [-0.06, 0.8], [-0.16, 0.3]], 'ink', 3, true, 'tint');
+  p.line([[-0.06, 0.1], [0.04, 0.12]], 'grid', 1.5);
+  p.line([[-0.04, 0.45], [0.05, 0.47]], 'grid', 1.5);
+  [[-0.45, -0.95], [-0.1, -1], [0.3, -0.98], [0.5, -0.75]].forEach(([x, y]) => {
+    p.line([[0, -0.3], [x ?? 0, y ?? 0]], 'primary', 2.5);
+    p.line(arc([((x ?? 0) * 2) / 3, ((y ?? 0) * 2) / 3 - 0.1], 0.1, 0, 360, 8, 0.18), 'primary', 2, true, 'primary');
+  });
+};
