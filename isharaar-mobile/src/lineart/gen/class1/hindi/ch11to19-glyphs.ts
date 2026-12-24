@@ -409,3 +409,34 @@ export const peaPod: Glyph = p => {
   p.line([...arc([0, 0], 0.95, 180, 360, 14, 0.4), ...arc([0, 0], 0.95, 0, 180, 14, 0.15)], 'primary', 3, true);
   [-0.54, -0.18, 0.18, 0.54].forEach(x => p.ring([x, -0.06], 0.16, 'primary', 2.5, true));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 16: plant a tree on your birthday.
+
+/** A birthday cake with three candles; stands on y = 1. */
+export const cake: Glyph = p => {
+  p.line([[-0.8, 0.1], [0.8, 0.1], [0.8, 1], [-0.8, 1]], 'accent', 3, true, 'tint');
+  p.line([[-0.8, 0.45], [0.8, 0.45]], 'accent', 2);
+  [-0.45, 0, 0.45].forEach(x => {
+    p.line([[x, 0.1], [x, -0.35]], 'ink', 3);
+    p.line([[x, -0.4], [x - 0.07, -0.55], [x, -0.75], [x + 0.07, -0.55]], 'accent', 2, true, 'accent');
+  });
+};
+
+/** A watering can, spout to the right, with drops falling from the rose. */
+export const wateringCan: Glyph = p => {
+  p.line([[-0.6, -0.2], [0.2, -0.2], [0.2, 0.6], [-0.6, 0.6]], 'primary', 3, true, 'tint');
+  p.line([[0.2, 0.3], [0.75, -0.3]], 'primary', 3);
+  p.line([[0.7, -0.4], [0.85, -0.2]], 'primary', 3.5);
+  p.line(arc([-0.2, -0.2], 0.3, 180, 360, 8, 0.3), 'primary', 3);
+  ([[0.82, 0], [0.9, 0.2], [0.8, 0.35]] as Pt[]).forEach(c => p.ring(c, 0.04, 'primary', 2, true));
+};
+
+/** A fruit tree: a round crown with fruits and flowers on it; stands on y = 1. */
+export const fruitTree: Glyph = p => {
+  p.line([[-0.1, 1], [-0.08, 0.1], [0.08, 0.1], [0.1, 1]], 'ink', 3, true);
+  p.line(arc([0, -0.35], 0.75, 0, 360, 22, 0.55), 'primary', 3, true, 'tint');
+  ([[-0.4, -0.4], [0.3, -0.55], [0.1, -0.1], [-0.15, -0.65], [0.45, -0.15]] as Pt[]).forEach((c, i) =>
+    i % 2 ? p.ring(c, 0.08, 'accent', 2.5) : p.ring(c, 0.1, 'accent', 2.5, true),
+  );
+};
