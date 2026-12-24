@@ -1,0 +1,278 @@
+/**
+ * Drawing helpers for Class 4 Maths (Maths Mela / गणित मेला), chapters 8 to 14: boxes and arrows, a pan balance,
+ * packets and weights, bottles and measuring cans, hops over a number line, and units written in both languages.
+ * Pure TypeScript like the rest of the line-art kit: no React, no randomness, colours are roles, and a value is
+ * always written or counted, never shown by colour alone. Only chapters 8 to 14 of Class 4 Maths use this file.
+ */
+import type { Draw, Opts } from '@/lineart/draw';
+import { arc, type Glyph } from '@/lineart/gen/figures';
+import { rotatePoint } from '@/lineart/geometry';
+import type { Check } from '@/lineart/lessons/types';
+import type { Bi, Move, Pt, Role } from '@/lineart/scene';
+
+export const bi = (en: string, hi: string): Bi => ({ en, hi });
+export const same = (text: string | number): Bi => ({ en: String(text), hi: String(text) });
+
+/** A quick check with the right answer put at `pos` among the wrong ones, so the index is never typed by hand. */
+export function askAt(question: Bi, right: Bi, wrongs: readonly Bi[], pos: number, why: Bi): Check {
+  const options = [...wrongs];
+  const answer = pos % (wrongs.length + 1);
+  options.splice(answer, 0, right);
+  return { question, options, answer, why };
+}
+
+/** A quick check about a number: the right number and the wrong ones, written the same in both languages. */
+export const askNum = (question: Bi, right: number, wrongs: readonly number[], pos: number, why: Bi): Check =>
+  askAt(question, same(right), wrongs.map(same), pos, why);
+
+// ---------------------------------------------------------------------------------------------------
+// Units in both languages, as the books write them (Hindi: ग्राम, कि.ग्रा., मि.ली., ली.).
+
+export const grams = (n: number | string): Bi => bi(`${n} g`, `${n} ग्राम`);
+export const kilos = (n: number | string): Bi => bi(`${n} kg`, `${n} कि.ग्रा.`);
+export const ml = (n: number | string): Bi => bi(`${n} ml`, `${n} मि.ली.`);
+export const litres = (n: number | string): Bi => bi(`${n} l`, `${n} ली.`);
+/** Grams written short, for labels inside a picture ("500 g" / "500 ग्रा."). */
+export const gShort = (n: number | string): Bi => bi(`${n} g`, `${n} ग्रा.`);
+
+// ---------------------------------------------------------------------------------------------------
+// Small shared drawings.
+
+/** True when a label has something to write. */
+const hasText = (t: string | Bi): boolean => (typeof t === 'string' ? t : t.en).trim() !== '';
+
+export interface BoxOpts {
+  at?: number;
+  hot?: boolean;
+  size?: number;
+  role?: Role;
+  textRole?: Role;
+  fill?: Role;
+  fillOpacity?: number;
+  dash?: boolean;
+  hideAt?: number;
+  stroke?: number;
+  move?: Move;
+}
+
+/** A box with a word or number centred in it. A "hot" box is thick-edged and lightly filled (never colour alone). */
+export function box(d: Draw, x: number, y: number, w: number, h: number, text: string | Bi, o: BoxOpts = {}): void {
+  const at = o.at ?? d.t;
+  d.rect([x, y], [x + w, y + h], {
+    role: o.hot ? 'accent' : (o.role ?? 'ink'),
+    stroke: o.stroke ?? (o.hot ? 3.5 : 1.5),
+    fill: o.hot ? 'glow' : o.fill,
+    fillOpacity: o.hot ? 0.35 : (o.fillOpacity ?? 0.5),
+    dash: o.dash,
+    at,
+    dur: 0.3,
+    hideAt: o.hideAt,
+    move: o.move,
+  });
+  const size = o.size ?? 16;
+  if ((typeof text === 'string' ? text : text.en) !== '') {
+    d.text([x + w / 2, y + h / 2 + size * 0.35], text, { size, role: o.textRole ?? 'ink', at: at + 0.1, dur: 0.2, hideAt: o.hideAt, move: o.move });
+  }
+}
+
+/** A straight arrow from a to b. */
+export function arrow(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const role = o.role ?? 'ink';
+  const stroke = o.stroke ?? 2;
+  d.line(a, b, { ...o, role, stroke, at });
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const head = (da: number): Pt => [b[0] - 8 * Math.cos(ang + da), b[1] - 8 * Math.sin(ang + da)];
+  d.path([head(0.45), b, head(-0.45)], { role, stroke, at: at + (o.dur ?? 0.5) - 0.1, dur: 0.15, hideAt: o.hideAt });
+}
+
+/** An ellipse as a closed path. */
+export const ellipse = (c: Pt, rx: number, ry: number, n = 24): Pt[] => arc(c, rx, 0, 360, n, ry).slice(0, n);
+
+/** An arc bowing upward from a to b with an arrow head and a label above it (drawn above the line, so it never covers tick numbers). */
+export function hop(d: Draw, a: Pt, b: Pt, o: { at: number; label?: string | Bi; height?: number; role?: Role; size?: number }): void {
+  const h = o.height ?? Math.min(30, Math.max(10, Math.abs(b[0] - a[0]) * 0.45));
+  const role = o.role ?? 'primary';
+  const pts: Pt[] = Array.from({ length: 17 }, (_, i) => {
+    const t = i / 16;
+    return [a[0] + (b[0] - a[0]) * t, a[1] - h * Math.sin(Math.PI * t)] as Pt;
+  });
+  d.path(pts, { role, stroke: 2.5, at: o.at, dur: 0.5 });
+  const prev = pts[14] ?? a;
+  const ang = Math.atan2(b[1] - prev[1], b[0] - prev[0]);
+  const head = (da: number): Pt => [b[0] - 7 * Math.cos(ang + da), b[1] - 7 * Math.sin(ang + da)];
+  d.path([head(0.5), b, head(-0.5)], { role, stroke: 2.5, at: o.at + 0.4, dur: 0.1 });
+  if (o.label) d.text([(a[0] + b[0]) / 2, a[1] - h - 6], o.label, { size: o.size ?? 13, role, at: o.at + 0.5, dur: 0.2 });
+}
+
+/** Centres of `n` things in rows of `perRow`, `gap` apart, the group centred on (cx, cy). */
+export function gridPts(n: number, perRow: number, cx: number, cy: number, gapX: number, gapY = gapX): Pt[] {
+  const rows = Math.ceil(n / perRow);
+  return Array.from({ length: n }, (_, i) => {
+    const r = Math.floor(i / perRow);
+    const inRow = r === rows - 1 ? n - r * perRow : perRow;
+    const c = i % perRow;
+    return [cx + (c - (inRow - 1) / 2) * gapX, cy + (r - (rows - 1) / 2) * gapY] as Pt;
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Weighing (chapter 8).
+
+/**
+ * A pan balance like the book's: a stand on the ground y = `base` at x = `cx`, a beam `half` long on each side turned
+ * `tilt` degrees (positive: the right side goes down), and a flat pan on a short post at each end, so nothing
+ * crosses the things put on a pan. A needle above the middle leans the way the beam turns. Returns the middle of
+ * each pan's top, where things are put.
+ */
+export function panBalance(d: Draw, cx: number, base: number, half: number, tilt: number, o: { at?: number; height?: number; panW?: number } = {}): { left: Pt; right: Pt } {
+  const at = o.at ?? d.t;
+  const top: Pt = [cx, base - (o.height ?? 56)];
+  const panW = o.panW ?? 36;
+  d.poly([[cx - 34, base], [cx + 34, base], [cx + 18, base - 12], [cx - 18, base - 12]], { role: 'ink', stroke: 2.5, fill: 'tint', fillOpacity: 0.6, at, dur: 0.2 });
+  d.line([cx, base - 12], top, { role: 'ink', stroke: 3.5, at, dur: 0.3 });
+  const l = rotatePoint([cx - half, top[1]], top, tilt);
+  const r = rotatePoint([cx + half, top[1]], top, tilt);
+  d.line(l, r, { role: 'ink', stroke: 3.5, at: at + 0.2, dur: 0.3 });
+  d.circle(top, 4, { role: 'ink', fill: 'ink', fillOpacity: 1, stroke: 1, at: at + 0.2, dur: 0.1 });
+  const tip = rotatePoint([cx, top[1] - 26], top, tilt);
+  d.line(top, tip, { role: 'accent', stroke: 3, at: at + 0.3, dur: 0.2 });
+  const pan = (p: Pt): Pt => {
+    const y = p[1] - 14;
+    d.line(p, [p[0], y], { role: 'ink', stroke: 3, at: at + 0.4, dur: 0.15 });
+    d.poly([[p[0] - panW, y], [p[0] + panW, y], [p[0] + panW - 8, y + 6], [p[0] - panW + 8, y + 6]], { role: 'ink', stroke: 2.5, fill: 'tint', fillOpacity: 0.6, at: at + 0.45, dur: 0.2 });
+    return [p[0], y];
+  };
+  return { left: pan(l), right: pan(r) };
+}
+
+/** Which way a balance turns for these two loads: + when the right side is heavier, − when the left is. */
+export const tiltFor = (left: number, right: number, deg = 10): number => (left === right ? 0 : left > right ? -deg : deg);
+
+/** A packet (a bag folded at the top) standing on (cx, bottom), `w` wide and `h` tall, with its label on it. */
+export function packet(d: Draw, cx: number, bottom: number, w: number, h: number, label: string | Bi, o: { at?: number; size?: number; hot?: boolean; dash?: boolean; hideAt?: number; move?: Move } = {}): void {
+  const at = o.at ?? d.t;
+  const x0 = cx - w / 2;
+  const x1 = cx + w / 2;
+  const top = bottom - h;
+  d.poly([[x0, bottom], [x1, bottom], [x1 - 2, top + 6], [x0 + 2, top + 6]], {
+    role: o.hot ? 'accent' : 'ink',
+    stroke: o.hot ? 3 : 2,
+    fill: 'tint',
+    fillOpacity: 0.7,
+    dash: o.dash,
+    at,
+    dur: 0.25,
+    hideAt: o.hideAt,
+    move: o.move,
+  });
+  d.path([[x0 + 2, top + 6], [cx - w / 4, top], [cx, top + 5], [cx + w / 4, top], [x1 - 2, top + 6]], { role: 'ink', stroke: 1.5, at, dur: 0.2, hideAt: o.hideAt, move: o.move });
+  const size = o.size ?? 12;
+  if (hasText(label)) d.text([cx, bottom - h / 2 + size * 0.4], label, { size, at: at + 0.1, dur: 0.2, hideAt: o.hideAt, move: o.move });
+}
+
+/** A metal weight (a block with a knob) standing on (cx, bottom), with its value written on it. */
+export function weight(d: Draw, cx: number, bottom: number, w: number, label: string | Bi, o: { at?: number; size?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const h = w * 0.7;
+  d.poly([[cx - w / 2, bottom], [cx + w / 2, bottom], [cx + w / 2 - 6, bottom - h], [cx - w / 2 + 6, bottom - h]], { role: 'ink', stroke: 2.5, fill: 'grid', fillOpacity: 0.35, at, dur: 0.25 });
+  d.circle([cx, bottom - h - 5], 5, { role: 'ink', stroke: 2, at, dur: 0.2 });
+  const size = o.size ?? 12;
+  if (hasText(label)) d.text([cx, bottom - h / 2 + size * 0.4], label, { size, at: at + 0.1, dur: 0.2 });
+}
+
+/** A soap bar, a chocolate bar or an eraser: a flat block on (cx, bottom) with a short label. */
+export function bar(d: Draw, cx: number, bottom: number, w: number, h: number, label: string | Bi, o: { at?: number; size?: number; hideAt?: number } = {}): void {
+  const at = o.at ?? d.t;
+  d.rect([cx - w / 2, bottom - h], [cx + w / 2, bottom], { role: 'ink', stroke: 1.8, fill: 'tint', fillOpacity: 0.7, at, dur: 0.2, hideAt: o.hideAt });
+  const size = o.size ?? 12;
+  if (hasText(label)) d.text([cx, bottom - h / 2 + size * 0.36], label, { size, at: at + 0.05, dur: 0.15, hideAt: o.hideAt });
+}
+
+/** A pumpkin (a ridged round) on (cx, bottom); a half pumpkin is the left half with its cut face showing. */
+export function pumpkin(d: Draw, cx: number, bottom: number, r: number, o: { at?: number; half?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  const c: Pt = [cx, bottom - r * 0.8];
+  if (o.half) {
+    d.poly(arc(c, r, 90, 270, 14, r * 0.8), { role: 'ink', stroke: 2.5, fill: 'accent', fillOpacity: 0.3, at, dur: 0.3 });
+    d.poly(arc(c, r * 0.35, 90, 270, 8, r * 0.5), { role: 'accent', stroke: 1.5, at: at + 0.2, dur: 0.2 });
+    return;
+  }
+  d.poly(ellipse(c, r, r * 0.8, 24), { role: 'ink', stroke: 2.5, fill: 'accent', fillOpacity: 0.3, at, dur: 0.3 });
+  d.path(arc(c, r * 0.45, 270, 450, 10, r * 0.8), { role: 'ink', stroke: 1.2, at: at + 0.1, dur: 0.2 });
+  d.path(arc(c, r * 0.45, 90, 270, 10, r * 0.8), { role: 'ink', stroke: 1.2, at: at + 0.1, dur: 0.2 });
+  d.line([cx, c[1] - r * 0.8], [cx + 4, c[1] - r * 0.8 - 8], { role: 'primary', stroke: 3, at: at + 0.2, dur: 0.1 });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Capacity (chapter 8).
+
+/**
+ * A bottle standing on (cx, bottom), `w` wide and `h` tall, filled to `full` (0 to 1) with its capacity written on
+ * its body. The water is a tinted part with a level line, so "how full" never rests on colour alone.
+ */
+export function bottle(d: Draw, cx: number, bottom: number, w: number, h: number, label: string | Bi, o: { at?: number; full?: number; size?: number; hot?: boolean; hideAt?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const x0 = cx - w / 2;
+  const x1 = cx + w / 2;
+  const shoulder = bottom - h * 0.72;
+  const neck = w * 0.18;
+  const outline: Pt[] = [
+    [x0, bottom],
+    [x1, bottom],
+    [x1, shoulder],
+    [cx + neck, bottom - h * 0.86],
+    [cx + neck, bottom - h],
+    [cx - neck, bottom - h],
+    [cx - neck, bottom - h * 0.86],
+    [x0, shoulder],
+  ];
+  const full = o.full ?? 0;
+  if (full > 0) {
+    const level = bottom - h * 0.72 * Math.min(1, full);
+    d.rect([x0 + 1.5, level], [x1 - 1.5, bottom - 1.5], { role: 'primary', stroke: 1, fill: 'primary', fillOpacity: 0.22, at: at + 0.2, dur: 0.4, hideAt: o.hideAt });
+  }
+  d.poly(outline, { role: o.hot ? 'accent' : 'ink', stroke: o.hot ? 3 : 2.2, at, dur: 0.3, hideAt: o.hideAt });
+  const size = o.size ?? 12;
+  if (hasText(label)) d.text([cx, bottom - h * 0.36 + size * 0.36], label, { size, at: at + 0.15, dur: 0.2, hideAt: o.hideAt });
+}
+
+/** A measuring can (a cylinder with a handle) on (cx, bottom), with its capacity written on it. */
+export function can(d: Draw, cx: number, bottom: number, w: number, h: number, label: string | Bi, o: { at?: number; size?: number; hot?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  const top = bottom - h;
+  d.rect([cx - w / 2, top], [cx + w / 2, bottom], { role: o.hot ? 'accent' : 'ink', stroke: o.hot ? 3 : 2.2, fill: 'tint', fillOpacity: 0.6, at, dur: 0.3 });
+  d.path(
+    [
+      [cx - w / 2, top + 4],
+      [cx - w / 2 - Math.min(14, w * 0.3), top + 4],
+      [cx - w / 2 - Math.min(14, w * 0.3), top - Math.min(30, h * 0.9)],
+    ],
+    { role: 'ink', stroke: 2, at: at + 0.1, dur: 0.2 },
+  );
+  const size = o.size ?? 12;
+  if (hasText(label)) d.text([cx, bottom - h / 2 + size * 0.36], label, { size, at: at + 0.15, dur: 0.2 });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Animals the figures kit does not have, as glyphs (unit box, standing on y = 1).
+
+export const GIRAFFE: Glyph = p => {
+  p.line(arc([-0.25, 0.05], 0.42, 0, 360, 16, 0.2), 'ink', 2.5, true);
+  [-0.55, -0.4, 0, 0.12].forEach(x => p.line([[x, 0.2], [x, 1]], 'ink', 2.5));
+  p.line([[0.08, -0.05], [0.5, -0.8]], 'ink', 3);
+  p.line([[0.17, 0.05], [0.6, -0.72]], 'ink', 3);
+  p.line(arc([0.68, -0.82], 0.16, 0, 360, 10, 0.1), 'ink', 2.5, true);
+  p.line([[0.55, -0.9], [0.52, -1]], 'ink', 2);
+  p.line([[-0.66, -0.05], [-0.8, 0.3]], 'ink', 2);
+  [[-0.4, 0], [-0.15, 0.08], [0.3, -0.35]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.06, 'accent', 2, true));
+};
+
+export const SQUIRREL: Glyph = p => {
+  p.line(arc([0.05, 0.62], 0.36, 0, 360, 14, 0.3), 'ink', 2.5, true);
+  p.ring([0.42, 0.28], 0.18, 'ink', 2.5);
+  p.line([[0.36, 0.1], [0.4, -0.02], [0.48, 0.12]], 'ink', 2);
+  p.line([[-0.3, 0.7], [-0.75, 0.4], [-0.85, -0.1], [-0.6, -0.45], [-0.3, -0.3], [-0.45, 0.05], [-0.25, 0.4]], 'ink', 2.5);
+  p.line([[0.2, 0.92], [0.2, 1]], 'ink', 2);
+  p.line([[-0.1, 0.92], [-0.1, 1]], 'ink', 2);
+};
