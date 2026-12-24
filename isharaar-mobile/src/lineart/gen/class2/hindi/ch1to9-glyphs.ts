@@ -315,3 +315,74 @@ export const kulfi: Glyph = p => {
   p.line([[-0.2, -0.45], [0.2, -0.45]], 'accent', 2);
   p.line([[0, 0.45], [0, 1]], 'accent', 3);
 };
+
+/** A round fruit outline (for a tomato or an orange), centre (0, 0.1), with `top` drawn on it. */
+const roundFruit = (r: number, top: (p: Pen) => void): Glyph => p => {
+  p.line(arc([0, 0.1], r, 0, 360, 22, r * 0.9), 'ink', 3, true);
+  top(p);
+};
+
+/** A tomato (टमाटर): a round fruit with a star of little leaves on top. */
+export const tomato: Glyph = roundFruit(0.85, p => {
+  p.line([[-0.35, -0.6], [0, -0.68], [0.35, -0.6]], 'primary', 2.5);
+  p.line([[-0.2, -0.85], [0, -0.68], [0.2, -0.85]], 'primary', 2.5);
+  p.line([[0, -0.68], [0, -0.95]], 'primary', 2.5);
+});
+
+/** An orange (नारंगी / संतरा): a round fruit with a leaf on its stalk and a dimpled skin. */
+export const orangeFruit: Glyph = roundFruit(0.85, p => {
+  p.line([[0, -0.66], [0.05, -0.85]], 'ink', 2.5);
+  p.line([[0.05, -0.85], [0.45, -1], [0.3, -0.78], [0.05, -0.85]], 'primary', 2.5, true);
+  [[-0.35, 0], [0.3, 0.3], [0, 0.5], [0.4, -0.2], [-0.3, 0.45]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.03, 'ink', 1.5, true));
+});
+
+/** Cherries (चेरी): two small round fruits on joined stalks. */
+export const cherries: Glyph = p => {
+  p.ring([-0.4, 0.5], 0.32, 'ink', 3);
+  p.ring([0.4, 0.6], 0.32, 'ink', 3);
+  p.line([[-0.4, 0.18], [0.05, -0.8], [0.4, 0.28]], 'primary', 2.5);
+  p.line([[0.05, -0.8], [0.5, -0.95], [0.3, -0.7], [0.05, -0.8]], 'primary', 2.5, true);
+};
+
+/** A brinjal (बैंगन): a long curved fruit with a leafy cap; बैंगनी (purple) takes its name. */
+export const brinjal: Glyph = p => {
+  p.line([[-0.2, -0.55], [0.25, -0.55], [0.45, -0.1], [0.55, 0.4], [0.35, 0.85], [-0.05, 0.9], [-0.35, 0.6], [-0.35, 0], [-0.2, -0.55]], 'ink', 3, true);
+  p.line([[-0.3, -0.5], [0, -0.7], [0.35, -0.5], [0.15, -0.38], [0, -0.55], [-0.15, -0.38], [-0.3, -0.5]], 'primary', 2.5, true);
+  p.line([[0, -0.7], [0.1, -0.98]], 'primary', 3);
+};
+
+/** A rose (गुलाब): a spiral flower head on a stalk with a thorn and a leaf, standing. */
+export const rose: Glyph = p => {
+  const spiral: Pt[] = Array.from({ length: 20 }, (_, i) => {
+    const a = i * 0.7;
+    const r = 0.04 + i * 0.018;
+    return [r * Math.cos(a), -0.55 + r * Math.sin(a)] as Pt;
+  });
+  p.line(spiral, 'accent', 2.5);
+  p.line(arc([0, -0.55], 0.4, 0, 360, 16, 0.36), 'accent', 3, true);
+  p.line([[0, -0.2], [0, 1]], 'primary', 3);
+  p.line([[0, 0.3], [0.4, 0.1], [0.3, 0.35], [0, 0.3]], 'primary', 2.5, true);
+  p.line([[0, 0.6], [-0.1, 0.55]], 'primary', 2);
+};
+
+/** A sunflower (सूरजमुखी): a big round centre with petals, on a tall stalk, standing. */
+export const sunflower: Glyph = p => {
+  const c: Pt = [0, -0.5];
+  p.ring(c, 0.2, 'ink', 3);
+  for (let k = 0; k < 12; k++) {
+    const a = (k * Math.PI) / 6;
+    const tip: Pt = [c[0] + 0.48 * Math.cos(a), c[1] + 0.48 * Math.sin(a)];
+    const l: Pt = [c[0] + 0.24 * Math.cos(a - 0.22), c[1] + 0.24 * Math.sin(a - 0.22)];
+    const r: Pt = [c[0] + 0.24 * Math.cos(a + 0.22), c[1] + 0.24 * Math.sin(a + 0.22)];
+    p.line([l, tip, r], 'accent', 2);
+  }
+  p.line([[0, -0.3], [0, 1]], 'primary', 3);
+  p.line([[0, 0.4], [-0.45, 0.2], [-0.3, 0.45], [0, 0.4]], 'primary', 2.5, true);
+};
+
+/** A watermelon (तरबूज़) slice: a half-moon with a rind and seeds. */
+export const watermelon: Glyph = p => {
+  p.line([...arc([0, -0.2], 0.95, 0, 180, 16, 0.95), [-0.95, -0.2]], 'primary', 3, true);
+  p.line(arc([0, -0.2], 0.78, 5, 175, 14, 0.78), 'ink', 2);
+  [[-0.4, 0.05], [0, 0.2], [0.4, 0.05], [-0.2, 0.3], [0.2, 0.32]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.04, 'ink', 1.5, true));
+};
