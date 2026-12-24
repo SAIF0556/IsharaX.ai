@@ -231,3 +231,17 @@ export const sarusFlying: Glyph = p => {
   p.line([[-0.1, 0], [-0.4, -0.75], [-0.7, -0.6]], 'ink', 3);
   p.line([[0.1, 0], [0.25, -0.8], [0.0, -0.95]], 'ink', 3);
 };
+
+/** A flowerpot (गमला) with soil, standing on y = 1. */
+export const flowerpot: Glyph = p => {
+  p.line([[-0.75, -0.2], [0.75, -0.2], [0.75, 0.05], [-0.75, 0.05]], 'ink', 3, true);
+  p.line([[-0.62, 0.05], [-0.45, 1], [0.45, 1], [0.62, 0.05]], 'ink', 3);
+  p.line(arc([0, -0.2], 0.7, 180, 360, 10, 0.12), 'grid', 2);
+};
+
+/** A small sprout (अंकुर): a short green stem with two round leaves, standing on y = 1. */
+export const sprout: Glyph = p => {
+  p.line([[0, 1], [0, 0.1]], 'primary', 3);
+  p.line(arc([-0.32, 0.05], 0.32, 0, 360, 12, 0.18), 'primary', 2.5, true, 'tint');
+  p.line(arc([0.32, -0.1], 0.32, 0, 360, 12, 0.18), 'primary', 2.5, true, 'tint');
+};
