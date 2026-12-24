@@ -565,3 +565,48 @@ export const STONE: Glyph = p => {
 export const STICK: Glyph = p => {
   p.line([[-0.08, -1], [0.08, -1], [0.08, 1], [-0.08, 1]], 'ink', 2, true, 'accent');
 };
+
+/** A balloon on a string. */
+export const BALLOON: Glyph = p => {
+  p.line(ellipse([0, -0.3], 0.6, 0.7, 18), 'ink', 2.5, true, 'accent');
+  p.line([[-0.1, 0.4], [0.1, 0.4], [0, 0.5]], 'ink', 2, true);
+  p.line([[0, 0.5], [0.15, 0.75], [-0.1, 1]], 'ink', 1.5);
+};
+
+/** A round laddoo with a few speckles. */
+export const LADDOO: Glyph = p => {
+  p.line(ellipse([0, 0], 0.85, 0.85, 18), 'ink', 2.5, true, 'accent');
+  ([[-0.3, -0.3], [0.25, -0.1], [-0.1, 0.35], [0.4, 0.4]] as Pt[]).forEach(q => p.ring(q, 0.07, 'ink', 1, true));
+};
+
+/** A sea shell (a fan with ridges). */
+export const SHELL: Glyph = p => {
+  p.line([[0, 0.85], ...arc([0, 0.85], 1.5, 210, 330, 12), [0, 0.85]], 'ink', 2.5, true, 'tint');
+  [-0.45, 0, 0.45].forEach(x => p.line([[0, 0.85], [x * 1.4, -0.4]], 'ink', 1.5));
+};
+
+/** A glass marble with a swirl. */
+export const MARBLE: Glyph = p => {
+  p.line(ellipse([0, 0], 0.8, 0.8, 18), 'ink', 2.5, true, 'primary');
+  p.line(arc([0, 0], 0.45, 200, 340, 8), 'ink', 1.5);
+};
+
+/** A coconut with its three eyes. */
+export const COCONUT: Glyph = p => {
+  p.line(ellipse([0, 0.05], 0.85, 0.9, 18), 'ink', 3, true, 'accent');
+  ([[-0.22, -0.35], [0.22, -0.35], [0, -0.05]] as Pt[]).forEach(q => p.ring(q, 0.1, 'ink', 1.5, true));
+};
+
+/** A spinning top (lattu) with its point down. */
+export const TOP: Glyph = p => {
+  p.line([[-0.8, -0.3], [0.8, -0.3], [0.1, 0.9], [-0.1, 0.9]], 'ink', 2.5, true, 'accent');
+  p.line([[-0.8, -0.3], [-0.5, -0.6], [0.5, -0.6], [0.8, -0.3]], 'ink', 2.5, true, 'tint');
+  p.line([[0, -0.6], [0, -1]], 'ink', 3);
+  p.line([[-0.6, -0.05], [0.6, -0.05]], 'ink', 1.5);
+};
+
+/** A clay pot. */
+export const POT: Glyph = p => {
+  p.line([[-0.45, -0.8], [0.45, -0.8], [0.35, -0.6], [0.85, -0.1], [0.6, 0.65], [0.3, 0.85], [-0.3, 0.85], [-0.6, 0.65], [-0.85, -0.1], [-0.35, -0.6]], 'ink', 2.5, true, 'accent');
+  p.line([[-0.7, 0.1], [0.7, 0.1]], 'ink', 1.5);
+};
