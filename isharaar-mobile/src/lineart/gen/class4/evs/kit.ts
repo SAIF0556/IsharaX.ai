@@ -549,3 +549,228 @@ export function directionCross(d: Draw, c: Pt, r: number, o: { at?: number; size
   d.text([c[0], c[1] + r + 16], DIRECTIONS.S, { size, at: at + 0.6 });
   d.text([c[0] - r - 6, c[1] + 5], DIRECTIONS.W, { size, anchor: 'end', at: at + 0.9 });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3 (Nature Trail): forest animals, birds and beaks, water animals, insects, leaves.
+
+/** An open jeep facing right with its wheels on `y`. */
+export function jeep(d: Draw, x: number, y: number, o: { at?: number; w?: number; move?: Opts['move'] } = {}): void {
+  const at = o.at ?? d.t;
+  const w = o.w ?? 90;
+  const k = { stroke: 2.5, at, move: o.move };
+  d.rect([x - w / 2, y - 30], [x + w / 2, y - 8], k);
+  d.path([[x - w / 2 + 8, y - 30], [x - w / 2 + 8, y - 52], [x + w / 6, y - 52], [x + w / 6, y - 30]], k);
+  d.path([[x + w / 6, y - 30], [x + w / 2 - 10, y - 46]], k);
+  d.circle([x - w / 3, y - 6], 9, k);
+  d.circle([x + w / 3, y - 6], 9, k);
+}
+
+/** A gaur (Indian bison) standing on y = 1: a heavy body with a shoulder hump and short horns. */
+export const gaur: Glyph = p => {
+  p.line([[-0.85, -0.05], [-0.6, -0.4], [-0.1, -0.5], [0.35, -0.65], [0.6, -0.45], [0.95, -0.35], [1, 0], [0.75, 0.1], [0.55, 0.15], [0.5, 0.35], [-0.8, 0.35], [-0.95, 0.1]], 'ink', 3, true, 'tint');
+  p.line([[0.8, -0.38], [0.86, -0.6], [0.74, -0.68]], 'ink', 2.5);
+  p.ring([0.82, -0.18], 0.04, 'ink', 2, true);
+  [-0.7, -0.45, 0.25, 0.45].forEach(x => p.line([[x, 0.33], [x, 1]], 'ink', 3));
+  p.line([[-0.95, 0.05], [-1, 0.45]], 'ink', 2);
+};
+
+/** A deer standing on y = 1, with antlers. */
+export const deer: Glyph = p => {
+  p.line([[-0.7, -0.1], [0.45, -0.15], [0.55, 0.15], [-0.7, 0.2]], 'ink', 3, true);
+  p.line([[0.45, -0.15], [0.65, -0.5], [0.95, -0.45], [0.72, -0.3]], 'ink', 3);
+  p.line([[0.66, -0.5], [0.55, -0.85], [0.4, -1]], 'ink', 2);
+  p.line([[0.58, -0.78], [0.75, -0.95]], 'ink', 2);
+  p.ring([0.8, -0.42], 0.03, 'ink', 2, true);
+  [-0.6, -0.45, 0.3, 0.45].forEach(x => p.line([[x, 0.18], [x, 1]], 'ink', 2.5));
+  p.line([[-0.7, -0.05], [-0.85, -0.2]], 'ink', 2.5);
+};
+
+/** A rabbit sitting on y = 1, facing right, with long ears. */
+export const rabbit: Glyph = p => {
+  p.line(arc([-0.1, 0.45], 0.6, 0, 360, 16, 0.5), 'ink', 3, true);
+  p.ring([0.55, 0.05], 0.28, 'ink', 3);
+  p.line([[0.45, -0.2], [0.3, -0.95], [0.5, -0.9], [0.6, -0.22]], 'ink', 2.5, true);
+  p.ring([0.65, 0], 0.04, 'ink', 2, true);
+  p.ring([-0.72, 0.4], 0.12, 'ink', 2);
+  p.line([[0.2, 0.95], [0.45, 0.95]], 'ink', 3);
+};
+
+/** A hoof print (two halves) and a paw print (pad and four toes). */
+export const hoofPrint: Glyph = p => {
+  p.line([[-0.1, -0.8], [-0.55, -0.4], [-0.6, 0.5], [-0.1, 0.8]], 'ink', 3, true, 'grid');
+  p.line([[0.1, -0.8], [0.55, -0.4], [0.6, 0.5], [0.1, 0.8]], 'ink', 3, true, 'grid');
+};
+export const pawPrint: Glyph = p => {
+  p.line(arc([0, 0.35], 0.5, 0, 360, 14, 0.4), 'ink', 3, true, 'grid');
+  ([[-0.6, -0.25], [-0.22, -0.6], [0.22, -0.6], [0.6, -0.25]] as Pt[]).forEach(c => p.ring(c, 0.17, 'ink', 2.5));
+};
+
+/** A branch across the bottom of the unit box (for perching birds). */
+const branch = (p: Parameters<Glyph>[0]) => p.line([[-1, 0.8], [1, 0.72]], 'ink', 3);
+
+/** A hornbill on a branch: long tail, big curved beak with a horn-like casque on top. */
+export const hornbill: Glyph = p => {
+  branch(p);
+  p.line(arc([-0.1, 0.15], 0.42, 0, 360, 16, 0.32), 'ink', 3, true);
+  p.line([[-0.45, 0.25], [-0.95, 0.75], [-0.8, 0.8], [-0.35, 0.4]], 'ink', 2.5, true);
+  p.ring([0.3, -0.25], 0.2, 'ink', 3);
+  p.ring([0.35, -0.3], 0.04, 'ink', 2, true);
+  p.line([[0.48, -0.32], [0.95, -0.05], [0.5, -0.17]], 'accent', 3, true);
+  p.line([[0.42, -0.42], [0.75, -0.38], [0.8, -0.26], [0.5, -0.33]], 'accent', 2.5, true);
+  p.line([[0, 0.45], [0, 0.75]], 'ink', 2);
+};
+
+/** An owl on a branch: round body, big eyes, ear tufts. */
+export const owl: Glyph = p => {
+  branch(p);
+  p.line(arc([0, 0.1], 0.5, 0, 360, 16, 0.62), 'ink', 3, true);
+  p.line([[-0.42, -0.28], [-0.48, -0.62], [-0.2, -0.42]], 'ink', 2.5);
+  p.line([[0.42, -0.28], [0.48, -0.62], [0.2, -0.42]], 'ink', 2.5);
+  p.ring([-0.2, -0.18], 0.16, 'ink', 2.5);
+  p.ring([0.2, -0.18], 0.16, 'ink', 2.5);
+  p.ring([-0.2, -0.18], 0.05, 'ink', 2, true);
+  p.ring([0.2, -0.18], 0.05, 'ink', 2, true);
+  p.line([[-0.06, 0], [0, 0.12], [0.06, 0]], 'accent', 2.5, true);
+};
+
+/** A peacock standing on y = 1 with its tail spread in a fan. */
+export const peacock: Glyph = p => {
+  p.line(arc([-0.1, 0.25], 0.95, 180, 360, 14), 'primary', 2.5);
+  [200, 225, 250, 275, 300, 325, 350].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    const c: Pt = [-0.1 + 0.78 * Math.cos(r), 0.25 + 0.78 * Math.sin(r)];
+    p.line([[-0.1, 0.3], c], 'primary', 1.5);
+    p.ring(c, 0.09, 'accent', 2);
+  });
+  p.line(arc([0.1, 0.45], 0.28, 0, 360, 12, 0.2), 'ink', 3, true, 'tint');
+  p.line([[0.3, 0.35], [0.38, -0.05]], 'ink', 3);
+  p.ring([0.42, -0.12], 0.1, 'ink', 3);
+  p.line([[0.42, -0.22], [0.4, -0.38]], 'ink', 1.5);
+  p.line([[0.05, 0.62], [0.05, 1]], 'ink', 2.5);
+  p.line([[0.2, 0.62], [0.2, 1]], 'ink', 2.5);
+};
+
+/** A bird's head facing right with a beak of the given shape: a hooked eagle beak, a long thin sunbird beak or a short strong sparrow beak. */
+export function birdHead(beak: 'hook' | 'long' | 'short'): Glyph {
+  return p => {
+    p.ring([-0.25, 0], 0.55, 'ink', 3);
+    p.ring([-0.05, -0.15], 0.07, 'ink', 2, true);
+    p.line([[-0.6, 0.45], [-0.75, 0.95]], 'ink', 3);
+    p.line([[0.05, 0.5], [0.15, 0.95]], 'ink', 3);
+    if (beak === 'hook') p.line([[0.27, -0.2], [0.75, -0.12], [0.85, 0.15], [0.7, 0.3], [0.68, 0.12], [0.27, 0.15]], 'accent', 3, true);
+    else if (beak === 'long') p.line([[0.28, -0.08], [0.7, 0.05], [1, 0.35], [0.65, 0.12], [0.28, 0.06]], 'accent', 2.5, true);
+    else p.line([[0.28, -0.15], [0.55, 0], [0.28, 0.15]], 'accent', 3, true);
+  };
+}
+
+/** A sharp curved claw (talon) of a bird of prey. */
+export const claw: Glyph = p => {
+  p.line([[0, -1], [0, -0.1]], 'ink', 3);
+  p.line([[0, -0.1], [-0.55, 0.25], [-0.75, 0.55], [-0.7, 0.8], [-0.55, 0.85]], 'ink', 3);
+  p.line([[0, -0.1], [0, 0.45], [-0.05, 0.75], [0.1, 0.9]], 'ink', 3);
+  p.line([[0, -0.1], [0.55, 0.25], [0.75, 0.55], [0.72, 0.8], [0.56, 0.86]], 'ink', 3);
+  p.line([[0, -0.15], [-0.35, -0.45], [-0.5, -0.4]], 'ink', 3);
+};
+
+/** A big squirrel with a bushy tail, standing on y = 1 and facing right. */
+export const squirrel: Glyph = p => {
+  p.line(arc([0.1, 0.45], 0.42, 0, 360, 14, 0.38), 'ink', 3, true, 'tint');
+  p.ring([0.55, 0.05], 0.22, 'ink', 3);
+  p.ring([0.62, 0], 0.04, 'ink', 2, true);
+  p.line([[0.48, -0.15], [0.45, -0.32], [0.58, -0.2]], 'ink', 2);
+  p.line([[-0.3, 0.6], [-0.75, 0.4], [-0.9, -0.1], [-0.7, -0.6], [-0.3, -0.75], [-0.25, -0.45], [-0.5, -0.3], [-0.55, 0.05], [-0.25, 0.35]], 'accent', 3, true);
+  p.line([[0.1, 0.8], [0.1, 1]], 'ink', 2.5);
+  p.line([[0.35, 0.78], [0.42, 1]], 'ink', 2.5);
+};
+
+/** The face of a spectacled monkey: pale rings round the eyes look like spectacles. */
+export const spectacledMonkey: Glyph = p => {
+  p.ring([0, 0], 0.85, 'ink', 3);
+  p.ring([-0.32, -0.15], 0.26, 'ink', 3, false);
+  p.ring([0.32, -0.15], 0.26, 'ink', 3, false);
+  p.line([[-0.06, -0.15], [0.06, -0.15]], 'ink', 2.5);
+  p.ring([-0.32, -0.15], 0.07, 'ink', 2, true);
+  p.ring([0.32, -0.15], 0.07, 'ink', 2, true);
+  p.line(arc([0, 0.3], 0.3, 20, 160, 8, 0.15), 'ink', 2.5);
+  p.ring([-0.95, -0.05], 0.15, 'ink', 2.5);
+  p.ring([0.95, -0.05], 0.15, 'ink', 2.5);
+};
+
+/** A crab: round body, legs on both sides, two claws. */
+export const crab: Glyph = p => {
+  p.line(arc([0, 0.2], 0.55, 0, 360, 16, 0.35), 'ink', 3, true, 'tint');
+  [-1, 1].forEach(s => {
+    [0.1, 0.3, 0.5].forEach(y => p.line([[s * 0.5, y], [s * 0.85, y + 0.25], [s * 0.95, y + 0.5]], 'ink', 2));
+    p.line([[s * 0.35, -0.05], [s * 0.55, -0.5]], 'ink', 2.5);
+    p.line([[s * 0.55, -0.5], [s * 0.4, -0.85], [s * 0.6, -0.7], [s * 0.75, -0.85], [s * 0.55, -0.5]], 'ink', 2.5, true);
+  });
+  p.ring([-0.15, -0.12], 0.06, 'ink', 2, true);
+  p.ring([0.15, -0.12], 0.06, 'ink', 2, true);
+};
+
+/** A turtle seen from the side: a domed shell, head and flippers. */
+export const turtle: Glyph = p => {
+  p.line([...arc([0, 0.25], 0.75, 180, 360, 14, 0.6), [0.75, 0.25], [-0.75, 0.25]], 'ink', 3, true, 'tint');
+  p.line([[-0.4, 0.25], [-0.25, -0.15], [0.25, -0.15], [0.4, 0.25]], 'ink', 1.5);
+  p.line([[0, -0.35], [0, -0.15]], 'ink', 1.5);
+  p.line([[0.72, 0.12], [0.95, 0.05], [1, 0.25], [0.75, 0.3]], 'ink', 2.5, true);
+  p.ring([0.9, 0.12], 0.03, 'ink', 2, true);
+  p.line([[0.4, 0.28], [0.55, 0.6], [0.3, 0.5]], 'ink', 2.5, true);
+  p.line([[-0.45, 0.28], [-0.6, 0.6], [-0.3, 0.5]], 'ink', 2.5, true);
+};
+
+/** A gharial: a long body and tail with a long, thin snout. */
+export const gharial: Glyph = p => {
+  p.line([[-1, 0.15], [-0.4, -0.05], [0.25, -0.1], [0.4, 0], [0.98, 0.0], [1, 0.08], [0.4, 0.12], [0.2, 0.2], [-0.4, 0.2]], 'ink', 2.5, true, 'tint');
+  p.ring([0.95, 0.04], 0.06, 'ink', 2);
+  p.ring([0.32, -0.04], 0.03, 'ink', 2, true);
+  [-0.3, 0.05].forEach(x => p.line([[x, 0.2], [x - 0.08, 0.38]], 'ink', 2.5));
+  [-0.8, -0.6, -0.4, -0.2, 0].forEach(x => p.line([[x, -0.02], [x + 0.06, -0.12]], 'ink', 1.5));
+};
+
+/** A grasshopper facing right: head, body, six legs (big back legs), two feelers and wings. */
+export const grasshopper: Glyph = p => {
+  p.line(arc([-0.15, 0.1], 0.65, 0, 360, 16, 0.18), 'ink', 3, true, 'tint');
+  p.ring([0.62, 0.02], 0.17, 'ink', 3);
+  p.ring([0.66, -0.02], 0.04, 'ink', 2, true);
+  p.line([[0.66, -0.13], [0.9, -0.7]], 'ink', 1.8);
+  p.line([[0.6, -0.14], [0.65, -0.75]], 'ink', 1.8);
+  p.line([[-0.6, -0.05], [0.25, -0.12], [-0.1, -0.2]], 'primary', 2);
+  p.line([[0.35, 0.22], [0.45, 0.5]], 'ink', 2);
+  p.line([[0.15, 0.25], [0.15, 0.55]], 'ink', 2);
+  p.line([[-0.05, 0.12], [-0.35, -0.42], [-0.8, 0.5]], 'ink', 2.5);
+  p.line([[0.4, 0.22], [0.55, 0.5]], 'grid', 1.5);
+};
+
+/** A crayon. */
+export const crayon: Glyph = p => {
+  p.line([[-0.25, 1], [-0.25, -0.5], [0, -1], [0.25, -0.5], [0.25, 1]], 'ink', 3, true, 'accent');
+  p.line([[-0.25, -0.2], [0.25, -0.2]], 'ink', 1.5);
+  p.line([[-0.25, 0.7], [0.25, 0.7]], 'ink', 1.5);
+};
+
+/** A web of life: names round a circle joined by threads. `links` pairs indices; `gone` marks a removed one (dashed). */
+export function lifeWeb(d: Draw, names: readonly Bi[], links: ReadonlyArray<readonly [number, number]>, o: { at?: number; c?: Pt; r?: number; gone?: number; every?: number } = {}): Pt[] {
+  const at = o.at ?? d.t;
+  const c = o.c ?? [160, 120];
+  const r = o.r ?? 84;
+  const every = o.every ?? 0.3;
+  const pts = names.map((_, i): Pt => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / names.length;
+    return [c[0] + r * 1.35 * Math.cos(a), c[1] + r * Math.sin(a)];
+  });
+  links.forEach(([a, b], i) => {
+    const pa = pts[a];
+    const pb = pts[b];
+    if (!pa || !pb) return;
+    const broken = o.gone !== undefined && (a === o.gone || b === o.gone);
+    d.line(pa, pb, { stroke: 2, role: broken ? 'grid' : 'accent', dash: broken, at: at + 0.4 + i * every });
+  });
+  names.forEach((n, i) => {
+    const p = pts[i] ?? c;
+    const gone = i === o.gone;
+    d.rect([p[0] - 34, p[1] - 12], [p[0] + 34, p[1] + 12], { stroke: 2, role: gone ? 'grid' : 'primary', fill: 'tint', fillOpacity: 1, dash: gone, at });
+    d.text([p[0], p[1] + 5], n, { size: 12, at });
+  });
+  return pts;
+}
