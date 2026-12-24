@@ -427,3 +427,66 @@ export const cookingPot: Glyph = p => {
   p.ring([0, -0.6], 0.08, 'ink', 2.5, true);
   [-0.3, 0.3].forEach(x => p.line([[x, -0.75], [x + 0.08, -0.88], [x, -1]], 'grid', 2));
 };
+
+/** A rose: a cup of petals on a stem with one leaf. */
+export const rose: Glyph = p => {
+  p.line([[0, 1], [0, -0.2]], 'primary', 3);
+  p.line([[0, 0.35], [0.45, 0.1], [0.15, 0.45]], 'primary', 2.5, true, 'primary');
+  p.line([[-0.45, -0.65], [-0.42, -0.3], [0, -0.12], [0.42, -0.3], [0.45, -0.65], [0.22, -0.48], [0, -0.8], [-0.22, -0.48]], 'accent', 3, true, 'accent');
+  p.line(arc([0, -0.5], 0.14, 180, 450, 10), 'ink', 2);
+};
+
+/** The festival foods of chapter 3, each drawn its own simple way. */
+export type Dish = 'thekua' | 'pitha' | 'cake' | 'gujiya' | 'sadya' | 'holige' | 'seviyan';
+
+/** A festival food centred on `c`, about `s` wide. */
+export function dish(d: Draw, kind: Dish, c: Pt, s: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = c;
+  const h = s / 2;
+  const k: Opts = { at, stroke: 2.5 };
+  const food: Opts = { ...k, role: 'accent', fill: 'accent', fillOpacity: 0.35 };
+  if (kind === 'thekua') {
+    d.circle(c, h * 0.8, food);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      d.line([x + Math.cos(a) * h * 0.2, y + Math.sin(a) * h * 0.2], [x + Math.cos(a) * h * 0.6, y + Math.sin(a) * h * 0.6], { ...k, stroke: 1.5, role: 'accent' });
+    }
+  } else if (kind === 'pitha') {
+    [-0.5, 0, 0.5].forEach((dx, i) => {
+      d.poly([[x + dx * h - h * 0.2, y - h * 0.5], [x + dx * h + h * 0.2, y - h * 0.5], [x + dx * h + h * 0.2, y + h * 0.5], [x + dx * h - h * 0.2, y + h * 0.5]], { ...food, at: at + i * 0.1 });
+    });
+  } else if (kind === 'cake') {
+    d.rect([x - h, y - h * 0.5], [x + h, y + h * 0.5], food);
+    ([[-0.5, -0.1], [0, 0.2], [0.5, -0.15], [-0.2, -0.25], [0.3, 0.25]] as Pt[]).forEach(([dx, dy]) => d.circle([x + dx * h, y + dy * h], 2.5, { fill: 'ink', stroke: 1, at: at + 0.2 }));
+  } else if (kind === 'gujiya') {
+    d.poly(arc([x, y + h * 0.3], h, 180, 360, 12), food);
+    for (let i = 0; i <= 8; i++) {
+      const a = Math.PI + (i * Math.PI) / 8;
+      d.line([x + Math.cos(a) * h, y + h * 0.3 + Math.sin(a) * h], [x + Math.cos(a) * h * 1.15, y + h * 0.3 + Math.sin(a) * h * 1.15], { ...k, stroke: 1.5, role: 'accent' });
+    }
+  } else if (kind === 'sadya') {
+    d.poly([[x - h * 1.2, y + h * 0.2], [x - h * 0.6, y - h * 0.4], [x + h * 0.8, y - h * 0.4], [x + h * 1.2, y + h * 0.1], [x + h * 0.6, y + h * 0.5], [x - h * 0.8, y + h * 0.5]], { ...k, role: 'primary', fill: 'primary', fillOpacity: 0.3 });
+    ([[-0.6, 0], [-0.2, -0.1], [0.2, 0.1], [0.6, -0.05], [0, 0.2]] as Pt[]).forEach(([dx, dy], i) => d.circle([x + dx * h, y + dy * h], h * 0.14, { ...food, stroke: 2, at: at + 0.1 * i }));
+  } else if (kind === 'holige') {
+    d.circle(c, h * 0.85, food);
+    d.circle([x + h * 0.15, y - h * 0.1], h * 0.5, { ...k, role: 'accent', stroke: 1.5 });
+  } else {
+    d.poly(arc([x, y - h * 0.2], h, 0, 180, 12, h * 0.7), k);
+    [-0.4, 0, 0.4].forEach(dx => d.path([[x + dx * h - h * 0.2, y - h * 0.3], [x + dx * h, y - h * 0.55], [x + dx * h + h * 0.2, y - h * 0.3]], { ...k, stroke: 1.5, role: 'accent' }));
+  }
+}
+
+/** A row of mountain peaks standing on `base`: each is [x, height, half-width]; snow caps on the tall ones. */
+export function peaks(d: Draw, base: number, list: [number, number, number][], o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  list.forEach(([x, h, w], i) => {
+    const t = at + i * 0.2;
+    d.path([[x - w, base], [x, base - h], [x + w, base]], { stroke: 3, at: t });
+    if (h > 60) {
+      const y = base - h;
+      const c = 0.28;
+      d.path([[x - w * c, y + h * c], [x - w * c * 0.4, y + h * c * 0.8], [x, y + h * c], [x + w * c * 0.4, y + h * c * 0.8], [x + w * c, y + h * c]], { stroke: 2, role: 'ink', at: t + 0.1 });
+    }
+  });
+}
