@@ -142,9 +142,135 @@ const box: Glyph = p => {
   p.line([[1, -0.6], [1, 0.5], [0.85, 0.8]], 'ink', 2.5);
 };
 
+// Chapter 3: It is Fun (animals, the sea, the i words).
+const monkey: Glyph = p => {
+  p.ring([0, -0.45], 0.3, 'ink', 3);
+  p.ring([-0.36, -0.5], 0.11, 'ink', 2.5);
+  p.ring([0.36, -0.5], 0.11, 'ink', 2.5);
+  p.line(arc([0, -0.36], 0.18, 0, 360, 10, 0.14), 'ink', 2);
+  p.ring([-0.1, -0.55], 0.04, 'ink', 1.5, true);
+  p.ring([0.1, -0.55], 0.04, 'ink', 1.5, true);
+  p.line(arc([0, 0.3], 0.3, 0, 360, 12, 0.4), 'ink', 3, true);
+  p.line([[-0.25, 0.05], [-0.55, -0.2], [-0.7, -0.6]], 'ink', 3);
+  p.line([[0.25, 0.05], [0.6, 0.35], [0.5, 0.55]], 'ink', 3);
+  p.line([[-0.15, 0.68], [-0.3, 1]], 'ink', 3);
+  p.line([[0.15, 0.68], [0.3, 1]], 'ink', 3);
+  p.line([[0.25, 0.55], [0.7, 0.7], [0.9, 0.4], [0.75, 0.2]], 'ink', 2.5);
+};
+const snake: Glyph = p => {
+  p.line([[-1, 0.7], [-0.7, 0.45], [-0.4, 0.7], [-0.1, 0.45], [0.2, 0.7], [0.5, 0.45], [0.7, 0.55]], 'primary', 4);
+  p.ring([0.8, 0.5], 0.13, 'primary', 3);
+  p.line([[0.93, 0.52], [1, 0.48]], 'accent', 1.5);
+};
+const squirrel: Glyph = p => {
+  p.line(arc([-0.05, 0.45], 0.35, 0, 360, 12, 0.42), 'ink', 3, true);
+  p.ring([0.32, 0.0], 0.2, 'ink', 3);
+  p.line([[0.3, -0.18], [0.36, -0.36], [0.42, -0.18]], 'ink', 2);
+  p.ring([0.38, -0.02], 0.03, 'ink', 1.5, true);
+  p.line([[-0.35, 0.6], [-0.85, 0.3], [-0.95, -0.3], [-0.7, -0.75], [-0.45, -0.5], [-0.6, -0.1], [-0.4, 0.3]], 'accent', 3);
+  p.line([[0.05, 0.85], [0.25, 1]], 'ink', 2.5);
+};
+const duck: Glyph = p => {
+  p.line([[-0.85, 0.2], [-0.4, 0.55], [0.45, 0.55], [0.7, 0.2], [0.35, 0.05], [-0.5, 0.05]], 'ink', 3, true);
+  p.ring([0.55, -0.3], 0.22, 'ink', 3);
+  p.line([[0.75, -0.3], [1, -0.22], [0.75, -0.15]], 'accent', 2.5, true, 'accent');
+  p.ring([0.6, -0.36], 0.04, 'ink', 1.5, true);
+  p.line([[0.45, -0.1], [0.4, 0.05]], 'ink', 3);
+  p.line([[-1, 0.75], [-0.6, 0.68], [-0.2, 0.75], [0.2, 0.68], [0.6, 0.75], [1, 0.68]], 'primary', 2);
+};
+const turtle: Glyph = p => {
+  p.line(arc([0, 0.2], 0.6, 180, 360, 12, 0.5), 'primary', 3, true, 'primary');
+  p.line([[-0.6, 0.2], [0.6, 0.2]], 'primary', 3);
+  p.ring([0.78, 0.05], 0.17, 'ink', 2.5);
+  [-0.4, 0.35].forEach(x => p.line([[x, 0.2], [x - 0.1, 0.45]], 'ink', 3));
+  p.line([[-0.2, -0.15], [0.15, -0.15]], 'ink', 1.5);
+};
+const dolphin: Glyph = p => {
+  p.line([[-0.95, 0.1], [-0.5, -0.2], [0.2, -0.3], [0.65, -0.15], [0.95, -0.05], [0.65, 0.05], [0.2, 0.2], [-0.5, 0.25]], 'ink', 3, true);
+  p.line([[0.0, -0.28], [-0.15, -0.6], [0.25, -0.28]], 'ink', 3);
+  p.line([[-0.95, 0.1], [-1, -0.2], [-0.8, 0.0], [-1, 0.35]], 'ink', 3);
+  p.ring([0.55, -0.12], 0.04, 'ink', 1.5, true);
+};
+const octopus: Glyph = p => {
+  p.line(arc([0, -0.25], 0.5, 180, 360, 12, 0.55).concat([[0.5, -0.25], [-0.5, -0.25]]), 'accent', 3, true);
+  p.ring([-0.18, -0.4], 0.06, 'ink', 2, true);
+  p.ring([0.18, -0.4], 0.06, 'ink', 2, true);
+  [-0.45, -0.15, 0.15, 0.45].forEach((x, i) => p.line([[x, -0.25], [x + (i % 2 ? 0.15 : -0.15), 0.25], [x, 0.6], [x + (i % 2 ? -0.1 : 0.1), 0.9]], 'accent', 3));
+};
+const starfish: Glyph = p => {
+  const pts: Array<[number, number]> = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 === 0 ? 0.9 : 0.38;
+    pts.push([r * Math.cos(a), r * Math.sin(a) + 0.05]);
+  }
+  p.line(pts, 'accent', 3, true);
+};
+const submarine: Glyph = p => {
+  p.line(arc([0, 0.15], 0.9, 0, 360, 20, 0.42), 'accent', 3, true);
+  p.line([[-0.2, -0.27], [-0.2, -0.6], [0.25, -0.6], [0.25, -0.27]], 'accent', 3);
+  p.line([[0.05, -0.6], [0.05, -0.85], [0.3, -0.85]], 'ink', 2.5);
+  [-0.45, 0, 0.45].forEach(x => p.ring([x, 0.15], 0.15, 'ink', 2.5));
+  p.line([[-0.9, 0.15], [-1, -0.1], [-1, 0.4], [-0.9, 0.15]], 'ink', 2.5);
+};
+const inkpot: Glyph = p => {
+  p.line([[-0.55, -0.2], [0.55, -0.2], [0.65, 0.8], [-0.65, 0.8]], 'ink', 3, true);
+  p.line([[-0.25, -0.2], [-0.25, -0.5], [0.25, -0.5], [0.25, -0.2]], 'ink', 3);
+  p.line([[-0.5, 0.35], [0.5, 0.35]], 'primary', 2);
+};
+const igloo: Glyph = p => {
+  p.line(arc([0, 0.9], 0.95, 180, 360, 16, 1.2), 'ink', 3);
+  p.line([[-0.95, 0.9], [0.95, 0.9]], 'ink', 3);
+  p.line(arc([0, 0.9], 0.32, 180, 360, 8, 0.45), 'ink', 3);
+  p.line([[-0.85, 0.45], [0.85, 0.45]], 'grid', 1.5);
+  p.line([[-0.6, 0.05], [0.6, 0.05]], 'grid', 1.5);
+  const joints: ReadonlyArray<readonly [number, number, number]> = [[-0.5, 0.45, 0.9], [0.5, 0.45, 0.9], [0, 0.05, 0.45], [-0.3, -0.25, 0.05], [0.3, -0.25, 0.05]];
+  joints.forEach(([x, y0, y1]) => p.line([[x, y0], [x, y1]], 'grid', 1.5));
+};
+const pin: Glyph = p => {
+  p.line([[-0.8, 0.6], [0.6, -0.4]], 'ink', 2.5);
+  p.ring([0.7, -0.48], 0.14, 'accent', 3, true);
+};
+const list: Glyph = p => {
+  p.line([[-0.6, -0.9], [0.6, -0.9], [0.6, 0.9], [-0.6, 0.9]], 'ink', 3, true);
+  [-0.5, -0.1, 0.3].forEach(y => {
+    p.ring([-0.35, y], 0.06, 'ink', 1.5, true);
+    p.line([[-0.2, y], [0.4, y]], 'ink', 2);
+  });
+};
+const bin: Glyph = p => {
+  p.line([[-0.55, -0.45], [0.55, -0.45], [0.45, 0.9], [-0.45, 0.9]], 'ink', 3, true);
+  p.line([[-0.7, -0.6], [0.7, -0.6]], 'ink', 3.5);
+  p.line([[-0.15, -0.6], [-0.15, -0.75], [0.15, -0.75], [0.15, -0.6]], 'ink', 2.5);
+  [-0.2, 0.2].forEach(x => p.line([[x, -0.25], [x * 0.8, 0.7]], 'grid', 2));
+};
+const ring: Glyph = p => {
+  p.ring([0, 0.25], 0.55, 'accent', 4);
+  p.line([[-0.2, -0.35], [0, -0.6], [0.2, -0.35], [0, -0.2]], 'ink', 2.5, true);
+};
+const ship: Glyph = p => {
+  p.line([[-0.95, 0.15], [0.95, 0.15], [0.65, 0.6], [-0.7, 0.6]], 'ink', 3, true);
+  p.line([[-0.5, 0.15], [-0.5, -0.25], [0.4, -0.25], [0.4, 0.15]], 'ink', 3);
+  p.line([[0.0, -0.25], [0.0, -0.6], [0.25, -0.6], [0.25, -0.25]], 'ink', 3);
+  p.line([[-0.95, 0.8], [-0.6, 0.7], [-0.3, 0.8], [0.0, 0.7], [0.3, 0.8], [0.6, 0.7], [0.95, 0.8]], 'primary', 2);
+};
+const inch: Glyph = p => {
+  p.line([[-0.95, -0.3], [0.95, -0.3], [0.95, 0.3], [-0.95, 0.3]], 'ink', 3, true);
+  for (let i = 0; i <= 8; i++) {
+    const x = -0.85 + i * 0.2125;
+    p.line([[x, -0.3], [x, i % 4 === 0 ? 0.1 : -0.1]], 'ink', 2);
+  }
+  p.line([[-0.85, -0.55], [0.0, -0.55]], 'accent', 3);
+};
+const milk: Glyph = p => {
+  p.line([[-0.45, -0.7], [0.45, -0.7], [0.38, 0.85], [-0.38, 0.85]], 'ink', 3, true);
+  p.line([[-0.43, -0.35], [0.43, -0.35]], 'ink', 2);
+  p.line([[-0.36, 0.0], [0.36, 0.0]], 'grid', 2);
+};
+
 /** Glyphs of this unit by name. */
-export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box } satisfies Record<string, Glyph>;
+export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box, monkey, snake, squirrel, duck, turtle, dolphin, octopus, starfish, submarine, inkpot, igloo, pin, list, bin, ring, ship, inch, milk } satisfies Record<string, Glyph>;
 export type GName = keyof typeof G;
 
 /** Glyphs that stand on `at` (feet or wheels on the ground). */
-export const STANDING = new Set<GName>(['rat', 'tricycle', 'wheelchair', 'well', 'engine']);
+export const STANDING = new Set<GName>(['rat', 'tricycle', 'wheelchair', 'well', 'engine', 'monkey', 'squirrel', 'igloo']);

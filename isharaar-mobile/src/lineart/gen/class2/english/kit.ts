@@ -118,13 +118,17 @@ export const spread = (n: number, step = 100, mid = 160): number[] => Array.from
  * A word with the letters from `from` to `to` (exclusive) drawn apart in the accent colour and underlined, so a
  * learner sees the shared letters (the "at" of cat, mat, rat). The centring is approximate.
  */
+/** About how wide `text` is at `size` in the app's sans font: narrow letters (i, l, t...) count less, m and w more. */
+export function textWidth(text: string, size: number): number {
+  return [...text].reduce((sum, ch) => sum + size * (/[ijlI.,'!|]/.test(ch) ? 0.26 : /[ftr ]/.test(ch) ? 0.34 : /[mwMW]/.test(ch) ? 0.82 : /[A-Z]/.test(ch) ? 0.66 : 0.55), 0);
+}
+
 export function markedWord(d: Draw, c: Pt, word: string, from: number, to: number, o: Opts = {}): void {
   const size = o.size ?? 20;
   const at = o.at ?? d.t;
-  const cw = size * 0.56;
-  const x0 = c[0] - (word.length * cw) / 2;
-  const a = x0 + from * cw;
-  const b = x0 + to * cw;
+  const x0 = c[0] - textWidth(word, size) / 2;
+  const a = x0 + textWidth(word.slice(0, from), size);
+  const b = x0 + textWidth(word.slice(0, to), size);
   if (from > 0) {
     d.text([a, c[1]], word.slice(0, from), { size, at, anchor: 'end' });
   }
