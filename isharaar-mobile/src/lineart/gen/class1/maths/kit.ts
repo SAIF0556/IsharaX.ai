@@ -361,3 +361,177 @@ export const STRIKER: Glyph = p => {
   p.line([[0.95, 0], [0.95, 0.25]], 'ink', 2);
   p.line(arc([0, 0.25], 0.95, 0, 180, 12, 0.35), 'ink', 2.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Counting things (chapter 3 and later). Unit box, y down.
+
+/** A mango with a stalk and a leaf. */
+export const MANGO: Glyph = p => {
+  p.line(ellipse([0, 0.12], 0.62, 0.85, 22, 28), 'ink', 3, true, 'accent');
+  p.line([[0.32, -0.7], [0.45, -0.98]], 'ink', 2.5);
+  p.line([...arc([0.75, -0.95], 0.32, 150, 290, 6), [0.45, -0.98]], 'primary', 2, true, 'primary');
+};
+
+/** A squirrel sitting up, facing right, with a big curled tail (centred). */
+export const SQUIRREL: Glyph = p => {
+  p.line(ellipse([0.15, 0.45], 0.45, 0.4, 18), 'ink', 3, true, 'tint');
+  p.ring([0.6, -0.05], 0.25, 'ink', 3);
+  p.line([[0.55, -0.3], [0.62, -0.5], [0.72, -0.28]], 'ink', 2);
+  p.ring([0.68, -0.08], 0.04, 'ink', 1.5, true);
+  p.line([[-0.25, 0.6], [-0.75, 0.4], [-0.95, -0.1], [-0.75, -0.6], [-0.35, -0.75], [-0.25, -0.45], [-0.5, -0.3], [-0.55, 0.05], [-0.3, 0.3]], 'ink', 3);
+  p.line([[0.05, 0.85], [0.05, 1]], 'ink', 2.5);
+  p.line([[0.35, 0.85], [0.35, 1]], 'ink', 2.5);
+};
+
+/** A small bird, side view, facing right (centred). */
+export const BIRD: Glyph = p => {
+  p.line(ellipse([-0.05, 0.2], 0.62, 0.42, 18), 'ink', 3, true, 'tint');
+  p.ring([0.55, -0.25], 0.28, 'ink', 3);
+  p.ring([0.6, -0.3], 0.05, 'ink', 1.5, true);
+  p.line([[0.8, -0.3], [1, -0.18], [0.8, -0.12]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.6, 0.1], [-1, -0.05], [-0.9, 0.3]], 'ink', 2.5);
+  p.line([[-0.25, 0.05], [0.1, 0.3], [-0.35, 0.35]], 'ink', 2);
+  p.line([[0, 0.6], [0, 0.85]], 'ink', 2);
+  p.line([[0.2, 0.6], [0.2, 0.85]], 'ink', 2);
+};
+
+/** A hand with `n` fingers up (0 to 5): fingers first, from the one next to the thumb; the thumb is the fifth. */
+export const hand = (n: number): Glyph => p => {
+  p.line([[-0.5, -0.05], [0.5, -0.05], [0.5, 0.6], [0.35, 1], [-0.35, 1], [-0.5, 0.6]], 'ink', 2.5, true, 'tint');
+  [-0.36, -0.12, 0.12, 0.36].forEach((x, i) => {
+    const up = i < n;
+    const top = up ? (i === 1 ? -1 : i === 3 ? -0.72 : -0.9) : -0.3;
+    p.line([[x - 0.1, -0.05], ...arc([x, top], 0.1, 180, 360, 6), [x + 0.1, -0.05]], 'ink', 2.5, false, up ? 'tint' : undefined);
+  });
+  if (n >= 5) {
+    p.line([[-0.5, 0.5], [-0.92, 0.02], [-0.78, -0.1], [-0.5, 0.15]], 'ink', 2.5, true, 'tint');
+  } else {
+    p.line([[-0.5, 0.45], [-0.1, 0.3], [-0.12, 0.16], [-0.5, 0.2]], 'ink', 2.5, true, 'tint');
+  }
+};
+
+const DOT_SPOTS: Record<number, Pt[]> = (() => {
+  const g = 0.55;
+  const c: Pt[] = [
+    [-g, -g],
+    [g, -g],
+    [-g, g],
+    [g, g],
+  ];
+  const mid: Pt[] = [
+    [-g, 0],
+    [g, 0],
+  ];
+  const tb: Pt[] = [
+    [0, -g],
+    [0, g],
+  ];
+  return {
+    1: [[0, 0]],
+    2: [
+      [-g, -g],
+      [g, g],
+    ],
+    3: [[-g, -g], [0, 0], [g, g]],
+    4: c,
+    5: [...c, [0, 0]],
+    6: [...c, ...mid],
+    7: [...c, ...mid, [0, 0]],
+    8: [...c, ...mid, ...tb],
+    9: [...c, ...mid, ...tb, [0, 0]],
+  };
+})();
+
+/** A card with `n` dots (1 to 9) in the usual patterns, so a child sees the number at a glance. */
+export const dots = (n: number): Glyph => p => {
+  p.line([[-0.95, -0.95], [0.95, -0.95], [0.95, 0.95], [-0.95, 0.95]], 'ink', 2.5, true);
+  (DOT_SPOTS[n] ?? []).forEach(q => p.ring(q, 0.17, 'ink', 1.5, true));
+};
+
+/** A jamun (a small dark oval fruit) with a stalk and a leaf on top. */
+export const JAMUN: Glyph = p => {
+  p.line(ellipse([0, 0.2], 0.55, 0.75, 18), 'ink', 3, true, 'ink');
+  p.ring([-0.18, -0.05], 0.1, 'tint', 1.5, true);
+  p.line([[0, -0.55], [0.05, -0.85]], 'ink', 2.5);
+  p.line([[0.05, -0.8], [0.6, -1], [0.35, -0.65]], 'primary', 2, true, 'primary');
+};
+
+/** A lotus flower on a leaf. */
+export const LOTUS: Glyph = p => {
+  p.line(ellipse([0, 0.7], 0.95, 0.22, 18), 'primary', 2.5, true, 'primary');
+  p.line([[0, 0.55], [-0.3, 0], [0, -0.85], [0.3, 0]], 'ink', 2.5, true, 'accent');
+  p.line([[-0.05, 0.55], [-0.75, 0.15], [-0.5, -0.4], [-0.2, 0.1]], 'ink', 2.5, true, 'accent');
+  p.line([[0.05, 0.55], [0.75, 0.15], [0.5, -0.4], [0.2, 0.1]], 'ink', 2.5, true, 'accent');
+};
+
+/** A five-pointed star. */
+export const STAR: Glyph = p => {
+  const pts: Pt[] = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (Math.PI * i) / 5;
+    const r = i % 2 ? 0.42 : 1;
+    return [r * Math.cos(a), r * Math.sin(a) + 0.08];
+  });
+  p.line(pts, 'ink', 2.5, true, 'accent');
+};
+
+/** A tea cup with a handle. */
+export const CUP: Glyph = p => {
+  p.line([[-0.7, -0.5], [0.5, -0.5], [0.4, 0.6], [-0.6, 0.6]], 'ink', 3, true, 'tint');
+  p.line(arc([0.5, 0], 0.3, -80, 80, 8, 0.35), 'ink', 2.5);
+  p.line([[-0.85, 0.75], [0.65, 0.75]], 'ink', 2.5);
+};
+
+/** A spoon lying flat. */
+export const SPOON: Glyph = p => {
+  p.line(ellipse([-0.6, 0], 0.35, 0.22, 14), 'ink', 2.5, true, 'tint');
+  p.line([[-0.25, 0], [1, 0]], 'ink', 3);
+};
+
+/** An apple. */
+export const APPLE: Glyph = p => {
+  p.line([...arc([-0.32, 0.1], 0.6, 100, 300, 10), ...arc([0.32, 0.1], 0.6, 240, 440, 10)], 'ink', 3, true, 'accent');
+  p.line([[0, -0.45], [0.1, -0.9]], 'ink', 2.5);
+  p.line([[0.1, -0.75], [0.55, -0.95], [0.35, -0.6]], 'primary', 2, true, 'primary');
+};
+
+/** A banana: a thick crescent with a stalk. */
+export const BANANA: Glyph = p => {
+  p.line([...arc([0, -1.0], 1.3, 30, 150, 14), ...arc([0, -1.5], 1.45, 132, 48, 14)], 'ink', 3, true, 'accent');
+  p.line([[-1.13, -0.35], [-1.0, -0.42]], 'ink', 3.5);
+  p.line([[0.95, -0.42], [1.1, -0.5]], 'ink', 2.5);
+};
+
+/** A child's face seen from the front. */
+export const CHILD_FACE: Glyph = p => {
+  p.ring([0, 0.1], 0.8, 'ink', 3);
+  p.line(arc([0, 0.1], 0.8, 200, 340, 10), 'ink', 4);
+  p.ring([-0.3, 0.05], 0.09, 'ink', 1.5, true);
+  p.ring([0.3, 0.05], 0.09, 'ink', 1.5, true);
+  p.line(arc([0, 0.3], 0.3, 30, 150, 8), 'ink', 2);
+};
+
+/** A sheet of drawing paper. */
+export const PAPER: Glyph = p => {
+  p.line([[-0.7, -0.9], [0.4, -0.9], [0.7, -0.6], [0.7, 0.9], [-0.7, 0.9]], 'ink', 2.5, true, 'tint');
+  p.line([[0.4, -0.9], [0.4, -0.6], [0.7, -0.6]], 'ink', 1.5);
+};
+
+/** A crayon, lying flat, point to the right. */
+export const CRAYON: Glyph = p => {
+  p.line([[-1, -0.25], [0.55, -0.25], [1, 0], [0.55, 0.25], [-1, 0.25]], 'ink', 2.5, true, 'accent');
+  p.line([[0.55, -0.25], [0.55, 0.25]], 'ink', 1.5);
+};
+
+/** A pencil, lying flat, point to the right. */
+export const PENCIL: Glyph = p => {
+  p.line([[-1, -0.18], [0.6, -0.18], [1, 0], [0.6, 0.18], [-1, 0.18]], 'ink', 2.5, true, 'tint');
+  p.line([[0.6, -0.18], [0.6, 0.18]], 'ink', 1.5);
+  p.line([[0.88, -0.05], [1, 0], [0.88, 0.05]], 'ink', 2, true, 'ink');
+};
+
+/** An umbrella, open. */
+export const UMBRELLA: Glyph = p => {
+  p.line([...arc([0, 0], 0.95, 180, 360, 14), [0.95, 0], [0.63, -0.12], [0.32, 0], [0, -0.12], [-0.32, 0], [-0.63, -0.12]], 'ink', 2.5, true, 'accent');
+  p.line([[0, -0.95], [0, 0.85]], 'ink', 2.5);
+  p.line(arc([-0.15, 0.85], 0.15, 0, 180, 6), 'ink', 2.5);
+};
