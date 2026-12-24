@@ -998,3 +998,146 @@ export const car: Glyph = p => {
   p.line([[-0.22, 0.05], [-0.1, -0.22], [0.12, -0.22], [0.12, 0.05]], 'ink', 2, true, 'grid');
   [-0.55, 0.6].forEach(x => p.ring([x, 0.72], 0.26, 'ink', 3, true));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 10 (This World of Things).
+
+/** A window: a frame with four glass panes (tinted). */
+export const windowPane: Glyph = p => {
+  p.line([[-1, -1], [1, -1], [1, 1], [-1, 1]], 'accent', 3.5, true, 'tint');
+  p.line([[0, -1], [0, 1]], 'accent', 3);
+  p.line([[-1, 0], [1, 0]], 'accent', 3);
+  p.line([[-0.75, -0.5], [-0.45, -0.8]], 'grid', 2);
+  p.line([[0.25, 0.5], [0.55, 0.2]], 'grid', 2);
+};
+
+/** A wooden door with two metal hinges at the left, a latch and a knob at the right; foot on y = 1. */
+export const door: Glyph = p => {
+  p.line([[-0.6, -1], [0.6, -1], [0.6, 1], [-0.6, 1]], 'accent', 3, true, 'accent');
+  p.line([[-0.45, -0.85], [0.45, -0.85], [0.45, -0.1], [-0.45, -0.1]], 'ink', 1.5, true);
+  [-0.7, 0.6].forEach(y => p.line([[-0.6, y], [-0.48, y], [-0.48, y + 0.18], [-0.6, y + 0.18]], 'ink', 2, true, 'grid'));
+  p.line([[0.3, -0.05], [0.55, -0.05]], 'ink', 3);
+  p.ring([0.42, 0.15], 0.06, 'ink', 2, true);
+};
+
+/** A chair seen from the side; feet on y = 1, back at the left. */
+export const chair: Glyph = p => {
+  p.line([[-0.5, -1], [-0.5, 1]], 'accent', 4);
+  p.line([[-0.5, 0.1], [0.5, 0.1]], 'accent', 5);
+  p.line([[0.5, 0.1], [0.5, 1]], 'accent', 4);
+};
+
+/** A nail: a flat head and a pointed shank. */
+export const nail: Glyph = p => {
+  p.line([[-0.35, -1], [0.35, -1]], 'ink', 4);
+  p.line([[0, -1], [0, 0.7], [0, 1]], 'ink', 3);
+  p.line([[-0.08, 0.7], [0, 1], [0.08, 0.7]], 'ink', 2);
+};
+
+/** A board with two plastic switches. */
+export const switchBoard: Glyph = p => {
+  p.line([[-1, -0.7], [1, -0.7], [1, 0.7], [-1, 0.7]], 'ink', 3, true, 'tint');
+  [-0.45, 0.45].forEach(x => p.line([[x - 0.2, -0.35], [x + 0.2, -0.35], [x + 0.2, 0.35], [x - 0.2, 0.35]], 'ink', 2, true, x < 0 ? 'ink' : 'grid'));
+};
+
+/** A light bulb, glowing. */
+export const bulb: Glyph = p => {
+  p.line(arc([0, -0.25], 0.6, 140, 400, 18), 'ink', 3, true, 'glow');
+  p.line([[-0.25, 0.3], [0.25, 0.3], [0.25, 0.75], [-0.25, 0.75]], 'ink', 2.5, true, 'grid');
+  p.line([[-0.25, 0.48], [0.25, 0.48]], 'ink', 1.5);
+};
+
+/** A paper lamp shade with a light inside (translucent). */
+export const lampShade: Glyph = p => {
+  p.line([[-0.5, -0.8], [0.5, -0.8], [0.9, 0.6], [-0.9, 0.6]], 'ink', 3, true, 'tint');
+  p.ring([0, 0.05], 0.22, 'glow', 2, true);
+  p.line([[0, 0.6], [0, 1]], 'ink', 3);
+  p.line([[-0.4, 1], [0.4, 1]], 'ink', 3);
+};
+
+/** A plate seen from the side (opaque). */
+export const plateSide: Glyph = p => {
+  p.line([...arc([0, 0], 1, 0, 180, 14, 0.3)], 'ink', 3, true, 'grid');
+  p.line([[-1, 0], [1, 0]], 'ink', 2);
+};
+
+/** A pair of spectacles. */
+export const spectacles: Glyph = p => {
+  [-0.5, 0.5].forEach(x => p.line(arc([x, 0], 0.4, 0, 360, 16, 0.32), 'ink', 3, true, 'tint'));
+  p.line([[-0.1, -0.05], [0.1, -0.05]], 'ink', 2.5);
+  p.line([[-0.9, -0.1], [-1, -0.3]], 'ink', 2.5);
+  p.line([[0.9, -0.1], [1, -0.3]], 'ink', 2.5);
+};
+
+/** An umbrella; torn = true shows a ripped paper canopy. */
+export function umbrella(torn = false): Glyph {
+  return p => {
+    const top = arc([0, -0.1], 0.95, 180, 360, 16, 0.75);
+    p.line([...top, [0.95, -0.1], [-0.95, -0.1]], 'ink', 3, true, torn ? 'tint' : 'primary');
+    p.line([[0, -0.85], [0, 0.85]], 'ink', 3);
+    p.line([[0, 0.85], [0.18, 0.95], [0.25, 0.8]], 'ink', 3);
+    if (torn) {
+      p.line([[-0.45, -0.1], [-0.35, -0.4], [-0.5, -0.55]], 'ink', 2);
+      p.line([[0.4, -0.1], [0.5, -0.35], [0.35, -0.5]], 'ink', 2);
+    }
+  };
+}
+
+/** A curtain hanging from a rod (soft, flexible fabric). */
+export const curtain: Glyph = p => {
+  p.line([[-1, -1], [1, -1]], 'ink', 3);
+  p.line([[-0.9, -1], [-0.6, 1], [-0.3, -1], [0, 1], [0.3, -1], [0.6, 1], [0.9, -1]], 'primary', 2);
+  p.line([[-0.9, -1], [-0.95, 1], [0.95, 1], [0.9, -1]], 'primary', 2.5, true, 'tint');
+};
+
+/** A stone. */
+export const stone: Glyph = p => {
+  p.line([[-0.9, 0.5], [-0.6, -0.3], [0, -0.6], [0.7, -0.35], [0.95, 0.4], [0.3, 0.65], [-0.4, 0.65]], 'ink', 3, true, 'grid');
+};
+
+/** A rock with shiny metal bits in it (ore). */
+export const ore: Glyph = p => {
+  stone(p);
+  ([[-0.3, 0], [0.25, -0.15], [0.45, 0.3], [-0.1, 0.35]] as Pt[]).forEach(c => p.ring(c, 0.1, 'accent', 2, true));
+};
+
+/** A heap of sand. */
+export const sandHeap: Glyph = p => {
+  p.line([...arc([0, 0.8], 1, 180, 360, 16, 0.9), [1, 0.8], [-1, 0.8]], 'accent', 2.5, true, 'tint');
+  ([[-0.5, 0.5], [-0.1, 0.2], [0.3, 0.45], [0.55, 0.65], [-0.3, 0.7], [0.05, 0.6]] as Pt[]).forEach(c => p.ring(c, 0.04, 'accent', 1.5, true));
+};
+
+/** An ice cube. */
+export const iceCube: Glyph = p => {
+  p.line([[-0.7, -0.4], [0.3, -0.4], [0.3, 0.6], [-0.7, 0.6]], 'ink', 3, true, 'tint');
+  p.line([[-0.7, -0.4], [-0.3, -0.8], [0.7, -0.8], [0.3, -0.4]], 'ink', 2.5, true, 'tint');
+  p.line([[0.3, 0.6], [0.7, 0.2], [0.7, -0.8]], 'ink', 2.5);
+  p.line([[-0.5, -0.2], [-0.5, 0.2]], 'grid', 2);
+};
+
+/** A balloon on a string. */
+export const balloon: Glyph = p => {
+  p.line(arc([0, -0.3], 0.55, 0, 360, 18, 0.7), 'ink', 3, true, 'glow');
+  p.line([[-0.08, 0.42], [0.08, 0.42], [0, 0.5]], 'ink', 2, true);
+  p.line([[0, 0.5], [0.1, 0.7], [-0.05, 0.85], [0.05, 1]], 'ink', 1.5);
+};
+
+/** A flat tray. */
+export const tray: Glyph = p => {
+  p.line([[-1, -0.15], [1, -0.15], [0.85, 0.2], [-0.85, 0.2]], 'ink', 3, true, 'grid');
+};
+
+/** A shoe, toe at the right. */
+export const shoe: Glyph = p => {
+  p.line([[-0.9, 0.4], [-0.9, -0.4], [-0.4, -0.4], [-0.2, 0], [0.6, 0.05], [0.95, 0.3], [0.95, 0.4]], 'ink', 3, true, 'accent');
+  p.line([[-0.9, 0.4], [0.95, 0.4]], 'ink', 4);
+};
+
+/** Wisps of smoke or steam rising from (x, y); grey for smoke, tint for steam. */
+export function wisps(d: Draw, x: number, y: number, o: { at?: number; role?: 'grid' | 'ink'; h?: number } = {}): void {
+  const h = o.h ?? 50;
+  [-12, 0, 12].forEach((dx, i) => {
+    const pts: Pt[] = [0, 1, 2, 3, 4].map(k => [x + dx + (k % 2 === 0 ? -4 : 4), y - (k * h) / 4]);
+    d.path(pts, { role: o.role ?? 'grid', stroke: 2.5, at: (o.at ?? d.t) + i * 0.1 });
+  });
+}
