@@ -90,7 +90,7 @@ const shapes: Lesson = {
   steps: [
     step(
       'bear',
-      bi('One cloud looks like a big white bear. It looks down at the child.', 'मुझे एक बड़ा सफ़ेद भालू (bear) दिखता है, जो मुझे नीचे देख रहा है।'),
+      bi('One cloud looks like a big white bear. It looks down at the child.', 'बच्चे को एक बादल बड़े सफ़ेद भालू (bear) जैसा दिखता है। भालू बच्चे को नीचे देखता है।'),
       d => {
         cloudShape(d, 'bear');
         card(d, [160, 200], 'bear', { at: 1.6, size: 20 });
@@ -99,7 +99,7 @@ const shapes: Lesson = {
     ),
     step(
       'ship',
-      bi('Another cloud is a ship that sails on a white sea.', 'मुझे सफ़ेद समुद्र (sea) पर चलता जहाज़ (ship) दिखता है।'),
+      bi('Another cloud is a ship that sails on a white sea.', 'बच्चे को एक और बादल सफ़ेद समुद्र (sea) पर चलता जहाज़ (ship) दिखता है।'),
       d => {
         cloudShape(d, 'ship');
         card(d, [160, 200], 'ship', { at: 1.6, size: 20 });
@@ -108,7 +108,7 @@ const shapes: Lesson = {
     ),
     step(
       'elephant',
-      bi('One more cloud is an elephant. It waves its trunk.', 'मुझे एक हाथी (elephant) दिखता है, जो अपनी सूँड (trunk) हिला रहा है।'),
+      bi('One more cloud is an elephant. It waves its trunk.', 'बच्चे को एक और बादल हाथी (elephant) जैसा दिखता है। हाथी अपनी सूँड (trunk) हिलाता है।'),
       d => {
         cloudShape(d, 'elephant');
         card(d, [160, 200], 'elephant', { at: 1.6, size: 20 });
