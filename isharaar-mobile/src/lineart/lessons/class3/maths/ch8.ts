@@ -375,7 +375,7 @@ const half: Lesson = {
     ),
     step(
       'half',
-      bi('Share 1 whole equally between 2 people. Each share is called a half.', 'एक पूरे को 2 लोगों में बराबर बाँटो। हर हिस्सा आधा कहलाता है।'),
+      bi('Cut 1 whole into 2 equal shares for 2 people. One of these shares is a half.', 'एक पूरे को 2 लोगों में बराबर बाँटो। हर हिस्सा आधा कहलाता है।'),
       d => {
         d.text([160, 34], bi('1 whole', '1 पूरा'), { size: 16, at: 0.2 });
         partsOf(d, cut.strips(70, 50, 180, 90, HALVES_IN_WHOLE), [0], {
@@ -741,8 +741,8 @@ const oldMan: Lesson = {
     step(
       'gifts',
       bi(
-        `An old man gives his two sons ${GIFTS.length} things: a mango tree, a solar lamp and a woollen blanket. They must share them.`,
-        `एक बूढ़ा व्यक्ति अपने दो बेटों को ${GIFTS.length} चीज़ें देता है: आम का वृक्ष, सौर लैंप और ऊनी कंबल। उन्हें ये बाँटनी हैं।`,
+        `A father leaves ${GIFTS.length} things for Amit and Bala to share: a woollen blanket, a solar lamp and a mango tree.`,
+        `पिता ने अमित और बाला को बाँटने के लिए ${GIFTS.length} चीज़ें दीं: आम का वृक्ष, सौर लैंप और ऊनी कंबल।`,
       ),
       d => {
         person(d, {
@@ -896,7 +896,7 @@ export const MARBLE_ROUNDS: ReadonlyArray<readonly [number, number]> = [
 ];
 export const double = (n: number) => n * 2;
 export const halfOf = (n: number) => n / 2;
-/** "On a number line, how far is 13 from the double of 7? How far is 5 from half of 14?" */
+/** Number-line gaps: 13 against double 7, and 5 against half of 14. */
 export const FAR = {
   double: { of: 7, from: 13 },
   half: { of: 14, from: 5 },
