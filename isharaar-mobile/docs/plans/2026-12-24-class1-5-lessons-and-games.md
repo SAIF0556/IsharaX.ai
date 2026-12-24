@@ -392,15 +392,15 @@ filled in by the coordinator as chapters land.
 | 1 | hindi | 17 | The Wind | हवा | ours/book | ahsr117.pdf | stub | stub |
 | 1 | hindi | 18 | How Lovely This World Is | कितनी प्यारी है ये दुनिया | ours/book | ahsr118.pdf | stub | stub |
 | 1 | hindi | 19 | The Moon’s Baby | चाँद का बच्चा | ours/book | ahsr119.pdf | stub | stub |
-| 1 | english | 1 | Two Little Hands | दो छोटे हाथ | book/ours | aemr101.pdf | stub | stub |
-| 1 | english | 2 | Greetings | अभिवादन | book/ours | aemr102.pdf | stub | stub |
-| 1 | english | 3 | Picture Time | चित्रों का समय | book/ours | aemr103.pdf | stub | stub |
-| 1 | english | 4 | The Cap-seller and the Monkeys | टोपीवाला और बंदर | book/ours | aemr104.pdf | stub | stub |
-| 1 | english | 5 | A Farm | एक खेत | book/ours | aemr105.pdf | stub | stub |
-| 1 | english | 6 | Fun with Pictures | चित्रों के साथ मज़ा | book/ours | aemr106.pdf | stub | stub |
-| 1 | english | 7 | The Food we Eat | हमारा भोजन | book/ours | aemr107.pdf | stub | stub |
-| 1 | english | 8 | The Four Seasons | चार ऋतुएँ | book/ours | aemr108.pdf | stub | stub |
-| 1 | english | 9 | Anandi’s Rainbow | आनंदी का इंद्रधनुष | book/ours | aemr109.pdf | stub | stub |
+| 1 | english | 1 | Two Little Hands | दो छोटे हाथ | book/ours | aemr101.pdf | 7 games | 15 lessons |
+| 1 | english | 2 | Greetings | अभिवादन | book/ours | aemr102.pdf | 8 games | 18 lessons |
+| 1 | english | 3 | Picture Time | चित्रों का समय | book/ours | aemr103.pdf | 7 games | 10 lessons |
+| 1 | english | 4 | The Cap-seller and the Monkeys | टोपीवाला और बंदर | book/ours | aemr104.pdf | 7 games | 17 lessons |
+| 1 | english | 5 | A Farm | एक खेत | book/ours | aemr105.pdf | 7 games | 10 lessons |
+| 1 | english | 6 | Fun with Pictures | चित्रों के साथ मज़ा | book/ours | aemr106.pdf | 7 games | 10 lessons |
+| 1 | english | 7 | The Food we Eat | हमारा भोजन | book/ours | aemr107.pdf | 7 games | 9 lessons |
+| 1 | english | 8 | The Four Seasons | चार ऋतुएँ | book/ours | aemr108.pdf | 7 games | 8 lessons |
+| 1 | english | 9 | Anandi’s Rainbow | आनंदी का इंद्रधनुष | book/ours | aemr109.pdf | 7 games | 7 lessons |
 | 2 | maths | 1 | A Day at the Beach (Counting in Groups) | समुद्र किनारे एक दिन (समूह में गिनना) | book/book | bejm101.pdf / bhjm101.pdf | stub | stub |
 | 2 | maths | 2 | Shapes Around Us (3D Shapes) | आस-पास की आकृतियाँ (त्रि-आयामी आकृतियाँ) | book/book | bejm102.pdf / bhjm102.pdf | stub | stub |
 | 2 | maths | 3 | Fun with Numbers (Numbers 1 to 100) | संख्याओं का आनंद (100 तक की संख्याएँ) | book/book | bejm103.pdf / bhjm103.pdf | stub | stub |
@@ -729,6 +729,20 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
 - Class 5 english ch 6 ‘What a Tank!’ (about house water tanks) translated ‘क्या टंकी है!’; ch 9 ‘Vocation’ (poem about jobs a child dreams of) translated ‘व्यवसाय’, ‘पेशा’ is an alternative.
 - Class 5 english/hindi book names: Santoor and Veena have no counterpart-language edition, so ‘संतूर’ and ‘Veena’ are transliterations.
 
+**From the content authors** (one block per book or part, added as each is merged)
+
+- *Class 1 English (Mridang), ch 1–9.*
+  - All Hindi is the author's own draft.
+  - Songs and animal calls depend on sound. They are shown as written words or pictures (lightning for "I hear
+    thunder"). It is unclear whether written calls mean anything to a Deaf child.
+  - Some pictures exist only in the PDF: the ch 3 forest, and the ch 8 umbrella story and monsoon picture. The author
+    drew their own versions. The ch 8 story was recalled from a first look at the PDF, so check it against the book.
+  - Colour cannot be drawn reliably, because role colours change with the theme (green turns yellow in high
+    contrast). So the colour lessons in ch 5, 6 and 9 (rainbow, flag) name each colour in words or use well-known
+    pairs such as "sun = yellow".
+  - Left out: folding crafts (paper hat, cat mask), colouring, outdoor watching (sky, clouds) and opinion-only
+    questions.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -754,3 +768,14 @@ Not needed for this branch; worth doing next, roughly in order.
 8. **Regenerate rather than hand-edit if NCERT revises a book.** The stubs and `primaryBooks.ts` were generated
    once; if a book gains or loses a chapter, update `primaryBooks.ts`, add or remove the two stub files and their
    registry lines, and `allClasses.test.ts` will show anything missed (it checks the catalog's chapter counts).
+9. **True colours in the drawing kit.** Add a small fixed set (red, blue, yellow, violet, saffron...) that stays
+   the same in every theme. Then rainbow, flag and colour-name lessons can show colour, with a label still alongside.
+   (Raised by Class 1 English.)
+10. **A solid-fill pen, and more poses** in `figures.ts`: lying down, plus clearer clap, jump and eat. Authors
+    drew workarounds in their own folders (for example `lineart/gen/class1/english/`). A shared helper would let
+    later books reuse them.
+11. **Signs Library gaps met by authors.** Missing signs: frock, pants, t-shirt, mud, puddle, saffron and crow.
+    Plurals are also missing (clouds, flowers, stars). Each could be a sign chip.
+12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
+    (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
+    overlapping ones into shared kit files and point the chapters at them.
