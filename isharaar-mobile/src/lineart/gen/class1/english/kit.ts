@@ -7,6 +7,7 @@ import type { Draw, Opts } from '@/lineart/draw';
 import { animal, arc, front, glyph, thing, THING_NAMES, type AnimalKind, type Glyph, type ThingName, type ThingOptions } from '@/lineart/gen/figures';
 import { FOOD } from '@/lineart/gen/class1/english/food';
 import { SEASONS } from '@/lineart/gen/class1/english/seasons';
+import { COLOURS } from '@/lineart/gen/class1/english/colours';
 import type { Bi, Pt, Role } from '@/lineart/scene';
 
 /** English and Hindi text. */
@@ -930,7 +931,7 @@ const beak: Glyph = p => {
 const num = (n: string): Glyph => p => p.text([0, 0.4], n, 44, 'ink');
 
 /** Glyphs of this kit by name. */
-export const G = { egg, cap: capHat, balloon, clock, axe, hand, tap, soap, goat, iceCube, jug, lion, mango, orange, nose, parrot, quilt, rat, umbrella, van, well, xray, yarn, zebra, foot, bee, cart, door, den, ear, arm, comb, gate, iron, inkpot, jacket, jackfruit, fox, pen, bus, ship, kettle, key, lemon, owl, nest, quill, rose, ring, swan, tomato, vase, wall, xylophone, yak, yoyo, zip, feather, flag, monkey, mug, map, fan, milk, toothbrush, rainbow, mouth, food, snake, rabbit, deer, tiger, men, bat, whale, spider, web, hive, anthill, burrow, box, boxOpen, hat, crow, pigeon, sparrow, cock, peacock, pig, jam, grass, field, verandah, beak, ...FOOD, ...SEASONS, six: num('6'), seven: num('7'), nine: num('9'), ten: num('10'), five: num('5'), question: num('?') } satisfies Record<string, Glyph>;
+export const G = { egg, cap: capHat, balloon, clock, axe, hand, tap, soap, goat, iceCube, jug, lion, mango, orange, nose, parrot, quilt, rat, umbrella, van, well, xray, yarn, zebra, foot, bee, cart, door, den, ear, arm, comb, gate, iron, inkpot, jacket, jackfruit, fox, pen, bus, ship, kettle, key, lemon, owl, nest, quill, rose, ring, swan, tomato, vase, wall, xylophone, yak, yoyo, zip, feather, flag, monkey, mug, map, fan, milk, toothbrush, rainbow, mouth, food, snake, rabbit, deer, tiger, men, bat, whale, spider, web, hive, anthill, burrow, box, boxOpen, hat, crow, pigeon, sparrow, cock, peacock, pig, jam, grass, field, verandah, beak, ...FOOD, ...SEASONS, ...COLOURS, six: num('6'), seven: num('7'), nine: num('9'), ten: num('10'), five: num('5'), question: num('?') } satisfies Record<string, Glyph>;
 export type GName = keyof typeof G;
 
 /** Glyphs that stand on `at` (feet on the ground). */
