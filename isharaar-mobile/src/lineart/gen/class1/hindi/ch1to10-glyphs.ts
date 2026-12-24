@@ -348,3 +348,20 @@ export const flowerPot: Glyph = p => {
   p.line([[0, -0.3], [-0.4, -0.55], [-0.1, -0.2]], 'primary', 2.5);
   p.line([[0, -0.45], [0.4, -0.75], [0.1, -0.35]], 'primary', 2.5);
 };
+
+/** A sweet shop (हलवाई की दुकान): a striped awning over a counter with a tray of round sweets; stands on y = 1. */
+export const sweetShop: Glyph = p => {
+  p.line([[-1, -0.55], [1, -0.55], [0.9, -0.25], [-0.9, -0.25]], 'accent', 3, true);
+  [-0.6, -0.2, 0.2, 0.6].forEach(x => p.line([[x, -0.55], [x - 0.04, -0.25]], 'accent', 2));
+  p.line([[-0.85, -0.25], [-0.85, 1]], 'ink', 3);
+  p.line([[0.85, -0.25], [0.85, 1]], 'ink', 3);
+  p.line([[-0.85, 0.35], [0.85, 0.35], [0.85, 1], [-0.85, 1]], 'ink', 3, true);
+  p.line([[-0.6, 0.3], [0.6, 0.3]], 'ink', 2.5);
+  [-0.4, -0.13, 0.13, 0.4].forEach(x => p.ring([x, 0.2], 0.1, 'accent', 2.5, true));
+};
+
+/** A tamarind pod (इमली): a long brown pod with three bumps and a stalk. */
+export const tamarind: Glyph = p => {
+  ([[-0.5, 0], [0, 0.12], [0.5, 0]] as Pt[]).forEach(c => p.line(arc(c, 0.32, 0, 360, 16, 0.24), 'accent', 3, true));
+  p.line([[-0.82, -0.02], [-1, -0.15]], 'ink', 2.5);
+};
