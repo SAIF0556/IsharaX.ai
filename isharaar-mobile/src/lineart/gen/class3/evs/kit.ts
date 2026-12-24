@@ -1141,3 +1141,107 @@ export function wisps(d: Draw, x: number, y: number, o: { at?: number; role?: 'g
     d.path(pts, { role: o.role ?? 'grid', stroke: 2.5, at: (o.at ?? d.t) + i * 0.1 });
   });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 11 (Making Things).
+
+/** A clay piggy bank (gullak): a round pot with a coin slot on top. */
+export const gullak: Glyph = p => {
+  p.line(arc([0, 0.1], 0.85, 0, 360, 22, 0.8), 'accent', 3, true, 'accent');
+  p.line([[-0.2, -0.82], [0.2, -0.82], [0.2, -0.66], [-0.2, -0.66]], 'ink', 2, true, 'tint');
+  p.line([[-0.25, -0.73], [0.25, -0.73]], 'ink', 2.5);
+  p.line(arc([0, 0.15], 0.5, 200, 340, 8, 0.2), 'tint', 2);
+  p.line(arc([0, 0.4], 0.5, 200, 340, 8, 0.2), 'tint', 2);
+};
+
+/** A clay cup (kulhad), wider at the top. */
+export const kulhad: Glyph = p => {
+  p.line([[-0.7, -0.8], [0.7, -0.8], [0.45, 0.9], [-0.45, 0.9]], 'accent', 3, true, 'accent');
+  p.line(arc([0, -0.8], 0.7, 0, 360, 16, 0.12), 'accent', 2.5, true, 'tint');
+};
+
+/** A lump of clay. */
+export const clayLump: Glyph = p => {
+  p.line([[-0.9, 0.6], [-0.7, -0.1], [-0.2, -0.5], [0.4, -0.45], [0.85, 0], [0.9, 0.6]], 'accent', 3, true, 'accent');
+  p.line([[-0.5, 0.2], [-0.2, 0]], 'tint', 2);
+};
+
+/** A sieve (net): a ring with a mesh. */
+export const sieve: Glyph = p => {
+  p.ring([0, 0], 0.9, 'ink', 3);
+  for (let i = -3; i <= 3; i++) {
+    const t = i * 0.25;
+    const h = Math.sqrt(Math.max(0, 0.81 - t * t));
+    p.line([[t, -h], [t, h]], 'grid', 1.5);
+    p.line([[-h, t], [h, t]], 'grid', 1.5);
+  }
+};
+
+/** A neem leaf: a stalk with pairs of narrow leaflets (a pattern). */
+export const neemLeaf: Glyph = p => {
+  p.line([[0, 1], [0, -1]], 'ink', 2);
+  for (let i = 0; i < 5; i++) {
+    const y = 0.7 - i * 0.36;
+    p.line([[0, y], [-0.25, y - 0.12], [-0.6, y - 0.22], [-0.3, y - 0.02]], 'primary', 2, true, 'primary');
+    p.line([[0, y], [0.25, y - 0.12], [0.6, y - 0.22], [0.3, y - 0.02]], 'primary', 2, true, 'primary');
+  }
+  p.line([[0, -1], [-0.12, -0.8], [0, -0.55], [0.12, -0.8]], 'primary', 2, true, 'primary');
+};
+
+/** A brick, seen from the side. */
+export const brick: Glyph = p => {
+  p.line([[-1, -0.45], [1, -0.45], [1, 0.45], [-1, 0.45]], 'accent', 3, true, 'accent');
+  p.line([[-0.8, -0.2], [-0.5, -0.2]], 'ink', 1.5);
+  p.line([[0.3, 0.15], [0.7, 0.15]], 'ink', 1.5);
+};
+
+/** An empty brick mould: an open box with two handles. */
+export const brickMould: Glyph = p => {
+  p.line([[-0.8, -0.4], [0.8, -0.4], [0.8, 0.4], [-0.8, 0.4]], 'ink', 3.5, true);
+  p.line([[-0.8, 0], [-1, 0]], 'ink', 4);
+  p.line([[0.8, 0], [1, 0]], 'ink', 4);
+};
+
+/** A safety helmet with a chin strap. */
+export const helmet: Glyph = p => {
+  p.line([...arc([0, 0.2], 0.8, 180, 360, 14, 0.75), [0.8, 0.2], [-0.8, 0.2]], 'ink', 3, true, 'glow');
+  p.line([[-1, 0.2], [1, 0.2]], 'ink', 4);
+  p.line([[0, -0.55], [0, 0.2]], 'ink', 2);
+  p.line([[-0.6, 0.2], [-0.3, 0.75], [0.3, 0.75], [0.6, 0.2]], 'accent', 2.5);
+};
+
+/** A safety vest with two bright bands. */
+export const vest: Glyph = p => {
+  p.line([[-0.35, -1], [-0.15, -0.5], [0.15, -0.5], [0.35, -1], [0.8, -0.8], [0.7, 1], [-0.7, 1], [-0.8, -0.8]], 'ink', 3, true, 'glow');
+  p.line([[-0.75, 0.1], [0.75, 0.1]], 'accent', 4);
+  p.line([[-0.73, 0.5], [0.73, 0.5]], 'accent', 4);
+  p.line([[0, -0.5], [0, 1]], 'ink', 1.5);
+};
+
+/** A sturdy work boot, toe at the right. */
+export const boot: Glyph = p => {
+  p.line([[-0.7, -0.9], [-0.1, -0.9], [-0.1, 0], [0.6, 0.1], [0.95, 0.4], [0.95, 0.7], [-0.7, 0.7]], 'ink', 3, true, 'accent');
+  p.line([[-0.75, 0.85], [1, 0.85]], 'ink', 5);
+  [-0.6, -0.35].forEach(y => p.line([[-0.55, y], [-0.25, y]], 'ink', 2));
+};
+
+/** A potter's stone wheel on the ground at (x, 196) with a pot taking shape on it; spin arrows from `at`. */
+export function potterWheel(d: Draw, x: number, o: { at?: number; pot?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  d.poly(arc([x, 186], 40, 0, 360, 24, 9), { stroke: 3, fill: 'grid', fillOpacity: 0.9, at });
+  d.poly([[x - 40, 186], [x - 40, 194], [x + 40, 194], [x + 40, 186]], { stroke: 2.5, fill: 'grid', fillOpacity: 0.9, at });
+  if (o.pot !== false) {
+    d.poly([[x - 12, 182], [x - 18, 168], [x - 12, 152], [x - 8, 146], [x + 8, 146], [x + 12, 152], [x + 18, 168], [x + 12, 182]], { role: 'accent', stroke: 3, fill: 'accent', fillOpacity: 0.6, at: at + 0.2 });
+  }
+  d.path(arc([x, 186], 52, 200, 330, 10, 14), { role: 'accent', stroke: 2, at: at + 0.4 });
+  d.path([[x + 38, 170], [x + 46, 175], [x + 40, 182]], { role: 'accent', stroke: 2, at: at + 0.4 });
+}
+
+/** A potter's kiln: a big dome oven on the ground at x with fire inside. */
+export function kiln(d: Draw, x: number, o: { at?: number; w?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const w = o.w ?? 60;
+  d.poly([[x - w, 196], ...arc([x, 196], w, 180, 360, 20, w * 0.9), [x + w, 196]], { stroke: 3, role: 'accent', fill: 'accent', fillOpacity: 0.3, at });
+  d.poly([[x - 18, 196], ...arc([x, 196], 18, 180, 360, 10, 20), [x + 18, 196]], { stroke: 2.5, fill: 'ink', fillOpacity: 0.15, at: at + 0.1 });
+  [-8, 0, 8].forEach((dx, i) => d.poly([[x + dx - 5, 196], [x + dx, 180 - (i % 2) * 6], [x + dx + 5, 196]], { role: 'accent', stroke: 2, fill: 'glow', fillOpacity: 1, at: at + 0.3 + i * 0.05 }));
+}
