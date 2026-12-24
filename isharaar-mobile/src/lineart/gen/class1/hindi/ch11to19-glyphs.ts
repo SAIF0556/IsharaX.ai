@@ -299,3 +299,40 @@ export const toran: Glyph = p => {
     }
   }
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 14: the hen and the duck.
+
+/** A duck (बत्तख) seen from the side, facing right, standing: a long body, a flat bill and webbed feet on y = 1. */
+export const duck: Glyph = p => {
+  p.line([...arc([-0.1, 0.25], 0.62, 180, 360, 12, 0.36), [0.45, 0.2], ...arc([-0.1, 0.25], 0.62, 0, 180, 12, 0.36).slice(1)], 'ink', 3, true);
+  p.line([[0.35, 0.05], [0.42, -0.45]], 'ink', 3);
+  p.ring([0.5, -0.6], 0.2, 'ink', 3);
+  p.line([[0.66, -0.62], [0.98, -0.58], [0.96, -0.5], [0.66, -0.5]], 'accent', 2.5, true, 'accent');
+  eye(p, [0.53, -0.66]);
+  p.line([[-0.55, 0.2], [-0.15, 0.35], [-0.35, 0.05]], 'grid', 2);
+  p.line([[-0.1, 0.6], [-0.1, 0.92]], 'accent', 2.5);
+  p.line([[0.15, 0.6], [0.15, 0.92]], 'accent', 2.5);
+  p.line([[-0.25, 1], [-0.1, 0.92], [0.05, 1]], 'accent', 2.5, true, 'accent');
+  p.line([[0, 1], [0.15, 0.92], [0.3, 1]], 'accent', 2.5, true, 'accent');
+};
+
+/** A duck swimming: the same body with no legs, sitting on the water line (y = 0.55). */
+export const swimmingDuck: Glyph = p => {
+  p.line([...arc([-0.1, 0.25], 0.62, 180, 360, 12, 0.32), [0.45, 0.2], ...arc([-0.1, 0.25], 0.62, 0, 180, 12, 0.32).slice(1)], 'ink', 3, true);
+  p.line([[0.35, 0.05], [0.42, -0.45]], 'ink', 3);
+  p.ring([0.5, -0.6], 0.2, 'ink', 3);
+  p.line([[0.66, -0.62], [0.98, -0.58], [0.96, -0.5], [0.66, -0.5]], 'accent', 2.5, true, 'accent');
+  eye(p, [0.53, -0.66]);
+  p.line([[-0.55, 0.2], [-0.15, 0.32], [-0.35, 0.05]], 'grid', 2);
+};
+
+/** A chick (चूज़ा): a small round body, a round head, a tiny beak and two thin legs on y = 1. */
+export const chick: Glyph = p => {
+  p.ring([-0.05, 0.3], 0.45, 'accent', 3);
+  p.ring([0.32, -0.3], 0.28, 'accent', 3);
+  p.line([[0.58, -0.34], [0.8, -0.26], [0.58, -0.2]], 'ink', 2.5, true, 'ink');
+  eye(p, [0.38, -0.36], 0.05);
+  p.line([[-0.15, 0.74], [-0.15, 1]], 'ink', 2);
+  p.line([[0.1, 0.74], [0.1, 1]], 'ink', 2);
+};
