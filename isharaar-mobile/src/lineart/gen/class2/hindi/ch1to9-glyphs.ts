@@ -277,3 +277,41 @@ export const stall: Glyph = p => {
   p.line([[-0.85, 0.35], [0.85, 0.35], [0.85, 0.6], [-0.85, 0.6]], 'ink', 3, true);
   [-0.5, -0.15, 0.2, 0.55].forEach(x => p.line(arc([x, 0.35], 0.13, 180, 360, 6, 0.12), 'primary', 2));
 };
+
+/** A school gate (गेट): two posts and two barred leaves, standing. */
+export const gate: Glyph = p => {
+  p.line([[-1, 1], [-1, -0.9]], 'ink', 4);
+  p.line([[1, 1], [1, -0.9]], 'ink', 4);
+  p.ring([-1, -0.95], 0.08, 'ink', 3, true);
+  p.ring([1, -0.95], 0.08, 'ink', 3, true);
+  [[-0.95, -0.03], [0.03, 0.95]].forEach(([a = 0, c = 0]) => {
+    p.line([[a, -0.55], [c, -0.55], [c, 0.95], [a, 0.95]], 'ink', 2.5, true);
+    for (let x = a + 0.16; x < c - 0.05; x += 0.16) p.line([[x, -0.55], [x, 0.95]], 'ink', 1.5);
+  });
+};
+
+/** A fig (अंजीर): a round fruit with a short stalk, cut open to show the seeds. */
+export const fig: Glyph = p => {
+  p.line([[0, -0.85], [0.25, -0.5], [0.7, 0], [0.6, 0.55], [0, 0.85], [-0.6, 0.55], [-0.7, 0], [-0.25, -0.5], [0, -0.85]], 'primary', 3, true);
+  p.line([[0, -0.85], [0.1, -1]], 'primary', 2.5);
+  p.line(arc([0, 0.25], 0.42, 0, 360, 14, 0.42), 'accent', 2, true);
+  [[-0.15, 0.1], [0.15, 0.2], [0, 0.4], [-0.2, 0.42], [0.2, 0.45], [0, 0.1]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.04, 'accent', 1.5, true));
+};
+
+/** An egg (अंडा). */
+export const egg: Glyph = p => {
+  const pts = Array.from({ length: 25 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    const ry = Math.sin(a) < 0 ? 0.95 : 0.75;
+    return [0.62 * Math.cos(a), 0.1 + ry * Math.sin(a)] as Pt;
+  });
+  p.line(pts, 'ink', 3, true);
+};
+
+/** A kulfi (कुल्फ़ी) on a stick: a cone of frozen milk. */
+export const kulfi: Glyph = p => {
+  p.line([[-0.35, -0.8], [0.35, -0.8], [0.12, 0.45], [-0.12, 0.45]], 'ink', 3, true);
+  p.line(arc([0, -0.8], 0.35, 180, 360, 8, 0.15), 'ink', 3);
+  p.line([[-0.2, -0.45], [0.2, -0.45]], 'accent', 2);
+  p.line([[0, 0.45], [0, 1]], 'accent', 3);
+};
