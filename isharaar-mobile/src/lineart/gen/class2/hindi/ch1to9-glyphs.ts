@@ -1,0 +1,151 @@
+/**
+ * Line-art glyphs for the Class 2 Hindi (Sarangi) lessons and games, chapters 1 to 9: things a child knows that the
+ * shared kit lacks (slippers, a boat, a balloon, a door, a padlock, a key, a betel leaf, a conch, grapes, a monkey,
+ * a temple...). Each draws in the -1..1 unit box (y down); things that stand on the ground reach y = 1, so place
+ * them with `glyph(d, g, { at: [x, groundY], size, standing: true })`. Facing right; `facing: 'left'` mirrors.
+ */
+import { arc, type Glyph, type Pen } from '@/lineart/gen/figures';
+import type { Pt } from '@/lineart/scene';
+
+const eye = (p: Pen, at: Pt, r = 0.05) => p.ring(at, r, 'ink', 2, true);
+
+/** A pair of slippers (चप्पलें), seen from above, side by side. */
+export const slippers: Glyph = p => {
+  [-0.42, 0.42].forEach(x => {
+    p.line(arc([x, 0], 0.3, 0, 360, 18, 0.8), 'ink', 3, true);
+    p.line([[x - 0.26, -0.2], [x, 0.05], [x + 0.26, -0.2]], 'accent', 3);
+  });
+};
+
+/** A small rowing boat (नाव) on the water line y = 0.4. */
+export const boat: Glyph = p => {
+  p.line([[-1, 0], [1, 0], [0.7, 0.45], [-0.7, 0.45]], 'ink', 3, true);
+  p.line([[0, 0], [0, -0.9]], 'ink', 2.5);
+  p.line([[0.05, -0.85], [0.65, -0.1], [0.05, -0.1]], 'primary', 2.5, true);
+};
+
+/** A balloon (गुब्बारा) on a string. */
+export const balloon: Glyph = p => {
+  p.line(arc([0, -0.35], 0.45, 0, 360, 18, 0.58), 'accent', 3, true);
+  p.line([[-0.06, 0.25], [0, 0.32], [0.06, 0.25]], 'accent', 2.5, true);
+  p.line([[0, 0.32], [0.1, 0.55], [-0.08, 0.75], [0.04, 1]], 'ink', 1.5);
+};
+
+/** A door (दरवाज़ा) with a handle, standing on y = 1. */
+export const door: Glyph = p => {
+  p.line([[-0.55, 1], [-0.55, -1], [0.55, -1], [0.55, 1]], 'ink', 3.5);
+  p.line([[-0.4, -0.85], [0.4, -0.85], [0.4, -0.1], [-0.4, -0.1]], 'grid', 2, true);
+  p.line([[-0.4, 0.1], [0.4, 0.1], [0.4, 0.85], [-0.4, 0.85]], 'grid', 2, true);
+  p.ring([0.3, 0], 0.07, 'accent', 3);
+};
+
+/** A padlock (ताला). */
+export const padlock: Glyph = p => {
+  p.line(arc([0, -0.2], 0.4, 180, 360, 10), 'ink', 4);
+  p.line([[-0.4, -0.2], [-0.4, 0]], 'ink', 4);
+  p.line([[0.4, -0.2], [0.4, 0]], 'ink', 4);
+  p.line([[-0.65, 0], [0.65, 0], [0.65, 0.85], [-0.65, 0.85]], 'ink', 3, true, 'tint');
+  p.ring([0, 0.35], 0.1, 'accent', 3);
+  p.line([[0, 0.45], [0, 0.65]], 'accent', 3);
+};
+
+/** A key (चाबी). */
+export const key: Glyph = p => {
+  p.ring([-0.55, 0], 0.35, 'accent', 3.5);
+  p.line([[-0.2, 0], [0.95, 0]], 'accent', 4);
+  p.line([[0.6, 0], [0.6, 0.3]], 'accent', 4);
+  p.line([[0.85, 0], [0.85, 0.25]], 'accent', 4);
+};
+
+/** A betel leaf (पान): heart-shaped with a stalk and veins. */
+export const betelLeaf: Glyph = p => {
+  p.line([[0, 0.9], [-0.55, 0.3], [-0.75, -0.2], [-0.55, -0.6], [-0.2, -0.65], [0, -0.4], [0.2, -0.65], [0.55, -0.6], [0.75, -0.2], [0.55, 0.3]], 'primary', 3, true);
+  p.line([[0, -0.45], [0, 1]], 'primary', 2);
+  p.line([[0, 0.1], [-0.4, -0.2]], 'primary', 1.5);
+  p.line([[0, 0.1], [0.4, -0.2]], 'primary', 1.5);
+};
+
+/** A conch shell (शंख) lying on its side: a pointed spire with bands on the left, a wide body, the opening below. */
+export const conch: Glyph = p => {
+  p.line([[-1, 0], [-0.6, -0.3], [0, -0.55], [0.6, -0.5], [0.95, -0.2], [0.9, 0.25], [0.5, 0.5], [-0.1, 0.45], [-0.6, 0.2], [-1, 0]], 'ink', 3, true);
+  const bands: Array<[Pt, Pt]> = [
+    [[-0.75, -0.18], [-0.72, 0.12]],
+    [[-0.5, -0.33], [-0.45, 0.27]],
+    [[-0.22, -0.45], [-0.15, 0.42]],
+  ];
+  bands.forEach(band => p.line(band, 'ink', 1.8));
+  [0.15, 0.45].forEach(x => p.line([[x - 0.1, -0.53], [x, -0.7], [x + 0.1, -0.52]], 'ink', 2));
+  p.line([[0, 0.45], [0.3, 0.1], [0.75, 0], [0.9, 0.25]], 'accent', 2.5);
+};
+
+/** A bunch of grapes (अंगूर) on a stalk with a leaf. */
+export const grapes: Glyph = p => {
+  const rows: Pt[][] = [
+    [[-0.45, -0.3], [-0.05, -0.3], [0.35, -0.3]],
+    [[-0.25, 0.05], [0.15, 0.05], [0.55, 0.05]],
+    [[-0.05, 0.4], [0.35, 0.4]],
+    [[0.15, 0.75]],
+  ];
+  rows.flat().forEach(c => p.ring(c, 0.2, 'primary', 2.5));
+  p.line([[-0.05, -0.5], [-0.05, -0.95]], 'ink', 3);
+  p.line([[-0.05, -0.8], [-0.55, -0.95], [-0.75, -0.65], [-0.3, -0.62], [-0.05, -0.8]], 'primary', 2, true);
+};
+
+/** A monkey (बंदर) sitting: a round head with big ears and a muzzle, a body, arms, and a curly tail. */
+export const monkey: Glyph = p => {
+  p.ring([0, -0.5], 0.33, 'ink', 3);
+  p.ring([-0.38, -0.55], 0.12, 'ink', 2.5);
+  p.ring([0.38, -0.55], 0.12, 'ink', 2.5);
+  p.line(arc([0, -0.38], 0.18, 0, 360, 12, 0.12), 'ink', 2, true);
+  eye(p, [-0.11, -0.58]);
+  eye(p, [0.11, -0.58]);
+  p.line(arc([0, 0.4], 0.38, 0, 360, 16, 0.5), 'ink', 3, true);
+  p.line([[-0.3, 0.15], [-0.5, 0.45], [-0.25, 0.6]], 'ink', 2.5);
+  p.line([[0.3, 0.15], [0.5, 0.45], [0.25, 0.6]], 'ink', 2.5);
+  p.line([[-0.3, 0.85], [-0.15, 0.98]], 'ink', 3);
+  p.line([[0.3, 0.85], [0.15, 0.98]], 'ink', 3);
+  p.line([[0.35, 0.7], [0.75, 0.8], [0.9, 0.5], [0.75, 0.3], [0.6, 0.4]], 'primary', 2.5);
+};
+
+/** A temple (मंदिर) with a pointed top and a flag, standing on y = 1. */
+export const temple: Glyph = p => {
+  p.line([[-0.75, 1], [-0.75, 0.1], [0.75, 0.1], [0.75, 1]], 'ink', 3);
+  p.line([[-0.55, 0.1], [-0.4, -0.45], [0, -0.8], [0.4, -0.45], [0.55, 0.1]], 'ink', 3);
+  p.line([[-0.85, 1], [0.85, 1]], 'ink', 3);
+  p.line([[-0.2, 1], [-0.2, 0.5], [0, 0.35], [0.2, 0.5], [0.2, 1]], 'accent', 2.5);
+  p.line([[0, -0.8], [0, -1]], 'ink', 2.5);
+  p.line([[0, -1], [0.3, -0.92], [0, -0.84]], 'accent', 2, true, 'accent');
+};
+
+/** A water tap (नल) on a wall pipe, a drop falling. */
+export const tap: Glyph = p => {
+  p.line([[-1, -0.35], [0.25, -0.35], [0.45, -0.15], [0.45, 0.15]], 'ink', 3.5);
+  p.line([[-1, -0.05], [0.12, -0.05], [0.18, 0.15]], 'ink', 3.5);
+  p.line([[-0.2, -0.35], [-0.2, -0.65]], 'ink', 3);
+  p.line([[-0.45, -0.65], [0.05, -0.65]], 'ink', 3);
+  p.line([[0.32, 0.45], [0.25, 0.6], [0.32, 0.68], [0.39, 0.6], [0.32, 0.45]], 'primary', 2, true);
+};
+
+/** A bowl of dal (दाल): a round bowl with a wavy top. */
+export const dalBowl: Glyph = p => {
+  p.line([...arc([0, -0.1], 0.8, 0, 180, 12, 0.7)], 'ink', 3);
+  p.line([[-0.8, -0.1], [0.8, -0.1]], 'ink', 3);
+  p.line([[-0.6, -0.25], [-0.3, -0.35], [0, -0.25], [0.3, -0.35], [0.6, -0.25]], 'accent', 2.5);
+  p.line([[-0.3, 0.6], [0.3, 0.6]], 'ink', 3);
+};
+
+/** A bus (बस) seen from the side, wheels on y = 1. */
+export const bus: Glyph = p => {
+  p.line([[-1, -0.55], [0.9, -0.55], [1, -0.3], [1, 0.75], [-1, 0.75]], 'ink', 3, true);
+  [-0.85, -0.45, -0.05, 0.35].forEach(x => p.line([[x, -0.4], [x + 0.3, -0.4], [x + 0.3, -0.02], [x, -0.02]], 'ink', 1.8, true));
+  p.line([[0.72, -0.4], [0.9, -0.4], [0.9, 0.55], [0.72, 0.55]], 'ink', 1.8, true);
+  p.ring([-0.55, 0.8], 0.2, 'ink', 3, true);
+  p.ring([0.55, 0.8], 0.2, 'ink', 3, true);
+};
+
+/** A plate (थाली) with two rotis. */
+export const plate: Glyph = p => {
+  p.line(arc([0, 0], 0.95, 0, 360, 20, 0.45), 'ink', 3, true);
+  p.line(arc([-0.25, -0.05], 0.4, 0, 360, 14, 0.2), 'accent', 2.5, true);
+  p.line(arc([0.3, 0.05], 0.35, 0, 360, 14, 0.18), 'primary', 2.5, true);
+};
