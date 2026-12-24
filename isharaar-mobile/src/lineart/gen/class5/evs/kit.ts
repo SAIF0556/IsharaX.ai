@@ -244,3 +244,75 @@ export const saltHeap: Glyph = p => {
   p.line([[-1, 0.6], [-0.3, -0.4], [0, -0.55], [0.3, -0.4], [1, 0.6]], 'ink', 2.5, true, 'tint');
   ([[-0.3, 0], [0.1, -0.2], [0.35, 0.15], [-0.05, 0.3], [-0.55, 0.4], [0.6, 0.4]] as Pt[]).forEach(c => p.ring(c, 0.05, 'grid', 1.5, true));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 2 (Journey of a River): forest animals, mangroves, boats, a toothbrush, a water ATM.
+
+/** A tiger standing, facing right: a long body with stripes, a round head, four legs and a tail. Feet on y = 1. */
+export const tiger: Glyph = p => {
+  p.line([[-0.7, -0.2], [0.45, -0.25], [0.5, 0.25], [-0.7, 0.25]], 'ink', 2.5, true);
+  p.ring([0.68, -0.32], 0.2, 'ink', 2.5);
+  p.line([[0.55, -0.5], [0.58, -0.62], [0.66, -0.52]], 'ink', 2);
+  ([[-0.6, 0.25], [-0.4, 0.25], [0.2, 0.25], [0.4, 0.25]] as Pt[]).forEach(([x, y]) => p.line([[x, y], [x, 1]], 'ink', 2.5));
+  p.line([[-0.7, -0.15], [-0.95, -0.5]], 'ink', 2.5);
+  [-0.45, -0.2, 0.05, 0.3].forEach(x => p.line([[x, -0.22], [x + 0.06, 0.05]], 'accent', 2.5));
+};
+
+/** A gecko (small lizard) seen from above: a thin body, four bent legs and a long tail. */
+export const gecko: Glyph = p => {
+  p.line([[0, -0.9], [0, 0.4], [0.15, 0.7], [0.05, 1]], 'ink', 3);
+  p.line(oval([0, -0.8], 0.14, 0.18), 'ink', 2.5, true);
+  ([[-1, -0.5], [1, -0.5], [-1, 0.2], [1, 0.2]] as Pt[]).forEach(([sx, y]) => p.line([[0, y], [sx * 0.35, y - 0.1], [sx * 0.45, y + 0.12]], 'ink', 2));
+};
+
+/** A mangrove tree standing in water: a round crown, a short trunk and arching roots. Base on y = 1. */
+export const mangrove: Glyph = p => {
+  p.line(oval([0, -0.55], 0.7, 0.4), 'primary', 2.5, true);
+  p.line([[0, -0.2], [0, 0.35]], 'ink', 3);
+  ([[-0.7, 1], [-0.35, 1], [0.35, 1], [0.7, 1]] as Pt[]).forEach(([x, y]) => p.line([[0, 0.3], [x * 0.6, 0.45], [x, y]], 'ink', 2));
+};
+
+/** A small boat with a person-free deck, seen from the side, sitting on y = 0.3. */
+export const boat: Glyph = p => {
+  p.line([[-1, 0], [1, 0], [0.7, 0.45], [-0.7, 0.45]], 'ink', 2.5, true, 'tint');
+  p.line([[0, 0], [0, -0.9]], 'ink', 2.5);
+  p.line([[0.05, -0.85], [0.6, -0.1], [0.05, -0.1]], 'accent', 2, true);
+};
+
+/** A toothbrush lying flat: a long handle and bristles at one end. */
+export const toothbrush: Glyph = p => {
+  p.line([[-1, 0.1], [0.5, 0.1], [0.5, -0.05], [-1, -0.05]], 'ink', 2.5, true);
+  p.line([[0.5, -0.05], [1, -0.05]], 'ink', 2.5);
+  [0.55, 0.68, 0.81, 0.94].forEach(x => p.line([[x, -0.05], [x, -0.35]], 'grid', 2));
+};
+
+/** A water ATM: a box with a screen, a coin slot and a tap at the bottom. Base on y = 1. */
+export const waterAtm: Glyph = p => {
+  p.line([[-0.6, -1], [0.6, -1], [0.6, 1], [-0.6, 1]], 'ink', 3, true);
+  p.line([[-0.4, -0.8], [0.4, -0.8], [0.4, -0.35], [-0.4, -0.35]], 'primary', 2, true);
+  p.line([[0.15, -0.15], [0.4, -0.15]], 'ink', 2.5);
+  p.line([[-0.1, 0.3], [-0.1, 0.5], [0.05, 0.5], [0.05, 0.6]], 'ink', 2.5);
+};
+
+/** A torch (flashlight) pointing right with light lines. */
+export const torch: Glyph = p => {
+  p.line([[-1, -0.2], [0.2, -0.2], [0.5, -0.4], [0.5, 0.4], [0.2, 0.2], [-1, 0.2]], 'ink', 2.5, true);
+  [-0.35, 0, 0.35].forEach(y => p.line([[0.65, y], [0.95, y * 1.6]], 'accent', 2));
+};
+
+/** A small first-aid box with a plus sign. */
+export const firstAid: Glyph = p => {
+  p.line([[-1, -0.6], [1, -0.6], [1, 0.8], [-1, 0.8]], 'ink', 2.5, true);
+  p.line([[-0.3, -0.6], [-0.3, -0.85], [0.3, -0.85], [0.3, -0.6]], 'ink', 2.5);
+  p.line([[0, -0.25], [0, 0.45]], 'accent', 4);
+  p.line([[-0.35, 0.1], [0.35, 0.1]], 'accent', 4);
+};
+
+/** Rice (paddy) plants: three stalks with bent, grain-heavy tops. Base on y = 1. */
+export const paddy: Glyph = p => {
+  [-0.45, 0, 0.45].forEach(x => {
+    p.line([[x, 1], [x, -0.4], [x + 0.35, -0.75]], 'primary', 2.5);
+    [0, 1, 2].forEach(k => p.ring([x + 0.1 + k * 0.1, -0.5 - k * 0.1], 0.06, 'accent', 1.5, true));
+    p.line([[x, 0.4], [x - 0.3, -0.1]], 'primary', 2);
+  });
+};
