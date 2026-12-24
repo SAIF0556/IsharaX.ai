@@ -1,0 +1,429 @@
+/**
+ * Drawing helpers for Class 3 EVS (Our Wondrous World / हमारा अद्भुत संसार) picture lessons and chapter games.
+ * Pure geometry on a `Draw`, in the kit's plain line-art style; no shared kit file is changed.
+ * Glyphs draw in the -1..1 unit box (y down); pass them to `glyph(d, g, { at, size })` from figures.ts.
+ */
+import type { Draw, Opts } from '@/lineart/draw';
+import { arc, glyph, person, type Glyph, type PersonLook } from '@/lineart/gen/figures';
+import type { Bi, Pt } from '@/lineart/scene';
+
+/** `cap('Look', 'देखो')`. */
+export const cap = (en: string, hi: string): Bi => ({ en, hi });
+
+/** A label (size 14 unless given) centred on `p`; `p` is near the text's baseline. */
+export function label(d: Draw, p: Pt, text: string | Bi, o: Opts = {}): void {
+  d.text(p, text, { size: 14, ...o });
+}
+
+/** A named person standing on the ground line at `x`, with the name under the feet. */
+export function named(d: Draw, x: number, name: Bi, o: { look?: PersonLook; height?: number; at?: number; facing?: 'left' | 'right'; pose?: Parameters<typeof person>[1]['pose']; stick?: boolean; y?: number; labelY?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const y = o.y ?? 196;
+  person(d, { at: [x, y], look: o.look ?? 'boy', height: o.height ?? 90, start: at, facing: o.facing, pose: o.pose });
+  if (o.stick) {
+    const h = o.height ?? 90;
+    const sx = x + (o.facing === 'left' ? -1 : 1) * h * 0.22;
+    d.line([sx, y], [sx, y - h * 0.48], { stroke: 2.5, at: at + 0.2 });
+    d.path([[sx, y - h * 0.48], [sx - 3, y - h * 0.53], [sx - 8, y - h * 0.5]], { stroke: 2.5, at: at + 0.2 });
+  }
+  d.text([x, o.labelY ?? y + 20], name, { size: 13, at: at + 0.3 });
+}
+
+/** A peacock (मोर) with its tail open in a fan. */
+export const peacock: Glyph = p => {
+  for (let i = 0; i < 7; i++) {
+    const a = ((200 + i * 23) * Math.PI) / 180;
+    const tip: Pt = [-0.15 + 0.8 * Math.cos(a), 0.35 + 0.8 * Math.sin(a)];
+    p.line([[-0.15, 0.35], tip], 'primary', 2);
+    p.ring(tip, 0.08, 'accent', 2, true);
+  }
+  p.line(arc([0.15, 0.45], 0.35, 0, 360, 14, 0.2), 'ink', 3, true, 'primary');
+  p.line([[0.42, 0.38], [0.5, 0.1], [0.56, -0.1]], 'ink', 3);
+  p.ring([0.6, -0.18], 0.09, 'ink', 2.5);
+  p.line([[0.6, -0.27], [0.56, -0.4]], 'ink', 1.5);
+  p.line([[0.62, -0.27], [0.68, -0.4]], 'ink', 1.5);
+  p.line([[0.68, -0.2], [0.8, -0.15], [0.68, -0.12]], 'accent', 2);
+  p.line([[0.08, 0.62], [0.04, 1]], 'ink', 2);
+  p.line([[0.24, 0.62], [0.26, 1]], 'ink', 2);
+};
+
+/** A rangoli: petals round a centre, with dots outside. */
+export const rangoli: Glyph = p => {
+  p.ring([0, 0], 0.2, 'accent', 2.5, true);
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const l: Pt = [0.45 * c - 0.17 * s, 0.45 * s + 0.17 * c];
+    const r: Pt = [0.45 * c + 0.17 * s, 0.45 * s - 0.17 * c];
+    p.line([[0.24 * c, 0.24 * s], l, [0.75 * c, 0.75 * s], r], 'primary', 2.5, true, 'primary');
+    p.ring([0.92 * c, 0.92 * s], 0.06, 'accent', 2, true);
+  }
+};
+
+/** An ice-cream cone. */
+export const iceCream: Glyph = p => {
+  p.line([[-0.42, -0.1], [0, 1], [0.42, -0.1]], 'accent', 3, true);
+  p.line([[-0.25, 0.3], [0.2, 0.05]], 'accent', 1.5);
+  p.line([[-0.1, 0.65], [0.3, 0.3]], 'accent', 1.5);
+  p.line([...arc([0, -0.12], 0.48, 180, 360, 12), [-0.48, -0.12]], 'ink', 3, true, 'primary');
+};
+
+/** A paper boat. */
+export const paperBoat: Glyph = p => {
+  p.line([[-1, 0.2], [1, 0.2], [0.65, 0.65], [-0.65, 0.65]], 'ink', 3, true);
+  p.line([[-0.45, 0.2], [0, -0.6], [0.45, 0.2]], 'ink', 3, true);
+};
+
+/** Pakodas in a bowl. */
+export const pakodas: Glyph = p => {
+  p.line([[-1, 0], ...arc([0, 0], 1, 0, 180, 12, 0.8).reverse(), [1, 0]], 'ink', 3, true);
+  ([[-0.5, -0.15], [0, -0.3], [0.5, -0.15], [-0.25, -0.05], [0.25, -0.05]] as Pt[]).forEach(c => p.line(arc(c, 0.24, 0, 360, 10, 0.17), 'accent', 2.5, true, 'accent'));
+};
+
+/** A cup of tea with steam. */
+export const teaCup: Glyph = p => {
+  p.line([[-0.6, -0.2], [0.5, -0.2], [0.4, 0.7], [-0.5, 0.7]], 'ink', 3, true);
+  p.line(arc([0.55, 0.15], 0.22, 270, 450, 8), 'ink', 2.5);
+  [-0.25, 0.15].forEach(x => p.line([[x, -0.4], [x + 0.1, -0.6], [x, -0.8], [x + 0.1, -1]], 'grid', 2));
+};
+
+/** A shelter (छप्पर): two posts and a sloping roof, standing on y = 1. */
+export const shelter: Glyph = p => {
+  p.line([[-0.8, 1], [-0.8, -0.15]], 'ink', 3.5);
+  p.line([[0.8, 1], [0.8, -0.15]], 'ink', 3.5);
+  p.line([[-1.05, -0.1], [0, -0.75], [1.05, -0.1]], 'ink', 3.5, true, 'accent');
+  [-0.5, -0.2, 0.2, 0.5].forEach(x => p.line([[x, -0.12 - (1 - Math.abs(x)) * 0.05], [x * 0.6, -0.45]], 'accent', 1.5));
+};
+
+/** A board game square (snakes and ladders): a grid with a ladder and a snake. */
+export const snakesLadders: Glyph = p => {
+  p.line([[-1, -1], [1, -1], [1, 1], [-1, 1]], 'ink', 2.5, true);
+  [-0.5, 0, 0.5].forEach(v => {
+    p.line([[v, -1], [v, 1]], 'grid', 1);
+    p.line([[-1, v], [1, v]], 'grid', 1);
+  });
+  p.line([[-0.7, 0.8], [-0.3, -0.3]], 'ink', 2);
+  p.line([[-0.5, 0.88], [-0.1, -0.22]], 'ink', 2);
+  [0, 1, 2, 3].forEach(i => p.line([[-0.65 + i * 0.1, 0.65 - i * 0.28], [-0.45 + i * 0.1, 0.72 - i * 0.28]], 'ink', 1.5));
+  p.line([[0.7, -0.75], [0.4, -0.4], [0.7, -0.05], [0.4, 0.3], [0.6, 0.7]], 'primary', 3);
+  p.ring([0.7, -0.75], 0.1, 'primary', 2, true);
+};
+
+/** A comb. */
+export const comb: Glyph = p => {
+  p.line([[-1, -0.3], [1, -0.3], [1, 0], [-1, 0]], 'ink', 2.5, true);
+  for (let i = 0; i < 11; i++) {
+    p.line([[-0.9 + i * 0.18, 0], [-0.9 + i * 0.18, 0.5]], 'ink', 1.5);
+  }
+};
+
+/** A sick person's bed: a bed with a pillow (person drawn separately). */
+export const sickBed: Glyph = p => {
+  p.line([[-1, 0.2], [1, 0.2]], 'ink', 3.5);
+  p.line([[-1, -0.3], [-1, 0.9]], 'ink', 3);
+  p.line([[1, 0.05], [1, 0.9]], 'ink', 3);
+  p.line(arc([-0.72, 0.08], 0.22, 0, 360, 10, 0.1), 'ink', 2.5, true);
+};
+
+/** A needle with thread (mending). */
+export const needle: Glyph = p => {
+  p.line([[-0.9, 0.9], [0.8, -0.8]], 'ink', 2.5);
+  p.ring([0.7, -0.7], 0.08, 'ink', 1.5);
+  p.line([[0.7, -0.7], [0.2, -0.9], [-0.2, -0.6], [-0.5, -0.8]], 'accent', 2);
+};
+
+/** A watering can. */
+export const wateringCan: Glyph = p => {
+  p.line([[-0.6, -0.3], [0.3, -0.3], [0.3, 0.8], [-0.6, 0.8]], 'ink', 3, true);
+  p.line([[0.3, 0.3], [0.95, -0.5]], 'ink', 3);
+  p.line([[0.85, -0.65], [1, -0.4]], 'ink', 3);
+  p.line(arc([-0.15, -0.3], 0.35, 180, 360, 8), 'ink', 2.5);
+};
+
+/** A broom (झाड़ू). */
+export const broom: Glyph = p => {
+  p.line([[0.8, -1], [-0.1, 0.25]], 'ink', 3);
+  p.line([[-0.1, 0.25], [-0.55, 1], [0.25, 0.75], [-0.1, 0.25]], 'accent', 2.5, true);
+  [-0.35, -0.2, -0.05, 0.1].forEach(x => p.line([[-0.1, 0.3], [x, 0.9]], 'accent', 1.5));
+};
+
+/** A shopping bag. */
+export const shopBag: Glyph = p => {
+  p.line([[-0.7, -0.2], [0.7, -0.2], [0.8, 1], [-0.8, 1]], 'ink', 3, true);
+  p.line(arc([0, -0.2], 0.35, 180, 360, 8), 'ink', 2.5);
+  p.line([...arc([-0.2, -0.3], 0.18, 0, 360, 8)], 'primary', 2, true, 'primary');
+};
+
+/** A knife-free vegetable: a round brinjal-like shape with a stalk. */
+export const vegetable: Glyph = p => {
+  p.line(arc([0, 0.2], 0.75, 0, 360, 16, 0.5), 'primary', 3, true, 'primary');
+  p.line([[-0.75, 0.05], [-0.95, -0.2], [-0.7, -0.15]], 'primary', 2.5);
+};
+
+/** A family photo frame. */
+export function frame(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  d.rect(a, b, { stroke: 3, ...o });
+  d.rect([a[0] + 6, a[1] + 6], [b[0] - 6, b[1] - 6], { stroke: 1.5, role: 'grid', ...o });
+}
+
+/** Draws a glyph with a label under it. */
+export function labelled(d: Draw, g: Glyph, at: Pt, size: number, text: Bi, o: { start?: number; textSize?: number; gap?: number; standing?: boolean } = {}): void {
+  const start = o.start ?? d.t;
+  glyph(d, g, { at, size, start, standing: o.standing });
+  d.text([at[0], at[1] + (o.standing ? 0 : size) + (o.gap ?? 16)], text, { size: o.textSize ?? 13, at: start + 0.3 });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 2 (the mela): rides, toys, helpers' vehicles.
+
+/** A giant wheel standing on `foot` with radius `r`; it turns once when `turnAt` is given. */
+export function giantWheel(d: Draw, foot: Pt, r: number, o: { at?: number; turnAt?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const c: Pt = [foot[0], foot[1] - r - 14];
+  const move = o.turnAt !== undefined ? { at: o.turnAt, dur: 3, rotate: { c, deg: 360 } } : undefined;
+  d.line([c[0] - r * 0.7, foot[1]], c, { stroke: 3, at });
+  d.line([c[0] + r * 0.7, foot[1]], c, { stroke: 3, at });
+  d.circle(c, r, { stroke: 2.5, at, move });
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const p: Pt = [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+    d.line(c, p, { stroke: 1.5, role: 'grid', at, move });
+    d.rect([p[0] - 5, p[1] - 4], [p[0] + 5, p[1] + 6], { stroke: 2, role: 'accent', at: at + 0.2, move });
+  }
+}
+
+/** A spinning top (लट्टू). */
+export const spinningTop: Glyph = p => {
+  p.line([[-0.7, -0.3], [0.7, -0.3], [0, 0.95]], 'accent', 3, true, 'accent');
+  p.line(arc([0, -0.3], 0.7, 180, 360, 10, 0.3), 'accent', 3);
+  p.line([[0, -0.6], [0, -1]], 'ink', 3);
+};
+
+/** A doll (गुड़िया): a head, a long frock and arms. */
+export const doll: Glyph = p => {
+  p.ring([0, -0.65], 0.25, 'ink', 2.5);
+  p.line([[0, -0.4], [-0.55, 0.9], [0.55, 0.9]], 'ink', 2.5, true, 'accent');
+  p.line([[-0.15, -0.25], [-0.5, 0.1]], 'ink', 2.5);
+  p.line([[0.15, -0.25], [0.5, 0.1]], 'ink', 2.5);
+};
+
+/** A string puppet (कठपुतली): a cross bar, strings and a little figure. */
+export const puppet: Glyph = p => {
+  p.line([[-0.6, -1], [0.6, -1]], 'ink', 3);
+  p.line([[0, -1], [0, -0.5]], 'grid', 1.5);
+  p.line([[-0.6, -1], [-0.45, 0.05]], 'grid', 1.5);
+  p.line([[0.6, -1], [0.45, 0.05]], 'grid', 1.5);
+  p.ring([0, -0.38], 0.13, 'ink', 2.5);
+  p.line([[0, -0.25], [0, 0.35]], 'ink', 3);
+  p.line([[-0.45, 0.05], [0, -0.12], [0.45, 0.05]], 'ink', 2.5);
+  p.line([[-0.25, 0.95], [0, 0.35], [0.25, 0.95]], 'ink', 2.5);
+  p.line([[-0.2, 0.35], [0.2, 0.35], [0.28, 0.6], [-0.28, 0.6]], 'accent', 2, true, 'accent');
+};
+
+/** A bus ticket. */
+export const ticket: Glyph = p => {
+  p.line([[-1, -0.55], [1, -0.55], [1, -0.15], ...arc([1, 0], 0.15, 270, 90, 6).slice(1), [1, 0.55], [-1, 0.55], [-1, 0.15], ...arc([-1, 0], 0.15, 90, -90, 6).slice(1)], 'ink', 2.5, true);
+  [-0.25, 0.05, 0.35].forEach(y => p.line([[-0.6, y], [0.6, y]], 'grid', 1.5));
+};
+
+/** A wheelchair (पहिया कुर्सी). */
+export const wheelchair: Glyph = p => {
+  p.ring([-0.1, 0.45], 0.5, 'ink', 3);
+  p.ring([0.65, 0.85], 0.13, 'ink', 2.5);
+  p.line([[-0.45, -0.9], [-0.45, 0.05], [0.45, 0.05], [0.65, 0.72]], 'ink', 3);
+  p.line([[-0.45, -0.9], [-0.7, -0.9]], 'ink', 3);
+  p.line([[0.45, 0.05], [0.45, -0.3]], 'ink', 2.5);
+};
+
+/** The kind of helper's vehicle drawn by `vehicle`. */
+export type VehicleKind = 'ambulance' | 'fire' | 'police' | 'auto';
+
+/** A side-view vehicle on the road at `foot` (its middle, wheels touching y), `w` long, with its sign. */
+export function vehicle(d: Draw, kind: VehicleKind, foot: Pt, w: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = foot;
+  const h = kind === 'auto' ? w * 0.6 : w * 0.45;
+  const k: Opts = { stroke: 2.5, at, move: o.move, hideAt: o.hideAt };
+  if (kind === 'auto') {
+    d.path([[x - w / 2, y - 8], [x - w / 2, y - h * 0.8], [x - w * 0.1, y - h], [x + w * 0.35, y - h], [x + w / 2, y - h * 0.5], [x + w / 2, y - 8]], k);
+    d.line([x - w / 2, y - 8], [x + w / 2, y - 8], k);
+    d.circle([x - w * 0.3, y - 6], w * 0.1, k);
+    d.circle([x + w * 0.35, y - 6], w * 0.1, k);
+    return;
+  }
+  d.rect([x - w / 2, y - h], [x + w / 2, y - 8], { ...k, role: kind === 'fire' ? 'accent' : 'ink' });
+  d.rect([x + w * 0.22, y - h + 4], [x + w / 2 - 4, y - h * 0.5], { ...k, stroke: 1.5 });
+  d.circle([x - w * 0.3, y - 6], w * 0.09, k);
+  d.circle([x + w * 0.3, y - 6], w * 0.09, k);
+  if (kind === 'ambulance') {
+    const c: Pt = [x - w * 0.12, y - h * 0.55];
+    d.line([c[0] - 7, c[1]], [c[0] + 7, c[1]], { ...k, stroke: 4, role: 'accent' });
+    d.line([c[0], c[1] - 7], [c[0], c[1] + 7], { ...k, stroke: 4, role: 'accent' });
+  } else if (kind === 'fire') {
+    d.line([x - w * 0.45, y - h - 6], [x + w * 0.15, y - h - 6], k);
+    for (let i = 0; i <= 5; i++) {
+      d.line([x - w * 0.45 + (i * w * 0.6) / 5, y - h - 10], [x - w * 0.45 + (i * w * 0.6) / 5, y - h - 2], { ...k, stroke: 1.5 });
+    }
+  } else {
+    d.rect([x - 6, y - h - 7], [x + 6, y - h], { ...k, role: 'accent', fill: 'accent', fillOpacity: 0.6 });
+  }
+}
+
+/** A stall: a counter with an awning and a sign on top (text at least 12). */
+export function stall(d: Draw, x: number, y: number, w: number, sign: Bi, o: Opts & { size?: number } = {}): void {
+  const at = o.at ?? d.t;
+  d.rect([x - w / 2, y - 44], [x + w / 2, y], { stroke: 2.5, at });
+  d.path([[x - w / 2 - 6, y - 44], [x - w / 2, y - 60], [x + w / 2, y - 60], [x + w / 2 + 6, y - 44]], { stroke: 2.5, role: 'accent', at });
+  for (let i = 1; i < 5; i++) {
+    d.line([x - w / 2 + (i * w) / 5, y - 60], [x - w / 2 + (i * w) / 5 - 2, y - 44], { stroke: 1.5, role: 'accent', at });
+  }
+  d.line([x - w / 2, y - 22], [x + w / 2, y - 22], { stroke: 2, at });
+  d.text([x, y - 66], sign, { size: o.size ?? 13, at: at + 0.3 });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3 (festivals): road signs, spring flowers, festival things.
+
+/** The six road signs of the chapter 3 activity, drawn our own way. */
+export type RoadSign = 'noParking' | 'noHorn' | 'noUturn' | 'speedBreaker' | 'menAtWork' | 'schoolAhead';
+
+/** A road sign centred on `c`, radius `r`: a ring with a slash says "do not", a triangle says "take care". */
+export function roadSign(d: Draw, kind: RoadSign, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const k: Opts = { at, stroke: 2.5, hideAt: o.hideAt };
+  const [x, y] = c;
+  const ring = kind === 'noParking' || kind === 'noHorn' || kind === 'noUturn';
+  if (ring) {
+    d.circle(c, r, { ...k, role: 'accent', stroke: 4 });
+  } else {
+    d.poly([[x, y - r], [x + r * 0.95, y + r * 0.7], [x - r * 0.95, y + r * 0.7]], { ...k, role: 'accent', stroke: 4 });
+  }
+  const s = r / 30;
+  const sym: Opts = { ...k, at: at + 0.3 };
+  if (kind === 'noParking') {
+    d.text([x, y + 10 * s], 'P', { size: Math.max(14, 30 * s), at: at + 0.3, hideAt: o.hideAt });
+  } else if (kind === 'noHorn') {
+    d.poly([[x - 14 * s, y - 5 * s], [x - 4 * s, y - 5 * s], [x + 12 * s, y - 14 * s], [x + 12 * s, y + 14 * s], [x - 4 * s, y + 5 * s], [x - 14 * s, y + 5 * s]], sym);
+  } else if (kind === 'noUturn') {
+    d.path([[x - 10 * s, y + 16 * s], [x - 10 * s, y - 4 * s], ...arc([x, y - 4 * s], 10 * s, 180, 360, 8), [x + 10 * s, y + 10 * s]], sym);
+    d.path([[x + 4 * s, y + 4 * s], [x + 10 * s, y + 12 * s], [x + 16 * s, y + 4 * s]], sym);
+  } else if (kind === 'speedBreaker') {
+    d.path([[x - 18 * s, y + 10 * s], [x - 8 * s, y + 10 * s], ...arc([x, y + 10 * s], 8 * s, 180, 360, 8), [x + 18 * s, y + 10 * s]], sym);
+    d.line([x - 6 * s, y - 2 * s], [x - 6 * s, y - 10 * s], sym);
+    d.line([x + 6 * s, y - 2 * s], [x + 6 * s, y - 10 * s], sym);
+  } else if (kind === 'menAtWork') {
+    d.circle([x - 2 * s, y - 10 * s], 3.5 * s, sym);
+    d.path([[x - 2 * s, y - 6 * s], [x + 2 * s, y + 4 * s], [x - 4 * s, y + 14 * s]], sym);
+    d.path([[x + 2 * s, y + 4 * s], [x + 6 * s, y + 14 * s]], sym);
+    d.path([[x - 1 * s, y - 2 * s], [x + 10 * s, y + 2 * s], [x + 14 * s, y + 14 * s]], sym);
+    d.line([x - 16 * s, y + 14 * s], [x - 8 * s, y + 10 * s], sym);
+  } else {
+    [-7, 7].forEach((dx, i) => {
+      const h = i ? 1 : 0.8;
+      d.circle([x + dx * s, y - 9 * s * h], 3.5 * s, sym);
+      d.path([[x + dx * s, y - 5 * s * h], [x + dx * s, y + 6 * s]], sym);
+      d.path([[x + dx * s - 4 * s, y + 15 * s], [x + dx * s, y + 6 * s], [x + dx * s + 4 * s, y + 15 * s]], sym);
+    });
+  }
+  if (ring) {
+    d.line([x - r * 0.7, y - r * 0.7], [x + r * 0.7, y + r * 0.7], { ...k, role: 'accent', stroke: 4, at: at + 0.6 });
+  }
+}
+
+/** A tulip: a cup of three petals on a stem with two long leaves. */
+export const tulip: Glyph = p => {
+  p.line([[0, 1], [0, -0.2]], 'primary', 3);
+  p.line([[-0.4, -0.75], [-0.4, -0.35], ...arc([0, -0.35], 0.4, 180, 0, 10).slice(1), [0.4, -0.75], [0.2, -0.5], [0, -0.85], [-0.2, -0.5]], 'accent', 3, true, 'accent');
+  p.line([[0, 0.8], [-0.5, 0.1], [-0.15, 0.55]], 'primary', 2.5, true, 'primary');
+  p.line([[0, 0.6], [0.45, 0], [0.15, 0.45]], 'primary', 2.5, true, 'primary');
+};
+
+/** A marigold: a round, frilly flower head on a stem. */
+export const marigold: Glyph = p => {
+  p.line([[0, 1], [0, 0]], 'primary', 3);
+  p.line(Array.from({ length: 25 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    const r = i % 2 ? 0.55 : 0.45;
+    return [r * Math.cos(a), -0.4 + r * Math.sin(a)] as Pt;
+  }), 'accent', 2.5, true, 'accent');
+  p.ring([0, -0.4], 0.2, 'accent', 2);
+  p.line([[0, 0.5], [0.4, 0.25]], 'primary', 2.5);
+};
+
+/** A hibiscus: five wide petals and a long middle. */
+export const hibiscus: Glyph = p => {
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+    const c: Pt = [0.42 * Math.cos(a), -0.1 + 0.42 * Math.sin(a)];
+    p.line(arc(c, 0.34, 0, 360, 10), 'accent', 2.5, true);
+  }
+  p.line([[0, -0.1], [0.55, -0.75]], 'ink', 2.5);
+  p.ring([0.58, -0.78], 0.07, 'ink', 2, true);
+  p.line([[0, 0.3], [0, 1]], 'primary', 3);
+};
+
+/** A mustard plant: a thin stem with small four-petal yellow flowers. */
+export const mustard: Glyph = p => {
+  p.line([[0, 1], [0, -0.5]], 'primary', 2.5);
+  p.line([[0, 0.1], [-0.45, -0.35]], 'primary', 2);
+  p.line([[0, 0.3], [0.45, -0.15]], 'primary', 2);
+  ([[0, -0.65], [-0.5, -0.5], [0.5, -0.3]] as Pt[]).forEach(c => {
+    [0, 90, 180, 270].forEach(deg => {
+      const a = (deg * Math.PI) / 180;
+      p.ring([c[0] + 0.12 * Math.cos(a), c[1] + 0.12 * Math.sin(a)], 0.1, 'accent', 2, true);
+    });
+  });
+};
+
+/** Amaltas: a branch with long hanging bunches of yellow flowers. */
+export const amaltas: Glyph = p => {
+  p.line([[-1, -0.8], [1, -0.7]], 'ink', 3);
+  [-0.6, 0, 0.6].forEach(x => {
+    p.line([[x, -0.76], [x, 0.7]], 'grid', 1.5);
+    for (let i = 0; i < 5; i++) {
+      p.ring([x + (i % 2 ? 0.08 : -0.08), -0.5 + i * 0.28], 0.1, 'accent', 2, true);
+    }
+  });
+};
+
+/** A plate of rice with a leafy vegetable (haakh) beside it. */
+export const riceAndGreens: Glyph = p => {
+  p.line(arc([0, 0.2], 1, 0, 360, 20, 0.45), 'ink', 3, true);
+  p.line(arc([-0.35, 0.1], 0.45, 180, 360, 10, 0.3), 'ink', 2.5, true);
+  ([[-0.5, 0.05], [-0.3, 0], [-0.15, 0.08]] as Pt[]).forEach(c => p.ring(c, 0.04, 'grid', 1.5, true));
+  p.line([[0.15, 0.2], [0.45, -0.05], [0.75, 0.2], [0.45, 0.35]], 'primary', 2.5, true, 'primary');
+  p.line([[0.15, 0.2], [0.75, 0.2]], 'primary', 1.5);
+};
+
+/** A sal (sakhua) tree: a straight trunk and a tall crown with flower clusters. */
+export const sakhua: Glyph = p => {
+  p.line([[-0.1, 1], [-0.08, -0.2], [0.08, -0.2], [0.1, 1]], 'ink', 3, true);
+  p.line([...arc([0, -0.45], 0.6, 0, 360, 18, 0.55)], 'primary', 3, true);
+  ([[-0.3, -0.6], [0.25, -0.7], [0, -0.3], [0.35, -0.35], [-0.35, -0.3]] as Pt[]).forEach(c => p.ring(c, 0.07, 'accent', 2, true));
+};
+
+/** Sprouted grains in a small basket. */
+export const sprouts: Glyph = p => {
+  p.line([[-0.8, 0], [0.8, 0], [0.6, 0.7], [-0.6, 0.7]], 'ink', 3, true);
+  [-0.5, -0.2, 0.1, 0.4].forEach(x => {
+    p.ring([x, -0.05], 0.1, 'accent', 2, true);
+    p.line([[x, -0.12], [x + 0.08, -0.5]], 'primary', 2);
+  });
+};
+
+/** A festival plate with small round sweets or cakes on it (any festival food). */
+export const festivalPlate: Glyph = p => {
+  p.line(arc([0, 0.35], 1, 0, 360, 20, 0.35), 'ink', 3, true);
+  ([[-0.45, 0.1], [0, 0], [0.45, 0.1], [-0.2, 0.3], [0.25, 0.3]] as Pt[]).forEach(c => p.line(arc(c, 0.22, 0, 360, 10, 0.15), 'accent', 2.5, true, 'accent'));
+};
+
+/** A cooking pot with a lid and two handles. */
+export const cookingPot: Glyph = p => {
+  p.line([[-0.8, -0.2], [0.8, -0.2], ...arc([0, -0.2], 0.8, 0, 180, 12, 0.9).slice(1)], 'ink', 3, true);
+  p.line([[-0.8, -0.05], [-1, -0.05]], 'ink', 3);
+  p.line([[0.8, -0.05], [1, -0.05]], 'ink', 3);
+  p.line(arc([0, -0.22], 0.62, 180, 360, 10, 0.3), 'ink', 2.5);
+  p.ring([0, -0.6], 0.08, 'ink', 2.5, true);
+  [-0.3, 0.3].forEach(x => p.line([[x, -0.75], [x + 0.08, -0.88], [x, -1]], 'grid', 2));
+};
