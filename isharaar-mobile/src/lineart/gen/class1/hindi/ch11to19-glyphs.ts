@@ -458,3 +458,70 @@ export const gust: Glyph = p => {
     p.line([[x0, y], [0.3, y], ...arc([0.3, y - 0.18], 0.18, 90, -180, 8)], 'grid', 2.5);
   });
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 18: the lovely world.
+
+/** A rabbit (खरगोश) sitting, facing right, with long ears; sits on y = 1. */
+export const rabbit: Glyph = p => {
+  p.line(arc([-0.15, 0.55], 0.6, 0, 360, 18, 0.45), 'ink', 3, true);
+  p.ring([0.5, 0.05], 0.27, 'ink', 3);
+  p.line([[0.42, -0.2], [0.3, -0.95], [0.5, -0.25]], 'ink', 2.5, true);
+  p.line([[0.58, -0.2], [0.68, -0.9], [0.68, -0.22]], 'ink', 2.5, true);
+  eye(p, [0.58, 0]);
+  p.ring([-0.78, 0.5], 0.1, 'ink', 2.5);
+  p.line([[0.1, 1], [0.45, 1]], 'ink', 3);
+};
+
+/** A buffalo (भैंस) seen from the side, facing right, with curved horns; stands on y = 1. */
+export const buffalo: Glyph = p => {
+  p.line([[-0.8, -0.2], [0.45, -0.25], [0.55, 0.35], [-0.8, 0.35]], 'ink', 3.5, true, 'ink');
+  p.line([[0.45, -0.25], [0.8, -0.1], [0.95, 0.2], [0.75, 0.3], [0.55, 0.2]], 'ink', 3, true, 'ink');
+  p.line([[0.58, -0.22], [0.46, -0.42], [0.62, -0.52]], 'ink', 2.5);
+  p.line([[0.72, -0.18], [0.7, -0.4], [0.86, -0.46]], 'ink', 2.5);
+  [-0.7, -0.45, 0.25, 0.45].forEach(x => p.line([[x, 0.35], [x, 1]], 'ink', 3));
+  p.line([[-0.8, -0.1], [-0.95, 0.4]], 'ink', 2);
+};
+
+/** An egret (बगुला): a white bird with a long neck and long thin legs; stands on y = 1. */
+export const egret: Glyph = p => {
+  p.line(arc([-0.1, 0.05], 0.38, 0, 360, 14, 0.22), 'ink', 2.5, true);
+  p.line([[0.2, -0.05], [0.3, -0.5], [0.2, -0.75]], 'ink', 2.5);
+  p.ring([0.26, -0.82], 0.1, 'ink', 2.5);
+  p.line([[0.35, -0.84], [0.7, -0.8]], 'accent', 2.5);
+  p.line([[-0.15, 0.25], [-0.15, 1]], 'accent', 2);
+  p.line([[0.0, 0.25], [0.05, 1]], 'accent', 2);
+};
+
+/** A peacock (मोर): a body with a crest and a tall fan of tail feathers with eyes; stands on y = 1. */
+export const peacock: Glyph = p => {
+  arc([-0.15, 0.2], 0.75, 190, 350, 7).forEach(c => {
+    p.line([[-0.15, 0.35], c], 'primary', 2);
+    p.ring(c, 0.1, 'primary', 2.5, true);
+  });
+  p.line(arc([0.05, 0.4], 0.28, 0, 360, 12, 0.22), 'ink', 3, true, 'tint');
+  p.line([[0.25, 0.3], [0.38, -0.1]], 'ink', 3);
+  p.ring([0.4, -0.18], 0.1, 'ink', 2.5);
+  p.line([[0.4, -0.28], [0.36, -0.42]], 'accent', 2);
+  p.line([[0.5, -0.18], [0.62, -0.15]], 'accent', 2.5);
+  p.line([[0, 0.6], [0, 1]], 'ink', 2);
+  p.line([[0.12, 0.6], [0.14, 1]], 'ink', 2);
+};
+
+/** A parrot (तोता) sitting on a branch, facing right, with a hooked beak. */
+export const parrot: Glyph = p => {
+  p.line([[-1, 0.55], [1, 0.55]], 'ink', 3);
+  p.line(arc([0, 0], 0.32, 0, 360, 14, 0.48), 'primary', 3, true, 'tint');
+  p.ring([0.12, -0.55], 0.22, 'primary', 3);
+  p.line([[0.32, -0.6], [0.48, -0.5], [0.33, -0.42]], 'accent', 2.5, true, 'accent');
+  eye(p, [0.16, -0.6]);
+  p.line([[-0.2, 0.4], [-0.5, 0.95]], 'primary', 3);
+};
+
+/** A bow (धनुष) with its string and an arrow. */
+export const bow: Glyph = p => {
+  p.line(arc([-0.6, 0], 0.95, -70, 70, 12, 0.9), 'accent', 3.5);
+  p.line([[-0.28, -0.85], [-0.28, 0.85]], 'grid', 1.5);
+  p.line([[-0.28, 0], [0.95, 0]], 'ink', 2.5);
+  p.line([[0.95, 0], [0.8, -0.1], [0.8, 0.1]], 'ink', 2.5, true, 'ink');
+};
