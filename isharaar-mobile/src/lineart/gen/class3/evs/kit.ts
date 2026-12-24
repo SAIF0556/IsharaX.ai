@@ -1245,3 +1245,122 @@ export function kiln(d: Draw, x: number, o: { at?: number; w?: number } = {}): v
   d.poly([[x - 18, 196], ...arc([x, 196], 18, 180, 360, 10, 20), [x + 18, 196]], { stroke: 2.5, fill: 'ink', fillOpacity: 0.15, at: at + 0.1 });
   [-8, 0, 8].forEach((dx, i) => d.poly([[x + dx - 5, 196], [x + dx, 180 - (i % 2) * 6], [x + dx + 5, 196]], { role: 'accent', stroke: 2, fill: 'glow', fillOpacity: 1, at: at + 0.3 + i * 0.05 }));
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 12 (Taking Charge of Waste).
+
+/** A dustbin with a lid; `kind` sets the fill: green (primary) or blue. The palette has no blue, so the blue bin is
+ *  drawn grey with a wavy band and must always carry a "Blue" label. Foot on y = 1. */
+export function dustbin(kind: 'green' | 'blue'): Glyph {
+  return p => {
+    p.line([[-0.7, -0.6], [0.7, -0.6], [0.55, 1], [-0.55, 1]], 'ink', 3, true, kind === 'green' ? 'primary' : 'grid');
+    p.line([[-0.85, -0.6], [0.85, -0.6], [0.8, -0.8], [-0.8, -0.8]], 'ink', 3, true, kind === 'green' ? 'primary' : 'grid');
+    p.line([[-0.15, -0.8], [-0.15, -0.95], [0.15, -0.95], [0.15, -0.8]], 'ink', 2.5);
+    if (kind === 'blue') p.line([[-0.6, 0.1], [-0.3, 0], [0, 0.1], [0.3, 0], [0.6, 0.1]], 'ink', 2.5);
+    else p.line([[-0.2, 0.3], [0, 0], [0.2, 0.3], [0, 0.6], [-0.2, 0.3]], 'tint', 2.5);
+  };
+}
+
+/** A tin can. */
+export const tinCan: Glyph = p => {
+  p.line([[-0.5, -0.8], [0.5, -0.8], [0.5, 0.8], [-0.5, 0.8]], 'ink', 3, true, 'grid');
+  p.line(arc([0, -0.8], 0.5, 0, 360, 14, 0.12), 'ink', 2, true, 'tint');
+  p.line([[-0.5, -0.2], [0.5, -0.2]], 'accent', 2);
+  p.line([[-0.5, 0.3], [0.5, 0.3]], 'accent', 2);
+};
+
+/** A crumpled plastic wrapper. */
+export const wrapper: Glyph = p => {
+  p.line([[-0.8, -0.3], [-0.5, -0.5], [0.5, -0.5], [0.8, -0.3], [0.8, 0.3], [0.5, 0.5], [-0.5, 0.5], [-0.8, 0.3]], 'ink', 2.5, true, 'glow');
+  p.line([[-1, -0.4], [-0.8, -0.3]], 'ink', 2);
+  p.line([[-1, 0.4], [-0.8, 0.3]], 'ink', 2);
+  p.line([[1, -0.4], [0.8, -0.3]], 'ink', 2);
+  p.line([[1, 0.4], [0.8, 0.3]], 'ink', 2);
+  p.line([[-0.3, -0.2], [0.1, 0.2], [0.35, -0.1]], 'accent', 2);
+};
+
+/** An old battery cell. */
+export const battery: Glyph = p => {
+  p.line([[-0.35, -0.8], [0.35, -0.8], [0.35, 0.9], [-0.35, 0.9]], 'ink', 3, true, 'accent');
+  p.line([[-0.12, -0.8], [-0.12, -1], [0.12, -1], [0.12, -0.8]], 'ink', 2.5, true, 'grid');
+  p.line([[-0.35, -0.4], [0.35, -0.4]], 'ink', 2);
+};
+
+/** A mosquito: a thin body, long legs, two wings and a long beak. */
+export const mosquito: Glyph = p => {
+  p.line([[-0.6, 0.1], [0.3, -0.05]], 'ink', 3);
+  p.ring([0.4, -0.08], 0.1, 'ink', 2, true);
+  p.line([[0.48, -0.08], [0.95, 0.05]], 'ink', 1.5);
+  p.line(arc([-0.1, -0.35], 0.3, 0, 360, 10, 0.15), 'ink', 1.5, true, 'tint');
+  p.line(arc([0.1, -0.4], 0.28, 0, 360, 10, 0.14), 'ink', 1.5, true, 'tint');
+  [-0.3, 0, 0.2].forEach(x => {
+    p.line([[x, 0.02], [x - 0.2, 0.5], [x - 0.3, 0.8]], 'ink', 1.2);
+  });
+};
+
+/** A cloth bag with two handles. */
+export const clothBag: Glyph = p => {
+  p.line([[-0.7, -0.3], [0.7, -0.3], [0.7, 1], [-0.7, 1]], 'primary', 3, true, 'tint');
+  p.line(arc([-0.3, -0.3], 0.22, 180, 360, 8), 'primary', 2.5);
+  p.line(arc([0.3, -0.3], 0.22, 180, 360, 8), 'primary', 2.5);
+  p.line([[-0.7, 0.3], [0.7, 0.3]], 'accent', 3);
+  p.line([[-0.7, 0.5], [0.7, 0.5]], 'accent', 3);
+};
+
+/** A patchwork quilt from old sarees. */
+export const quilt: Glyph = p => {
+  p.line([[-1, -0.7], [1, -0.7], [1, 0.7], [-1, 0.7]], 'ink', 3, true, 'tint');
+  for (let r = 0; r < 2; r++)
+    for (let c = 0; c < 4; c++)
+      if ((r + c) % 2 === 0) p.line([[-1 + c * 0.5, -0.7 + r * 0.7], [-0.5 + c * 0.5, -0.7 + r * 0.7], [-0.5 + c * 0.5, r * 0.7], [-1 + c * 0.5, r * 0.7]], 'accent', 1.5, true, 'accent');
+  p.line([[-1, 0], [1, 0]], 'ink', 1.5);
+};
+
+/** A folded newspaper with lines of print. */
+export const newspaper: Glyph = p => {
+  p.line([[-0.9, -0.7], [0.9, -0.7], [0.9, 0.7], [-0.9, 0.7]], 'ink', 3, true, 'tint');
+  p.line([[-0.7, -0.45], [0.7, -0.45]], 'ink', 4);
+  [-0.15, 0.05, 0.25, 0.45].forEach(y => {
+    p.line([[-0.7, y], [-0.1, y]], 'grid', 2);
+    p.line([[0.1, y], [0.7, y]], 'grid', 2);
+  });
+};
+
+/** A gift box wrapped in newspaper, with a ribbon. */
+export const giftBox: Glyph = p => {
+  newspaper(p);
+  p.line([[0, -0.7], [0, 0.7]], 'accent', 4);
+  p.line([[-0.9, 0], [0.9, 0]], 'accent', 4);
+  p.line([[0, -0.7], [-0.35, -1], [-0.1, -0.7]], 'accent', 2.5, true);
+  p.line([[0, -0.7], [0.35, -1], [0.1, -0.7]], 'accent', 2.5, true);
+};
+
+/** A steel or copper water bottle (refillable). */
+export const metalBottle: Glyph = p => {
+  p.line([[-0.35, -0.55], [-0.2, -0.75], [0.2, -0.75], [0.35, -0.55], [0.35, 1], [-0.35, 1]], 'ink', 3, true, 'grid');
+  p.line([[-0.2, -0.75], [-0.2, -1], [0.2, -1], [0.2, -0.75]], 'ink', 2.5, true, 'accent');
+  p.line([[-0.2, -0.3], [-0.2, 0.7]], 'tint', 2);
+};
+
+/** A paper bag folded from newspaper. */
+export const paperBag: Glyph = p => {
+  p.line([[-0.6, -0.6], [0.6, -0.6], [0.7, 1], [-0.7, 1]], 'ink', 3, true, 'tint');
+  p.line([[-0.6, -0.6], [-0.4, -0.8], [0.4, -0.8], [0.6, -0.6]], 'ink', 2);
+  [-0.2, 0.15, 0.5].forEach(y => p.line([[-0.45, y], [0.45, y]], 'grid', 2));
+};
+
+/** A broken egg shell. */
+export const eggShell: Glyph = p => {
+  p.line([...arc([0, 0.1], 0.7, 0, 180, 12, 0.6), [-0.7, 0.1], [-0.45, -0.15], [-0.2, 0.05], [0.05, -0.2], [0.3, 0.05], [0.55, -0.15], [0.7, 0.1]], 'ink', 2.5, true, 'tint');
+};
+
+/** A heap of mixed garbage on the ground at x (bottom at y = 196). */
+export function garbagePile(d: Draw, x: number, o: { at?: number; w?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const w = o.w ?? 60;
+  d.poly([[x - w, 196], [x - w * 0.6, 196 - w * 0.4], [x - w * 0.1, 196 - w * 0.55], [x + w * 0.4, 196 - w * 0.45], [x + w, 196]], { role: 'ink', stroke: 2.5, fill: 'grid', fillOpacity: 0.9, at });
+  glyph(d, tinCan, { at: [x - w * 0.45, 196 - w * 0.4], size: w * 0.16, start: at + 0.1, rotate: 70 });
+  glyph(d, wrapper, { at: [x + w * 0.1, 196 - w * 0.5], size: w * 0.18, start: at + 0.15 });
+  glyph(d, peel, { at: [x + w * 0.55, 196 - w * 0.22], size: w * 0.14, start: at + 0.2 });
+  d.line([x - w * 0.1, 196 - w * 0.2], [x + w * 0.25, 196 - w * 0.25], { stroke: 3, at: at + 0.2 });
+}
