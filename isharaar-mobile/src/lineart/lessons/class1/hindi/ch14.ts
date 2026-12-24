@@ -176,7 +176,7 @@ const worry: Lesson = {
     ),
     step(
       'swim',
-      b(`${DUCK} says: We will all swim (तैरकर) across!`, `${DUCK} ने कहा: हम सब तैरकर नदी पार कर लेंगे।`),
+      b(`${DUCK} says: We will all swim (तैरकर) across!`, `${DUCK} बोली: चिंता मत करो, तैरते-तैरते हम सब उस पार पहुँच जाएँगे।`),
       d => {
         river(d);
         hen(d, [36, G], 1);

@@ -30,13 +30,13 @@ export const CHAPTER_12_GAMES: ChapterGames = {
           question: bi('Where is जमाल’s माँ cooking?', 'जमाल की माँ कहाँ खाना बना रही थीं?'),
           options: [bi('In the kitchen', 'रसोई में'), bi('In the garden', 'बगीचे में'), bi('At school', 'स्कूल में')],
           answer: 0,
-          why: bi('She is cooking in the kitchen (रसोई).', 'माँ रसोई में खाना बना रही थीं।'),
+          why: bi('She is cooking in the kitchen (रसोई).', 'माँ रसोई में खाना पका रही हैं।'),
         },
         {
           question: bi('What does जमाल ask माँ for?', 'जमाल ने माँ से क्या माँगा?'),
           options: [hi('आटा'), hi('पानी'), hi('दूध')],
           answer: 0,
-          why: bi('He wants to make a roti, so he asks for आटा.', 'वह रोटी बनाना चाहता था, इसलिए उसने आटा माँगा।'),
+          why: bi('He wants to make a roti, so he asks for आटा.', 'उसका मन भी रोटी बनाने का था, तो आटा माँगा।'),
         },
         {
           question: bi('Why does जय give जमाल a कटोरी?', 'जय ने जमाल को कटोरी क्यों दी?'),
@@ -92,10 +92,10 @@ export const CHAPTER_12_GAMES: ChapterGames = {
       rounds: [
         { statement: bi('जय is जमाल’s friend.', 'जय जमाल का मित्र है।'), isTrue: true, why: bi('जय is जमाल’s friend. He plays with the pots.', 'जय जमाल का मित्र है।') },
         { statement: bi(`${LOI_GIVER} gives जमाल a big roti.`, `${LOI_GIVER} ने जमाल को बड़ी रोटी दी।`), isTrue: false, why: bi('She gives him a small लोई.', 'माँ ने उसे छोटी-सी लोई दी।') },
-        { statement: bi('जमाल puts dry आटा on the roti.', 'जमाल ने रोटी पर सूखा आटा लगाया।'), isTrue: true, why: bi('He puts dry आटा on it as he rolls.', 'उसने रोटी पर सूखा आटा लगाया।') },
+        { statement: bi('जमाल puts dry आटा on the roti.', 'जमाल रोटी पर सूखा आटा डालता है।'), isTrue: true, why: bi('He puts dry आटा on it as he rolls.', 'बेलते समय वह थोड़ा सूखा आटा डालता है।') },
         { statement: bi('जमाल’s first roti is round.', 'जमाल की रोटी पहली बार में गोल बनी।'), isTrue: false, why: bi('It was not round. The कटोरी made it round.', 'रोटी गोल नहीं बन रही थी। कटोरी से गोल हुई।') },
         { statement: bi(`${BOWL_GIVER} gives जमाल a कटोरी.`, `${BOWL_GIVER} ने जमाल को कटोरी दी।`), isTrue: true, why: bi('जय gives the कटोरी to make it round.', 'रोटी गोल करने के लिए जय ने कटोरी दी।') },
-        { statement: bi('जमाल and जय eat the roti happily.', 'जमाल और जय खुशी से रोटी खाने लगे।'), isTrue: true, why: bi('The roti puffs up and they eat it happily.', 'रोटी फूली और दोनों खुशी से खाने लगे।') },
+        { statement: bi('जमाल and जय eat the roti happily.', 'जमाल और जय ने मज़े से रोटी खाई।'), isTrue: true, why: bi('The roti puffs up and they eat it happily.', 'रोटी फूली और दोनों खुशी से खाने लगे।') },
         { statement: bi('In the poem, the roti looks like a ball.', 'कविता में रोटी गेंद जैसी बन जाती है।'), isTrue: false, why: bi('The poem says it looks like a map (नक्शा).', 'कविता में रोटी नक्शा बन जाती है।') },
       ],
     },
