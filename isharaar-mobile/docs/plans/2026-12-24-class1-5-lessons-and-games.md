@@ -412,15 +412,15 @@ filled in by the coordinator as chapters land.
 | 2 | maths | 9 | Which Season is it? (Measurement of Time) | मौसम का आनंद (समय) | book/book | bejm109.pdf / bhjm109.pdf | 7 games | 6 lessons |
 | 2 | maths | 10 | Fun at the Fair (Money) | मेले का आनंद (रुपये और पैसे) | book/book | bejm110.pdf / bhjm110.pdf | 7 games | 7 lessons |
 | 2 | maths | 11 | Data Handling | आँकड़ों के साथ कार्य | book/book | bejm111.pdf / bhjm111.pdf | 6 games | 6 lessons |
-| 2 | hindi | 1 | Neema’s Grandmother | नीमा की दादी | ours/book | bhsr101.pdf | stub | stub |
-| 2 | hindi | 2 | Home | घर | ours/book | bhsr102.pdf | stub | stub |
-| 2 | hindi | 3 | Mala’s Silver Anklet | माला की चाँदी की पायल | ours/book | bhsr103.pdf | stub | stub |
-| 2 | hindi | 4 | Mother | माँ | ours/book | bhsr104.pdf | stub | stub |
-| 2 | hindi | 5 | Thathu and Me | थाथू और मैं | ours/book | bhsr105.pdf | stub | stub |
-| 2 | hindi | 6 | The Ant | चींटा | ours/book | bhsr106.pdf | stub | stub |
-| 2 | hindi | 7 | Tillu Ji | टिल्लू जी | ours/book | bhsr107.pdf | stub | stub |
-| 2 | hindi | 8 | Three Friends | तीन दोस्त | ours/book | bhsr108.pdf | stub | stub |
-| 2 | hindi | 9 | A Colourful World | दुनिया रंग-बिरंगी | ours/book | bhsr109.pdf | stub | stub |
+| 2 | hindi | 1 | Neema’s Grandmother | नीमा की दादी | ours/book | bhsr101.pdf | 6 games | 9 lessons |
+| 2 | hindi | 2 | Home | घर | ours/book | bhsr102.pdf | 6 games | 5 lessons |
+| 2 | hindi | 3 | Mala’s Silver Anklet | माला की चाँदी की पायल | ours/book | bhsr103.pdf | 6 games | 7 lessons |
+| 2 | hindi | 4 | Mother | माँ | ours/book | bhsr104.pdf | 6 games | 6 lessons |
+| 2 | hindi | 5 | Thathu and Me | थाथू और मैं | ours/book | bhsr105.pdf | 6 games | 8 lessons |
+| 2 | hindi | 6 | The Ant | चींटा | ours/book | bhsr106.pdf | 6 games | 7 lessons |
+| 2 | hindi | 7 | Tillu Ji | टिल्लू जी | ours/book | bhsr107.pdf | 6 games | 6 lessons |
+| 2 | hindi | 8 | Three Friends | तीन दोस्त | ours/book | bhsr108.pdf | 6 games | 7 lessons |
+| 2 | hindi | 9 | A Colourful World | दुनिया रंग-बिरंगी | ours/book | bhsr109.pdf | 6 games | 7 lessons |
 | 2 | hindi | 10 | Who? | कौन | ours/book | bhsr110.pdf | stub | stub |
 | 2 | hindi | 11 | Purple Jojo | बैंगनी जोजो | ours/book | bhsr111.pdf | stub | stub |
 | 2 | hindi | 12 | Tosiya’s Dream | तोसिया का सपना | ours/book | bhsr112.pdf | stub | stub |
@@ -824,6 +824,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     pieces and shadow match (need detailed art), and hexagons (same skill as Gillu's sort). Project work is skipped in
     every chapter.
 
+- *Class 2 Hindi (Sarangi), ch 1–9.*
+  - Colour (ch 8, 9): the kit has no red, yellow or blue, and high contrast swaps colours, so each colour word is tied
+    to one object (लाल टमाटर, पीला सूरज, नीला आसमान, हरा पत्ता, बैंगनी बैंगन) and nothing asks the child to see a colour.
+    Please confirm this approach (see item 9).
+  - The ch 9 odd-one-out reasons are ours, because the book gives none (a fish lives in water; लड्डू is eaten while
+    the others are drunk).
+  - Hindi to check: our glosses, such as "खुशी से फूल गए" = bursting with joy; सफ़ेद added as a colour word without ा
+    (ch 8).
+  - Ch 7's starred extra piece (नटखट दिवाकर) is covered lightly.
+  - Signs missing from the library: caterpillar, bee, earthworm, brinjal, peacock feather, pillow.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -888,3 +899,8 @@ Not needed for this branch; worth doing next, roughly in order.
     n-gram hashes of the book text (not the text) so the check can run anywhere.
 20. **Mirror and flip for text in the drawing kit.** Class 1 Maths has a mirror-numbers puzzle that could not be
     drawn because the text renderer cannot flip a digit. A flip transform on `text` would make it possible.
+21. **A shared colour-word table.** Colour chapters in Hindi, English and Maths each tie colour words to objects in
+    their own way. One shared table (word, object, and a hatch or dot pattern per colour) would make them match
+    across subjects until the kit has true colours (item 9).
+22. **An odd-one-out game with four options.** Quiz rounds allow at most 3 options in Classes 1 and 2, which is too
+    few for "pick the odd one out".
