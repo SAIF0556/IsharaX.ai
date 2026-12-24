@@ -91,7 +91,7 @@ const friends: Lesson = {
     ),
     step(
       'pond',
-      b(`They find a pond with a ${TREE} tree. The elephant shakes the tree and the goat eats the ${TREE}.`, `वहाँ एक तालाब और ${TREE} का पेड़ था। हाथी ने पेड़ हिलाया। बकरी ${TREE} खाने लगी।`),
+      b(`They find a pond with a ${TREE} tree. The elephant shakes the tree and the goat eats the ${TREE}.`, `उन्हें एक तालाब मिला, किनारे पर ${TREE} का पेड़। हाथी पेड़ को झकझोरता, बकरी ${TREE} खाती।`),
       d => {
         pond(d);
         fruitTree(d, [196, G], { size: 44 });
@@ -121,7 +121,7 @@ const rescue: Lesson = {
   steps: [
     step(
       'falls',
-      b('Suddenly a baby bird falls from the tree into the water!', 'तभी पेड़ से चिड़िया का बच्चा पानी में गिरा।'),
+      b('Suddenly a baby bird falls from the tree into the water!', 'अचानक नन्ही चिड़िया डाल से फिसली और तालाब में जा गिरी!'),
       d => {
         pond(d, { dur: 0.01 });
         fruitTree(d, [196, G], { size: 44, dur: 0.01 });
@@ -134,7 +134,7 @@ const rescue: Lesson = {
     ),
     step(
       'sinks',
-      b('The goat goes in to save it, but she starts to sink.', 'बकरी उसे बचाने गई तो वह भी डूबने लगी।'),
+      b('The goat goes in to save it, but she starts to sink.', 'उसे बचाने बकरी पानी में उतरी, पर खुद डूबने लगी।'),
       d => {
         pond(d, { dur: 0.01 });
         animal(d, 'bird', { at: [40, 204], scale: 0.5, dur: 0.01 });
@@ -175,7 +175,7 @@ const threeFriends: Lesson = {
   steps: [
     step(
       'grows',
-      b('The baby bird grows up. Now she flies about and finds where fruit is growing.', 'चिड़िया का बच्चा बड़ा हो गया। वह पता लगाती कि कहाँ-कहाँ फल लगे हैं।'),
+      b('The baby bird grows up. Now she flies about and finds where fruit is growing.', 'नन्ही चिड़िया बड़ी हुई। अब वह उड़कर ढूँढ़ती कि किन पेड़ों पर फल आए हैं।'),
       d => {
         fruitTree(d, [80, G], { size: 40 });
         fruitTree(d, [250, G], { size: 40 });
@@ -195,7 +195,7 @@ const threeFriends: Lesson = {
     ),
     step(
       'fruit',
-      b('All three go there and eat lots of fruit. Now the three friends live together.', 'तीनों वहाँ जाते और खूब फल खाते। अब तीन साथी साथ रहते।'),
+      b('All three go there and eat lots of fruit. Now the three friends live together.', 'तीनों मिलकर वहाँ पहुँचते और पेट भर फल खाते। अब तीनों साथी हमेशा साथ रहते हैं।'),
       d => {
         fruitTree(d, [250, G], { size: 52 });
         d.after(0.4);

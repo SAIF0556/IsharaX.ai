@@ -180,7 +180,7 @@ const donkeyWants: Lesson = {
   steps: [
     step(
       'wish',
-      b('One day the donkey (गधा) wants to eat a sweet (मिठाई). He asks his friends for something sweet.', 'एक दिन गधे का मन मिठाई खाने का हुआ। उसने मित्रों से कुछ मीठा माँगा।'),
+      b('One day the donkey (गधा) wants to eat a sweet (मिठाई). He asks his friends for something sweet.', 'एक दिन गधे को मिठाई की याद आई। वह दोस्तों के पास मीठा माँगने गया।'),
       d => {
         draw(ANIMALS, 'गधा', d, [110, G]);
         d.after(0.6);
