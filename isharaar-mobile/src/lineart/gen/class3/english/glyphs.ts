@@ -258,9 +258,56 @@ const net: Glyph = p => {
   [-0.55, -0.2, 0.15].forEach(y => p.line([[-0.75, y], [0.35, y]], 'grid', 1.5));
 };
 
+/** A monkey sitting, side view, long curled tail (feet at y = 1). */
+const monkey: Glyph = p => {
+  p.line(oval([0, 0.35], 0.38, 0.5), 'ink', 3, true, 'tint');
+  p.ring([0.1, -0.45], 0.3, 'ink', 3);
+  p.ring([-0.2, -0.62], 0.1, 'ink', 2);
+  p.line(oval([0.22, -0.38], 0.14, 0.11, 8), 'ink', 2, true);
+  p.ring([0.15, -0.52], 0.04, 'ink', 1.5, true);
+  p.line([[0.25, 0.05], [0.6, 0.35], [0.45, 0.6]], 'ink', 3);
+  p.line([[0.05, 0.8], [0.35, 0.85], [0.4, 1]], 'ink', 3);
+  p.line([[-0.25, 0.8], [-0.2, 1]], 'ink', 3);
+  p.line([[-0.35, 0.6], [-0.75, 0.7], [-0.95, 0.4], [-0.85, 0.1], [-0.65, 0.2]], 'ink', 2.5);
+};
+
+/** A lion standing, side view, with a mane (feet at y = 1). */
+const lion: Glyph = p => {
+  p.line(oval([-0.1, 0.3], 0.62, 0.3), 'ink', 3, true, 'tint');
+  const mane = Array.from({ length: 16 }, (_, i) => {
+    const a = (i / 16) * 2 * Math.PI;
+    const r = i % 2 ? 0.42 : 0.32;
+    return [0.55 + r * Math.cos(a), -0.15 + r * Math.sin(a)] as Pt;
+  });
+  p.line(mane, 'accent', 2.5, true, 'accent');
+  p.ring([0.58, -0.15], 0.24, 'ink', 3, false);
+  p.ring([0.66, -0.2], 0.035, 'ink', 1.5, true);
+  [-0.55, -0.35, 0.15, 0.35].forEach(x => p.line([[x, 0.5], [x, 1]], 'ink', 3));
+  p.line([[-0.72, 0.25], [-0.95, 0.05], [-0.98, -0.15]], 'ink', 2.5);
+  p.ring([-0.98, -0.2], 0.06, 'accent', 2, true);
+};
+
+/** An eagle with wide wings and a hooked beak. */
+const eagle: Glyph = p => {
+  p.line([[-1, -0.2], [-0.6, -0.5], [-0.2, -0.1], [0.2, -0.1], [0.6, -0.5], [1, -0.2], [0.55, 0.1], [0.25, 0.25], [0.15, 0.7], [-0.15, 0.7], [-0.25, 0.25], [-0.55, 0.1]], 'ink', 3, true, 'tint');
+  p.ring([0, -0.3], 0.2, 'ink', 3, false);
+  p.line([[0.12, -0.32], [0.3, -0.25], [0.15, -0.15]], 'accent', 2.5, true, 'accent');
+  p.ring([0.04, -0.36], 0.035, 'ink', 1.5, true);
+};
+
+/** An open umbrella. */
+const umbrella: Glyph = p => {
+  p.line([...arc([0, 0], 0.95, 180, 360, 14, 0.7), [0.95, 0], [0.63, -0.08], [0.32, 0], [0, -0.08], [-0.32, 0], [-0.63, -0.08], [-0.95, 0]], 'ink', 3, true, 'tint');
+  p.line([[0, -0.7], [0, -0.85]], 'ink', 3);
+  p.line([[0, -0.05], [0, 0.75], ...arc([0.15, 0.75], 0.15, 180, 0, 6).slice(1)], 'ink', 3);
+};
+
+/** An egg. */
+const egg: Glyph = p => p.line(arc([0, 0.15], 0.6, 180, 360, 10, 0.95).concat(arc([0, 0.15], 0.6, 0, 180, 10, 0.75)), 'ink', 3, true);
+
 /** Glyphs of this unit by name. */
-export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net } satisfies Record<string, Glyph>;
+export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg } satisfies Record<string, Glyph>;
 export type G3Name = keyof typeof G3;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair']);
+export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair', 'monkey', 'lion']);

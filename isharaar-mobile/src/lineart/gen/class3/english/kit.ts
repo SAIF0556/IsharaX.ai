@@ -129,6 +129,8 @@ const GLYPH_ANIMAL = new Set(['ant', 'bird', 'fish', 'butterfly', 'snail', 'frog
 const STANDING_THING = new Set(['tree', 'house', 'school', 'table', 'bed', 'mat', 'hut', 'mountain', 'pole', 'goal', 'plant']);
 /** Young animals drawn as a small grown-up (and their kit name). */
 const YOUNG: Record<string, AnimalKind> = { kitten: 'cat', puppy: 'dog', calf: 'cow' };
+/** Words drawn as one of the kit's animals. */
+const ANIMAL_ALIAS: Record<string, AnimalKind> = { sparrow: 'bird', dove: 'bird', pigeon: 'bird', birds: 'bird' };
 /** Words drawn as a front-view person. */
 const PEOPLE: Record<string, PersonLook> = { boy: 'boy', girl: 'girl', man: 'adult', woman: 'woman', mother: 'woman', father: 'adult', grandmother: 'woman' };
 
@@ -144,6 +146,10 @@ export function draw(d: Draw, name: G3Name, o: ThingOptions): Draw {
 export function pic(d: Draw, word: string, c: Pt, size: number, start?: number, o: { facing?: 'left' | 'right'; move?: Opts['move']; hideAt?: number } = {}): Draw {
   const base: Pt = [c[0], c[1] + size];
   const place = { start, facing: o.facing, move: o.move, hideAt: o.hideAt };
+  const alias = ANIMAL_ALIAS[word];
+  if (alias) {
+    return animal(d, alias, { at: base, scale: (size / 26) * 0.8, ...place });
+  }
   const young = YOUNG[word];
   if (young) {
     return animal(d, young, { at: base, scale: (size / (KIT_ANIMAL.has(young) ? 40 : 26)) * 0.7, ...place });
