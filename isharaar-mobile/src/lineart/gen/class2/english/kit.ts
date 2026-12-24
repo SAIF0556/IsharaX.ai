@@ -258,7 +258,7 @@ export function bicycle(d: Draw, cx: number, groundY: number, s = 1, o: Opts & {
 const KIT_ANIMAL = new Set(['dog', 'cat', 'horse', 'lamb']);
 const GLYPH_ANIMAL = new Set(['ant', 'bird', 'fish', 'butterfly', 'snail', 'frog', 'elephant', 'hen', 'cow']);
 const STANDING_THING = new Set(['tree', 'house', 'school', 'table', 'bed', 'mat', 'hut', 'mountain', 'pole', 'goal', 'plant']);
-const ALIAS: Record<string, GName> = { mouse: 'rat', rags: 'rag' };
+const ALIAS: Record<string, GName> = { mouse: 'rat', rags: 'rag', aeroplane: 'plane' };
 
 /** True when `pic` can draw `word` (tests use it to check every word list). */
 export const hasPic = (word: string): boolean =>
