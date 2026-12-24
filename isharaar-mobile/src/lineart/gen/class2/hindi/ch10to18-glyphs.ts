@@ -130,3 +130,104 @@ export const bigBed: Glyph = p => {
   p.line([[-1, 0.6], [1, 0.6]], 'ink', 3);
   p.line(arc([-0.72, 0.22], 0.22, 0, 360, 10, 0.12), 'grid', 2, true);
 };
+
+/** A snake (साँप): a wavy body with a head and a forked tongue, lying along y = 0.6. */
+export const snake: Glyph = p => {
+  const body: Pt[] = [];
+  for (let i = 0; i <= 16; i++) {
+    const x = -1 + (i / 16) * 1.6;
+    body.push([x, 0.55 + 0.22 * Math.sin((i / 16) * Math.PI * 3)]);
+  }
+  p.line(body, 'primary', 4);
+  p.line(arc([0.72, 0.35], 0.2, 0, 360, 10, 0.14), 'primary', 3, true);
+  eye(p, [0.76, 0.3], 0.04);
+  p.line([[0.92, 0.36], [1, 0.3], [0.95, 0.37], [1, 0.44]], 'accent', 2);
+};
+
+/** A crab (केकड़ा): a wide body, two claws, legs on each side. */
+export const crab: Glyph = p => {
+  p.line(arc([0, 0.2], 0.55, 0, 360, 16, 0.35), 'accent', 3, true);
+  [-1, 1].forEach(s => {
+    p.line([[s * 0.45, -0.05], [s * 0.7, -0.45], [s * 0.6, -0.7]], 'accent', 3);
+    p.line([[s * 0.6, -0.7], [s * 0.85, -0.85], [s * 0.85, -0.55], [s * 0.7, -0.45]], 'accent', 3);
+    [0.1, 0.3, 0.45].forEach(y => p.line([[s * 0.5, y], [s * 0.95, y + 0.25]], 'accent', 2.5));
+  });
+  eye(p, [-0.15, -0.05]);
+  eye(p, [0.15, -0.05]);
+};
+
+/** A turtle (कछुआ): a domed shell with a pattern, head, legs and a tail, standing on y = 1. */
+export const turtle: Glyph = p => {
+  p.line(arc([0, 0.65], 0.75, 180, 360, 14, 0.6).concat([[0.75, 0.65], [-0.75, 0.65]]), 'primary', 3, true);
+  p.line([[-0.35, 0.65], [-0.2, 0.25], [0.2, 0.25], [0.35, 0.65]], 'primary', 2);
+  p.line([[-0.2, 0.25], [0, 0.08], [0.2, 0.25]], 'primary', 2);
+  p.ring([0.95, 0.55], 0.17, 'ink', 3);
+  eye(p, [1, 0.5], 0.035);
+  [-0.5, 0.45].forEach(x => p.line([[x, 0.65], [x, 0.95]], 'ink', 4));
+  p.line([[-0.75, 0.6], [-0.95, 0.72]], 'ink', 2.5);
+};
+
+/** A sarus crane (सारस): long legs, long neck and beak, standing on y = 1. */
+export const sarus: Glyph = p => {
+  p.line(arc([-0.15, 0.05], 0.42, 0, 360, 14, 0.24), 'ink', 3, true);
+  p.line([[-0.55, 0.0], [-0.85, 0.25]], 'ink', 2.5);
+  p.line([[0.2, -0.05], [0.35, -0.55], [0.3, -0.85]], 'ink', 3);
+  p.ring([0.33, -0.88], 0.1, 'accent', 3, true);
+  p.line([[0.4, -0.88], [0.8, -0.78]], 'ink', 2.5);
+  p.line([[-0.2, 0.28], [-0.25, 1]], 'ink', 2.5);
+  p.line([[0, 0.28], [0.05, 1]], 'ink', 2.5);
+};
+
+/** A kingfisher (किंगफ़िशर): a round bird with a big head and a long pointed beak. */
+export const kingfisher: Glyph = p => {
+  p.line(arc([-0.3, 0.25], 0.45, 0, 360, 16, 0.36), 'primary', 3, true);
+  p.ring([0.12, -0.2], 0.28, 'primary', 3);
+  eye(p, [0.18, -0.25], 0.05);
+  p.line([[0.38, -0.28], [1, -0.16], [0.38, -0.08]], 'accent', 3, true, 'accent');
+  p.line([[-0.72, 0.2], [-1, 0.5], [-0.75, 0.45]], 'primary', 3);
+  p.line([[-0.25, 0.6], [-0.3, 0.9]], 'ink', 2);
+  p.line([[-0.08, 0.6], [-0.05, 0.9]], 'ink', 2);
+};
+
+/** A spotted dove (फ़ाख्ता): a pigeon-like bird with spots on its neck. */
+export const dove: Glyph = p => {
+  p.line(arc([-0.05, 0.25], 0.6, 0, 360, 16, 0.38), 'ink', 3, true);
+  p.ring([0.55, -0.2], 0.22, 'ink', 3);
+  eye(p, [0.6, -0.24], 0.04);
+  p.line([[0.76, -0.2], [0.95, -0.15], [0.76, -0.1]], 'ink', 2.5);
+  [[0.25, -0.02], [0.38, 0.06], [0.22, 0.14], [0.35, 0.22]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.045, 'ink', 2, true));
+  p.line([[-0.65, 0.2], [-1, 0.05], [-0.95, 0.35], [-0.62, 0.35]], 'ink', 3, true);
+  p.line([[0, 0.62], [0, 0.9]], 'ink', 2);
+  p.line([[0.15, 0.62], [0.15, 0.9]], 'ink', 2);
+};
+
+/** A parrot (तोता): a long tail, a hooked beak. */
+export const parrot: Glyph = p => {
+  p.line(arc([0, 0], 0.35, 0, 360, 14, 0.5), 'primary', 3, true);
+  p.ring([0.15, -0.6], 0.22, 'primary', 3);
+  eye(p, [0.2, -0.65], 0.04);
+  p.line([[0.35, -0.65], [0.5, -0.5], [0.33, -0.45]], 'accent', 3);
+  p.line([[-0.1, 0.45], [-0.35, 1]], 'primary', 3);
+  p.line([[0.05, 0.48], [-0.15, 1]], 'primary', 3);
+};
+
+/** A spider web (जाला): spokes and rings, centred. */
+export const web: Glyph = p => {
+  for (let a = 0; a < 360; a += 45) {
+    const r = (a * Math.PI) / 180;
+    p.line([[0, 0], [Math.cos(r), Math.sin(r)]], 'grid', 2);
+  }
+  [0.35, 0.65, 0.95].forEach(r => p.line(arc([0, 0], r, 0, 360, 8), 'grid', 2, true));
+  p.ring([0.2, 0.15], 0.1, 'ink', 2, true);
+};
+
+/** A sarus crane flying (सारस उड़ता हुआ): neck stretched forward, legs trailing, wings up. */
+export const sarusFlying: Glyph = p => {
+  p.line(arc([0, 0.1], 0.38, 0, 360, 14, 0.16), 'ink', 3, true);
+  p.line([[0.35, 0.05], [0.8, -0.05]], 'ink', 3);
+  p.ring([0.85, -0.07], 0.07, 'accent', 3, true);
+  p.line([[0.92, -0.07], [1, -0.02]], 'ink', 2.5);
+  p.line([[-0.35, 0.12], [-1, 0.2]], 'ink', 2.5);
+  p.line([[-0.1, 0], [-0.4, -0.75], [-0.7, -0.6]], 'ink', 3);
+  p.line([[0.1, 0], [0.25, -0.8], [0.0, -0.95]], 'ink', 3);
+};
