@@ -45,10 +45,12 @@ export interface Section {
 
 /** The picture lessons of one textbook chapter, in textbook order. */
 export interface Chapter {
-  /** Which Class 6 book: 'maths', 'science', 'social', 'hindi', 'english', 'arts', 'physical', 'vocational'. */
+  /** Which class's book: 1 to 6. Class 6 chapters leave it out (6 is assumed); Classes 1 to 5 always set it. */
+  klass?: number;
+  /** Which book of the class: 'maths', 'evs', 'science', 'social', 'hindi', 'english', 'arts', 'physical', 'vocational'. */
   subject: Subject;
   number: number;
-  /** The chapter's topic id in the Signs Library (`class6.<subject>.<number>`). */
+  /** The chapter's topic id in the Signs Library: `topicIdOf(klass, subject, number)` (`class6.science.4`, `class3.world.4`). */
   topicId: string;
   title: Bi;
   sections: Section[];

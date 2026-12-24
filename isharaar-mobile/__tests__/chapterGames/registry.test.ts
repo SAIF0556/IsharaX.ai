@@ -122,12 +122,12 @@ describe('chapter games registry', () => {
     });
   });
 
-  it('keeps game ids unique across the app, prefixed with subject and chapter', () => {
+  it('keeps game ids unique across the app, prefixed with (class,) subject and chapter', () => {
     const all = ALL_CHAPTER_GAMES.flatMap(c => c.games.map(g => ({ id: g.id, c })));
     expect(new Set(all.map(g => g.id)).size).toBe(all.length);
     all.forEach(({ id, c }) => {
-      expect(id.startsWith(`${c.subject}-ch${c.chapter}-`)).toBe(true);
-      expect(id).not.toBe(signMatchId(c.subject, c.chapter));
+      expect(id.startsWith(c.klass === 6 ? `${c.subject}-ch${c.chapter}-` : `c${c.klass}-${c.subject}-ch${c.chapter}-`)).toBe(true);
+      expect(id).not.toBe(signMatchId(c.subject, c.chapter, c.klass));
       expect(gameById(id)?.chapter).toBe(c);
     });
   });

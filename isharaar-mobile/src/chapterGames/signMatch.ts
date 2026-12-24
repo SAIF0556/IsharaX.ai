@@ -11,22 +11,26 @@ import { seededRng } from '@/features/play/rng';
 import { buildLibraryChoices } from '@/features/study/gamePool';
 import { entriesFor, POOL_MINIMUM, POOL_PER_TOPIC, type PoolEntry } from '@/features/study/studyScope';
 import { hashString } from '@/chapterGames/engine';
+import { chapterIdPrefix } from '@/lineart/lessons/subjects';
 
 /** Fewest different signs (four printed choices need four words). */
 export const SIGN_MATCH_MIN = POOL_MINIMUM.library_choice;
 /** Most rounds in one play. */
 export const SIGN_MATCH_ROUNDS = 8;
 
-/** The stars key of a chapter's sign game: `science-ch4-signs`. */
-export const signMatchId = (subject: Subject, chapter: number): string => `${subject}-ch${chapter}-signs`;
+/**
+ * The stars key of a chapter's sign game: the chapter's id prefix + `signs` (`science-ch4-signs` in Class 6,
+ * `c3-maths-ch4-signs` in Class 3). `klass` defaults to 6.
+ */
+export const signMatchId = (subject: Subject, chapter: number, klass = 6): string => `${chapterIdPrefix(klass, subject, chapter)}signs`;
 
-/** The game for these signs, or null when there are too few. */
-export function buildSignMatch(subject: Subject, chapter: number, entries: readonly PoolEntry[]): SignMatchGame | null {
+/** The game for these signs, or null when there are too few. `klass` defaults to 6. */
+export function buildSignMatch(subject: Subject, chapter: number, entries: readonly PoolEntry[], klass = 6): SignMatchGame | null {
   if (entries.length < SIGN_MATCH_MIN) {
     return null;
   }
-  const id = signMatchId(subject, chapter);
-  const pool = { scope: { klass: 6, medium: entries[0]?.lang ?? 'en', subjectId: subject }, entries: [...entries], chapterRestricted: false };
+  const id = signMatchId(subject, chapter, klass);
+  const pool = { scope: { klass, medium: entries[0]?.lang ?? 'en', subjectId: subject }, entries: [...entries], chapterRestricted: false };
   const questions = buildLibraryChoices(pool, Math.min(SIGN_MATCH_ROUNDS, entries.length), seededRng(hashString(id)));
   if (questions.length === 0) {
     return null;

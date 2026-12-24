@@ -1,28 +1,136 @@
 import { frameAt } from '@/lineart/frame';
 import type { Chapter } from '@/lineart/lessons';
+import { chapterCount, chapterIdPrefix, chapterTitle, CURRICULUM_CLASSES, topicIdOf } from '@/lineart/lessons/subjects';
 import type { Lang } from '@/lineart/scene';
 
 const LANGS: Lang[] = ['en', 'hi'];
 const DEVANAGARI = /[ऀ-ॿ]/;
 
-/**
- * The checks every chapter's lessons must pass (call inside a Jest file), for any subject:
- * both languages everywhere, pictures inside the frame, size and time limits, unique ids, valid
- * quick checks. Chapter tests add their own assertions on top (printed textbook numbers and so on).
- *
- * Lesson ids start with `chN-` for Maths (its older lessons, chapter 6, pass `idPrefix: ''`) and with
- * `<subject>-chN-` for every other subject (`science-ch4-`).
- */
-export function describeChapter(chapter: Chapter, opts: { idPrefix?: string } = {}): void {
-  const subject = chapter.subject ?? 'maths';
-  const prefix = opts.idPrefix ?? (subject === 'maths' ? `ch${chapter.number}-` : `${subject}-ch${chapter.number}-`);
+/** Everything `describeChapter` checks a chapter's lessons against (text limits are characters, in each language). */
+export interface LessonLimits {
+  /** Fewest lessons in a written chapter (a Class 1 to 5 stub with none is allowed). */
+  readonly minLessons: number;
+  readonly minSteps: number;
+  readonly maxSteps: number;
+  /** Every lesson has at least one quick check. */
+  readonly checkInEveryLesson: boolean;
+  readonly lessonTitle: number;
+  readonly caption: number;
+  readonly question: number;
+  readonly option: number;
+  readonly why: number;
+  /** Smallest text size in a picture. */
+  readonly pictureText: number;
+}
 
-  describe(`${subject} chapter ${chapter.number} (${chapter.title.en})`, () => {
+/** Class 6, unchanged since it was written. */
+const CLASS6_LESSON_LIMITS: LessonLimits = {
+  minLessons: 0,
+  minSteps: 1,
+  maxSteps: 8,
+  checkInEveryLesson: false,
+  lessonTitle: Infinity,
+  caption: 190,
+  question: 120,
+  option: 40,
+  why: 160,
+  pictureText: 11,
+};
+
+/** Classes 1 and 2: very short sentences for a child of 6 or 7; the picture carries the idea. */
+export const EARLY_LESSON_LIMITS: LessonLimits = {
+  minLessons: 5,
+  minSteps: 2,
+  maxSteps: 5,
+  checkInEveryLesson: true,
+  lessonTitle: 40,
+  caption: 100,
+  question: 80,
+  option: 30,
+  why: 120,
+  pictureText: 12,
+};
+
+/** Classes 3 to 5. */
+export const PRIMARY_LESSON_LIMITS: LessonLimits = {
+  minLessons: 5,
+  minSteps: 2,
+  maxSteps: 6,
+  checkInEveryLesson: true,
+  lessonTitle: 50,
+  caption: 140,
+  question: 100,
+  option: 35,
+  why: 140,
+  pictureText: 12,
+};
+
+/** The limits a class's lessons are checked against. */
+export const lessonLimitsFor = (klass: number): LessonLimits =>
+  klass <= 2 ? EARLY_LESSON_LIMITS : klass <= 5 ? PRIMARY_LESSON_LIMITS : CLASS6_LESSON_LIMITS;
+
+/**
+ * The checks every chapter's lessons must pass (call inside a Jest file), for any class and subject:
+ * both languages everywhere, pictures inside the frame, size and time limits, unique ids, valid
+ * quick checks, and the class's limits (`lessonLimitsFor`). Chapter tests add their own assertions on top
+ * (printed textbook numbers and so on).
+ *
+ * Lesson ids start with the chapter's prefix. Class 6: `chN-` for Maths (its older lessons, chapter 6, pass
+ * `idPrefix: ''`) and `<subject>-chN-` for every other subject (`science-ch4-`). Classes 1 to 5:
+ * `c<K>-<subject>-ch<N>-` for every subject (`c3-maths-ch4-`), the same prefix as the chapter's games.
+ *
+ * Classes 1 to 5: a stub (no lessons yet) is only checked for its wiring; a written chapter needs at least
+ * `minLessons` lessons (5; `opts.minLessons` may lower it to 3 for a very short chapter, such as a four-line poem,
+ * with a comment in the test saying why), each with 2 to 6 steps (2 to 5 in Classes 1 and 2) and a quick check.
+ */
+export function describeChapter(chapter: Chapter, opts: { idPrefix?: string; minLessons?: number } = {}): void {
+  const subject = chapter.subject ?? 'maths';
+  const klass = chapter.klass ?? 6;
+  const limits = lessonLimitsFor(klass);
+  const prefix =
+    opts.idPrefix ??
+    (klass !== 6 ? chapterIdPrefix(klass, subject, chapter.number) : subject === 'maths' ? `ch${chapter.number}-` : `${subject}-ch${chapter.number}-`);
+  const minLessons = klass === 6 ? 0 : Math.max(3, opts.minLessons ?? limits.minLessons);
+  const stub = klass !== 6 && chapter.lessons.length === 0;
+
+  describe(`${klass === 6 ? '' : `class ${klass} `}${subject} chapter ${chapter.number} (${chapter.title.en})`, () => {
     it('is wired to its Signs Library topic and has titles in both languages', () => {
-      expect(chapter.topicId).toBe(`class6.${subject}.${chapter.number}`);
+      expect(CURRICULUM_CLASSES).toContain(klass);
+      expect(chapter.topicId).toBe(topicIdOf(klass, subject, chapter.number));
       LANGS.forEach(lang => expect(chapter.title[lang].trim()).not.toBe(''));
       expect(DEVANAGARI.test(chapter.title.hi)).toBe(true);
+      if (klass !== 6) {
+        expect(chapter.number).toBeLessThanOrEqual(chapterCount(klass, subject));
+        expect(chapter.title).toEqual(chapterTitle(klass, subject, chapter.number));
+      }
     });
+
+    if (stub) {
+      it('is still a stub: no sections or lessons yet', () => {
+        expect(chapter.lessons).toEqual([]);
+        expect(chapter.sections).toEqual([]);
+      });
+      return;
+    }
+
+    if (minLessons > 0) {
+      it(`has at least ${minLessons} lessons, each with ${limits.minSteps} to ${limits.maxSteps} steps and a quick check`, () => {
+        expect(chapter.lessons.length).toBeGreaterThanOrEqual(minLessons);
+        chapter.lessons.forEach(l => {
+          if (l.steps.length < limits.minSteps || l.steps.length > limits.maxSteps) {
+            throw new Error(`${l.id} has ${l.steps.length} steps; a lesson here has ${limits.minSteps} to ${limits.maxSteps}`);
+          }
+          if (limits.checkInEveryLesson && !l.steps.some(st => st.check)) {
+            throw new Error(`${l.id} has no quick check; every lesson here needs one`);
+          }
+          LANGS.forEach(lang => {
+            if (l.title[lang].length > limits.lessonTitle) {
+              throw new Error(`${l.id} title (${lang}) is longer than ${limits.lessonTitle}: "${l.title[lang]}"`);
+            }
+          });
+        });
+      });
+    }
 
     it('has unique, prefixed lesson ids and only uses sections it declares, in order', () => {
       const ids = chapter.lessons.map(l => l.id);
@@ -56,7 +164,9 @@ export function describeChapter(chapter: Chapter, opts: { idPrefix?: string } = 
           lesson.steps.forEach(s => {
             LANGS.forEach(lang => {
               expect(s.caption[lang].trim()).not.toBe('');
-              expect(s.caption[lang].length).toBeLessThanOrEqual(190);
+              if (s.caption[lang].length > limits.caption) {
+                throw new Error(`${lesson.id} step ${s.id} caption (${lang}) is longer than ${limits.caption}: "${s.caption[lang]}"`);
+              }
               expect(s.caption[lang]).not.toMatch(/undefined|NaN|\[object|Infinity/);
             });
             expect(DEVANAGARI.test(s.caption.hi)).toBe(true);
@@ -70,14 +180,14 @@ export function describeChapter(chapter: Chapter, opts: { idPrefix?: string } = 
               expect(check.answer).toBeLessThan(check.options.length);
               LANGS.forEach(lang => {
                 expect(check.question[lang].trim()).not.toBe('');
-                expect(check.question[lang].length).toBeLessThanOrEqual(120);
+                expect(check.question[lang].length).toBeLessThanOrEqual(limits.question);
                 check.options.forEach(o => {
                   expect(o[lang].trim()).not.toBe('');
-                  expect(o[lang].length).toBeLessThanOrEqual(40);
+                  expect(o[lang].length).toBeLessThanOrEqual(limits.option);
                 });
                 if (check.why) {
                   expect(check.why[lang].trim()).not.toBe('');
-                  expect(check.why[lang].length).toBeLessThanOrEqual(160);
+                  expect(check.why[lang].length).toBeLessThanOrEqual(limits.why);
                 }
               });
               // A purely numeric question ("99 − 10 = ?") has no words to translate.
@@ -110,7 +220,7 @@ export function describeChapter(chapter: Chapter, opts: { idPrefix?: string } = 
                   });
                   if (i.kind === 'text') {
                     expect(i.text.trim()).not.toBe('');
-                    expect(i.size).toBeGreaterThanOrEqual(11);
+                    expect(i.size).toBeGreaterThanOrEqual(limits.pictureText);
                   }
                 });
               });

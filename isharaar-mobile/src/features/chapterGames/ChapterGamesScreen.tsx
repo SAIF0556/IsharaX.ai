@@ -17,7 +17,7 @@ import { Row } from '@/features/chapterGames/Row';
 import { useGameStars } from '@/features/chapterGames/useGameStars';
 import { useContentLanguage } from '@/features/study/useContentLanguage';
 import { useTranslation } from '@/i18n';
-import { SUBJECTS_INFO, type Subject } from '@/lineart/lessons/subjects';
+import { subjectName, type Subject } from '@/lineart/lessons/subjects';
 
 /**
  * The game ids that count towards a chapter's stars: its authored games, plus its sign game once played
@@ -74,7 +74,7 @@ export function ChapterGamesScreen({ navigation, route }: ScreenProps<'ChapterGa
               {t('chapterGames.subjectsTitle')}
             </AppText>
             {subjects.map(subject => {
-              const info = SUBJECTS_INFO[subject];
+              const name = subjectName(subject);
               const progress = gamesProgress(subjectGameIds(klass, subject, best), best);
               const other = language === 'hi' ? 'en' : 'hi';
               return (
@@ -82,9 +82,9 @@ export function ChapterGamesScreen({ navigation, route }: ScreenProps<'ChapterGa
                   key={subject}
                   testID={`games-subject-${subject}`}
                   icon="books"
-                  title={info.name[language]}
-                  subtitle={`${info.name[other]} · ${t('chapterGames.starsOf', { stars: progress.stars, max: progress.maxStars })}`}
-                  accessibilityLabel={`${info.name[language]}, ${t('chapterGames.starsOf', { stars: progress.stars, max: progress.maxStars })}`}
+                  title={name[language]}
+                  subtitle={`${name[other]} · ${t('chapterGames.starsOf', { stars: progress.stars, max: progress.maxStars })}`}
+                  accessibilityLabel={`${name[language]}, ${t('chapterGames.starsOf', { stars: progress.stars, max: progress.maxStars })}`}
                   onPress={() => navigation.navigate('ChapterGamesSubject', { klass, subject })}
                 />
               );

@@ -67,7 +67,11 @@ export interface FillBlankRound {
 }
 
 interface GameBase {
-  /** Unique across the app: `<subject>-ch<N>-<slug>`, e.g. `science-ch4-magnet-quiz`. */
+  /**
+   * Unique across the app (saved stars are keyed by it): `chapterIdPrefix(klass, subject, chapter)` + a slug.
+   * Class 6: `<subject>-ch<N>-<slug>` (`science-ch4-magnet-quiz`); Classes 1 to 5: `c<K>-<subject>-ch<N>-<slug>`
+   * (`c3-maths-ch4-shapes-quiz`). Lower case, digits and hyphens.
+   */
   id: string;
   title: Bi;
   /** One line shown before the first round. */
@@ -84,12 +88,13 @@ export type FillBlankGame = GameBase & { kind: 'fill_blank'; rounds: FillBlankRo
 /** One authored game. */
 export type ChapterGame = QuizGame | TrueFalseGame | MatchGame | OrderGame | SortGame | FillBlankGame;
 
-/** The games of one chapter. One file per chapter: src/chapterGames/class6/<subject>/ch<N>.ts. */
+/** The games of one chapter. One file per chapter: src/chapterGames/class<K>/<subject>/ch<N>.ts. */
 export interface ChapterGames {
+  /** The class, 1 to 6. */
   klass: number;
   subject: Subject;
   chapter: number;
-  /** The chapter's Signs Library topic, `class6.<subject>.<chapter>`. */
+  /** The chapter's Signs Library topic: `topicIdOf(klass, subject, chapter)` (`class6.science.4`, `class3.world.4`). */
   topicId: string;
   games: ChapterGame[];
 }
