@@ -386,3 +386,87 @@ export const watermelon: Glyph = p => {
   p.line(arc([0, -0.2], 0.78, 5, 175, 14, 0.78), 'ink', 2);
   [[-0.4, 0.05], [0, 0.2], [0.4, 0.05], [-0.2, 0.3], [0.2, 0.32]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.04, 'ink', 1.5, true));
 };
+
+/** A peacock feather (मोर का पंख): a long quill with barbs and an eye near the tip. */
+export const peacockFeather: Glyph = p => {
+  p.line([[0, 1], [0, -0.95]], 'ink', 2.5);
+  for (let y = 0.8; y > -0.4; y -= 0.15) {
+    p.line([[0, y], [-0.3, y - 0.12]], 'primary', 1.5);
+    p.line([[0, y], [0.3, y - 0.12]], 'primary', 1.5);
+  }
+  p.line(arc([0, -0.62], 0.32, 0, 360, 16, 0.36), 'primary', 2.5, true);
+  p.line(arc([0, -0.62], 0.18, 0, 360, 12, 0.2), 'accent', 2.5, true);
+  p.ring([0, -0.62], 0.07, 'ink', 2, true);
+};
+
+/** A ripe mango (आम): a kidney-shaped fruit with a stalk and a leaf. */
+export const mango: Glyph = p => {
+  p.line([[-0.1, -0.7], [0.4, -0.55], [0.7, -0.1], [0.6, 0.45], [0.15, 0.8], [-0.4, 0.7], [-0.7, 0.3], [-0.55, -0.3], [-0.1, -0.7]], 'ink', 3, true);
+  p.line([[-0.1, -0.7], [0, -0.9]], 'ink', 2.5);
+  p.line([[0, -0.9], [0.5, -1], [0.35, -0.82], [0, -0.9]], 'primary', 2.5, true);
+};
+
+/** A pea pod (मटर), open, with round peas inside. */
+export const peaPod: Glyph = p => {
+  p.line([[-1, 0.1], [-0.5, -0.3], [0.5, -0.3], [1, 0.05], [0.5, 0.35], [-0.5, 0.35], [-1, 0.1]], 'primary', 3, true);
+  [-0.55, -0.2, 0.15, 0.5].forEach(x => p.ring([x, 0.03], 0.15, 'primary', 2.5));
+  p.line([[-1, 0.1], [-1.05, -0.15]], 'primary', 2.5);
+};
+
+/** A bunch of spinach (पालक): long leaves with veins, tied at the stalks. */
+export const spinach: Glyph = p => {
+  [-0.45, 0, 0.45].forEach((x, k) => {
+    const top = k === 1 ? -0.95 : -0.7;
+    p.line([[x * 0.3, 0.6], [x - 0.25, (top + 0.6) / 2], [x, top], [x + 0.25, (top + 0.6) / 2], [x * 0.3, 0.6]], 'primary', 2.5, true);
+    p.line([[x * 0.3, 0.6], [x, top + 0.1]], 'primary', 1.5);
+  });
+  p.line([[-0.2, 0.6], [-0.15, 1], [0.15, 1], [0.2, 0.6]], 'ink', 2.5);
+  p.line([[-0.2, 0.72], [0.2, 0.72]], 'accent', 2.5);
+};
+
+/** A cabbage (बंदगोभी): a round head of folded leaves. */
+export const cabbage: Glyph = p => {
+  p.ring([0, 0.05], 0.85, 'primary', 3);
+  p.line(arc([0, 0.05], 0.55, 200, 340, 10, 0.55), 'primary', 2);
+  p.line(arc([0, 0.05], 0.3, 160, 380, 12, 0.3), 'primary', 2);
+  p.line([[0, 0.9], [0, 0.35]], 'primary', 1.5);
+  p.line([[-0.6, 0.6], [-0.2, 0.25]], 'primary', 1.5);
+  p.line([[0.6, 0.6], [0.2, 0.25]], 'primary', 1.5);
+};
+
+/** A mouse (चूहा): a small round body, big ear, long tail. */
+export const mouse: Glyph = p => {
+  p.line(arc([-0.1, 0.45], 0.55, 180, 360, 12, 0.4), 'ink', 3);
+  p.line([[-0.65, 0.45], [0.45, 0.45], [0.75, 0.3], [0.45, 0.1]], 'ink', 3);
+  p.ring([0.25, 0.05], 0.15, 'ink', 2.5);
+  eye(p, [0.52, 0.25], 0.04);
+  p.line([[-0.65, 0.45], [-0.85, 0.3], [-1, 0.45], [-0.9, 0.6]], 'ink', 2);
+  p.line([[-0.3, 0.45], [-0.3, 0.6]], 'ink', 2);
+  p.line([[0.2, 0.45], [0.2, 0.6]], 'ink', 2);
+};
+
+/** A pillow (तकिया): a soft rectangle with puffy corners. */
+export const pillow: Glyph = p => {
+  p.line([[-0.9, -0.45], [-0.5, -0.38], [0.5, -0.38], [0.9, -0.45], [0.82, 0], [0.9, 0.45], [0.5, 0.38], [-0.5, 0.38], [-0.9, 0.45], [-0.82, 0], [-0.9, -0.45]], 'ink', 3, true);
+};
+
+/** A bicycle (साइकिल): two wheels, a frame, a seat and handlebars. */
+export const bicycle: Glyph = p => {
+  p.ring([-0.6, 0.45], 0.4, 'ink', 2.5);
+  p.ring([0.6, 0.45], 0.4, 'ink', 2.5);
+  p.line([[-0.6, 0.45], [-0.15, -0.15], [0.45, -0.15], [0.6, 0.45]], 'ink', 2.5);
+  p.line([[-0.6, 0.45], [0.05, 0.45], [-0.15, -0.15]], 'ink', 2.5);
+  p.line([[0.05, 0.45], [0.45, -0.15]], 'ink', 2.5);
+  p.line([[-0.25, -0.3], [-0.05, -0.3]], 'ink', 3);
+  p.line([[0.45, -0.15], [0.4, -0.45], [0.6, -0.5]], 'ink', 2.5);
+};
+
+/** A small train (रेल): an engine with a chimney and one carriage, wheels on y = 0.8. */
+export const train: Glyph = p => {
+  p.line([[-1, -0.3], [-0.1, -0.3], [-0.1, 0.6], [-1, 0.6]], 'ink', 3, true);
+  p.line([[-0.85, -0.15], [-0.55, -0.15], [-0.55, 0.15], [-0.85, 0.15]], 'ink', 2, true);
+  p.line([[0, 0], [0.6, 0], [0.6, -0.55], [0.9, -0.55], [0.9, 0.6], [0, 0.6]], 'ink', 3, true);
+  p.line([[0.15, 0], [0.15, -0.35], [0.3, -0.35], [0.3, 0]], 'ink', 2.5);
+  [-0.8, -0.3, 0.2, 0.7].forEach(x => p.ring([x, 0.72], 0.13, 'ink', 2.5));
+  p.line([[-0.1, 0.4], [0, 0.4]], 'ink', 2);
+};
