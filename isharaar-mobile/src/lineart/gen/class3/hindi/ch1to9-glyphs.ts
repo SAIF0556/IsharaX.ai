@@ -1,0 +1,105 @@
+/**
+ * Things the shared kit (`lineart/gen/figures.ts`) does not draw, for the Class 3 Hindi (Veena) lessons and games,
+ * chapters 1 to 9. Each is a `Glyph` in the -1..1 box (y down); draw it with `glyph(d, bentTree, { at, size })`.
+ * Glyphs marked "stands" put y = 1 on the ground: pass `standing: true`.
+ */
+import { arc, type Glyph } from '@/lineart/gen/figures';
+import type { Pt } from '@/lineart/scene';
+
+/** Points along a wave from `a` to `b` (amplitude `amp`, `turns` full waves), for smoke, streams and vines. */
+export function wave(a: Pt, b: Pt, amp: number, turns: number, n = 24): Pt[] {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const [nx, ny] = [-dy / len, dx / len];
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const s = amp * Math.sin(t * turns * 2 * Math.PI);
+    return [a[0] + dx * t + nx * s, a[1] + dy * t + ny * s] as Pt;
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 1: सीखो.
+
+/** A tree whose branches bend low under round fruit (stands). */
+export const bentTree: Glyph = p => {
+  p.line([[-0.1, 1], [-0.07, -0.1], [0.07, -0.1], [0.1, 1]], 'ink', 3, true);
+  [-1, 1].forEach(side => {
+    p.line([[0, -0.1], [side * 0.3, -0.6], [side * 0.6, -0.55], [side * 0.82, -0.2], [side * 0.9, 0.35]], 'primary', 3);
+    p.line([[0, 0.15], [side * 0.3, -0.15], [side * 0.5, 0.1], [side * 0.55, 0.5]], 'primary', 3);
+    ([[0.9, 0.47], [0.84, -0.05], [0.55, 0.62], [0.5, 0.22]] as Pt[]).forEach(([x, y]) => p.ring([side * x, y], 0.1, 'accent', 2.5, true));
+  });
+  p.line([[0, -0.1], [0, -0.75]], 'primary', 3);
+  p.ring([0, -0.85], 0.1, 'accent', 2.5, true);
+};
+
+/** A tree with a creeper (लता) winding round its trunk (stands). */
+export const vineTree: Glyph = p => {
+  p.line([[-0.13, 1], [-0.1, -0.3], [0.1, -0.3], [0.13, 1]], 'ink', 3, true);
+  p.line(arc([0, -0.6], 0.6, 0, 360, 20, 0.42), 'primary', 3, true);
+  const vine = wave([0, 0.98], [0, -0.3], 0.2, 2.5, 30);
+  p.line(vine, 'accent', 2.5);
+  [5, 11, 17, 23].forEach(i => {
+    const c = vine[i];
+    if (c) {
+      p.ring([c[0] + (i % 2 ? 0.12 : -0.12), c[1]], 0.07, 'accent', 2, true);
+    }
+  });
+};
+
+/** Smoke rising in three curls from a small fire. */
+export const smoke: Glyph = p => {
+  p.line([[-0.3, 1], [0, 0.6], [0.3, 1]], 'accent', 3, true);
+  [-0.15, 0.05, 0.25].forEach((x, i) => p.line(wave([x, 0.55], [x + 0.15, -0.9 + i * 0.1], 0.08, 1.5, 16), 'ink', 2));
+  p.ring([0.2, -0.85], 0.12, 'ink', 2);
+  p.ring([0.4, -0.65], 0.09, 'ink', 2);
+};
+
+/** A rat (चूहा): round body, pointed nose, round ear and a long bare tail. Faces right. */
+export const rat: Glyph = p => {
+  p.line(arc([-0.05, 0.4], 0.55, 180, 360, 14, 0.42).concat([[0.5, 0.4], [0.85, 0.5], [0.5, 0.62], [-0.6, 0.62]]), 'ink', 3, true);
+  p.ring([0.25, 0.02], 0.13, 'ink', 2.5);
+  p.ring([0.55, 0.32], 0.035, 'ink', 2, true);
+  p.line(arc([-0.6, 0.2], 0.4, 90, 250, 10, 0.35), 'ink', 2);
+  p.line([[-0.25, 0.62], [-0.3, 0.78]], 'ink', 2);
+  p.line([[0.25, 0.62], [0.3, 0.78]], 'ink', 2);
+};
+
+/** A bowl of गुलाब जामुन: three round sweets in syrup. */
+export const gulabJamun: Glyph = p => {
+  p.line(arc([0, 0.1], 0.9, 0, 180, 14, 0.6), 'ink', 3);
+  p.line([[-0.9, 0.1], [0.9, 0.1]], 'ink', 3);
+  [-0.45, 0, 0.45].forEach(x => p.ring([x, -0.08], 0.22, 'accent', 3, true));
+  p.line([[-0.7, 0.3], [0.7, 0.3]], 'grid', 2);
+};
+
+/** A rose (गुलाब): a spiral flower on a stem with a leaf. */
+export const rose: Glyph = p => {
+  p.ring([0, -0.45], 0.42, 'accent', 3);
+  p.line(arc([0, -0.45], 0.22, 0, 300, 10), 'accent', 2.5);
+  p.line([[0, -0.03], [0, 1]], 'primary', 3);
+  p.line([[0, 0.45], [0.4, 0.25], [0.5, 0.45], [0, 0.55]], 'primary', 2.5, true);
+};
+
+/** A bunch of जामुन fruits on a twig. */
+export const jamunFruit: Glyph = p => {
+  p.line([[-0.6, -0.9], [0, -0.4], [0.5, -0.8]], 'ink', 2.5);
+  ([[-0.3, -0.05], [0.25, -0.05], [0, 0.45], [-0.45, 0.5], [0.45, 0.5]] as Pt[]).forEach(c =>
+    p.line(arc(c, 0.2, 0, 360, 12, 0.28), 'primary', 3, true, 'primary'),
+  );
+};
+
+/** A bird flying: two curved wings. */
+export const flyingBird: Glyph = p => {
+  p.line(arc([-0.45, 0.2], 0.45, 200, 340, 8), 'ink', 3);
+  p.line(arc([0.45, 0.2], 0.45, 200, 340, 8), 'ink', 3);
+  p.ring([0, 0.08], 0.1, 'ink', 2.5, true);
+};
+
+/** Milk and water mixing: a glass with swirls. */
+export const mixGlass: Glyph = p => {
+  p.line([[-0.55, -0.9], [-0.4, 1], [0.4, 1], [0.55, -0.9]], 'ink', 3);
+  p.line(wave([-0.45, -0.1], [0.45, -0.1], 0.08, 2, 16), 'primary', 2.5);
+  p.line(wave([-0.42, 0.35], [0.42, 0.35], 0.08, 2, 16), 'primary', 2.5);
+};
