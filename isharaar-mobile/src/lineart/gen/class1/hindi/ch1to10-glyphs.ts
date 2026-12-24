@@ -3,7 +3,7 @@
  * (bear, rabbit, squirrel, donkey, snake, crocodile, owl, tortoise, parrot, rooster) and things a child
  * knows (a door, a plate, a small cup, a comb, slippers, a school bag, a cloth bag, a honey pot, a mango,
  * a swing, the fruit and food of the word games, a padlock, a reel of thread, a road, a net, a toy train, a sack,
- * a jalebi, a damru, wool, a kurta, a surahi, a tomato...). Each draws in the -1..1 unit box (y down); animals stand
+ * a jalebi, a damru, wool, a kurta, a surahi, a tomato, a flag, an umbrella, a machan, a bridge, a pea pod...). Each draws in the -1..1 unit box (y down); animals stand
  * on y = 1, so place them with `glyph(d, g, { at: [x, groundY], size, standing: true })`. Facing right;
  * `facing: 'left'` mirrors.
  */
@@ -468,4 +468,45 @@ export const surahi: Glyph = p => {
 export const tomato: Glyph = p => {
   p.line(arc([0, 0.1], 0.8, 0, 360, 22, 0.7), 'accent', 3, true, 'tint');
   ([[-0.35, -0.75], [0, -0.85], [0.35, -0.75]] as Pt[]).forEach(e => p.line([[0, -0.6], e], 'primary', 2.5));
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 10 things.
+
+/** A flag (झंडा) on a pole; stands on y = 1. */
+export const flag: Glyph = p => {
+  p.line([[-0.6, 1], [-0.6, -1]], 'ink', 3);
+  p.line([[-0.6, -0.95], [0.25, -0.85], [0.8, -0.95], [0.8, -0.3], [0.25, -0.2], [-0.6, -0.3]], 'accent', 3, true, 'tint');
+};
+
+/** An open umbrella (छतरी) with a curved handle. */
+export const umbrella: Glyph = p => {
+  p.line([[-1, -0.1], ...arc([0, -0.1], 1, 180, 360, 16, 0.85), [1, -0.1]], 'accent', 3, false, 'tint');
+  [-0.5, 0, 0.5].forEach(x => p.line([[x - 0.25, -0.1], ...arc([x, -0.1], 0.25, 180, 0, 6, 0.12)], 'accent', 2));
+  p.line([[0, -0.95], [0, 0.75], ...arc([0.18, 0.75], 0.18, 180, 0, 6, 0.2).reverse()], 'ink', 3);
+};
+
+/** A machan (मचान): a raised platform on four poles with a ladder, to watch over a field; stands on y = 1. */
+export const machan: Glyph = p => {
+  [-0.7, -0.35, 0.35, 0.7].forEach(x => p.line([[x, 1], [x * 0.9, -0.2]], 'ink', 3));
+  p.line([[-0.85, -0.2], [0.85, -0.2], [0.85, -0.05], [-0.85, -0.05]], 'accent', 3, true, 'tint');
+  [-0.75, 0.75].forEach(x => p.line([[x, -0.2], [x, -0.9]], 'ink', 2));
+  p.line([[-0.95, -0.85], [0, -1], [0.95, -0.85]], 'primary', 3);
+  p.line([[1, 1], [0.8, -0.05]], 'grid', 2);
+  p.line([[1.25, 1], [1.05, -0.05]], 'grid', 2);
+  [0.25, 0.5, 0.75].forEach(y => p.line([[0.86 + (1 - y) * 0.2, y], [1.1 + (1 - y) * 0.2, y]], 'grid', 2));
+};
+
+/** A little bridge (पुल) over water: an arch with railings; stands on y = 1. */
+export const bridge: Glyph = p => {
+  p.line(arc([0, 0.6], 1, 180, 360, 16, 0.7), 'ink', 3);
+  p.line(arc([0, 0.3], 1, 180, 360, 16, 0.7), 'ink', 2);
+  [-0.6, -0.2, 0.2, 0.6].forEach(x => p.line([[x, 0.6 - 0.7 * Math.sqrt(1 - x * x)], [x, 0.3 - 0.7 * Math.sqrt(1 - x * x)]], 'ink', 2));
+  p.line([[-1, 0.9], [-0.6, 0.85], [-0.2, 0.9], [0.2, 0.85], [0.6, 0.9], [1, 0.85]], 'primary', 2.5);
+};
+
+/** A pea pod (मटर) split open, with round peas inside. */
+export const peaPod: Glyph = p => {
+  p.line(arc([0, 0], 0.95, 0, 360, 22, 0.4), 'primary', 3, true);
+  [-0.5, -0.17, 0.17, 0.5].forEach(x => p.ring([x, 0], 0.15, 'primary', 2.5, true));
 };
