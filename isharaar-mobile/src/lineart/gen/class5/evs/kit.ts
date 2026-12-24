@@ -1,0 +1,246 @@
+/**
+ * Drawing helpers for Class 5 EVS (Our Wondrous World / हमारा अद्भुत संसार) picture lessons and chapter games.
+ * Pure geometry on a `Draw`, in the kit's plain line-art style; no shared kit file is changed.
+ * Glyphs draw in the -1..1 unit box (y down); pass them to `glyph(d, g, { at, size })` from figures.ts.
+ */
+import type { Check } from '@/lineart/lessons/types';
+import type { Draw, Opts } from '@/lineart/draw';
+import { arc, glyph, person, type Glyph, type PersonLook } from '@/lineart/gen/figures';
+import type { Bi, Pt } from '@/lineart/scene';
+
+/** `cap('Look', 'देखो')`. */
+export const cap = (en: string, hi: string): Bi => ({ en, hi });
+
+/** A quick check with the right answer placed at `slot` among the wrong ones. */
+export function ask(question: Bi, right: Bi, wrong: readonly Bi[], why: Bi, slot = 0): Check {
+  const pos = Math.max(0, Math.min(slot, wrong.length));
+  const options = [...wrong.slice(0, pos), right, ...wrong.slice(pos)];
+  return { question, options, answer: options.indexOf(right), why };
+}
+
+/** A label (size 14 unless given) centred on `p`; `p` is near the text's baseline. */
+export function label(d: Draw, p: Pt, text: string | Bi, o: Opts = {}): void {
+  d.text(p, text, { size: 14, ...o });
+}
+
+type SidePose = Parameters<typeof person>[1]['pose'];
+
+/** A named person standing on the ground line at `x`, with the name under the feet. */
+export function named(
+  d: Draw,
+  x: number,
+  name: Bi,
+  o: { look?: PersonLook; height?: number; at?: number; facing?: 'left' | 'right'; pose?: SidePose; y?: number; labelY?: number; holding?: Parameters<typeof person>[1]['holding'] } = {},
+): void {
+  const at = o.at ?? d.t;
+  const y = o.y ?? 196;
+  person(d, { at: [x, y], look: o.look ?? 'girl', height: o.height ?? 90, start: at, facing: o.facing, pose: o.pose, holding: o.holding });
+  d.text([x, o.labelY ?? y + 20], name, { size: 13, at: at + 0.3 });
+}
+
+/** Draws a glyph with a label under it. */
+export function labelled(d: Draw, g: Glyph, at: Pt, size: number, text: Bi, o: { start?: number; textSize?: number; gap?: number; standing?: boolean; role?: Opts['role'] } = {}): void {
+  const start = o.start ?? d.t;
+  glyph(d, g, { at, size, start, standing: o.standing, role: o.role });
+  d.text([at[0], at[1] + (o.standing ? 0 : size) + (o.gap ?? 16)], text, { size: o.textSize ?? 13, at: start + 0.3 });
+}
+
+/** A speech box (what someone says or signs) with a tail pointing at `tail`. */
+export function speech(d: Draw, c: Pt, w: number, text: Bi, tail: Pt, o: { at?: number; size?: number; h?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const h = o.h ?? 26;
+  const x0 = c[0] - w / 2;
+  const x1 = c[0] + w / 2;
+  const y0 = c[1] - h / 2;
+  const y1 = c[1] + h / 2;
+  d.rect([x0, y0], [x1, y1], { stroke: 2, role: 'primary', fill: 'tint', fillOpacity: 0.5, at });
+  const bx = Math.max(x0 + 8, Math.min(x1 - 8, tail[0]));
+  const by = tail[1] > y1 ? y1 : y0;
+  d.path([[bx - 5, by], tail, [bx + 5, by]], { role: 'primary', stroke: 2, at, dur: 0.2 });
+  d.text([c[0], c[1] + 5], text, { size: o.size ?? 13, at: at + 0.15 });
+}
+
+/** A framed panel (a small picture card) from `a` to `b`. */
+export function panel(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  d.rect(a, b, { stroke: 2, role: 'grid', ...o });
+}
+
+/** A tick (a "yes" mark that is a shape, not only a colour). */
+export function tick(d: Draw, c: Pt, o: Opts = {}): void {
+  d.path([[c[0] - 8, c[1]], [c[0] - 2, c[1] + 7], [c[0] + 9, c[1] - 8]], { role: 'primary', stroke: 3.5, ...o });
+}
+
+/** A cross (a "no" mark). */
+export function cross(d: Draw, c: Pt, o: Opts = {}): void {
+  d.line([c[0] - 7, c[1] - 7], [c[0] + 7, c[1] + 7], { role: 'accent', stroke: 3.5, ...o });
+  d.line([c[0] + 7, c[1] - 7], [c[0] - 7, c[1] + 7], { role: 'accent', stroke: 3.5, ...o });
+}
+
+/** An arrow from `a` to `b` with a small head. */
+export function arrow(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const h = 8;
+  const l: Pt = [b[0] - h * Math.cos(ang - 0.5), b[1] - h * Math.sin(ang - 0.5)];
+  const r: Pt = [b[0] - h * Math.cos(ang + 0.5), b[1] - h * Math.sin(ang + 0.5)];
+  d.line(a, b, { stroke: 2.5, ...o, at });
+  d.path([l, b, r], { stroke: 2.5, ...o, at: at + 0.1 });
+}
+
+/** A step number in a ring (for pictures that show a process in numbered steps). */
+export function badge(d: Draw, c: Pt, n: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.circle(c, 10, { role: 'accent', stroke: 2, fill: 'tint', fillOpacity: 0.6, at, dur: 0.2 });
+  d.text([c[0], c[1] + 5], String(n), { size: 13, at: at + 0.1 });
+}
+
+/** Points round an ellipse (for glyphs and drawings). */
+export function oval(c: Pt, rx: number, ry: number, n = 16): Pt[] {
+  return arc(c, rx, 0, 360, n, ry).slice(0, n);
+}
+
+/** Wavy water lines from x0 to x1, the first at y, `rows` of them 9 apart. */
+export function waterLines(d: Draw, x0: number, x1: number, y: number, o: Opts & { rows?: number; gap?: number } = {}): void {
+  const { rows = 2, gap = 9, ...rest } = o;
+  for (let r = 0; r < rows; r++) {
+    const pts: Pt[] = [];
+    for (let x = x0; x <= x1; x += 6) {
+      pts.push([x, y + r * gap + 2.5 * Math.sin((x - x0) / 6 + r)]);
+    }
+    d.path(pts, { role: 'primary', stroke: 2, ...rest, at: (rest.at ?? d.t) + r * 0.1 });
+  }
+}
+
+/** A water body seen from the side: a filled band from y to `bottom` with wave lines. */
+export function waterBody(d: Draw, x0: number, x1: number, y: number, bottom: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.rect([x0, y], [x1, bottom], { role: 'primary', fill: 'primary', fillOpacity: 0.1, noStroke: true, at, ...o });
+  waterLines(d, x0, x1, y, { at, rows: 1, ...o });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 1 (Water): animals and plants of a pond, wells and pumps, salt, a deer.
+
+/** A pond heron standing on long thin legs, facing right, with a long pointed beak. Feet on y = 1 (draw it standing). */
+export const heron: Glyph = p => {
+  p.line([[-0.6, -0.05], [-0.2, -0.32], [0.22, -0.28], [0.38, -0.08], [0.1, 0.12], [-0.35, 0.12]], 'ink', 2.5, true);
+  p.line([[0.25, -0.28], [0.3, -0.6], [0.42, -0.78]], 'ink', 2.5);
+  p.ring([0.48, -0.8], 0.09, 'ink', 2.5);
+  p.line([[0.56, -0.84], [1, -0.78], [0.56, -0.74]], 'accent', 2.5, true);
+  p.line([[-0.04, 0.12], [-0.1, 1]], 'ink', 2.5);
+  p.line([[0.12, 0.1], [0.14, 1]], 'ink', 2.5);
+  p.line([[-0.6, -0.05], [-0.9, 0.06]], 'ink', 2.5);
+};
+
+/** A dragonfly seen from above: a long body and four long wings. */
+export const dragonfly: Glyph = p => {
+  p.line([[0, -0.6], [0, 1]], 'ink', 3);
+  p.ring([0, -0.72], 0.14, 'ink', 2.5);
+  p.line(oval([-0.48, -0.42], 0.46, 0.13), 'grid', 2, true);
+  p.line(oval([0.48, -0.42], 0.46, 0.13), 'grid', 2, true);
+  p.line(oval([-0.44, -0.12], 0.42, 0.12), 'grid', 2, true);
+  p.line(oval([0.44, -0.12], 0.42, 0.12), 'grid', 2, true);
+};
+
+/** A mosquito seen from the side: a thin body, two wings, long legs and a long mouth. */
+export const mosquito: Glyph = p => {
+  p.line([[-0.6, 0], [0.5, -0.1]], 'ink', 2.5);
+  p.ring([0.6, -0.12], 0.12, 'ink', 2);
+  p.line([[0.7, -0.1], [1, 0.1]], 'ink', 1.5);
+  p.line(oval([-0.05, -0.45], 0.35, 0.14), 'grid', 1.5, true);
+  ([[-0.3, 0], [0, -0.05], [0.3, -0.08]] as Pt[]).forEach(([x, y]) => p.line([[x, y], [x - 0.2, 0.5], [x - 0.3, 0.9]], 'ink', 1.5));
+};
+
+/** A water scorpion seen from above: a flat long body, front legs like pincers and a thin breathing tube behind. */
+export const waterScorpion: Glyph = p => {
+  p.line(oval([0, -0.05], 0.2, 0.5), 'ink', 2.5, true);
+  p.line([[-0.12, -0.45], [-0.5, -0.7], [-0.4, -0.9]], 'ink', 2.5);
+  p.line([[0.12, -0.45], [0.5, -0.7], [0.4, -0.9]], 'ink', 2.5);
+  p.line([[-0.18, 0], [-0.6, 0.2]], 'ink', 2);
+  p.line([[0.18, 0], [0.6, 0.2]], 'ink', 2);
+  p.line([[0, 0.45], [0, 1]], 'accent', 2.5);
+};
+
+/** A turtle seen from the side, facing right: a low round shell, a head and short legs. */
+export const turtle: Glyph = p => {
+  p.line([...arc([0, 0.3], 0.7, 180, 360, 12, 0.6), [-0.7, 0.3]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.35, 0.05], [0, -0.15], [0.35, 0.05]], 'grid', 2);
+  p.ring([0.88, 0.2], 0.14, 'ink', 2.5);
+  p.line([[0.66, 0.26], [0.76, 0.22]], 'ink', 2.5);
+  p.line([[-0.45, 0.3], [-0.5, 0.55]], 'ink', 3);
+  p.line([[0.4, 0.3], [0.45, 0.55]], 'ink', 3);
+  p.line([[-0.7, 0.3], [-0.9, 0.38]], 'ink', 2.5);
+};
+
+/** A water snake swimming to the right: a wavy body and a small head. */
+export const waterSnake: Glyph = p => {
+  const body: Pt[] = Array.from({ length: 17 }, (_, i) => [-1 + i * 0.11, 0.25 * Math.sin(i * 0.8)] as Pt);
+  p.line(body, 'ink', 3);
+  p.line(oval([0.9, 0.2], 0.14, 0.1), 'ink', 2.5, true);
+};
+
+/** A lotus: a pointed flower and a round pad floating on the water line (y = 0.45). */
+export const lotus: Glyph = p => {
+  p.line(oval([-0.35, 0.5], 0.55, 0.14), 'primary', 2.5, true);
+  p.line([[0.3, 0.45], [0.18, 0.05], [0.3, -0.35], [0.42, 0.05]], 'accent', 2.5, true);
+  p.line([[0.3, 0.45], [0.02, 0.15], [-0.05, -0.15], [0.2, 0.1]], 'accent', 2.5);
+  p.line([[0.3, 0.45], [0.58, 0.15], [0.65, -0.15], [0.4, 0.1]], 'accent', 2.5);
+  p.line([[0.3, 0.45], [0.3, 1]], 'primary', 2);
+  p.line([[-0.35, 0.55], [-0.35, 1]], 'primary', 2);
+};
+
+/** Reeds: tall thin blades from one clump, two with a brown head. Base on y = 1 (draw it standing). */
+export const reeds: Glyph = p => {
+  ([[-0.5, -0.6], [-0.2, -0.95], [0.1, -0.8], [0.4, -1], [0.6, -0.5]] as Pt[]).forEach(([dx, top]) => {
+    p.line([[dx * 0.3, 1], [dx, top]], 'primary', 2.5);
+  });
+  p.line([[-0.2, -0.95], [-0.2, -0.6]], 'accent', 5);
+  p.line([[0.4, -1], [0.4, -0.66]], 'accent', 5);
+};
+
+/** Water hyacinth: round leaves on top of the water line (y = 0) and long roots hanging below. */
+export const hyacinth: Glyph = p => {
+  p.line(oval([-0.4, -0.3], 0.3, 0.22), 'primary', 2.5, true);
+  p.line(oval([0.4, -0.3], 0.3, 0.22), 'primary', 2.5, true);
+  p.line(oval([0, -0.55], 0.28, 0.24), 'primary', 2.5, true);
+  p.line([[-0.25, -0.05], [0.25, -0.05], [0.18, 0.1], [-0.18, 0.1]], 'ink', 2.5, true);
+  [-0.15, 0, 0.15].forEach(x => p.line([[x, 0.1], [x * 2, 0.55], [x, 1]], 'grid', 2));
+};
+
+/** A deer standing, facing right, with small antlers. Feet on y = 1 (draw it standing). */
+export const deer: Glyph = p => {
+  p.line([[-0.6, -0.1], [0.35, -0.1], [0.4, 0.25], [-0.55, 0.25]], 'ink', 2.5, true);
+  p.line([[0.35, -0.1], [0.55, -0.55]], 'ink', 2.5);
+  p.line([[0.48, -0.62], [0.85, -0.5], [0.6, -0.42]], 'ink', 2.5, true);
+  p.line([[0.55, -0.62], [0.45, -0.95]], 'ink', 2);
+  p.line([[0.5, -0.8], [0.3, -0.9]], 'ink', 2);
+  p.line([[0.6, -0.62], [0.75, -0.92]], 'ink', 2);
+  ([[-0.5, 0.25], [-0.3, 0.25], [0.2, 0.25], [0.35, 0.25]] as Pt[]).forEach(([x, y]) => p.line([[x, y], [x, 1]], 'ink', 2.5));
+  p.line([[-0.6, -0.1], [-0.75, 0.05]], 'ink', 2.5);
+};
+
+/** A handpump: a body on a post, a spout on one side and a long handle on the other. Base on y = 1 (standing). */
+export const handpump: Glyph = p => {
+  p.line([[-0.15, -0.6], [0.15, -0.6], [0.15, 0.3], [-0.15, 0.3]], 'ink', 3, true);
+  p.line([[0, 0.3], [0, 1]], 'ink', 3);
+  p.line([[-0.5, 1], [0.5, 1]], 'ink', 3);
+  p.line([[0.15, -0.3], [0.55, -0.3], [0.55, -0.15]], 'ink', 3);
+  p.line([[-0.15, -0.55], [-0.85, -0.9]], 'ink', 3);
+  p.ring([0, -0.68], 0.06, 'ink', 2);
+};
+
+/** A well: a round wall seen a little from above, with a frame and a pulley. Base on y = 1 (standing). */
+export const well: Glyph = p => {
+  p.line(oval([0, 0.2], 0.6, 0.15), 'ink', 2.5, true);
+  p.line([[-0.6, 0.2], [-0.6, 0.85], [0.6, 0.85], [0.6, 0.2]], 'ink', 2.5);
+  p.line(arc([0, 0.85], 0.6, 0, 180, 8, 0.15), 'ink', 2.5);
+  p.line([[-0.45, 0.2], [-0.45, -0.8], [0.45, -0.8], [0.45, 0.2]], 'ink', 2.5);
+  p.ring([0, -0.62], 0.12, 'ink', 2);
+  p.line([[0, -0.5], [0, 0.1]], 'grid', 1.5);
+};
+
+/** A heap of white salt with grains on top. */
+export const saltHeap: Glyph = p => {
+  p.line([[-1, 0.6], [-0.3, -0.4], [0, -0.55], [0.3, -0.4], [1, 0.6]], 'ink', 2.5, true, 'tint');
+  ([[-0.3, 0], [0.1, -0.2], [0.35, 0.15], [-0.05, 0.3], [-0.55, 0.4], [0.6, 0.4]] as Pt[]).forEach(c => p.ring(c, 0.05, 'grid', 1.5, true));
+};
