@@ -425,7 +425,7 @@ const marks: Lesson = {
 export const WAKE_HOUR = 6;
 
 /** A clock face showing `hour` o'clock. */
-function clock(d: Draw, c: Pt, r: number, hour: number, at: number): void {
+export function clock(d: Draw, c: Pt, r: number, hour: number, at: number): void {
   d.circle(c, r, { stroke: 3, at });
   for (let h = 1; h <= 12; h++) {
     const a = (h / 12) * 2 * Math.PI;
