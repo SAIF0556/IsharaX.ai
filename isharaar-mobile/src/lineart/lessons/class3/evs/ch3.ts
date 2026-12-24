@@ -362,7 +362,7 @@ const spring: Lesson = {
   steps: [
     step(
       'after-winter',
-      cap('Mami says spring is a celebration of nature. After the harsh winter, the sun shines brightly.', 'मामी कहती हैं कि वसंत प्रकृति का उत्सव है। कड़ी सर्दी के बाद सूरज तेज चमकता है।'),
+      cap('To Mami, spring is when nature celebrates. The cold winter ends and the sun shines bright again.', 'मामी के लिए वसंत प्रकृति का त्योहार है। कड़ाके की ठंड खत्म होती है और धूप फिर खिल उठती है।'),
       d => {
         ground(d);
         bareTree(d, 70, 0);

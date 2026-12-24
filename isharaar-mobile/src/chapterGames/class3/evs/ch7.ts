@@ -231,7 +231,7 @@ export const CHAPTER_7_GAMES: ChapterGames = {
       rounds: [
         { statement: bi('Rain comes down but never goes up.', 'बारिश नीचे आती है पर कभी ऊपर नहीं जाती।'), isTrue: true, why: bi('That is the answer to the riddle.', 'यही पहेली का उत्तर है।') },
         { statement: bi('Water in our wells comes from under the ground.', 'हमारे कुओं का पानी जमीन के नीचे से आता है।'), isTrue: true, why: bi('Rainwater soaks in and is stored between rocks and soil.', 'बारिश का पानी चट्टानों और मिट्टी के बीच जमा होता है।') },
-        { statement: bi('Streams never join rivers.', 'धाराएँ कभी नदियों में नहीं मिलतीं।'), isTrue: false, why: bi('Water flowing in a stream later joins rivers.', 'धारा का पानी आगे जाकर नदियों में मिलता है।') },
+        { statement: bi('Streams never join rivers.', 'धाराएँ कभी नदियों में नहीं मिलतीं।'), isTrue: false, why: bi('A stream flows on until it meets a river.', 'धारा बहते-बहते आगे किसी नदी से मिल जाती है।') },
         { statement: bi('Long ago there were taps everywhere.', 'बहुत पहले हर जगह नल थे।'), isTrue: false, why: bi('There were no pipes or taps, so people made vessels.', 'पाइप या नल नहीं थे, इसलिए लोगों ने बर्तन बनाए।') },
         { statement: bi('We can drink dirty, used water.', 'हम गंदा, इस्तेमाल किया पानी पी सकते हैं।'), isTrue: false, why: bi('Used water is not for drinking or cooking.', 'इस्तेमाल किया पानी पीने या पकाने के लिए नहीं है।') },
         { statement: bi('In some places people walk a long way to get water.', 'कुछ जगहों पर लोग पानी के लिए बहुत दूर जाते हैं।'), isTrue: true, why: bi('Where it rains very little, water is far away.', 'जहाँ बहुत कम बारिश होती है, वहाँ पानी दूर होता है।') },

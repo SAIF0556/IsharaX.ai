@@ -114,7 +114,7 @@ const manyPlants: Lesson = {
   steps: [
     step(
       'walk',
-      cap('Gopu, Simmi and Raj walk to school every day. On the way they see flowers, mountains and streams.', 'गोपू, सिम्मी और राज रोज पैदल स्कूल जाते हैं। रास्ते में वे फूल, पहाड़ और झरने देखते हैं।'),
+      cap('Every day Gopu, Simmi and Raj go to school on foot. They pass flowers, mountains and streams.', 'गोपू, सिम्मी और राज हर दिन पैदल स्कूल जाते हैं। रास्ते में फूल, पहाड़ और झरने आते हैं।'),
       d => {
         ground(d);
         peaks(d, 196, [[264, 110, 38], [302, 70, 16]], { at: 0 });
@@ -234,7 +234,7 @@ const trees: Lesson = {
   steps: [
     step(
       'trunk',
-      cap('A tree has a big trunk of wood and many branches with leaves. Its roots go deep into the soil.', 'पेड़ में लकड़ी का एक बड़ा तना और पत्तियों वाली कई शाखाएँ होती हैं। इसकी जड़ें धरती में गहराई तक जाती हैं।'),
+      cap('A tree stands on one thick, woody trunk. Leafy branches spread above, and roots grow deep below.', 'पेड़ का एक मोटा, लकड़ी वाला तना होता है। ऊपर पत्तों भरी शाखाएँ फैलती हैं, नीचे जड़ें गहरी जाती हैं।'),
       d => {
         d.rect([20, 196], [300, 236], { role: 'tint', fill: 'tint', fillOpacity: 0.3, stroke: 1 });
         glyph(d, bigTree, { at: [150, 196], size: 88, standing: true });
@@ -448,7 +448,7 @@ const plantFriend: Lesson = {
     ),
     step(
       'observe',
-      cap('Look at its leaves, flowers and fruits. Are there many, a few or none?', 'उसकी पत्तियाँ, फूल और फल देखो। वे अधिक हैं, कम हैं या बिल्कुल नहीं?'),
+      cap('Check its leaves, flowers and fruits. Do you see lots, only some, or none at all?', 'उसकी पत्तियाँ, फूल और फल जाँचो। बहुत सारे हैं, थोड़े हैं या एक भी नहीं?'),
       d => {
         ground(d);
         glyph(d, shrub, { at: [90, 196], size: 46, standing: true });
@@ -488,7 +488,7 @@ const leaves: Lesson = {
   steps: [
     step(
       'shapes',
-      cap('Leaves of different plants have different colours, shapes and sizes.', 'अलग-अलग पौधों की पत्तियों के रंग, आकृति और आकार अलग होते हैं।'),
+      cap('Each kind of plant has its own leaves. They differ in colour, shape and size.', 'हर तरह के पौधे की पत्तियाँ अलग होती हैं। उनके रंग, आकृति और आकार में अंतर होता है।'),
       d => {
         const list: [LeafKind, Bi][] = [
           ['peepal', cap('Peepal', 'पीपल')],
@@ -593,7 +593,7 @@ const bark: Lesson = {
   steps: [
     step(
       'bark',
-      cap('Bark is the hard outer covering of a tree trunk. Look closely: small animals and plants may live on it.', 'छाल पेड़ के तने का सख्त बाहरी आवरण है। ध्यान से देखो: इस पर छोटे जीव और पौधे हो सकते हैं।'),
+      cap('The trunk is wrapped in a tough outer skin called bark. Look closely: small animals and plants may live on it.', 'तने पर एक सख्त बाहरी परत होती है, जिसे छाल कहते हैं। ध्यान से देखो: इस पर छोटे जीव और पौधे हो सकते हैं।'),
       d => {
         d.path([[110, 230], [116, 20]], { stroke: 4 });
         d.path([[210, 230], [204, 20]], { stroke: 4 });
@@ -628,7 +628,7 @@ const bark: Lesson = {
         cap('What is bark?', 'छाल क्या है?'),
         cap('The hard cover of a trunk', 'तने का सख्त आवरण'),
         [cap('A kind of leaf', 'एक तरह की पत्ती'), cap('A root', 'एक जड़')],
-        cap('Bark is the hard outer covering of a tree trunk.', 'छाल पेड़ के तने का सख्त बाहरी आवरण है।'),
+        cap('The trunk is wrapped in a tough outer skin called bark.', 'तने की सख्त बाहरी परत को छाल कहते हैं।'),
         0,
       ),
     ),

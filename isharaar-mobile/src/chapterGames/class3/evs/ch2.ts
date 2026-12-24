@@ -98,7 +98,7 @@ export const CHAPTER_2_GAMES: ChapterGames = {
         { statement: bi('It is safe to put your head out of a bus window.', 'बस की खिड़की से सिर बाहर निकालना सुरक्षित है।'), isTrue: false, why: bi('Keep your hands and head inside the bus.', 'हाथ और सिर बस के अंदर रखो।') },
         { statement: bi('Some bus seats are kept for older people.', 'बस में कुछ सीटें बड़े-बूढ़ों के लिए होती हैं।'), isTrue: true, why: bi('Dadiji sat in a seat kept for older people.', 'दादीजी वृद्धों की सीट पर बैठीं।') },
         { statement: bi('The children ate without washing their hands.', 'बच्चों ने बिना हाथ धोए खाना खाया।'), isTrue: false, why: bi('They washed their hands at the water point first.', 'उन्होंने पहले पानी वाली जगह पर हाथ धोए।') },
-        { statement: bi('They threw their waste on the ground.', 'उन्होंने कचरा जमीन पर फेंका।'), isTrue: false, why: bi('They put all the waste in the dustbin.', 'उन्होंने सारा कचरा कूड़ेदान में डाला।') },
+        { statement: bi('They threw their waste on the ground.', 'उन्होंने कचरा जमीन पर फेंका।'), isTrue: false, why: bi('Every bit of their waste went into the dustbin.', 'उनका हर कचरा कूड़ेदान में ही गया।') },
         { statement: bi(`The Kumbh Mela is held once every ${KUMBH.years} years.`, `कुंभ मेला ${KUMBH.years} वर्ष में एक बार लगता है।`), isTrue: true, why: bi('It is held in Haridwar, Prayagraj, Nashik and Ujjain.', 'यह हरिद्वार, प्रयागराज, नासिक और उज्जैन में लगता है।') },
         { statement: bi('Mohan Chacha came to the town by train.', 'मोहन चाचा ट्रेन से शहर आए।'), isTrue: true, why: bi('Then they took a city bus and an autorickshaw.', 'फिर वे नगर बस और ऑटो से मेले पहुँचे।') },
       ],

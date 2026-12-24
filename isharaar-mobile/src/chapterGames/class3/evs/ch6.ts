@@ -84,7 +84,7 @@ export const CHAPTER_6_GAMES: ChapterGames = {
           question: bi('In winter, Grey Wagtails fly to Valparai. Where do they come from?', 'सर्दियों में ग्रे वाग्टेल वल्पराई आती हैं। वे कहाँ से आती हैं?'),
           options: [bi('The sea', 'समुद्र से'), bi('The mountains', 'पहाड़ों से'), bi('The desert', 'रेगिस्तान से')],
           answer: 1,
-          why: bi('They come from the mountains to the warmer parts of India.', 'वे पहाड़ों से भारत के गर्म भागों में आती हैं।'),
+          why: bi('When the mountains get cold, they fly down to warmer places in India.', 'पहाड़ों पर ठंड बढ़ने पर वे उड़कर भारत की गर्म जगहों पर आती हैं।'),
           scene: picture(d => {
             ground(d);
             peaks(d, 196, [[70, 120, 56], [140, 90, 44]], { at: 0 });
@@ -201,7 +201,7 @@ export const CHAPTER_6_GAMES: ChapterGames = {
             { text: bi('Give shelter', 'आश्रय देना'), bin: 1 },
             { text: bi('Give shade', 'छाया देना'), bin: 1 },
           ],
-          why: bi('Animals and plants depend on each other for food and shelter.', 'पशु-पक्षी और पौधे भोजन और आवास के लिए एक-दूसरे पर निर्भर हैं।'),
+          why: bi('Plants and animals need each other for food and a home.', 'पौधों और जीवों को खाने और घर के लिए एक-दूसरे की जरूरत है।'),
         },
         {
           prompt: bi('Is it kind to animals?', 'क्या यह जानवरों के प्रति दयालु है?'),
@@ -236,7 +236,7 @@ export const CHAPTER_6_GAMES: ChapterGames = {
       title: bi('True or false', 'सही या गलत'),
       rounds: [
         { statement: bi('We give some animals and plants water, food and shelter.', 'हम कुछ पशु-पक्षियों और पौधों को पानी, भोजन और आश्रय देते हैं।'), isTrue: true, why: bi('We take care of them in our homes.', 'हम अपने घरों में उनका ध्यान रखते हैं।') },
-        { statement: bi('Animals hurt us even when they feel safe.', 'जानवर सुरक्षित महसूस करते हुए भी हमें चोट पहुँचाते हैं।'), isTrue: false, why: bi('They do not hurt others unless they feel threatened.', 'खतरा लगे बिना वे चोट नहीं पहुँचाते।') },
+        { statement: bi('Animals hurt us even when they feel safe.', 'जानवर सुरक्षित महसूस करते हुए भी हमें चोट पहुँचाते हैं।'), isTrue: false, why: bi('An animal usually attacks only when it feels in danger.', 'जानवर आम तौर पर तभी हमला करता है जब उसे खतरा लगे।') },
         { statement: bi("Shambhu's mango tree was home to many animals.", 'शंभु वाला आम का पेड़ बहुत से जीवों का घर था।'), isTrue: true, why: bi('Birds, squirrels and monkeys lived in it.', 'उसमें पक्षी, गिलहरियाँ और बंदर रहते थे।') },
         { statement: bi('We get medicine from plants.', 'हमें पौधों से दवाएँ मिलती हैं।'), isTrue: true, why: bi('Plants give medicine, fibre, wood, fruit and more.', 'पौधे दवाएँ, रेशे, लकड़ी, फल और बहुत कुछ देते हैं।') },
         { statement: bi('Squirrels always remember where they hide nuts.', 'गिलहरियों को हमेशा याद रहता है कि मेवे कहाँ छिपाए।'), isTrue: false, why: bi('They forget, and trees grow from the nuts.', 'वे भूल जाती हैं, और उन मेवों से पेड़ उगते हैं।') },

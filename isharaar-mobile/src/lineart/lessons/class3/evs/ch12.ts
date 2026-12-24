@@ -219,7 +219,7 @@ const harms: Lesson = {
   steps: [
     step(
       'cow',
-      cap('Cows and other animals can die by eating plastic mixed with food.', 'गाय और दूसरे जानवर खाने के साथ मिला प्लास्टिक खाकर मर सकते हैं।'),
+      cap('When cows and other animals swallow plastic along with food scraps, they can die.', 'गाय और दूसरे जानवर खाने के साथ प्लास्टिक निगल लें, तो उनकी जान जा सकती है।'),
       d => {
         ground(d);
         animal(d, 'cow', { at: [140, 176], scale: 1.6 });
@@ -323,7 +323,7 @@ const reuse: Lesson = {
   steps: [
     step(
       'quilts',
-      cap('The second rule is REUSE. Our grandparents made quilts from old sarees and bags from old clothes.', 'दूसरा नियम है: फिर से उपयोग करो। हमारे दादा-दादी पुरानी साड़ियों से रजाई और पुराने कपड़ों से थैले बनाते थे।'),
+      cap('Rule two is REUSE: use old things again. Grandparents turned old sarees into quilts and old clothes into bags.', 'दूसरा नियम: फिर से उपयोग करो। दादा-दादी पुरानी साड़ियों को रजाई में और पुराने कपड़ों को थैलों में बदल देते थे।'),
       d => {
         glyph(d, quilt, { at: [90, 110], size: 56 });
         label(d, [90, 176], cap('Quilt from sarees', 'साड़ियों से रजाई'), { at: 0.3, size: 12 });
@@ -422,7 +422,7 @@ const pride: Lesson = {
     ),
     step(
       'zero',
-      cap('Silluk won an award for managing its waste in the best way. It is called a zero waste village.', 'सिल्लुक को कचरे का सबसे अच्छा प्रबंधन करने का पुरस्कार मिला है। इसे कचरा मुक्त गाँव कहते हैं।'),
+      cap('Silluk handles its waste so well that it won an award. People call it a zero waste village.', 'सिल्लुक अपने कचरे को इतने अच्छे ढंग से सँभालता है कि उसे पुरस्कार मिला। लोग इसे कचरा मुक्त गाँव कहते हैं।'),
       d => {
         d.circle([160, 100], 50, { role: 'accent', stroke: 4, fill: 'glow', fillOpacity: 0.9 });
         label(d, [160, 110], cap('0', '0'), { at: 0.3, size: 40, role: 'accent' });

@@ -229,8 +229,8 @@ export const CHAPTER_5_GAMES: ChapterGames = {
       kind: 'true_false',
       title: bi('True or false', 'सही या गलत'),
       rounds: [
-        { statement: bi('Where there are plants, there are animals too.', 'जहाँ पेड़-पौधे हैं, वहाँ जीव भी हैं।'), isTrue: true, why: bi('Animals live on, around and under plants.', 'जीव पौधों पर, आस-पास और नीचे रहते हैं।') },
-        { statement: bi('Soil is the topmost layer of the Earth.', 'मिट्टी धरती की सबसे ऊपरी परत है।'), isTrue: true, why: bi('Soil covers the top of the Earth.', 'मिट्टी धरती के ऊपर की परत है।') },
+        { statement: bi('Animals are found wherever plants grow.', 'पौधे जहाँ उगते हैं, जीव भी वहीं मिलते हैं।'), isTrue: true, why: bi('Animals live on, around and under plants.', 'जीव पौधों पर, आस-पास और नीचे रहते हैं।') },
+        { statement: bi("The Earth's top layer is made of soil.", 'धरती की सबसे ऊपर वाली परत मिट्टी की है।'), isTrue: true, why: bi('Soil covers the top of the Earth.', 'मिट्टी धरती के ऊपर की परत है।') },
         { statement: bi('Earthworms come out when the soil is very dry.', 'मिट्टी बहुत सूखी हो तब केंचुए बाहर आते हैं।'), isTrue: false, why: bi('They come out when rain makes the soil wet.', 'वर्षा से मिट्टी गीली होने पर वे बाहर आते हैं।') },
         { statement: bi('Owls use tree hollows to bring up their young.', 'उल्लू बच्चे पालने के लिए कोटर का उपयोग करते हैं।'), isTrue: true, why: bi('A hollow keeps the young owls safe.', 'कोटर में बच्चे सुरक्षित रहते हैं।') },
         { statement: bi('Tailorbirds dig holes in the soil for nests.', 'दर्जिन चिड़िया घोंसले के लिए मिट्टी खोदती है।'), isTrue: false, why: bi('Tailorbirds stitch leaves together.', 'दर्जिन चिड़िया पत्ते सिलती है।') },

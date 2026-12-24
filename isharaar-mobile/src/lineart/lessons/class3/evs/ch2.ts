@@ -372,7 +372,7 @@ const fun: Lesson = {
     ),
     step(
       'rides',
-      cap('They ride the merry-go-round and the giant wheel.', 'वे मेरी-गो-राउंड और बड़े झूले की सवारी करते हैं।'),
+      cap('The giant wheel and the merry-go-round are fun rides for them.', 'बड़ा झूला और मेरी-गो-राउंड उन्हें बहुत मजेदार लगते हैं।'),
       d => {
         ground(d);
         merryGoRound(d, [90, 140], 44, { at: 0.2, turnAt: 0.8, turns: 1 });
@@ -426,7 +426,7 @@ const eating: Lesson = {
     ),
     step(
       'food',
-      cap('They eat gol gappas, chaat, chhole kulche, hot jalebis with rabri, and kulfi.', 'वे गोलगप्पे, चाट, छोले-कुलचे, रबड़ी के साथ गरमा-गरम जलेबी और कुल्फी खाते हैं।'),
+      cap('Snack time: chaat, kulfi, gol gappas, chhole kulche, and hot jalebis served with rabri.', 'खाने की बारी: चाट, कुल्फी, गोलगप्पे, छोले-कुलचे और रबड़ी वाली गरम जलेबी।'),
       d => {
         ground(d);
         stall(d, 90, 196, 100, cap('Chaat', 'चाट'));
@@ -442,7 +442,7 @@ const eating: Lesson = {
     ),
     step(
       'waste',
-      cap('After eating, they put all the waste in the dustbin.', 'खाने के बाद वे सारा कचरा कूड़ेदान में डालते हैं।'),
+      cap('When they finish eating, every scrap goes into the dustbin.', 'खाना खत्म होने पर हर कचरा कूड़ेदान में जाता है।'),
       d => {
         ground(d);
         person(d, { at: [110, 196], look: 'boy', height: 90, pose: 'push' });
@@ -483,7 +483,7 @@ const kumbh: Lesson = {
   steps: [
     step(
       'biggest',
-      cap("The Kumbh Mela is the world's biggest festival. It is held on the banks of rivers.", 'कुंभ मेला विश्व का सबसे बड़ा पर्व है। यह नदियों के किनारे लगता है।'),
+      cap('No festival in the world is bigger than the Kumbh Mela. It takes place beside rivers.', 'दुनिया में कुंभ मेले से बड़ा कोई पर्व नहीं है। यह नदियों के किनारे होता है।'),
       d => {
         thing(d, 'river', { at: [160, 170], size: 60 });
         for (let i = 0; i < 14; i++) {
@@ -494,7 +494,7 @@ const kumbh: Lesson = {
     ),
     step(
       'cities',
-      cap(`It comes once every ${KUMBH.years} years in Haridwar, Prayagraj, Nashik and Ujjain.`, `यह ${KUMBH.years} वर्ष में एक बार हरिद्वार, प्रयागराज, नासिक और उज्जैन में लगता है।`),
+      cap(`Haridwar, Prayagraj, Nashik and Ujjain each host it once in ${KUMBH.years} years.`, `हरिद्वार, प्रयागराज, नासिक और उज्जैन, हर जगह यह ${KUMBH.years} साल में एक बार होता है।`),
       d => {
         KUMBH.cities.forEach((c, i) => {
           const x = 50 + i * 73;
@@ -561,7 +561,7 @@ const sketch: Lesson = {
       },
       ['road'],
       ask(
-        cap('Whose house is closer to the parade ground?', 'किसका घर परेड मैदान के अधिक पास है?'),
+        cap('Which house is nearer the parade ground?', 'परेड मैदान के ज्यादा पास कौन-सा घर है?'),
         cap("Nita and Radha's", 'नीता और राधा का'),
         [cap("Rohit and Sneha's", 'रोहित और स्नेहा का')],
         cap("Nita and Radha's house is near the end of the road, by the ground.", 'नीता और राधा का घर सड़क के उस छोर के पास है, जहाँ मैदान है।'),
@@ -570,7 +570,7 @@ const sketch: Lesson = {
     ),
     step(
       'route',
-      cap('Go from the police station to the parade ground. On this side of the road you pass the school and the bank.', 'पुलिस थाने से परेड मैदान जाओ। सड़क के इस ओर रास्ते में विद्यालय और बैंक आते हैं।'),
+      cap('Walk from the police station towards the parade ground. The school and the bank are on this side of the road.', 'पुलिस थाने से परेड मैदान की ओर चलो। विद्यालय और बैंक सड़क के इसी ओर हैं।'),
       d => {
         sketchMap(d, 0);
         const y = SKETCH.road.y + 4;

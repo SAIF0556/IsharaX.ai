@@ -52,7 +52,7 @@ export const CHAPTER_8_GAMES: ChapterGames = {
           question: bi('In which season do we get plenty of these?', 'ये किस मौसम में खूब मिलते हैं?'),
           options: [bi('Winter', 'सर्दी'), bi('Summer', 'गर्मी'), bi('Never', 'कभी नहीं')],
           answer: 1,
-          why: bi('We get mangoes and melons in the summer.', 'गर्मियों में आम और तरबूज मिलते हैं।'),
+          why: bi('Summer is the season for mangoes and melons.', 'आम और तरबूज गर्मियों के फल हैं।'),
           scene: picture(d => {
             glyph(d, mangoFruit, { at: [100, 120], size: 50 });
             glyph(d, foodOf('melon'), { at: [230, 130], size: 60 });

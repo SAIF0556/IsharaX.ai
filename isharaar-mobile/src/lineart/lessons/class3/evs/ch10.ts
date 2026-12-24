@@ -134,7 +134,7 @@ const look: Lesson = {
   steps: [
     step(
       'draw',
-      cap('Khushi reached school early. Sunlight shone through the windows. She drew her bright classroom.', 'खुशी जल्दी विद्यालय पहुँची। धूप खिड़कियों से अंदर आ रही थी। उसने अपनी चमकदार कक्षा का चित्र बनाया।'),
+      cap('One morning Khushi came to school early. Sun came in through the windows. She made a drawing of the sunny room.', 'एक सुबह खुशी समय से पहले विद्यालय आई। खिड़कियों से धूप अंदर आ रही थी। उसने धूप भरी कक्षा का चित्र बनाया।'),
       d => classroom(d),
       ['classroom', 'window', 'sun'],
     ),
@@ -167,7 +167,7 @@ const woodMetal: Lesson = {
   steps: [
     step(
       'wood',
-      cap('The table and chair are made of wood. Wood comes from trees.', 'मेज और कुर्सी लकड़ी से बनी हैं। लकड़ी पेड़ों से मिलती है।'),
+      cap('Wood from trees is used to make the table and the chair.', 'मेज और कुर्सी बनाने में पेड़ों से मिली लकड़ी लगी है।'),
       d => {
         ground(d);
         thing(d, 'tree', { at: [70, 196], size: 60 });
@@ -183,7 +183,7 @@ const woodMetal: Lesson = {
     ),
     step(
       'metal',
-      cap('The hinges, nails and latches of the door are made of metal.', 'दरवाजे के कब्जे, कीलें और कुंडियाँ धातु से बनी हैं।'),
+      cap('Look at the door. Its hinges, nails and latches are all metal.', 'दरवाजे को देखो। उसके कब्जे, कीलें और कुंडियाँ सब धातु की हैं।'),
       d => {
         ground(d);
         glyph(d, door, { at: [90, 196], size: 80, standing: true });
@@ -224,7 +224,7 @@ const seeThrough: Lesson = {
   steps: [
     step(
       'touch',
-      cap('Khushi saw a tree full of flowers. She reached out to touch them. Her hand touched the glass pane!', 'खुशी ने फूलों से भरा पेड़ देखा। उसने उन्हें छूना चाहा। उसका हाथ काँच से टकरा गया!'),
+      cap('Outside was a tree covered in flowers. Khushi tried to touch them, but her hand hit the glass!', 'बाहर फूलों से लदा एक पेड़ था। खुशी ने फूल छूने चाहे, पर उसका हाथ काँच से टकराया!'),
       d => {
         thing(d, 'tree', { at: [100, 190], size: 56 });
         ([[80, 110], [110, 100], [124, 124], [92, 132]] as Pt[]).forEach((c, i) => thing(d, 'flower', { at: c, size: 7, start: 0.2 + i * 0.1 }));
@@ -467,7 +467,7 @@ const odd: Lesson = {
     ),
     step(
       'walls',
-      cap('Khushi wrote, "Walls can\'t be made of water." Water walls would fall. Walls need solid things like stones, bricks or wood.', 'खुशी ने लिखा, "दीवारें पानी से नहीं बन सकतीं।" पानी की दीवार गिर जाएगी। दीवार के लिए पत्थर, ईंट या लकड़ी जैसी ठोस चीजें चाहिए।'),
+      cap('Could a wall be made of water? No, it would just flow away. Walls are built from solid things like stone, brick or wood.', 'क्या पानी से दीवार बन सकती है? नहीं, वह तो बह जाएगी। दीवारें पत्थर, ईंट या लकड़ी जैसी ठोस चीजों से बनती हैं।'),
       d => {
         ground(d);
         for (let r = 0; r < 5; r++)
@@ -498,7 +498,7 @@ const states: Lesson = {
   steps: [
     step(
       'solid',
-      cap('Things that do not change their shape are solids, like a stone or a brick.', 'जो चीजें अपना आकार नहीं बदलतीं, वे ठोस हैं, जैसे पत्थर या ईंट।'),
+      cap('A stone or a brick keeps its own shape. Such things are called solids.', 'पत्थर या ईंट अपना आकार बनाए रखते हैं। ऐसी चीजों को ठोस कहते हैं।'),
       d => {
         ground(d);
         glyph(d, stone, { at: [110, 170], size: 34 });
@@ -509,7 +509,7 @@ const states: Lesson = {
     ),
     step(
       'liquid',
-      cap('Water does not keep its shape. It flows. If you pour water into a cup, it stays there. Water is a liquid.', 'पानी का कोई आकार नहीं होता। यह बहता है। गिलास में डालो तो उसमें रहता है। पानी द्रव है।'),
+      cap('Water has no shape of its own. It flows and takes the shape of the cup you pour it into. So water is a liquid.', 'पानी का अपना कोई आकार नहीं होता। यह बहता है और जिस गिलास में डालो, उसी का आकार ले लेता है। इसलिए पानी द्रव है।'),
       d => {
         thing(d, 'bottle', { at: [90, 100], size: 34, rotate: 110 });
         d.path([[118, 112], [130, 130], [136, 150]], { role: 'primary', stroke: 3, at: 0.4 });
@@ -602,7 +602,7 @@ const natural: Lesson = {
     ),
     step(
       'alive',
-      cap('Natural things may be alive, like plants and animals. Or not alive, like rocks, water and air.', 'प्राकृतिक चीजें सजीव हो सकती हैं, जैसे पेड़-पौधे और जानवर। या निर्जीव, जैसे चट्टानें, पानी और हवा।'),
+      cap('Some things from nature are living, such as plants and animals. Others, like rocks, water and air, are non-living.', 'प्रकृति की कुछ चीजें सजीव हैं, जैसे पौधे और जानवर। कुछ निर्जीव हैं, जैसे चट्टानें, पानी और हवा।'),
       d => {
         thing(d, 'tree', { at: [50, 120], size: 30 });
         animal(d, 'cow', { at: [110, 106], scale: 0.7, start: 0.2 });

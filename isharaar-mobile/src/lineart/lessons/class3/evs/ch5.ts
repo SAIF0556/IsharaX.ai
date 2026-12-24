@@ -109,7 +109,7 @@ const together: Lesson = {
   steps: [
     step(
       'where',
-      cap('Where there are plants, there are animals too. They live on plants, around them and even under them.', 'जहाँ पेड़-पौधे हैं, वहाँ जीव भी हैं। वे पौधों पर, उनके आस-पास और उनके नीचे भी रहते हैं।'),
+      cap('Wherever plants grow, animals are found. Some live on the plants, some near them, and some even below them.', 'जहाँ पौधे उगते हैं, वहाँ जीव भी मिलते हैं। कुछ पौधों पर, कुछ उनके पास और कुछ उनके नीचे भी रहते हैं।'),
       d => {
         soilBand(d);
         ground(d);
@@ -201,7 +201,7 @@ const soil: Lesson = {
     ),
     step(
       'made-of',
-      cap('Soil is the top layer of the Earth. It is made of tiny broken rocks, old leaves, roots, stems, and living and dead insects.', 'मिट्टी धरती की सबसे ऊपरी परत है। यह चट्टानों के छोटे टुकड़ों, पुरानी पत्तियों, जड़ों, तनों और जीवित व मृत कीटों से बनी है।'),
+      cap("The Earth's top layer is soil. In it are bits of rock, old leaves, roots and stems, and insects, both living and dead.", 'धरती की ऊपरी परत मिट्टी है। इसमें चट्टान के कण, पुरानी पत्तियाँ, जड़ें, तने और जीवित व मरे हुए कीट मिले होते हैं।'),
       d => {
         d.rect([16, 80], [304, 190], { role: 'accent', fill: 'accent', fillOpacity: 0.15, stroke: 2 });
         ground(d);
@@ -253,7 +253,7 @@ const soilLife: Lesson = {
     ),
     step(
       'rain',
-      cap('When it rains and the soil is wet, earthworms and millipedes come out. More grass and plants grow.', 'वर्षा होने पर जब मिट्टी गीली होती है, तब केंचुए और कनखजूरे बाहर आते हैं। घास और पौधे भी ज्यादा उगते हैं।'),
+      cap('After rain, the soil gets wet. Earthworms and millipedes crawl out, and grass and plants grow more.', 'बारिश के बाद मिट्टी गीली हो जाती है। केंचुए और कनखजूरे बाहर निकल आते हैं, और घास-पौधे ज्यादा उगते हैं।'),
       d => {
         soilBand(d);
         ground(d);

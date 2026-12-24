@@ -82,7 +82,7 @@ export const CHAPTER_10_GAMES: ChapterGames = {
           question: bi('Air goes in and out of this. Air is a…', 'हवा इसमें भरती और निकलती है। हवा है…'),
           options: [bi('Gas', 'गैस'), bi('Solid', 'ठोस'), bi('Liquid', 'द्रव')],
           answer: 0,
-          why: bi('Air does not stay in a cup; it is a gas.', 'हवा गिलास में नहीं रुकती; यह गैस है।'),
+          why: bi('Air is a gas, so a cup cannot hold it in.', 'हवा गैस है, इसलिए गिलास उसे रोककर नहीं रख सकता।'),
           scene: picture(d => glyph(d, balloon, { at: [160, 120], size: 90 })),
         },
       ],

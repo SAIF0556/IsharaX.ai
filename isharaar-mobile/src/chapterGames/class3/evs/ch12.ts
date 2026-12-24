@@ -38,7 +38,7 @@ export const CHAPTER_12_GAMES: ChapterGames = {
           question: bi('What can happen to a cow that eats this?', 'यह खाने से गाय को क्या हो सकता है?'),
           options: [bi('It grows strong', 'वह ताकतवर होगी'), bi('Nothing at all', 'कुछ नहीं'), bi('It can die', 'वह मर सकती है')],
           answer: 2,
-          why: bi('Cows can die by eating plastic mixed with food.', 'खाने के साथ प्लास्टिक खाकर गाय मर सकती है।'),
+          why: bi('Plastic hidden in food scraps can kill a cow that swallows it.', 'खाने के बचे हिस्से में छिपा प्लास्टिक निगलने से गाय की जान जा सकती है।'),
           scene: picture(d => {
             ground(d);
             animal(d, 'cow', { at: [120, 176], scale: 1.4 });

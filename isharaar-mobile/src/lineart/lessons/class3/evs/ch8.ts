@@ -308,7 +308,7 @@ const seasons: Lesson = {
     ),
     step(
       'winter',
-      cap('In winter, we eat warm food, soups and stew, and enjoy hot drinks. We get plenty of apples.', 'सर्दियों में हम गरम खाना, सूप और गर्म पेय पसंद करते हैं। सर्दियों में सेब खूब मिलते हैं।'),
+      cap('Cold days call for warm meals like soup and stew, and hot drinks too. Apples are plentiful in winter.', 'ठंड के दिनों में गरम खाना, सूप और गरम पेय अच्छे लगते हैं। सर्दियों में सेब भी खूब आते हैं।'),
       d => {
         glyph(d, foodOf('soup'), { at: [60, 116], size: 30 });
         d.poly([[140, 96], [180, 96], [174, 140], [146, 140]], { stroke: 3, fill: 'accent', fillOpacity: 0.4, at: 0.4 });
@@ -335,7 +335,7 @@ const drinks: Lesson = {
   steps: [
     step(
       'sweat',
-      cap('In summer it is hot. We sweat a lot. When we sweat, our body loses water.', 'गर्मियों में मौसम गरम होता है। हमें बहुत पसीना आता है। पसीने से शरीर का पानी निकल जाता है।'),
+      cap('Summer heat makes us sweat a lot. Sweating takes water out of the body.', 'गर्मी में हमें खूब पसीना आता है। पसीने के साथ शरीर से पानी बाहर निकलता है।'),
       d => {
         ground(d);
         thing(d, 'sun', { at: [260, 50], size: 26 });
@@ -349,7 +349,7 @@ const drinks: Lesson = {
     ),
     step(
       'drinks',
-      cap('So in summer we drink more water, buttermilk, nimbu pani, aam panna, sugarcane juice or coconut water.', 'इसलिए गर्मियों में हम ज्यादा पानी, छाछ, नींबू पानी, आम पन्ना, गन्ने का रस या नारियल पानी पीते हैं।'),
+      cap('To make up for it, we drink more: water, coconut water, buttermilk, aam panna, nimbu pani and sugarcane juice.', 'उस कमी को पूरा करने के लिए हम ज्यादा पीते हैं: पानी, नारियल पानी, छाछ, आम पन्ना, नींबू पानी और गन्ने का रस।'),
       d => {
         drink(d, 40, cap('Water', 'पानी'), 'primary', 0);
         drink(d, 98, cap('Buttermilk', 'छाछ'), 'tint', 0.3, true);
@@ -431,7 +431,7 @@ const fromAnimals: Lesson = {
   steps: [
     step(
       'foods',
-      cap('Some people also eat things from animals: milk, curd, ghee, cheese, paneer, honey, eggs and meat.', 'कुछ लोग जानवरों से मिलने वाली चीजें भी खाते हैं: दूध, दही, घी, चीज़, पनीर, शहद, अंडे और माँस।'),
+      cap('Some people also eat food from animals. Think of eggs, meat, honey, milk, curd, ghee, paneer and cheese.', 'कुछ लोग जानवरों से मिला भोजन भी खाते हैं, जैसे अंडे, माँस, शहद, दूध, दही, घी, पनीर और चीज़।'),
       d => {
         ground(d, 100);
         animal(d, 'cow', { at: [60, 100], scale: 0.8 });

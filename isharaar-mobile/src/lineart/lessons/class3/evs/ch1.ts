@@ -209,7 +209,7 @@ const rainyDay: Lesson = {
     ),
     step(
       'games',
-      cap('They play games like antakshari and snakes and ladders.', 'वे अंत्याक्षरी और साँप-सीढ़ी जैसे खेल खेलते हैं।'),
+      cap('Together they enjoy antakshari and snakes and ladders.', 'साथ मिलकर वे अंत्याक्षरी और साँप-सीढ़ी खेलते हैं।'),
       d => {
         glyph(d, snakesLadders, { at: [160, 105], size: 68 });
         label(d, [160, 200], cap('Snakes and ladders', 'साँप-सीढ़ी'), { at: 1, size: 15 });
@@ -285,7 +285,7 @@ const shiru: Lesson = {
     ),
     step(
       'share',
-      cap('Banku and Bela never hurt Shiru. They share their food with him.', 'बंकू और बेला शीरू को कभी तंग नहीं करते। वे उसे अपना खाना भी खिलाते हैं।'),
+      cap('Banku and Bela are always gentle with Shiru, and he gets a share of their food.', 'बंकू और बेला शीरू से हमेशा प्यार से पेश आते हैं। उसे उनके खाने में से हिस्सा मिलता है।'),
       d => {
         ground(d);
         person(d, { at: [110, 196], look: 'girl', height: 90, pose: 'push', holding: 'food' });
@@ -297,7 +297,7 @@ const shiru: Lesson = {
     ),
     step(
       'animals',
-      cap('Cows, buffaloes, dogs, parrots, cats and goats can be part of a family too.', 'गाय, भैंस, कुत्ते, तोते, बिल्लियाँ और बकरियाँ भी परिवार का हिस्सा हो सकते हैं।'),
+      cap('Some families also have animals at home, like a dog, a cat, a parrot, a cow, a buffalo or a goat.', 'कुछ परिवारों में जानवर भी साथ रहते हैं, जैसे कुत्ता, बिल्ली, तोता, गाय, भैंस या बकरी।'),
       d => {
         ground(d);
         animal(d, 'cow', { at: [46, 196], scale: 1.3 });
@@ -354,7 +354,7 @@ const familyTypes: Lesson = {
     ),
     step(
       'all',
-      cap('Families are different, and we love them all. Every family is special.', 'परिवार तरह-तरह के होते हैं, और हम सबसे प्यार करते हैं। हर परिवार खास है।'),
+      cap('No two families are alike. Each one is special, and each one is loved.', 'कोई दो परिवार एक जैसे नहीं होते। हर परिवार खास है और हर परिवार प्यारा है।'),
       d => {
         ground(d);
         d.line([160, 60], [160, 196], { role: 'grid', stroke: 1.5, dash: true });
@@ -593,7 +593,7 @@ const work: Lesson = {
     ),
     step(
       'everyone',
-      cap("In Bela's family, everyone does some work. Each one helps.", 'बेला के परिवार में हर सदस्य कुछ न कुछ काम करता है। सब मदद करते हैं।'),
+      cap("Everyone at Bela's home has a job. They all pitch in.", 'बेला के घर में सबके पास कोई काम है। सब हाथ बँटाते हैं।'),
       d => {
         ground(d);
         person(d, { at: [50, 196], look: 'woman', height: 100, pose: 'hold', holding: 'bowl' });

@@ -210,7 +210,7 @@ const potter: Lesson = {
     ),
     step(
       'wheel',
-      cap('He puts the clay on a stone wheel. He spins the wheel and shapes the pot.', 'वे मिट्टी को पत्थर के चाक पर रखते हैं। चाक घुमाकर घड़े का आकार देते हैं।'),
+      cap('The clay goes on a wheel made of stone. While it spins, his hands give the pot its shape.', 'मिट्टी को पत्थर के बने चाक पर रखा जाता है। चाक घूमते समय उनके हाथ घड़े को आकार देते हैं।'),
       d => {
         ground(d);
         person(d, { at: [80, 196], look: 'adult', height: 96, pose: 'sit' });
@@ -248,7 +248,7 @@ const kilnLesson: Lesson = {
     ),
     step(
       'kiln',
-      cap("The potter's oven is called a kiln. The fire bakes the pot. Then the pot is ready to use.", 'कुम्हार के ओवन को भट्टी कहते हैं। इसकी आग घड़े को पकाती है। फिर घड़ा उपयोग के लिए तैयार है।'),
+      cap('A potter bakes pots in a hot oven called a kiln. After baking, a pot can be used.', 'कुम्हार घड़ों को भट्टी नाम के गरम ओवन में पकाते हैं। पकने के बाद घड़ा काम में लिया जा सकता है।'),
       d => {
         ground(d);
         kiln(d, 160, { w: 80 });
@@ -289,7 +289,7 @@ const piggy: Lesson = {
   steps: [
     step(
       'help',
-      cap('Mini is too young to use the wheel. She helps her grandfather make patterns on the pots and colour them.', 'मिनी अभी चाक चलाने के लिए छोटी है। वह दादाजी के साथ घड़ों पर पैटर्न बनाती है और रंग भरती है।'),
+      cap('Mini is still small, so she does not work the wheel. With her grandfather, she draws designs on pots and paints them.', 'मिनी अभी छोटी है, इसलिए चाक नहीं चलाती। वह दादाजी के साथ घड़ों पर डिजाइन बनाकर उनमें रंग भरती है।'),
       d => {
         ground(d);
         named(d, 90, cap('Mini', 'मिनी'), { look: 'girl', height: 80, pose: 'hold' });
@@ -348,7 +348,7 @@ const makeClay: Lesson = {
     ),
     step(
       'soak',
-      cap('Put the soil in a flat vessel filled with water. After a few days, throw away the water on top.', 'मिट्टी को पानी भरी परात में डालो। कुछ दिन बाद ऊपर का पानी फेंक दो।'),
+      cap('Soak the soil in a wide, flat pan of water. Leave it for some days. Then pour away the top water.', 'मिट्टी को पानी भरी चौड़ी परात में भिगो दो। कुछ दिन ऐसे ही छोड़ दो। फिर ऊपर का पानी निकाल दो।'),
       d => {
         d.poly([[60, 120], [260, 120], [240, 170], [80, 170]], { stroke: 3, fill: 'grid', fillOpacity: 0.5 });
         d.poly([[66, 128], [254, 128], [248, 142], [72, 142]], { role: 'primary', stroke: 1, fill: 'primary', fillOpacity: 0.35, at: 0.3 });
@@ -360,7 +360,7 @@ const makeClay: Lesson = {
     ),
     step(
       'dough',
-      cap('Now make a dough you can shape into a ball. Make any two things. Put them in the sun to dry.', 'अब सानकर गोला बनाओ। कोई दो चीजें बनाओ। उन्हें धूप में सूखने रखो।'),
+      cap('Knead the clay until it rolls into a ball. Shape two things you like, and leave them out in the sun.', 'मिट्टी को तब तक गूँधो जब तक उसका गोला न बन जाए। अपनी पसंद की दो चीजें बनाकर धूप में सुखाओ।'),
       d => {
         ground(d);
         thing(d, 'sun', { at: [270, 40], size: 18 });
@@ -524,7 +524,7 @@ const bricks: Lesson = {
         cap('What makes a brick hard?', 'ईंट सख्त कैसे होती है?'),
         cap('Baking in a kiln', 'भट्टी में पकाना'),
         [cap('Soaking in water', 'पानी में भिगोना'), cap('Painting it', 'रंग करना')],
-        cap('A brick becomes hard after it is baked in the kiln.', 'भट्टी में पकने के बाद ईंट सख्त हो जाती है।'),
+        cap('Baking in a kiln makes a brick hard and strong.', 'भट्टी में पकाने से ईंट सख्त और मजबूत बनती है।'),
         0,
       ),
     ),
@@ -538,7 +538,7 @@ const wall: Lesson = {
   steps: [
     step(
       'rohan',
-      cap('Rohan and his father live in Jaipur. Rohan loves to watch brick walls being built.', 'रोहन और उसके पिता जयपुर में रहते हैं। रोहन को ईंट की दीवार बनते देखना पसंद है।'),
+      cap('Rohan lives in Jaipur with his father. He enjoys watching builders put up brick walls.', 'रोहन अपने पिता के साथ जयपुर में रहता है। उसे मिस्त्रियों को ईंट की दीवार खड़ी करते देखना अच्छा लगता है।'),
       d => {
         ground(d);
         named(d, 70, cap('Father', 'पिता'), { look: 'adult', height: 100, pose: 'hold' });
@@ -612,7 +612,7 @@ const mudHouse: Lesson = {
         cap('Why do people put cow dung on floors?', 'लोग फर्श पर गोबर क्यों लीपते हैं?'),
         cap('Keeps heat and insects out', 'गर्मी और कीड़े दूर रहते हैं'),
         [cap('Makes it shiny', 'फर्श चमकता है'), cap('Makes it wet', 'फर्श गीला रहता है')],
-        cap('Cow dung keeps the heat out and stops insects entering.', 'गोबर गर्मी को बाहर और कीड़ों को दूर रखता है।'),
+        cap('A layer of cow dung keeps the hut cool and keeps insects away.', 'गोबर की परत झोपड़ी को ठंडा रखती है और कीड़ों को दूर भगाती है।'),
         0,
       ),
     ),
@@ -638,7 +638,7 @@ const safety: Lesson = {
     ),
     step(
       'gear',
-      cap('He always wears a helmet with a strap, a safety vest and sturdy footwear.', 'वे हमेशा पट्टे वाला हेलमेट, सुरक्षा जैकेट और मजबूत जूते पहनते हैं।'),
+      cap('To stay safe at work, he puts on a strapped helmet, a safety vest and strong shoes every time.', 'काम पर सुरक्षित रहने के लिए वे हर बार पट्टे वाला हेलमेट, सुरक्षा जैकेट और मजबूत जूते पहनते हैं।'),
       d => {
         glyph(d, helmet, { at: [60, 100], size: 36 });
         glyph(d, vest, { at: [160, 100], size: 40, start: 0.4 });

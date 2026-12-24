@@ -98,7 +98,7 @@ export const CHAPTER_1_GAMES: ChapterGames = {
       rounds: [
         { statement: bi('Bela has two brothers.', 'बेला के दो भाई हैं।'), isTrue: true, why: bi('Her brothers are Banku and Bishu.', 'उसके भाई बंकू और बिशु हैं।') },
         { statement: bi('Banku and Bela tease Shiru.', 'बंकू और बेला शीरू को तंग करते हैं।'), isTrue: false, why: bi('They never hurt Shiru. They share food with him.', 'वे शीरू को कभी तंग नहीं करते। उसे खाना खिलाते हैं।') },
-        { statement: bi('All families are the same size.', 'सभी परिवार एक जितने बड़े होते हैं।'), isTrue: false, why: bi('A family can have a few or many members.', 'परिवार में कम या अधिक सदस्य हो सकते हैं।') },
+        { statement: bi('All families are the same size.', 'सभी परिवार एक जितने बड़े होते हैं।'), isTrue: false, why: bi('Some families are small and some are big.', 'कुछ परिवार छोटे होते हैं और कुछ बड़े।') },
         { statement: bi('Animals like cows and goats can be part of a family.', 'गाय और बकरी जैसे पशु भी परिवार का हिस्सा हो सकते हैं।'), isTrue: true, why: bi('Families love and care for animals too.', 'परिवार पशुओं से भी प्यार करते हैं और उनका ध्यान रखते हैं।') },
         { statement: bi('In Bela\'s family, only mother does the housework.', 'बेला के परिवार में घर का काम केवल माँ करती हैं।'), isTrue: false, why: bi('Her parents help each other, and the children help too.', 'माता-पिता एक-दूसरे की मदद करते हैं, बच्चे भी मदद करते हैं।') },
         { statement: bi('Some relatives do not live with us.', 'कुछ रिश्तेदार हमारे साथ नहीं रहते।'), isTrue: true, why: bi('They are related to us through our mother or father.', 'वे माता या पिता के कारण हमारे रिश्तेदार होते हैं।') },

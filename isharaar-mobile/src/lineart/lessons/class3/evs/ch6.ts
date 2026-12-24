@@ -158,7 +158,7 @@ const home: Lesson = {
     ),
     step(
       'care',
-      cap('We take care of some animals and plants. We give them water, food and shelter.', 'हम कुछ पशु-पक्षियों और पौधों का ध्यान रखते हैं। हम उन्हें पानी, भोजन और आश्रय देते हैं।'),
+      cap('Some animals and plants are in our care. They get food, water and a safe place from us.', 'कुछ जीव और पौधे हमारी देखभाल में रहते हैं। हम उन्हें खाना, पानी और सुरक्षित जगह देते हैं।'),
       d => {
         ground(d);
         named(d, 70, cap('Water', 'पानी'), { look: 'girl', height: 90, pose: 'hold' });
@@ -187,7 +187,7 @@ const home: Lesson = {
         cap('When do animals hurt us?', 'जानवर कब चोट पहुँचाते हैं?'),
         cap('When they feel in danger', 'जब उन्हें खतरा लगे'),
         [cap('Every time they see us', 'जब भी हमें देखें'), cap('When we give them water', 'जब हम पानी दें')],
-        cap('Animals do not hurt others unless they feel threatened by us.', 'जानवर तब तक चोट नहीं पहुँचाते जब तक उन्हें हमसे खतरा न लगे।'),
+        cap('Most animals attack only when they think we may harm them.', 'ज्यादातर जानवर तभी हमला करते हैं जब उन्हें लगे कि हम उन्हें नुकसान पहुँचाएँगे।'),
         0,
       ),
     ),
@@ -214,7 +214,7 @@ const mangoTree: Lesson = {
     ),
     step(
       'home-tree',
-      cap('The mango tree is home to birds, squirrels, monkeys and many other animals.', 'आम का यह पेड़ पक्षियों, गिलहरियों, बंदरों और बहुत से जीवों का घर है।'),
+      cap('Many animals live in this mango tree: birds, squirrels, monkeys and more.', 'इस आम के पेड़ पर बहुत से जीव रहते हैं: पक्षी, गिलहरियाँ, बंदर और दूसरे भी।'),
       d => {
         ground(d);
         glyph(d, bigTree, { at: [160, 196], size: 80, standing: true });
@@ -242,7 +242,7 @@ const mangoTree: Lesson = {
     ),
     step(
       'help',
-      cap('His father says a new plant can grow from this seed. This is how animals and plants help each other.', 'पिता बताते हैं कि इस गुठली से नया पौधा उगेगा। इस तरह पशु-पक्षी और पौधे एक-दूसरे की मदद करते हैं।'),
+      cap('His father explains that this seed can sprout into a new plant. So animals and plants help one another.', 'पिता समझाते हैं कि इस गुठली से नया पौधा निकल सकता है। ऐसे ही पशु-पक्षी और पौधे एक-दूसरे के काम आते हैं।'),
       d => {
         ground(d);
         d.circle([60, 190], 6, { role: 'accent', fill: 'accent', fillOpacity: 0.6, stroke: 2 });
@@ -283,7 +283,7 @@ const gifts: Lesson = {
     ),
     step(
       'more',
-      cap('We also get medicines, fibre for clothes and wood for our houses from plants.', 'हमें पौधों से दवाइयाँ, वस्त्रों के लिए रेशे और घर बनाने के लिए लकड़ी भी मिलती है।'),
+      cap('Plants give us more too: medicines, fibre to make cloth, and wood to build houses.', 'पौधे हमें और भी चीजें देते हैं: दवाइयाँ, कपड़ा बनाने के लिए रेशा और मकान बनाने के लिए लकड़ी।'),
       d => {
         thing(d, 'bottle', { at: [60, 110], size: 30 });
         glyph(d, shirt, { at: [160, 110], size: 34, start: 0.6 });
@@ -325,7 +325,7 @@ const need: Lesson = {
   steps: [
     step(
       'squirrel',
-      cap('Squirrels bury nuts and then forget where they hid them. Thousands of trees get planted this way!', 'गिलहरियाँ बीज और मेवे जमीन में दबाती हैं और भूल जाती हैं। इस तरह हजारों पेड़ लग जाते हैं!'),
+      cap('A squirrel hides nuts in the ground and often forgets the spot. Those nuts can grow into thousands of trees!', 'गिलहरी मेवे जमीन में छिपाती है और अक्सर जगह भूल जाती है। उन्हीं से हजारों पेड़ उग आते हैं!'),
       d => {
         d.rect([16, 196], [304, 236], { role: 'accent', fill: 'accent', fillOpacity: 0.15, stroke: 1.5 });
         ground(d);
@@ -417,7 +417,7 @@ const knowAnimal: Lesson = {
     ),
     step(
       'watch',
-      cap('Watch it closely. Keep a bowl of water and some grains for it. Does it eat, sleep or play with friends?', 'उसे ध्यान से देखो। उसके लिए कटोरे में पानी और अनाज के दाने रखो। क्या वह खाता, सोता या दोस्तों के साथ खेलता है?'),
+      cap('Observe it carefully. Leave out water in a bowl and a few grains. Do you see it eat, sleep or play with friends?', 'उसे गौर से देखो। एक कटोरे में पानी और थोड़े दाने रख दो। क्या वह खाता, सोता या दोस्तों के संग खेलता दिखता है?'),
       d => {
         ground(d);
         person(d, { at: [70, 196], look: 'girl', height: 74, pose: 'squat' });
@@ -432,7 +432,7 @@ const knowAnimal: Lesson = {
         cap('What can you keep for the animal?', 'तुम पशु-पक्षी के लिए क्या रख सकते हो?'),
         cap('Water and grains', 'पानी और दाने'),
         [cap('Stones', 'पत्थर'), cap('Paper', 'कागज')],
-        cap('You can keep a bowl of water and some grains for it.', 'तुम उसके लिए कटोरे में पानी और कुछ दाने रख सकते हो।'),
+        cap('Leave out water in a bowl and a few grains.', 'कटोरे में पानी और थोड़े दाने रख दो।'),
         0,
       ),
     ),
@@ -507,7 +507,7 @@ const plantFriend: Lesson = {
     ),
     step(
       'care',
-      cap('Plants need our care and support. So do animals. We can all help each other.', 'पेड़ों को हमारी देखभाल और सहायता की जरूरत है, पशु-पक्षियों को भी। हम सब एक-दूसरे की मदद कर सकते हैं।'),
+      cap('Plants and animals both depend on our care. Helping each other is good for all of us.', 'पौधों और जीवों, दोनों को हमारी देखभाल चाहिए। एक-दूसरे की मदद से सबका भला होता है।'),
       d => {
         ground(d);
         named(d, 80, cap('Care', 'देखभाल'), { look: 'boy', height: 90, pose: 'hold' });

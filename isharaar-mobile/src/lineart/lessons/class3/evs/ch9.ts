@@ -113,7 +113,7 @@ const clean: Lesson = {
   steps: [
     step(
       'habits',
-      cap('Simple habits keep our bodies clean and free from disease. They keep our bodies and minds healthy and happy.', 'कुछ सरल आदतें हमारे शरीर को साफ और रोगों से दूर रखती हैं। ये शरीर और मन को स्वस्थ और प्रसन्न रखती हैं।'),
+      cap('Good daily habits keep us clean and help stop illness. A healthy body and a happy mind come from them.', 'रोज की अच्छी आदतें हमें साफ रखती हैं और बीमारियों से बचाती हैं। इनसे शरीर स्वस्थ और मन खुश रहता है।'),
       d => {
         ground(d);
         named(d, 160, cap('Healthy and happy', 'स्वस्थ और प्रसन्न'), { look: 'girl', height: 100, pose: 'armsUp' });
@@ -122,7 +122,7 @@ const clean: Lesson = {
     ),
     step(
       'check',
-      cap('Ask yourself: Did I brush my teeth? Did I take a shower? Did I comb my hair? Did I wash my hands with soap?', 'खुद से पूछो: क्या मैंने दाँत साफ किए? क्या नहाया? क्या बाल बनाए? क्या साबुन से हाथ धोए?'),
+      cap('Check yourself each day: teeth brushed? Bath taken? Hair combed? Hands washed with soap?', 'रोज खुद को जाँचो: दाँत साफ किए? नहाए? बाल सँवारे? हाथ साबुन से धोए?'),
       d => {
         glyph(d, toothbrush, { at: [50, 100], size: 30 });
         d.line([130, 60], [130, 80], { stroke: 3 });
@@ -186,7 +186,7 @@ const routine: Lesson = {
     ),
     step(
       'hands',
-      cap('Wash your hands with soap after using the toilet and after coming home from outdoors.', 'शौचालय के बाद और बाहर से घर आने पर साबुन से हाथ धोओ।'),
+      cap('Soap your hands well each time you use the toilet and each time you come in from outside.', 'हर बार शौचालय जाने के बाद, और बाहर से लौटकर, हाथों पर साबुन लगाकर धोओ।'),
       d => {
         ground(d);
         thing(d, 'house', { at: [70, 196], size: 46 });
@@ -371,7 +371,7 @@ const exercise: Lesson = {
     ),
     step(
       'heart',
-      cap('Exercise makes our heart work harder and better. Exercise is good for the body.', 'व्यायाम से हमारा दिल ज्यादा और बेहतर काम करता है। व्यायाम शरीर के लिए अच्छा है।'),
+      cap('When we exercise, the heart pumps harder and grows stronger. Moving keeps the body fit.', 'व्यायाम करते समय दिल तेजी से काम करता है और मजबूत बनता है। चलने-फिरने से शरीर तंदुरुस्त रहता है।'),
       d => {
         d.poly([...arc([140, 100], 24, 180, 360, 10), ...arc([184, 100], 24, 180, 360, 10), [162, 170]], { role: 'accent', fill: 'accent', fillOpacity: 0.4, stroke: 3, move: { at: 0.4, dur: 0.4, translate: [0, -4] } });
         label(d, [162, 210], cap('Heart', 'दिल'), { at: 0.6 });
@@ -380,7 +380,7 @@ const exercise: Lesson = {
     ),
     step(
       'moves',
-      cap('Try these moves: walk like a duck, jump like a frog, run like a cat. Which do you like best?', 'ये करके देखो: बत्तख की तरह चलो, मेंढक की तरह फुदको, बिल्ली की तरह दौड़ो। कौन-सा सबसे अच्छा लगा?'),
+      cap('Can you waddle like a duck, hop like a frog and dash like a cat? Pick your favourite move.', 'क्या तुम बत्तख जैसे डगमग चल सकते हो, मेंढक जैसे उछल सकते हो, बिल्ली जैसे भाग सकते हो? अपनी पसंद चुनो।'),
       d => {
         ground(d);
         animal(d, 'bird', { at: [60, 180], scale: 0.9 });
@@ -430,7 +430,7 @@ const skipping: Lesson = {
     ),
     step(
       'grandmother',
-      cap("Harpreet's grandmother has pain in her knees. She still walks around the house a little and loves to play chess with Harpreet.", 'हरप्रीत की दादी के घुटनों में दर्द है। फिर भी वे घर में थोड़ा चलती हैं और हरप्रीत के साथ शतरंज खेलना पसंद करती हैं।'),
+      cap("Harpreet's grandmother has sore knees. Even so, she takes short walks at home, and chess with Harpreet is her favourite game.", 'हरप्रीत की दादी के घुटने दुखते हैं। फिर भी वे घर में थोड़ी सैर करती हैं, और हरप्रीत संग शतरंज उनका प्यारा खेल है।'),
       d => {
         ground(d);
         person(d, { at: [80, 196], look: 'woman', height: 96, pose: 'sit' });

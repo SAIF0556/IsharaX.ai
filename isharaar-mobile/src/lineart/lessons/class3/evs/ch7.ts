@@ -117,7 +117,7 @@ const riddle: Lesson = {
   steps: [
     step(
       'riddle',
-      cap('A riddle: what comes down but never goes up? It is the rain!', 'पहेली: वह क्या है जो नीचे तो आता है, लेकिन कभी ऊपर नहीं जाता? बारिश!'),
+      cap('A riddle: what comes down but never goes up? It is the rain!', 'पहेली: नीचे तो आती है, पर ऊपर कभी नहीं जाती। बताओ, क्या है? बारिश!'),
       d => {
         ground(d);
         cloud(d, [160, 60], 60);
@@ -129,7 +129,7 @@ const riddle: Lesson = {
     ),
     step(
       'clues',
-      cap('Watch the sky every day for a week. Will it rain today? Look for clues in the sky.', 'एक सप्ताह तक रोज आसमान देखो। क्या आज बारिश होगी? आसमान में संकेत खोजो।'),
+      cap('For one week, look up at the sky each day. Can you spot signs that rain is coming?', 'एक हफ्ते तक हर दिन ऊपर आसमान देखो। क्या तुम्हें बारिश आने के संकेत दिखते हैं?'),
       d => {
         d.line([160, 30], [160, 210], { role: 'grid', stroke: 1.5 });
         thing(d, 'sun', { at: [80, 80], size: 26 });
@@ -187,7 +187,7 @@ const lookAtRain: Lesson = {
     ),
     step(
       'collect',
-      cap('Collect rainwater in a vessel. Does it look clean or dirty?', 'बारिश का पानी किसी बर्तन में इकट्ठा करो। क्या वह साफ दिखता है या गंदा?'),
+      cap('Catch some rain in a pot or a bowl. Is the water clean or dirty?', 'किसी बर्तन में बारिश का थोड़ा पानी भरो। वह पानी साफ है या गंदा?'),
       d => {
         ground(d);
         cloud(d, [160, 46], 50);
@@ -215,7 +215,7 @@ const whereRain: Lesson = {
   steps: [
     step(
       'surfaces',
-      cap('Rain falls on many places. It may soak into the soil, collect in puddles or flow away.', 'बारिश कई जगह गिरती है। पानी मिट्टी में समा सकता है, गड्ढों में भर सकता है या बह सकता है।'),
+      cap('Rain lands everywhere. Some sinks into the ground, some fills puddles and some runs off.', 'बारिश हर जगह गिरती है। कुछ पानी जमीन में समा जाता है, कुछ गड्ढों में भरता है और कुछ बह जाता है।'),
       d => {
         d.rect([16, 196], [110, 236], { role: 'accent', fill: 'accent', fillOpacity: 0.3, stroke: 1.5 });
         d.rect([110, 196], [210, 236], { role: 'ink', fill: 'ink', fillOpacity: 0.15, stroke: 1.5 });
@@ -249,7 +249,7 @@ const whereRain: Lesson = {
     ),
     step(
       'rivers',
-      cap('Water in streams flows into rivers. Some gathers in puddles, ponds and lakes, and in seas and oceans.', 'धाराओं का पानी नदियों में मिल जाता है। कुछ पानी गड्ढों, तालाबों, झीलों, सागरों और महासागरों में जमा होता है।'),
+      cap('Streams carry water to rivers. The rest collects in puddles, ponds, lakes, seas and oceans.', 'धाराएँ बहकर नदियों तक पहुँचती हैं। बाकी पानी गड्ढों, तालाबों और झीलों में, और सागर-महासागरों में इकट्ठा होता है।'),
       d => {
         ground(d);
         d.path([[30, 60], [70, 90], [80, 130], [130, 160], [200, 170], [300, 172]], { role: 'primary', stroke: 4 });
@@ -345,7 +345,7 @@ const wells: Lesson = {
   steps: [
     step(
       'well',
-      cap('Some homes get water from a well or a borewell. It is drawn up with a pulley, a hand pump or an electric pump.', 'कुछ घरों को कुएँ या बोरवेल से पानी मिलता है। इसे घिरनी, हैंडपंप या बिजली के पंप से निकालते हैं।'),
+      cap('Some families take water from a well or a borewell. They pull it up with a hand pump, an electric pump, or a pulley.', 'कुछ परिवार कुएँ या बोरवेल से पानी लेते हैं। वे इसे हैंडपंप, बिजली के पंप या घिरनी से ऊपर खींचते हैं।'),
       d => {
         ground(d);
         wellPulley(d, 90);
@@ -425,7 +425,7 @@ const storing: Lesson = {
     ),
     step(
       'why',
-      cap('When we do not get water all the time, we store it. Long ago there were no pipes or taps, so people made vessels.', 'जब हमें हर समय पानी नहीं मिलता, तब हम उसे जमा करते हैं। बहुत पहले पाइप या नल नहीं थे, इसलिए लोगों ने बर्तन बनाए।'),
+      cap('If water does not come all day, we keep some stored. Long ago, with no pipes or taps, people made vessels to hold it.', 'पानी हर समय न आए, तो हम कुछ जमा करके रखते हैं। बहुत पहले पाइप और नल नहीं थे, तो लोगों ने पानी रखने के बर्तन बनाए।'),
       d => {
         ground(d);
         glyph(d, vesselOf('clay'), { at: [90, 196], size: 40, standing: true });
@@ -511,7 +511,7 @@ const reuse: Lesson = {
     ),
     step(
       'dirty',
-      cap('Water keeps things clean. After we use it, the water becomes dirty. We cannot drink it or cook with it.', 'पानी चीजों को साफ रखता है। उपयोग के बाद पानी गंदा हो जाता है। उसे पी नहीं सकते, न उससे खाना बना सकते हैं।'),
+      cap('We use water to clean things, and then it is dirty. Dirty water is not safe for drinking or cooking.', 'हम चीजें साफ करने में पानी लगाते हैं, फिर वह गंदा हो जाता है। गंदा पानी पीने या खाना पकाने लायक नहीं रहता।'),
       d => {
         ground(d);
         glyph(d, vesselOf('bucket'), { at: [110, 196], size: 34, standing: true });
@@ -613,7 +613,7 @@ const birdbathLesson: Lesson = {
     ),
     step(
       'stones',
-      cap('Put some stones in it for birds to perch. Small pebbles at the sides help insects use the water too.', 'पक्षियों के बैठने के लिए इसमें कुछ कंकड़ रखो। किनारों पर छोटे कंकड़ कीटों को भी पानी पीने में मदद करते हैं।'),
+      cap('Add a few stones so birds have a place to stand. Pebbles near the edge let insects reach the water as well.', 'कुछ पत्थर रखो ताकि पक्षी उन पर खड़े हो सकें। किनारे के पास कंकड़ हों तो कीट भी पानी तक पहुँच पाते हैं।'),
       d => {
         ground(d);
         birdbath(d, 160);
@@ -626,7 +626,7 @@ const birdbathLesson: Lesson = {
     ),
     step(
       'water',
-      cap('Add fresh water. Keep it in your yard, balcony or terrace. Change the water often.', 'साफ पानी भरो। इसे आँगन, बालकनी या छत पर रखो। पानी बार-बार बदलो।'),
+      cap('Fill it with clean water and set it in a yard, on a balcony or on the roof. Put in fresh water often.', 'इसमें साफ पानी भरो और आँगन, बालकनी या छत पर रख दो। पानी अक्सर बदलते रहो।'),
       d => {
         ground(d);
         birdbath(d, 160);
