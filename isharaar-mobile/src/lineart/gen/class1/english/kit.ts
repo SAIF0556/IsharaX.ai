@@ -5,7 +5,7 @@
  */
 import type { Draw, Opts } from '@/lineart/draw';
 import { animal, arc, front, glyph, thing, THING_NAMES, type AnimalKind, type Glyph, type ThingName, type ThingOptions } from '@/lineart/gen/figures';
-import type { Bi, Pt } from '@/lineart/scene';
+import type { Bi, Pt, Role } from '@/lineart/scene';
 
 /** English and Hindi text. */
 export const bi = (en: string, hi: string): Bi => ({ en, hi });
@@ -830,14 +830,109 @@ const food: Glyph = p => {
   p.line([[-0.85, 0.15], [0.85, 0.15]], 'ink', 3);
   p.line(arc([0, 0.15], 0.6, 180, 360, 10, 0.45), 'accent', 3, true, 'accent');
 };
+/**
+ * A bird standing side-on (feet at y = 1): `line` and `fill` colour it, `layers` fills deepen the colour (fills
+ * are see-through); `k` scales it about its feet.
+ */
+const standingBird =
+  (line: Role, fill: Role | undefined, k = 1, eye: Role = 'ink', layers = 1): Glyph =>
+  p => {
+    const q = ([x, y]: Pt): Pt => [x * k, 1 - (1 - y) * k];
+    const qs = (pts: Pt[]): Pt[] => pts.map(q);
+    for (let i = 0; i < layers; i++) {
+      p.line(qs([[-0.5, 0.15], [-0.95, -0.02], [-0.9, 0.22], [-0.5, 0.36]]), line, 3, true, fill);
+      p.line(qs(arc([-0.05, 0.2], 0.5, 0, 360, 16, 0.32)), line, 3, true, fill);
+      p.line(qs(arc([0.42, -0.22], 0.2, 0, 360, 12)), line, 3, true, fill);
+    }
+    p.line(qs([[0.6, -0.28], [0.85, -0.2], [0.6, -0.13]]), 'accent', 2.5, true, 'accent');
+    p.ring(q([0.47, -0.27]), 0.045 * k, eye, 1.5, true);
+    p.line(qs(arc([-0.05, 0.18], 0.3, 200, 340, 6, 0.16)), line === 'ink' && fill === 'ink' ? 'grid' : line, 2);
+    p.line(qs([[-0.08, 0.5], [-0.12, 1]]), 'accent', 2.5);
+    p.line(qs([[0.1, 0.5], [0.12, 1]]), 'accent', 2.5);
+  };
+const crow = standingBird('ink', 'ink', 1, 'tint', 4);
+const pigeon = standingBird('ink', 'ink');
+const sparrow = standingBird('accent', 'tint', 0.7);
+const cock: Glyph = p => {
+  standingBird('ink', 'tint')(p);
+  p.line([[0.28, -0.4], [0.33, -0.6], [0.4, -0.45], [0.47, -0.64], [0.53, -0.44], [0.6, -0.55], [0.6, -0.35]], 'accent', 2.5, true, 'accent');
+  p.line([[0.62, -0.1], [0.66, 0.06], [0.58, 0.04]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.5, 0.15], [-0.62, -0.5], [-0.88, -0.62]], 'primary', 3);
+  p.line([[-0.55, 0.2], [-0.8, -0.3], [-1, -0.32]], 'primary', 3);
+};
+const peacock: Glyph = p => {
+  const c: Pt = [-0.15, 0.4];
+  const rim = arc(c, 0.85, 185, 300, 8);
+  p.line([c, ...rim, c], 'primary', 2.5, true, 'tint');
+  rim.forEach((r, i) => {
+    if (i % 2 === 0) {
+      p.line([c, r], 'primary', 1.5);
+      p.ring([c[0] + (r[0] - c[0]) * 0.85, c[1] + (r[1] - c[1]) * 0.85], 0.07, i % 4 ? 'accent' : 'primary', 2, true);
+    }
+  });
+  p.line(arc([0.25, 0.4], 0.32, 0, 360, 14, 0.22), 'primary', 3, true, 'primary');
+  p.line([[0.42, 0.25], [0.52, -0.3], [0.6, -0.48]], 'primary', 4);
+  p.ring([0.6, -0.52], 0.1, 'primary', 3, true);
+  p.line([[0.68, -0.55], [0.84, -0.5], [0.68, -0.46]], 'accent', 2, true, 'accent');
+  [-0.04, 0.04, 0.12].forEach(dx => p.ring([0.58 + dx, -0.78], 0.035, 'primary', 1.5, true));
+  [-0.04, 0.04, 0.12].forEach(dx => p.line([[0.6, -0.62], [0.58 + dx, -0.76]], 'primary', 1.2));
+  p.line([[0.18, 0.6], [0.16, 1]], 'accent', 2.5);
+  p.line([[0.32, 0.6], [0.34, 1]], 'accent', 2.5);
+};
+const pig: Glyph = p => {
+  p.line(arc([-0.08, 0.25], 0.62, 0, 360, 18, 0.36), 'ink', 3, true, 'tint');
+  p.line(arc([0.58, 0.05], 0.27, 0, 360, 12), 'ink', 3, true, 'tint');
+  p.line(arc([0.86, 0.1], 0.09, 0, 360, 8, 0.13), 'ink', 2.5, true, 'tint');
+  p.ring([0.84, 0.06], 0.02, 'ink', 1, true);
+  p.ring([0.89, 0.14], 0.02, 'ink', 1, true);
+  p.line([[0.42, -0.14], [0.5, -0.38], [0.64, -0.2]], 'ink', 2.5, true, 'tint');
+  p.ring([0.66, -0.04], 0.035, 'ink', 1.5, true);
+  [-0.5, -0.3, 0.15, 0.35].forEach(x => p.line([[x, 0.55], [x, 1]], 'ink', 3));
+  p.line(arc([-0.78, 0.12], 0.08, 0, 300, 8), 'ink', 2);
+};
+const jam: Glyph = p => {
+  p.line([[-0.5, -0.4], [0.5, -0.4], [0.55, 0.85], [-0.55, 0.85]], 'ink', 3, true, 'tint');
+  p.line([[-0.55, -0.72], [0.55, -0.72], [0.55, -0.42], [-0.55, -0.42]], 'ink', 3, true, 'accent');
+  p.text([0, 0.4], 'JAM', 12, 'ink');
+};
+const grass: Glyph = p => {
+  [-0.7, -0.25, 0.2, 0.65].forEach(x => {
+    p.line([[x - 0.15, 1], [x - 0.22, 0.45]], 'primary', 2.5);
+    p.line([[x, 1], [x, 0.3]], 'primary', 2.5);
+    p.line([[x + 0.15, 1], [x + 0.24, 0.5]], 'primary', 2.5);
+  });
+};
+const field: Glyph = p => {
+  p.line([[-1, 1], [-0.6, 0.1], [0.6, 0.1], [1, 1]], 'ink', 2.5, true, 'tint');
+  [0.38, 0.62, 0.86].forEach((y, r) => {
+    const n = 3 + r;
+    for (let i = 0; i < n; i++) {
+      const x = (i - (n - 1) / 2) * (0.34 + r * 0.03);
+      p.line([[x, y], [x, y - 0.14]], 'primary', 2);
+      p.line([[x - 0.06, y - 0.1], [x, y - 0.04], [x + 0.06, y - 0.1]], 'primary', 1.5);
+    }
+  });
+};
+const verandah: Glyph = p => {
+  p.line([[-1, -0.3], [0, -0.95], [1, -0.3]], 'accent', 3, true, 'tint');
+  p.line([[-0.9, -0.3], [0.9, -0.3], [0.9, 1], [-0.9, 1]], 'ink', 3, true);
+  p.line([[-0.9, 0.85], [0.9, 0.85]], 'ink', 2);
+  [-0.6, -0.2, 0.2, 0.6].forEach(x => p.line([[x, -0.3], [x, 0.85]], 'ink', 2.5));
+  p.line([[-0.1, 0.1], [0.1, 0.1], [0.1, 0.85], [-0.1, 0.85]], 'grid', 2, true);
+};
+const beak: Glyph = p => {
+  p.line(arc([-0.2, 0], 0.6, 0, 360, 16), 'ink', 3, true, 'tint');
+  p.ring([0.05, -0.18], 0.07, 'ink', 1.5, true);
+  p.line([[0.35, -0.2], [0.95, 0.02], [0.35, 0.24]], 'accent', 3, true, 'accent');
+};
 const num = (n: string): Glyph => p => p.text([0, 0.4], n, 44, 'ink');
 
 /** Glyphs of this kit by name. */
-export const G = { egg, cap: capHat, balloon, clock, axe, hand, tap, soap, goat, iceCube, jug, lion, mango, orange, nose, parrot, quilt, rat, umbrella, van, well, xray, yarn, zebra, foot, bee, cart, door, den, ear, arm, comb, gate, iron, inkpot, jacket, jackfruit, fox, pen, bus, ship, kettle, key, lemon, owl, nest, quill, rose, ring, swan, tomato, vase, wall, xylophone, yak, yoyo, zip, feather, flag, monkey, mug, map, fan, milk, toothbrush, rainbow, mouth, food, snake, rabbit, deer, tiger, men, bat, whale, spider, web, hive, anthill, burrow, box, boxOpen, hat, six: num('6'), seven: num('7'), nine: num('9'), ten: num('10'), five: num('5'), question: num('?') } satisfies Record<string, Glyph>;
+export const G = { egg, cap: capHat, balloon, clock, axe, hand, tap, soap, goat, iceCube, jug, lion, mango, orange, nose, parrot, quilt, rat, umbrella, van, well, xray, yarn, zebra, foot, bee, cart, door, den, ear, arm, comb, gate, iron, inkpot, jacket, jackfruit, fox, pen, bus, ship, kettle, key, lemon, owl, nest, quill, rose, ring, swan, tomato, vase, wall, xylophone, yak, yoyo, zip, feather, flag, monkey, mug, map, fan, milk, toothbrush, rainbow, mouth, food, snake, rabbit, deer, tiger, men, bat, whale, spider, web, hive, anthill, burrow, box, boxOpen, hat, crow, pigeon, sparrow, cock, peacock, pig, jam, grass, field, verandah, beak, six: num('6'), seven: num('7'), nine: num('9'), ten: num('10'), five: num('5'), question: num('?') } satisfies Record<string, Glyph>;
 export type GName = keyof typeof G;
 
 /** Glyphs that stand on `at` (feet on the ground). */
-const STANDING = new Set<GName>(['goat', 'rat', 'zebra', 'parrot', 'den', 'fox', 'owl', 'yak', 'monkey', 'gate', 'fan', 'rabbit', 'deer', 'tiger', 'men']);
+const STANDING = new Set<GName>(['goat', 'rat', 'zebra', 'parrot', 'den', 'fox', 'owl', 'yak', 'monkey', 'gate', 'fan', 'rabbit', 'deer', 'tiger', 'men', 'crow', 'pigeon', 'sparrow', 'cock', 'peacock', 'pig', 'grass', 'field', 'verandah']);
 
 /** Draws one of this kit's glyphs (standing ones put their feet on `at`). */
 export function draw(d: Draw, name: GName, o: ThingOptions): Draw {
