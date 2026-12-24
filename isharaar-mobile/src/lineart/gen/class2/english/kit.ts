@@ -259,10 +259,11 @@ const KIT_ANIMAL = new Set(['dog', 'cat', 'horse', 'lamb']);
 const GLYPH_ANIMAL = new Set(['ant', 'bird', 'fish', 'butterfly', 'snail', 'frog', 'elephant', 'hen', 'cow']);
 const STANDING_THING = new Set(['tree', 'house', 'school', 'table', 'bed', 'mat', 'hut', 'mountain', 'pole', 'goal', 'plant']);
 const ALIAS: Record<string, GName> = { mouse: 'rat', rags: 'rag', aeroplane: 'plane' };
+const PEOPLE: Record<string, 'boy' | 'girl' | 'adult' | 'woman'> = { boy: 'boy', girl: 'girl', man: 'adult', woman: 'woman', teacher: 'woman' };
 
 /** True when `pic` can draw `word` (tests use it to check every word list). */
 export const hasPic = (word: string): boolean =>
-  KIT_ANIMAL.has(word) || GLYPH_ANIMAL.has(word) || ['boy', 'girl', 'man', 'woman', 'ox'].includes(word) || word in ALIAS || word in G || (THING_NAMES as readonly string[]).includes(word);
+  KIT_ANIMAL.has(word) || GLYPH_ANIMAL.has(word) || word in PEOPLE || word === 'ox' || word in ALIAS || word in G || (THING_NAMES as readonly string[]).includes(word);
 
 /**
  * Draws the picture for a word (an animal, a kit thing or one of this unit's glyphs) in a box of half-width
@@ -291,8 +292,9 @@ function drawPic(d: Draw, word: string, c: Pt, base: Pt, size: number, start: nu
   if (word === 'ox') {
     return animal(d, 'cow', { at: base, scale: size / 26, start, facing: o.facing });
   }
-  if (word === 'boy' || word === 'girl' || word === 'man' || word === 'woman') {
-    return front(d, { at: base, height: size * 2.2, look: word === 'man' ? 'adult' : word, start });
+  const look = PEOPLE[word];
+  if (look) {
+    return front(d, { at: base, height: size * 2.2, look, start });
   }
   const own = ALIAS[word] ?? (word in G ? (word as GName) : undefined);
   if (own) {
