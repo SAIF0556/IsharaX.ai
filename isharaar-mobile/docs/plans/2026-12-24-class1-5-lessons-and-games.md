@@ -373,16 +373,16 @@ filled in by the coordinator as chapters land.
 | 1 | maths | 11 | How Many Times? (Multiplication) | कितनी बार? (गुणा) | book/book | aejm111.pdf / ahjm111.pdf | stub | stub |
 | 1 | maths | 12 | How Much Can We Spend? (Money) | हम कितना खर्च कर सकते हैं? (रुपये और पैसे) | book/book | aejm112.pdf / ahjm112.pdf | stub | stub |
 | 1 | maths | 13 | So Many Toys (Data Handling) | खिलौने ही खिलौने (आँकड़ों के साथ कार्य) | book/book | aejm113.pdf / ahjm113.pdf | stub | stub |
-| 1 | hindi | 1 | Meena’s Family | मीना का परिवार | ours/book | ahsr101.pdf | stub | stub |
-| 1 | hindi | 2 | Grandpa and Grandma | दादा-दादी | ours/book | ahsr102.pdf | stub | stub |
-| 1 | hindi | 3 | Reena’s Day | रीना का दिन | ours/book | ahsr103.pdf | stub | stub |
-| 1 | hindi | 4 | Rani Too | रानी भी | ours/book | ahsr104.pdf | stub | stub |
-| 1 | hindi | 5 | Sweets | मिठाई | ours/book | ahsr105.pdf | stub | stub |
-| 1 | hindi | 6 | Three Friends | तीन साथी | ours/book | ahsr106.pdf | stub | stub |
-| 1 | hindi | 7 | Wow, My Horse! | वाह, मेरे घोड़े! | ours/book | ahsr107.pdf | stub | stub |
-| 1 | hindi | 8 | Snake in Danger | खतरे में साँप | ours/book | ahsr108.pdf | stub | stub |
-| 1 | hindi | 9 | The Potato Road | आलू की सड़क | ours/book | ahsr109.pdf | stub | stub |
-| 1 | hindi | 10 | Jhoolam-Jhooli | झूलम-झूली | ours/book | ahsr110.pdf | stub | stub |
+| 1 | hindi | 1 | Meena’s Family | मीना का परिवार | ours/book | ahsr101.pdf | 6 games | 10 lessons |
+| 1 | hindi | 2 | Grandpa and Grandma | दादा-दादी | ours/book | ahsr102.pdf | 6 games | 7 lessons |
+| 1 | hindi | 3 | Reena’s Day | रीना का दिन | ours/book | ahsr103.pdf | 6 games | 7 lessons |
+| 1 | hindi | 4 | Rani Too | रानी भी | ours/book | ahsr104.pdf | 6 games | 8 lessons |
+| 1 | hindi | 5 | Sweets | मिठाई | ours/book | ahsr105.pdf | 6 games | 8 lessons |
+| 1 | hindi | 6 | Three Friends | तीन साथी | ours/book | ahsr106.pdf | 6 games | 9 lessons |
+| 1 | hindi | 7 | Wow, My Horse! | वाह, मेरे घोड़े! | ours/book | ahsr107.pdf | 6 games | 5 lessons |
+| 1 | hindi | 8 | Snake in Danger | खतरे में साँप | ours/book | ahsr108.pdf | 6 games | 7 lessons |
+| 1 | hindi | 9 | The Potato Road | आलू की सड़क | ours/book | ahsr109.pdf | 6 games | 7 lessons |
+| 1 | hindi | 10 | Jhoolam-Jhooli | झूलम-झूली | ours/book | ahsr110.pdf | 6 games | 7 lessons |
 | 1 | hindi | 11 | Corn Cobs | भुट्टे | ours/book | ahsr111.pdf | stub | stub |
 | 1 | hindi | 12 | The Puffed-up Roti | फूली रोटी | ours/book | ahsr112.pdf | stub | stub |
 | 1 | hindi | 13 | The Fair | मेला | ours/book | ahsr113.pdf | stub | stub |
@@ -742,6 +742,16 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     pairs such as "sun = yellow".
   - Left out: folding crafts (paper hat, cat mask), colouring, outdoor watching (sky, clouds) and opinion-only
     questions.
+- *Class 1 Hindi (Sarangi), ch 1–10.*
+  - Hindi to check:
+    - letter-shape descriptions (for example "ऊ = उ with an extra tail");
+    - the matra rule wording ("म becomes मी");
+    - our short meanings: बोरा "बड़ा थैला", मचान "खेत में ऊँचा चबूतरा", सुराही "पानी का मटका";
+    - whether सराही is a real word (used only as the book's step to सुराही);
+    - the book spells the game both छुप्पम-छुप्पी and छुपन-छुपाई.
+  - Facts that are ours, not the book's: why a machan stands in a field; the roti chain (grow, cut, grind, knead,
+    cook, plate); our readings of wordless picture stories; the hidden-object and leaf counts.
+  - Every sound task (rhyme by ear, read aloud) was dropped or turned into a letter-shape or picture task.
 
 ## Further improvements
 
@@ -778,4 +788,13 @@ Not needed for this branch; worth doing next, roughly in order.
     Plurals are also missing (clouds, flowers, stars). Each could be a sign chip.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
-    overlapping ones into shared kit files and point the chapters at them.
+    overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
+    bridge and machan (`class1/hindi/ch1to10-glyphs.ts`); a monkey that does not look like a person; an elephant
+    that stays readable when small.
+13. **Picture cards in games.** Match and sort games take text only, so matching a picture to a word happens only in
+    lessons, where the child watches rather than does. An optional picture on match pairs and sort items, plus a
+    "tap the letter (akshar)" check kind, would suit Classes 1 and 2 best. (Raised by Class 1 Hindi.)
+14. **The "two entries read the same" game check is too strict for Hindi.** It rejects words with a repeated akshar
+    such as टमाटर, so authors picked other words. Compare whole entries rather than the letters inside them.
+15. **Signs for common Class 1 words** that have none in the library: bird, house, roti, brother and others (the
+    notes per chapter list them).
