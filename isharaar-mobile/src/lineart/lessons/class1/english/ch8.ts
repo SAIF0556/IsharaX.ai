@@ -57,7 +57,7 @@ const fourSeasons: Lesson = {
     }, ['monsoon', 'rain', 'cloud']),
     step(
       'winter',
-      bi('Winter is cold. On sunny days people enjoy the warm sun.', 'winter (सर्दी): ठंड होती है। धूप वाले दिन लोग धूप का मज़ा लेते हैं।'),
+      bi('Winter is cold. When the sun comes out, we sit in its warmth.', 'winter (सर्दी): ठंड होती है। धूप वाले दिन लोग धूप का मज़ा लेते हैं।'),
       d => {
         ground(d);
         thing(d, 'sun', { at: [270, 50], size: 24, start: 0 });
@@ -276,7 +276,7 @@ const rainSongs: Lesson = {
       front(d, { at: [240, 196], pose: 'armsOut', look: 'boy', height: 90, start: 1 });
       d.text([240, 222], 'wet', { size: 16, at: 1.6, role: 'accent' });
     }, ['thunder', 'wet']),
-    step('grass-trees', bi('Rain on the green grass. Rain on the trees.', 'हरी घास पर बारिश। पेड़ों पर बारिश।'), d => {
+    step('grass-trees', bi('Rain falls on the green grass and on the trees.', 'बारिश हरी घास और पेड़ों पर गिरती है।'), d => {
       ground(d);
       [100, 240].forEach((x, i) => thing(d, 'cloud', { at: [x, 30], size: 30, start: i * 0.1 }));
       draw(d, 'grass', { at: [70, 196], size: 36, start: 0.3 });
@@ -285,7 +285,7 @@ const rainSongs: Lesson = {
     }, ['grass', 'rain']),
     step(
       'roof-me',
-      bi('Rain on the rooftops, and rain on me!', 'छतों पर बारिश, और मुझ पर भी बारिश!'),
+      bi('Rain falls on the rooftops. It falls on me too!', 'बारिश छतों पर गिरती है। मुझ पर भी!'),
       d => {
         ground(d);
         [100, 240].forEach((x, i) => thing(d, 'cloud', { at: [x, 30], size: 30, start: i * 0.1 }));

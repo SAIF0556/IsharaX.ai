@@ -188,7 +188,7 @@ const market1: Lesson = {
   section: 'market',
   title: bi("Mini's father is a farmer", 'मिनी के पिता किसान हैं'),
   steps: [
-    step('farmer', bi("Mini's father is a farmer. He grows vegetables on his farm.", 'मिनी के पिता किसान (farmer) हैं। वे अपने खेत में सब्ज़ियाँ उगाते हैं।'), d => {
+    step('farmer', bi("Mini's father grows vegetables. He is a farmer.", 'मिनी के पिता किसान (farmer) हैं। वे अपने खेत में सब्ज़ियाँ उगाते हैं।'), d => {
       draw(d, 'field', { at: [210, 196], size: 100, start: 0 });
       front(d, { at: [60, 196], pose: 'stand', look: 'adult', height: 110, start: 0.6 });
       ['cabbage', 'carrot', 'tomato'].forEach((word, i) => pic(d, word, [170 + i * 44, 150], 12, 1 + i * 0.3));
@@ -227,7 +227,7 @@ const market2: Lesson = {
   section: 'market',
   title: bi('Flowers and fruits at the market', 'बाज़ार में फूल और फल'),
   steps: [
-    step('flowers', bi('These are roses. These are marigolds. Those are jasmine.', 'ये गुलाब (roses) हैं। ये गेंदे (marigolds) हैं। वे चमेली (jasmine) हैं।'), d => labelled(d, ['rose', 'marigold', 'jasmine'], 96, 30), ['rose', 'jasmine']),
+    step('flowers', bi('Three flowers: roses, marigolds and jasmine.', 'तीन फूल: गुलाब (roses), गेंदे (marigolds), चमेली (jasmine)।'), d => labelled(d, ['rose', 'marigold', 'jasmine'], 96, 30), ['rose', 'jasmine']),
     step(
       'stall',
       bi('Apples in the middle, pineapples behind, oranges on the right, a watermelon on the left.', 'बीच में सेब, पीछे अनानास, दाएँ संतरे, बाएँ तरबूज़।'),

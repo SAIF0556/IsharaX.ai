@@ -168,7 +168,7 @@ const storyB: Lesson = {
     ),
     step(
       'happy',
-      bi('He got all his caps back and went away happily.', 'उसे सारी टोपियाँ वापस मिल गईं। वह ख़ुशी से चला गया।'),
+      bi('Now he had every cap again, and he left smiling.', 'उसे सारी टोपियाँ वापस मिल गईं। वह ख़ुशी से चला गया।'),
       d => {
         capTree(d);
         monkeys(d, 0.2);
@@ -239,15 +239,15 @@ const storyOrder: Lesson = {
   ],
 };
 
-/** Page 60: "a tree, a monkey, a cap, a basket". */
+/** Page 60: four things from the story. */
 export const STORY_THINGS = ['tree', 'monkey', 'cap', 'basket'] as const;
 
 const storyThings: Lesson = {
   id: 'c1-english-ch4-story-things',
   section: 'story',
-  title: bi('a tree, a monkey, a cap, a basket', 'कहानी की चीज़ें: a tree, a cap'),
+  title: bi('Things in the story', 'कहानी की चीज़ें'),
   steps: [
-    step('things', bi('a tree, a monkey, a cap, a basket.', 'a tree (पेड़), a monkey (बंदर), a cap (टोपी), a basket (टोकरी)।'), d => {
+    step('things', bi('Four things: a tree, a monkey, a cap and a basket.', 'a tree (पेड़), a monkey (बंदर), a cap (टोपी), a basket (टोकरी)।'), d => {
       spread(4, 76).forEach((x, i) => {
         const word = STORY_THINGS[i] ?? 'cap';
         pic(d, word, [x, 100], word === 'tree' ? 40 : 26, i * 0.5);
@@ -681,7 +681,7 @@ const catchMe1: Lesson = {
   steps: [
     step(
       'mat',
-      bi('A fat cat sat on a mat. "I can catch you, little rat!" said the cat.', 'एक मोटी बिल्ली चटाई (mat) पर बैठी थी। बोली, "मैं तुम्हें पकड़ लूँगी, छोटे चूहे!"'),
+      bi('A fat cat sits on a mat. She sees a little rat and says, "I will catch you!"', 'एक मोटी बिल्ली चटाई (mat) पर बैठी है। वह छोटे चूहे को देखकर कहती है, "मैं तुम्हें पकड़ लूँगी!"'),
       d => {
         ground(d);
         thing(d, 'mat', { at: [100, 196], size: 50, start: 0 });
@@ -693,7 +693,7 @@ const catchMe1: Lesson = {
     ),
     step(
       'hat',
-      bi('The little rat saw her. It hid in a hat. "No, no, you can\'t!" said the rat.', 'छोटे चूहे ने उसे देखा और टोपी (hat) में छिप गया। बोला, "नहीं, नहीं, तुम नहीं पकड़ सकतीं!"'),
+      bi('The rat jumps into a hat to hide. "You can\'t get me!" it says.', 'चूहा छिपने के लिए टोपी (hat) में कूद जाता है। कहता है, "तुम मुझे नहीं पकड़ सकतीं!"'),
       d => {
         ground(d);
         thing(d, 'mat', { at: [100, 196], size: 50, start: 0 });
@@ -715,7 +715,7 @@ const catchMe2: Lesson = {
   steps: [
     step(
       'run',
-      bi('The cat ran to catch the rat. The rat ran and hid in a box.', 'बिल्ली चूहे को पकड़ने दौड़ी। चूहा दौड़कर डिब्बे (box) में छिप गया।'),
+      bi('The cat runs after it. Quick! The rat hides in a box.', 'बिल्ली उसके पीछे दौड़ती है। चूहा झट से डिब्बे (box) में छिप जाता है।'),
       d => {
         ground(d);
         animal(d, 'cat', { at: [60, 196], scale: 1.2, action: 'walk', start: 0, move: { at: 0.8, dur: 2, translate: [90, 0] } });
@@ -727,7 +727,7 @@ const catchMe2: Lesson = {
     ),
     step(
       'lid',
-      bi('The lid did not open. "Ha, ha! You can\'t catch me, big cat!"', 'ढक्कन नहीं खुला। "हा हा! तुम मुझे नहीं पकड़ सकतीं, बड़ी बिल्ली!"'),
+      bi('The cat cannot open the lid. "Ha, ha!" laughs the rat.', 'बिल्ली ढक्कन नहीं खोल पाती। चूहा हँसता है, "हा हा!"'),
       d => {
         ground(d);
         animal(d, 'cat', { at: [160, 196], scale: 1.2, action: 'sit', start: 0 });

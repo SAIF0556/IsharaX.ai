@@ -21,7 +21,7 @@ export const GREETINGS: ReadonlyArray<{ id: string; say: string; en: string; hi:
   { id: 'morning', say: 'Good morning', en: 'In the morning I say "Good morning".', hi: 'सुबह (morning) मैं कहता हूँ "Good morning"।' },
   { id: 'afternoon', say: 'Good afternoon', en: 'In the afternoon I say "Good afternoon".', hi: 'दोपहर (afternoon) में मैं कहता हूँ "Good afternoon"।' },
   { id: 'evening', say: 'Good evening', en: 'In the evening I say "Good evening".', hi: 'शाम (evening) को मैं कहता हूँ "Good evening"।' },
-  { id: 'night', say: 'Good night', en: 'When I go to bed, I say "Good night".', hi: 'सोने जाते समय मैं कहता हूँ "Good night"।' },
+  { id: 'night', say: 'Good night', en: 'At bedtime I say "Good night".', hi: 'सोने जाते समय मैं कहता हूँ "Good night"।' },
 ];
 
 /** The sun's place for a time of day: low left (morning), high (afternoon), low right (evening). */
@@ -563,7 +563,7 @@ const myFamily: Lesson = {
     ),
     step(
       'father',
-      bi('"Father, will you eat with me?" "Yes, I shall."', '"पिताजी, मेरे साथ खाना खाओगे?" "Yes, I shall." (हाँ)'),
+      bi('I ask Father to eat with me. He says, "Yes, I shall."', '"पिताजी, मेरे साथ खाना खाओगे?" "Yes, I shall." (हाँ)'),
       d => {
         ground(d);
         person(d, { at: [210, 196], pose: 'sit', look: 'adult', height: 130, facing: 'left' });
@@ -576,7 +576,7 @@ const myFamily: Lesson = {
     ),
     step(
       'brother-sister',
-      bi('"Brother, sister, will you dance with me?" "Yes, I shall."', '"भाई, बहन, मेरे साथ नाचोगे?" "Yes, I shall." (हाँ)'),
+      bi('I ask my brother and sister to dance with me. Each one says, "Yes, I shall."', '"भाई, बहन, मेरे साथ नाचोगे?" "Yes, I shall." (हाँ)'),
       d => {
         ground(d);
         front(d, { at: [70, 196], pose: 'star', look: 'boy', height: 110 });
@@ -718,7 +718,7 @@ const sparrowFly: Lesson = {
     ),
     step(
       'fly',
-      bi('One day they hopped out of the nest. They flew up into the big blue sky.', 'एक दिन वे घोंसले से फुदककर बाहर आए और बड़े नीले आसमान में उड़ गए।'),
+      bi('Then the baby birds left the nest and flew high up in the sky.', 'फिर बच्चे घोंसला छोड़कर आसमान में ऊँचे उड़ गए।'),
       d => {
         draw(d, 'nest', { at: [70, 190], size: 40 });
         thing(d, 'sun', { at: [45, 40], size: 18 });
@@ -728,7 +728,7 @@ const sparrowFly: Lesson = {
         d.text([160, 226], 'sky', { size: 18, at: 2.6, role: 'accent' });
       },
       [],
-      q(bi('Where did the baby sparrows fly?', 'बच्चे गौरैया कहाँ उड़े?'), [bi('into the sky', 'आसमान में'), bi('into the river', 'नदी में'), bi('into a house', 'घर में')], 0, bi('They flew up into the big blue sky.', 'वे बड़े नीले आसमान में उड़ गए।')),
+      q(bi('Where did the baby sparrows fly?', 'बच्चे गौरैया कहाँ उड़े?'), [bi('into the sky', 'आसमान में'), bi('into the river', 'नदी में'), bi('into a house', 'घर में')], 0, bi('They flew high up in the sky.', 'वे आसमान में ऊँचे उड़ गए।')),
     ),
   ],
 };
@@ -825,7 +825,7 @@ const closeTap: Lesson = {
     ),
     step(
       'close',
-      bi('Close the tap when you are not using it. Do not waste water.', 'जब इस्तेमाल न हो, नल बंद करो। पानी बर्बाद मत करो।'),
+      bi('Turn the tap off after use. Save water.', 'जब इस्तेमाल न हो, नल बंद करो। पानी बर्बाद मत करो।'),
       d => {
         draw(d, 'tap', { at: [80, 70], size: 44 });
         [0, 1, 2].forEach(i => thing(d, 'drop', { at: [91, 110 + i * 22], size: 7, start: 0.4 + i * 0.2 }));
