@@ -333,3 +333,18 @@ export const shed: Glyph = p => {
   p.line([[-0.85, -0.08], [-0.85, 1]], 'ink', 3);
   p.line([[0.85, -0.38], [0.85, 1]], 'ink', 3);
 };
+
+/** A balloon (गुब्बारा) on a string. */
+export const balloon: Glyph = p => {
+  p.line(arc([0, -0.35], 0.5, 0, 360, 20, 0.62), 'accent', 3, true, 'tint');
+  p.line([[-0.06, 0.27], [0, 0.33], [0.06, 0.27]], 'accent', 2.5);
+  p.line([[0, 0.33], [0.1, 0.6], [-0.08, 0.8], [0.05, 1]], 'ink', 2);
+};
+
+/** A flower pot (गमला) with a small plant. */
+export const flowerPot: Glyph = p => {
+  p.line([[-0.55, 0.1], [0.55, 0.1], [0.4, 1], [-0.4, 1]], 'accent', 3, true);
+  p.line([[0, 0.1], [0, -0.6]], 'primary', 3);
+  p.line([[0, -0.3], [-0.4, -0.55], [-0.1, -0.2]], 'primary', 2.5);
+  p.line([[0, -0.45], [0.4, -0.75], [0.1, -0.35]], 'primary', 2.5);
+};
