@@ -645,3 +645,41 @@ export const TOFFEE: Glyph = p => {
   p.line([[-0.5, 0], [-0.95, -0.35], [-0.95, 0.35]], 'ink', 2, true, 'tint');
   p.line([[0.5, 0], [0.95, -0.35], [0.95, 0.35]], 'ink', 2, true, 'tint');
 };
+
+/** A lemon: a small oval with pointed ends. */
+export const LEMON: Glyph = p => {
+  p.line([[-0.95, 0], ...arc([0, 0.9], 1.2, 228, 312, 8), [0.95, 0], ...arc([0, -0.9], 1.2, 48, 132, 8)], 'ink', 2.5, true, 'accent');
+};
+
+/** A jug with a handle and a spout. */
+export const JUG: Glyph = p => {
+  p.line([[-0.55, -0.8], [0.45, -0.8], [0.75, -0.95], [0.55, -0.6], [0.6, 1], [-0.6, 1]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.58, -0.5], [-0.95, -0.4], [-0.95, 0.4], [-0.6, 0.5]], 'ink', 2.5);
+};
+
+/** A bucket full of water (a line of water near the top). */
+export const BUCKET: Glyph = p => {
+  p.line([[-0.85, -0.55], [-0.65, 1], [0.65, 1], [0.85, -0.55]], 'ink', 3, true, 'tint');
+  p.line([[-0.8, -0.3], [0.8, -0.3]], 'primary', 2);
+  p.line(arc([0, -0.55], 0.85, 180, 360, 10), 'ink', 1.5);
+};
+
+/** A mug: a straight cup with a handle (no saucer). */
+export const MUG: Glyph = p => {
+  p.line([[-0.6, -0.8], [0.45, -0.8], [0.45, 0.9], [-0.6, 0.9]], 'ink', 3, true, 'tint');
+  p.line([[0.45, -0.45], [0.9, -0.45], [0.9, 0.45], [0.45, 0.45]], 'ink', 2.5);
+};
+
+/** A woven basket; with `cat`, a cat's head peeks out of it. */
+export const basket = (cat = false): Glyph => p => {
+  if (cat) {
+    p.ring([0, -0.45], 0.42, 'ink', 3, false);
+    p.line([[-0.32, -0.7], [-0.3, -1.05], [-0.08, -0.85]], 'ink', 2.5);
+    p.line([[0.08, -0.85], [0.3, -1.05], [0.32, -0.7]], 'ink', 2.5);
+    p.ring([-0.14, -0.5], 0.05, 'ink', 1.5, true);
+    p.ring([0.14, -0.5], 0.05, 'ink', 1.5, true);
+  }
+  p.line([[-0.95, -0.15], [0.95, -0.15], [0.7, 0.9], [-0.7, 0.9]], 'ink', 3, true, 'accent');
+  [-0.45, 0, 0.45].forEach(x => p.line([[x * 1.05, -0.15], [x * 0.78, 0.9]], 'ink', 1.5));
+  p.line([[-0.85, 0.3], [0.85, 0.3]], 'ink', 1.5);
+};
