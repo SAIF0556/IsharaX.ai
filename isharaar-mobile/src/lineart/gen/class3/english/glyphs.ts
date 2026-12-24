@@ -305,8 +305,23 @@ const umbrella: Glyph = p => {
 /** An egg. */
 const egg: Glyph = p => p.line(arc([0, 0.15], 0.6, 180, 360, 10, 0.95).concat(arc([0, 0.15], 0.6, 0, 180, 10, 0.75)), 'ink', 3, true);
 
+/** A spinning top: a round body, a point at the bottom and a knob on top. */
+const top: Glyph = p => {
+  p.line([[-0.75, -0.25], [0.75, -0.25], [0.1, 0.85], [0, 1], [-0.1, 0.85]], 'ink', 3, true, 'tint');
+  p.line(arc([0, -0.25], 0.75, 180, 360, 10, 0.35), 'ink', 3);
+  p.line([[-0.55, 0.05], [0.55, 0.05]], 'accent', 2.5);
+  p.line([[-0.35, 0.35], [0.35, 0.35]], 'accent', 2.5);
+  p.line([[-0.12, -0.5], [-0.12, -0.85], [0.12, -0.85], [0.12, -0.5]], 'ink', 3);
+};
+
+/** A paper bag standing up, with its folded base at the top (as the puppet is held). */
+const paperBag: Glyph = p => {
+  p.line([[-0.6, -0.55], [0.6, -0.55], [0.6, 1], [-0.6, 1]], 'ink', 3, true, 'tint');
+  p.line([[-0.6, -0.55], [-0.6, -1], [0.6, -1], [0.6, -0.55]], 'ink', 3);
+};
+
 /** Glyphs of this unit by name. */
-export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg } satisfies Record<string, Glyph>;
+export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag } satisfies Record<string, Glyph>;
 export type G3Name = keyof typeof G3;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
