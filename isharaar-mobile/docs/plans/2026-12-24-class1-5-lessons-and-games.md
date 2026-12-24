@@ -401,17 +401,17 @@ filled in by the coordinator as chapters land.
 | 1 | english | 7 | The Food we Eat | हमारा भोजन | book/ours | aemr107.pdf | 7 games | 9 lessons |
 | 1 | english | 8 | The Four Seasons | चार ऋतुएँ | book/ours | aemr108.pdf | 7 games | 8 lessons |
 | 1 | english | 9 | Anandi’s Rainbow | आनंदी का इंद्रधनुष | book/ours | aemr109.pdf | 7 games | 7 lessons |
-| 2 | maths | 1 | A Day at the Beach (Counting in Groups) | समुद्र किनारे एक दिन (समूह में गिनना) | book/book | bejm101.pdf / bhjm101.pdf | stub | stub |
-| 2 | maths | 2 | Shapes Around Us (3D Shapes) | आस-पास की आकृतियाँ (त्रि-आयामी आकृतियाँ) | book/book | bejm102.pdf / bhjm102.pdf | stub | stub |
-| 2 | maths | 3 | Fun with Numbers (Numbers 1 to 100) | संख्याओं का आनंद (100 तक की संख्याएँ) | book/book | bejm103.pdf / bhjm103.pdf | stub | stub |
-| 2 | maths | 4 | Shadow Story (Togalu) (2D Shapes) | कहानी परछाइयों से (टोगालू) (द्वि-आयामी आकृतियाँ) | book/book | bejm104.pdf / bhjm104.pdf | stub | stub |
-| 2 | maths | 5 | Playing with Lines (Orientations of a line) | रेखाओं से खेल | book/book | bejm105.pdf / bhjm105.pdf | stub | stub |
-| 2 | maths | 6 | Decoration for Festival (Addition and Subtraction) | त्यौहार पर सजावट (जोड़ना और घटाना) | book/book | bejm106.pdf / bhjm106.pdf | stub | stub |
-| 2 | maths | 7 | Rani’s Gift (Measurement) | रानी का उपहार (मापन) | book/book | bejm107.pdf / bhjm107.pdf | stub | stub |
-| 2 | maths | 8 | Grouping and Sharing (Multiplication and Division) | समूह एवं बँटवारा (गुणा और भाग) | book/book | bejm108.pdf / bhjm108.pdf | stub | stub |
-| 2 | maths | 9 | Which Season is it? (Measurement of Time) | मौसम का आनंद (समय) | book/book | bejm109.pdf / bhjm109.pdf | stub | stub |
-| 2 | maths | 10 | Fun at the Fair (Money) | मेले का आनंद (रुपये और पैसे) | book/book | bejm110.pdf / bhjm110.pdf | stub | stub |
-| 2 | maths | 11 | Data Handling | आँकड़ों के साथ कार्य | book/book | bejm111.pdf / bhjm111.pdf | stub | stub |
+| 2 | maths | 1 | A Day at the Beach (Counting in Groups) | समुद्र किनारे एक दिन (समूह में गिनना) | book/book | bejm101.pdf / bhjm101.pdf | 7 games | 10 lessons |
+| 2 | maths | 2 | Shapes Around Us (3D Shapes) | आस-पास की आकृतियाँ (त्रि-आयामी आकृतियाँ) | book/book | bejm102.pdf / bhjm102.pdf | 6 games | 6 lessons |
+| 2 | maths | 3 | Fun with Numbers (Numbers 1 to 100) | संख्याओं का आनंद (100 तक की संख्याएँ) | book/book | bejm103.pdf / bhjm103.pdf | 7 games | 9 lessons |
+| 2 | maths | 4 | Shadow Story (Togalu) (2D Shapes) | कहानी परछाइयों से (टोगालू) (द्वि-आयामी आकृतियाँ) | book/book | bejm104.pdf / bhjm104.pdf | 7 games | 8 lessons |
+| 2 | maths | 5 | Playing with Lines (Orientations of a line) | रेखाओं से खेल | book/book | bejm105.pdf / bhjm105.pdf | 5 games | 6 lessons |
+| 2 | maths | 6 | Decoration for Festival (Addition and Subtraction) | त्यौहार पर सजावट (जोड़ना और घटाना) | book/book | bejm106.pdf / bhjm106.pdf | 7 games | 12 lessons |
+| 2 | maths | 7 | Rani’s Gift (Measurement) | रानी का उपहार (मापन) | book/book | bejm107.pdf / bhjm107.pdf | 6 games | 7 lessons |
+| 2 | maths | 8 | Grouping and Sharing (Multiplication and Division) | समूह एवं बँटवारा (गुणा और भाग) | book/book | bejm108.pdf / bhjm108.pdf | 6 games | 8 lessons |
+| 2 | maths | 9 | Which Season is it? (Measurement of Time) | मौसम का आनंद (समय) | book/book | bejm109.pdf / bhjm109.pdf | 7 games | 6 lessons |
+| 2 | maths | 10 | Fun at the Fair (Money) | मेले का आनंद (रुपये और पैसे) | book/book | bejm110.pdf / bhjm110.pdf | 7 games | 7 lessons |
+| 2 | maths | 11 | Data Handling | आँकड़ों के साथ कार्य | book/book | bejm111.pdf / bhjm111.pdf | 6 games | 6 lessons |
 | 2 | hindi | 1 | Neema’s Grandmother | नीमा की दादी | ours/book | bhsr101.pdf | stub | stub |
 | 2 | hindi | 2 | Home | घर | ours/book | bhsr102.pdf | stub | stub |
 | 2 | hindi | 3 | Mala’s Silver Anklet | माला की चाँदी की पायल | ours/book | bhsr103.pdf | stub | stub |
@@ -451,13 +451,13 @@ filled in by the coordinator as chapters land.
 | 2 | english | 11 | The Smart Monkey | चतुर बंदर | book/ours | bemr111.pdf | stub | stub |
 | 2 | english | 12 | Little Drops of Water | पानी की नन्ही बूँदें | book/ours | bemr112.pdf | stub | stub |
 | 2 | english | 13 | We are all Indians | हम सब भारतीय हैं | book/ours | bemr113.pdf | stub | stub |
-| 3 | maths | 1 | What’s in a Name? | नाम में क्या है? | book/book | cemm101.pdf / chmm101.pdf | stub | stub |
-| 3 | maths | 2 | Toy Joy | खिलौनों का आनंद | book/book | cemm102.pdf / chmm102.pdf | stub | stub |
-| 3 | maths | 3 | Double Century | दोहरा शतक | book/book | cemm103.pdf / chmm103.pdf | stub | stub |
-| 3 | maths | 4 | Vacation with My Nani Maa | नानी माँ के साथ छुट्टियाँ | book/book | cemm104.pdf / chmm104.pdf | stub | stub |
-| 3 | maths | 5 | Fun with Shapes | आकृतियों के साथ आनंद | book/book | cemm105.pdf / chmm105.pdf | stub | stub |
-| 3 | maths | 6 | House of Hundreds – I | सैकड़ों का घर-1 | book/book | cemm106.pdf / chmm106.pdf | stub | stub |
-| 3 | maths | 7 | Raksha Bandhan | रक्षाबंधन | book/book | cemm107.pdf / chmm107.pdf | stub | stub |
+| 3 | maths | 1 | What’s in a Name? | नाम में क्या है? | book/book | cemm101.pdf / chmm101.pdf | 6 games | 8 lessons |
+| 3 | maths | 2 | Toy Joy | खिलौनों का आनंद | book/book | cemm102.pdf / chmm102.pdf | 6 games | 8 lessons |
+| 3 | maths | 3 | Double Century | दोहरा शतक | book/book | cemm103.pdf / chmm103.pdf | 6 games | 9 lessons |
+| 3 | maths | 4 | Vacation with My Nani Maa | नानी माँ के साथ छुट्टियाँ | book/book | cemm104.pdf / chmm104.pdf | 7 games | 12 lessons |
+| 3 | maths | 5 | Fun with Shapes | आकृतियों के साथ आनंद | book/book | cemm105.pdf / chmm105.pdf | 5 games | 10 lessons |
+| 3 | maths | 6 | House of Hundreds – I | सैकड़ों का घर-1 | book/book | cemm106.pdf / chmm106.pdf | 6 games | 10 lessons |
+| 3 | maths | 7 | Raksha Bandhan | रक्षाबंधन | book/book | cemm107.pdf / chmm107.pdf | 6 games | 13 lessons |
 | 3 | maths | 8 | Fair Share | उचित हिस्सा | book/book | cemm108.pdf / chmm108.pdf | stub | stub |
 | 3 | maths | 9 | House of Hundreds – II | सैकड़ों का घर-2 | book/book | cemm109.pdf / chmm109.pdf | stub | stub |
 | 3 | maths | 10 | Fun at Class Party! | कक्षा उत्सव का आनंद | book/book | cemm110.pdf / chmm110.pdf | stub | stub |
@@ -752,6 +752,25 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Facts that are ours, not the book's: why a machan stands in a field; the roti chain (grow, cut, grind, knead,
     cook, plate); our readings of wordless picture stories; the hidden-object and leaf counts.
   - Every sound task (rhyme by ear, read aloud) was dropped or turned into a letter-shape or picture task.
+- *Class 2 Maths (Joyful Mathematics), ch 1–11.*
+  - Some numbers are read from book pictures, not printed in the text: Gargi's times from the clock faces (ch 9),
+    ride prices ₹10, ₹20 and ₹15 from the coins under each ride (ch 10), and the colour and picnic counts (ch 11).
+  - The English and Hindi books put Shivratri in different seasons, and the Hindi book adds Diwali (ch 9). Only
+    festivals both books agree on are used.
+  - Hindi with no book source: colour and item names (ch 10); गोला for circle (ch 11), which may need to be वृत्त.
+    Two desk names in ch 9 follow the Hindi book (अंजली, हीती).
+  - Skipped: the transport and games charts in ch 11 (only "on foot 8" is printed, so invented counts would look like
+    the book's); rectangles on the 3×3 dots (no printed answer: 9, or 10 if the tilted square counts); "how long does
+    it take" items with no clear answer (ch 9).
+- *Class 3 Maths (Maths Mela), ch 1–7.*
+  - The books differ on ch 7 p. 105: the English has 127 pebbles shared by 3, the Hindi 129 shells. Neither is used.
+    In ch 7 the Hindi book also renames Roro and Toto (राम, मोनू). We keep रोरो and टोटो in both languages.
+  - Hindi words not found in the book (its text dump is garbled): मंज़िल for "floor", मिलने के बिंदु for Mithu's
+    stick "crossings". Ch 6 uses the book's सैकड़े for hundreds, but ch 3 still says सौ in its H/T/O labels; make
+    them one.
+  - Not printed, so skipped: Gopal's skip number (p. 97) and the ch 6 "who am I" riddles other than 159. Ch 7 p. 94
+    counts the chicks in twos; the book's picture may be counting legs.
+  - Sign chips 'house' and 'opposite' are not in the library, so they were dropped or replaced.
 
 ## Further improvements
 
@@ -798,3 +817,15 @@ Not needed for this branch; worth doing next, roughly in order.
     such as टमाटर, so authors picked other words. Compare whole entries rather than the letters inside them.
 15. **Signs for common Class 1 words** that have none in the library: bird, house, roti, brother and others (the
     notes per chapter list them).
+16. **Kit fixes the maths authors worked around** (shared files, so left alone):
+    - `jump` in `lineart/gen/numberline.ts` always arcs below the line for a leftward jump, covering the tick
+      numbers; it needs an "above" option.
+    - `coin()` takes only a plain-string label, so paise coins need the word written under them in each language;
+      it should take a bilingual label.
+    - The kit docs should say that `balance()` tilt is in degrees.
+    - Pictograph helpers (balloons, face charts) and missing figures (orange, guava, camel, giraffe) are drawn
+      inside chapter files for now.
+17. **The games preview shows only rounds with a picture**, so text-only rounds are never seen in review. Render
+    every round, text-only ones as a plain card.
+18. **Interactive maths scenes.** Drag sweets onto plates to share them, a number slider to tap, frog jumps one tap
+    at a time, a playable flag game. Today a learner only watches and answers. (Raised by Class 3 Maths.)
