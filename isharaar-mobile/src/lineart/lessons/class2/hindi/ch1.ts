@@ -233,7 +233,7 @@ const sitAWhile: Lesson = {
   steps: [
     step(
       'evening',
-      b('In the evening Neema goes out to play. One day Dadi says: sit with me a little.', 'शाम को नीमा खेलने जाती है। एक दिन दादी बोलीं, “थोड़ी देर बैठ जा।”'),
+      b('In the evening Neema goes out to play. One day Dadi says: sit with me a little.', 'नीमा हर शाम खेलने निकलती है। एक दिन दादी ने उसे रोका: “थोड़ी देर बैठ जा।”'),
       d => {
         dadi(d, [80, G], { height: 90 });
         neema(d, [236, G], { pose: 'walk' });
@@ -286,7 +286,7 @@ const playTime: Lesson = {
   steps: [
     step(
       'five-six',
-      b(`Neema says: I go to play at ${STORY.playAt}. In ${STORY.feelsLike} minutes it is ${STORY.playEndsAt}!`, `नीमा बोली, “मैं पाँच बजे खेलने जाती हूँ, पर दस मिनट में ही छह बज जाते हैं।”`),
+      b(`Neema says: I go to play at ${STORY.playAt}. In ${STORY.feelsLike} minutes it is ${STORY.playEndsAt}!`, `नीमा कहती है: पाँच बजे खेलने जाओ, तो लगता है दस मिनट में ही छह बज गए!`),
       d => {
         hourClock(d, [80, 100], STORY.playAt, 40);
         d.after(0.6);
@@ -324,7 +324,7 @@ const playTime: Lesson = {
     ),
     step(
       'park',
-      b('Dadi laughs out loud. Then they both walk to the playground.', 'दादी ज़ोर से हँसीं। फिर वे दोनों खेल के मैदान की ओर चल पड़े।'),
+      b('Dadi laughs out loud. Then they both walk to the playground.', 'यह सुनकर दादी खूब हँसीं। फिर दादी और नीमा मैदान की ओर चल दीं।'),
       d => {
         thing(d, 'tree', { at: [262, G], size: 40 });
         thing(d, 'tree', { at: [300, G], size: 26 });
