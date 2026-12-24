@@ -103,3 +103,51 @@ export const mixGlass: Glyph = p => {
   p.line(wave([-0.45, -0.1], [0.45, -0.1], 0.08, 2, 16), 'primary', 2.5);
   p.line(wave([-0.42, 0.35], [0.42, 0.35], 0.08, 2, 16), 'primary', 2.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 2: चींटी.
+
+/** An anthill (बाँबी): a mound with three doorways (stands). */
+export const anthill: Glyph = p => {
+  p.line(arc([0, 1], 0.95, 180, 360, 16, 1.5), 'ink', 3);
+  p.line([[-0.95, 1], [0.95, 1]], 'ink', 3);
+  ([[-0.35, 0.7], [0.3, 0.55], [0, 0.1]] as Pt[]).forEach(c => p.line(arc(c, 0.12, 180, 360, 8, 0.14).concat([[c[0] + 0.12, c[1] + 0.12], [c[0] - 0.12, c[1] + 0.12]]), 'ink', 2.5, true, 'ink'));
+};
+
+/** A grain of wheat (गेहूँ का दाना). */
+export const grain: Glyph = p => {
+  p.line(arc([0, 0], 0.55, 0, 360, 14, 0.9), 'accent', 3, true, 'accent');
+  p.line([[0, -0.75], [0, 0.75]], 'ink', 1.5);
+};
+
+/** A pair of tiny slippers (चप्पल), seen from above. */
+export const chappals: Glyph = p => {
+  [-0.45, 0.45].forEach(x => {
+    p.line(arc([x, 0], 0.3, 0, 360, 14, 0.85), 'primary', 3, true);
+    p.line([[x - 0.25, -0.2], [x, -0.45], [x + 0.25, -0.2]], 'primary', 2.5);
+  });
+};
+
+/** A bitter gourd (करेला): long and bumpy. */
+export const karela: Glyph = p => {
+  const top = arc([0, 0], 0.95, 180, 360, 14, 0.35);
+  p.line(top.concat(arc([0, 0], 0.95, 0, 180, 14, 0.35)), 'primary', 3, true);
+  [-0.6, -0.3, 0, 0.3, 0.6].forEach(x => p.ring([x, 0], 0.07, 'primary', 2, true));
+  p.line([[-0.95, 0], [-1, -0.25]], 'primary', 2.5);
+};
+
+/** A jar of honey (शहद) with a drip. */
+export const honeyJar: Glyph = p => {
+  p.line([[-0.55, -0.5], [-0.6, 0.9], [0.6, 0.9], [0.55, -0.5]], 'ink', 3, true);
+  p.line([[-0.65, -0.5], [0.65, -0.5], [0.65, -0.75], [-0.65, -0.75]], 'ink', 3, true);
+  p.line([[-0.5, -0.2], [0.5, -0.2]], 'accent', 2.5);
+  p.line([[0.2, -0.5], [0.2, -0.1], [0.12, 0], [0.28, 0]], 'accent', 2.5);
+};
+
+/** A small bowl heaped with sugar (चीनी). */
+export const sugarBowl: Glyph = p => {
+  p.line(arc([0, 0.2], 0.85, 0, 180, 12, 0.6), 'ink', 3);
+  p.line([[-0.85, 0.2], [0.85, 0.2]], 'ink', 3);
+  p.line(arc([0, 0.2], 0.6, 180, 360, 10, 0.4), 'grid', 2);
+  ([[-0.3, 0], [0, -0.1], [0.3, 0], [-0.15, 0.1], [0.15, 0.1]] as Pt[]).forEach(c => p.ring(c, 0.05, 'ink', 1.5, true));
+};
