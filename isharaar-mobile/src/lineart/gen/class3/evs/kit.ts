@@ -955,3 +955,46 @@ export const medal: Glyph = p => {
   p.line([[-0.4, -1], [0, -0.1], [0.4, -1]], 'primary', 3);
   p.ring([0, 0.35], 0.45, 'accent', 3, true);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 9 (Staying Healthy and Happy).
+
+/** A toothbrush lying flat, head at the right. */
+export const toothbrush: Glyph = p => {
+  p.line([[-1, 0.1], [0.4, 0.1], [0.4, -0.05], [-1, -0.05]], 'accent', 2.5, true, 'accent');
+  p.line([[0.4, -0.05], [1, -0.05], [1, 0.1], [0.4, 0.1]], 'ink', 2.5, true, 'tint');
+  [0.5, 0.65, 0.8, 0.95].forEach(x => p.line([[x, -0.05], [x, -0.35]], 'ink', 2));
+};
+
+/** A bar of soap with bubbles. */
+export const soap: Glyph = p => {
+  p.line(arc([0, 0.3], 0.8, 0, 360, 18, 0.45), 'ink', 3, true, 'tint');
+  ([[-0.4, -0.4, 0.18], [0.1, -0.6, 0.14], [0.5, -0.35, 0.2]] as [number, number, number][]).forEach(([x, y, r]) => p.ring([x, y], r, 'primary', 2, false));
+};
+
+/** A datun: a twig with a chewed, brushy end at the right. */
+export const datun: Glyph = p => {
+  p.line([[-1, 0.06], [0.6, 0.06], [0.6, -0.06], [-1, -0.06]], 'accent', 3, true, 'accent');
+  [-0.12, -0.04, 0.04, 0.12].forEach(y => p.line([[0.6, y], [0.95, y * 2.2]], 'accent', 2));
+  p.line([[-0.4, -0.06], [-0.55, -0.35], [-0.3, -0.3]], 'primary', 2, true, 'primary');
+};
+
+/** A slice of orange or lemon peel. */
+export const peel: Glyph = p => {
+  p.line([...arc([0, 0.3], 0.8, 180, 360, 12, 0.8), ...arc([0, 0.3], 0.55, 360, 180, 12, 0.5)], 'accent', 2.5, true, 'accent');
+};
+
+/** A chess board seen from above (4 by 4 squares here). */
+export const chessBoard: Glyph = p => {
+  p.line([[-1, -1], [1, -1], [1, 1], [-1, 1]], 'ink', 3, true);
+  for (let r = 0; r < 4; r++)
+    for (let c = 0; c < 4; c++)
+      if ((r + c) % 2 === 0) p.line([[-1 + c * 0.5, -1 + r * 0.5], [-0.5 + c * 0.5, -1 + r * 0.5], [-0.5 + c * 0.5, -0.5 + r * 0.5], [-1 + c * 0.5, -0.5 + r * 0.5]], 'ink', 1, true, 'ink');
+};
+
+/** A small car, wheels on y = 1, front at the right. */
+export const car: Glyph = p => {
+  p.line([[-1, 0.7], [-1, 0.1], [-0.55, 0.1], [-0.3, -0.35], [0.4, -0.35], [0.65, 0.1], [1, 0.15], [1, 0.7]], 'ink', 3, true, 'tint');
+  p.line([[-0.22, 0.05], [-0.1, -0.22], [0.12, -0.22], [0.12, 0.05]], 'ink', 2, true, 'grid');
+  [-0.55, 0.6].forEach(x => p.ring([x, 0.72], 0.26, 'ink', 3, true));
+};
