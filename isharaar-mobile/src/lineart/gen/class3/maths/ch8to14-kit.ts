@@ -395,3 +395,90 @@ export function tag(d: Draw, c: Pt, text: string | Bi, o: { at?: number; size?: 
     dur: 0.2,
   });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Birds (chapters 8, 9).
+
+/**
+ * A small bird facing right, centred on `c`. A coloured bird has a filled, thick-edged body; a plain one is a thin
+ * outline (dashed when `dash`), so the two differ without colour.
+ */
+export function bird(d: Draw, c: Pt, s: number, coloured: boolean, at: number, o: { dash?: boolean } = {}): void {
+  const [x, y] = c;
+  const body = { role: coloured ? 'accent' : 'ink', stroke: coloured ? 2.5 : 1.5, at, dur: 0.3, dash: o.dash } as const;
+  const fill = { fill: coloured ? ('accent' as const) : undefined, fillOpacity: coloured ? 0.55 : undefined };
+  d.poly(ellipse([x - s * 0.15, y + s * 0.1], s * 0.6, s * 0.38, 16), { ...body, ...fill });
+  d.circle([x + s * 0.55, y - s * 0.25], s * 0.24, { ...body, ...fill });
+  d.poly(
+    [
+      [x + s * 0.76, y - s * 0.32],
+      [x + s, y - s * 0.22],
+      [x + s * 0.76, y - s * 0.14],
+    ],
+    { ...body, stroke: 1.5 },
+  );
+  const wing: Pt[] = [
+    [x - s * 0.5, y],
+    [x - s * 0.15, y - s * 0.35],
+    [x + s * 0.15, y + s * 0.05],
+  ];
+  d.path(wing, { ...body, stroke: 1.5 });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Place-value tiles (chapter 9, 12): a big square is a hundred, a long strip is ten, a small square is one.
+
+export interface TileOpts {
+  at?: number;
+  every?: number;
+  /** Side of a hundred square (default 22); a ten strip is as long, a one is a quarter of it. */
+  s?: number;
+  /** Hundred squares in one row before a new row starts (default 5). */
+  perRow?: number;
+}
+
+/** A hundred square with a faint 10 x 10 grid hint (4 lines each way, so it stays light). */
+export function hundredTile(d: Draw, x: number, y: number, s: number, at: number): void {
+  d.rect([x, y], [x + s, y + s], { role: 'accent', stroke: 2, fill: 'glow', fillOpacity: 0.6, at, dur: 0.25 });
+  for (let i = 1; i < 5; i++) {
+    d.line([x + (i * s) / 5, y], [x + (i * s) / 5, y + s], { role: 'grid', stroke: 0.8, at, dur: 0.2 });
+    d.line([x, y + (i * s) / 5], [x + s, y + (i * s) / 5], { role: 'grid', stroke: 0.8, at, dur: 0.2 });
+  }
+}
+
+export function tenTile(d: Draw, x: number, y: number, s: number, at: number): void {
+  d.rect([x, y], [x + s / 4, y + s], { role: 'accent', stroke: 2, fill: 'glow', fillOpacity: 0.6, at, dur: 0.25 });
+}
+
+export function oneTile(d: Draw, x: number, y: number, s: number, at: number): void {
+  d.rect([x, y], [x + s / 4, y + s / 4], { role: 'accent', stroke: 2, fill: 'glow', fillOpacity: 0.6, at, dur: 0.2 });
+}
+
+/** Hundreds, tens and ones of `n` as tiles, left to right from (x, y) (top). Returns the right edge. */
+export function tilesFor(d: Draw, n: number, x: number, y: number, o: TileOpts = {}): number {
+  const s = o.s ?? 22;
+  const perRow = o.perRow ?? 5;
+  const at = o.at ?? d.t;
+  const every = o.every ?? 0.1;
+  const h = Math.floor(n / 100);
+  const t = Math.floor((n % 100) / 10);
+  const u = n % 10;
+  let k = 0;
+  const rows = Math.max(1, Math.ceil(h / perRow));
+  for (let i = 0; i < h; i++, k++) {
+    hundredTile(d, x + (i % perRow) * (s + 4), y + Math.floor(i / perRow) * (s + 4), s, at + k * every);
+  }
+  let cx = x + Math.min(h, perRow) * (s + 4) + (h > 0 ? 6 : 0);
+  for (let i = 0; i < t; i++, k++) {
+    tenTile(d, cx + i * (s / 4 + 3), y, s, at + k * every);
+  }
+  cx += t * (s / 4 + 3) + (t > 0 ? 6 : 0);
+  for (let i = 0; i < u; i++, k++) {
+    oneTile(d, cx + (i % 5) * (s / 4 + 3), y + (rows - 1) * (s + 4) + s - s / 4 - Math.floor(i / 5) * (s / 4 + 3), s, at + k * every);
+  }
+  cx += Math.min(u, 5) * (s / 4 + 3);
+  return cx;
+}
+
+/** Hundreds, tens and ones of a number. */
+export const placeValues = (n: number) => ({ h: Math.floor(n / 100), t: Math.floor((n % 100) / 10), o: n % 10 });

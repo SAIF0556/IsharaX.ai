@@ -13,6 +13,7 @@ import { numberLine } from '@/lineart/gen/numberline';
 import { equation } from '@/lineart/gen/shapes';
 import {
   askAt,
+  bird,
   bi,
   cross,
   cut,
@@ -1341,47 +1342,6 @@ const quarter: Lesson = {
 export const BIRDS = { total: 8, shabnam: 4, mukta: 2 } as const;
 export const FLOWERS = { total: 16, lakshanya: 4, peehu: 8 } as const;
 
-/**
- * A small bird facing right, centred on `c`. A coloured bird has a filled, thick-edged body; a plain one is a thin
- * outline (dashed when `dash`), so the two differ without colour.
- */
-function bird(d: Draw, c: Pt, s: number, coloured: boolean, at: number, dash = false): void {
-  const [x, y] = c;
-  const body = {
-    role: coloured ? 'accent' : 'ink',
-    stroke: coloured ? 2.5 : 1.5,
-    at,
-    dur: 0.3,
-    dash,
-  } as const;
-  d.poly(ellipse([x - s * 0.15, y + s * 0.1], s * 0.6, s * 0.38, 16), {
-    ...body,
-    fill: coloured ? 'accent' : undefined,
-    fillOpacity: coloured ? 0.55 : undefined,
-  });
-  d.circle([x + s * 0.55, y - s * 0.25], s * 0.24, {
-    ...body,
-    fill: coloured ? 'accent' : undefined,
-    fillOpacity: coloured ? 0.55 : undefined,
-  });
-  d.poly(
-    [
-      [x + s * 0.76, y - s * 0.32],
-      [x + s, y - s * 0.22],
-      [x + s * 0.76, y - s * 0.14],
-    ],
-    { ...body, stroke: 1.5 },
-  );
-  d.path(
-    [
-      [x - s * 0.5, y],
-      [x - s * 0.15, y - s * 0.35],
-      [x + s * 0.15, y + s * 0.05],
-    ],
-    { ...body, stroke: 1.5 },
-  );
-}
-
 /** A card of `total` birds in two rows; the first `coloured` are filled. */
 function birdCard(d: Draw, x: number, y: number, total: number, coloured: number, at: number): void {
   d.rect([x, y], [x + 136, y + 74], {
@@ -1462,7 +1422,7 @@ const halfOrQuarter: Lesson = {
         }
         for (let i = 0; i < BIRDS.mukta; i++) {
           bird(d, [80 + i * 44, 136], 17, true, 0.8 + i * 0.1);
-          bird(d, [80 + (i + BIRDS.mukta) * 44, 136], 17, false, 1.6 + i * 0.1, true);
+          bird(d, [80 + (i + BIRDS.mukta) * 44, 136], 17, false, 1.6 + i * 0.1, { dash: true });
         }
         d.text([40, 72], same(BIRDS.shabnam), { size: 18, at: 0.4 });
         d.text([40, 142], same(BIRDS.mukta), { size: 18, at: 1 });
