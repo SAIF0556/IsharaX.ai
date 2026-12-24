@@ -682,6 +682,52 @@ const monkey: Glyph = p => {
   p.line([[0.15, 0.7], [0.3, 1]], 'ink', 3);
   p.line([[0.25, 0.55], [0.7, 0.7], [0.9, 0.4], [0.75, 0.2]], 'ink', 2.5);
 };
+const snake: Glyph = p => {
+  p.line([[-0.95, 0.6], [-0.6, 0.35], [-0.3, 0.6], [0, 0.35], [0.3, 0.6], [0.55, 0.38], [0.72, 0.1]], 'primary', 4);
+  p.line(arc([0.78, -0.02], 0.2, 0, 360, 10, 0.14), 'primary', 3, true, 'primary');
+  p.ring([0.84, -0.06], 0.035, 'ink', 1.5, true);
+  p.line([[0.98, 0.0], [1.08, 0.0], [1.14, -0.05]], 'accent', 1.5);
+};
+const rabbit: Glyph = p => {
+  p.line(arc([-0.1, 0.45], 0.55, 0, 360, 14, 0.38), 'ink', 3, true);
+  p.ring([0.5, 0.05], 0.25, 'ink', 3);
+  p.line([[0.42, -0.15], [0.32, -0.85], [0.48, -0.85], [0.55, -0.18]], 'ink', 2.5, true);
+  p.line([[0.6, -0.15], [0.68, -0.82], [0.82, -0.78], [0.72, -0.12]], 'ink', 2.5, true);
+  p.ring([0.58, 0.02], 0.04, 'ink', 1.5, true);
+  p.ring([-0.68, 0.38], 0.1, 'ink', 2.5);
+  p.line([[-0.35, 0.8], [-0.45, 1], [-0.15, 1]], 'ink', 2.5);
+  p.line([[0.2, 0.78], [0.25, 1], [0.45, 1]], 'ink', 2.5);
+};
+const deer: Glyph = p => {
+  p.line(arc([-0.1, 0.05], 0.55, 0, 360, 14, 0.28), 'accent', 3, true);
+  [-0.5, -0.32, 0.18, 0.36].forEach(x => p.line([[x, 0.28], [x, 1]], 'accent', 3));
+  p.line([[0.4, -0.12], [0.62, -0.5]], 'accent', 3);
+  p.line([[0.55, -0.62], [0.95, -0.48], [0.9, -0.4], [0.58, -0.42]], 'accent', 3, true);
+  p.line([[0.6, -0.62], [0.5, -0.95]], 'ink', 2);
+  p.line([[0.56, -0.8], [0.38, -0.92]], 'ink', 2);
+  p.line([[0.68, -0.62], [0.82, -0.95]], 'ink', 2);
+  p.line([[0.76, -0.82], [0.95, -0.9]], 'ink', 2);
+  p.line([[-0.65, -0.05], [-0.78, -0.18]], 'accent', 2.5);
+};
+const tiger: Glyph = p => {
+  p.line(arc([-0.15, 0.2], 0.6, 0, 360, 14, 0.3), 'accent', 3, true);
+  [-0.55, -0.35, 0.15, 0.35].forEach(x => p.line([[x, 0.45], [x, 1]], 'accent', 3));
+  [-0.45, -0.2, 0.05].forEach(x => p.line([[x, -0.08], [x + 0.08, 0.2]], 'ink', 2.5));
+  p.ring([0.62, -0.12], 0.3, 'accent', 3);
+  p.line([[0.42, -0.38], [0.45, -0.52], [0.56, -0.42]], 'accent', 2.5);
+  p.line([[0.7, -0.42], [0.82, -0.52], [0.86, -0.36]], 'accent', 2.5);
+  p.ring([0.7, -0.16], 0.04, 'ink', 1.5, true);
+  p.line([[0.78, -0.02], [0.9, -0.04]], 'ink', 2);
+  p.line([[-0.75, 0.1], [-0.95, -0.15], [-0.85, -0.35]], 'accent', 2.5);
+};
+const men: Glyph = p => {
+  [-0.45, 0.45].forEach(x => {
+    p.ring([x, -0.7], 0.2, 'ink', 2.5);
+    p.line([[x, -0.5], [x, 0.3]], 'ink', 3);
+    p.line([[x - 0.3, 0.0], [x, -0.35], [x + 0.3, 0.0]], 'ink', 2.5);
+    p.line([[x - 0.2, 1], [x, 0.3], [x + 0.2, 1]], 'ink', 2.5);
+  });
+};
 const mug: Glyph = p => {
   p.line([[-0.55, -0.6], [0.45, -0.6], [0.45, 0.75], [-0.55, 0.75]], 'ink', 3, true);
   p.line(arc([0.45, 0.05], 0.3, -80, 80, 8), 'ink', 3);
@@ -728,11 +774,11 @@ const food: Glyph = p => {
 const num = (n: string): Glyph => p => p.text([0, 0.4], n, 44, 'ink');
 
 /** Glyphs of this kit by name. */
-export const G = { egg, cap: capHat, balloon, clock, axe, hand, tap, soap, goat, iceCube, jug, lion, mango, orange, nose, parrot, quilt, rat, umbrella, van, well, xray, yarn, zebra, foot, bee, cart, door, den, ear, arm, comb, gate, iron, inkpot, jacket, jackfruit, fox, pen, bus, ship, kettle, key, lemon, owl, nest, quill, rose, ring, swan, tomato, vase, wall, xylophone, yak, yoyo, zip, feather, flag, monkey, mug, map, fan, milk, toothbrush, rainbow, mouth, food, six: num('6'), seven: num('7'), nine: num('9'), ten: num('10'), five: num('5'), question: num('?') } satisfies Record<string, Glyph>;
+export const G = { egg, cap: capHat, balloon, clock, axe, hand, tap, soap, goat, iceCube, jug, lion, mango, orange, nose, parrot, quilt, rat, umbrella, van, well, xray, yarn, zebra, foot, bee, cart, door, den, ear, arm, comb, gate, iron, inkpot, jacket, jackfruit, fox, pen, bus, ship, kettle, key, lemon, owl, nest, quill, rose, ring, swan, tomato, vase, wall, xylophone, yak, yoyo, zip, feather, flag, monkey, mug, map, fan, milk, toothbrush, rainbow, mouth, food, snake, rabbit, deer, tiger, men, six: num('6'), seven: num('7'), nine: num('9'), ten: num('10'), five: num('5'), question: num('?') } satisfies Record<string, Glyph>;
 export type GName = keyof typeof G;
 
 /** Glyphs that stand on `at` (feet on the ground). */
-const STANDING = new Set<GName>(['goat', 'rat', 'zebra', 'parrot', 'den', 'fox', 'owl', 'yak', 'monkey', 'gate', 'fan']);
+const STANDING = new Set<GName>(['goat', 'rat', 'zebra', 'parrot', 'den', 'fox', 'owl', 'yak', 'monkey', 'gate', 'fan', 'rabbit', 'deer', 'tiger', 'men']);
 
 /** Draws one of this kit's glyphs (standing ones put their feet on `at`). */
 export function draw(d: Draw, name: GName, o: ThingOptions): Draw {
