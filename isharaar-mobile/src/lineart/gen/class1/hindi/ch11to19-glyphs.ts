@@ -525,3 +525,125 @@ export const bow: Glyph = p => {
   p.line([[-0.28, 0], [0.95, 0]], 'ink', 2.5);
   p.line([[0.95, 0], [0.8, -0.1], [0.8, 0.1]], 'ink', 2.5, true, 'ink');
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 19: the moon's baby, the thirsty crow, three things in the garden.
+
+/** A big round full moon with a few soft craters. */
+export const fullMoon: Glyph = p => {
+  p.line(arc([0, 0], 0.95, 0, 360, 24), 'accent', 3, true, 'tint');
+  p.ring([-0.3, -0.25], 0.16, 'grid', 2);
+  p.ring([0.32, 0.1], 0.22, 'grid', 2);
+  p.ring([-0.1, 0.45], 0.12, 'grid', 2);
+};
+
+/** A half moon: the right half lit. */
+export const halfMoon: Glyph = p => {
+  p.line([...arc([0, 0], 0.95, -90, 90, 14), [0, -0.95]], 'accent', 3, true, 'tint');
+};
+
+/** A thin new moon (the "baby" moon): a slim crescent, lit on the right. */
+export const thinMoon: Glyph = p => {
+  p.line([...arc([0, 0], 0.95, -90, 90, 14), ...arc([-0.35, 0], 1.0, 70, -70, 12)], 'accent', 3, true, 'tint');
+};
+
+/** A crow standing, facing right: a dark body, a strong beak, thin legs; stands on y = 1. */
+export const crow: Glyph = p => {
+  p.line([[-0.9, 0.05], [-0.3, -0.25], [0.3, -0.3], [0.45, 0.1], [0.05, 0.45], [-0.5, 0.35]], 'ink', 3, true, 'ink');
+  p.ring([0.5, -0.4], 0.22, 'ink', 3, true);
+  p.line([[0.68, -0.48], [0.98, -0.38], [0.68, -0.3]], 'ink', 2.5, true, 'ink');
+  p.ring([0.54, -0.44], 0.05, 'grid', 2, true);
+  p.line([[-0.05, 0.4], [-0.1, 1]], 'ink', 2);
+  p.line([[0.15, 0.35], [0.15, 1]], 'ink', 2);
+};
+
+/** A crow flying, facing right, wings up. */
+export const flyingCrow: Glyph = p => {
+  p.line([[-0.9, 0.1], [-0.2, -0.05], [0.4, -0.05], [0.5, 0.15], [-0.2, 0.25]], 'ink', 3, true, 'ink');
+  p.line([[-0.2, 0], [-0.4, -0.8], [0.1, -0.7], [0.2, -0.05]], 'ink', 3, true, 'ink');
+  p.ring([0.55, -0.05], 0.18, 'ink', 3, true);
+  p.line([[0.7, -0.1], [0.98, -0.02], [0.7, 0.06]], 'ink', 2.5, true, 'ink');
+};
+
+/** A clay pot (मटका) with water up to `level` (0 empty, 1 full): wide belly, narrow neck. */
+export const potWith = (level: number): Glyph => p => {
+  p.line([[-0.3, -0.65], ...arc([0, 0.2], 0.75, 240, -60, 20, 0.8), [0.3, -0.65]], 'ink', 3);
+  p.line([[-0.36, -0.75], [0.36, -0.75]], 'ink', 3);
+  const y = 0.7 - level * 1.25;
+  const k = (y - 0.2) / 0.6;
+  const w = Math.abs(k) < 1 ? 0.75 * Math.sqrt(1 - k * k) - 0.06 : 0.24;
+  p.line([[-w, y], [w, y]], 'primary', 3);
+  if (level > 0.15) p.line([[-w * 0.6, y + 0.14], [w * 0.6, y + 0.14]], 'primary', 1.5);
+};
+
+/** A small pebble. */
+export const pebble: Glyph = p => {
+  p.line(arc([0, 0], 0.9, 0, 360, 10, 0.65), 'ink', 2.5, true, 'tint');
+};
+
+/** A spider on its thread: a round body and eight bent legs. */
+export const spider: Glyph = p => {
+  p.line([[0, -1], [0, -0.35]], 'grid', 1.5);
+  p.ring([0, 0], 0.32, 'ink', 3, true);
+  p.ring([0, -0.36], 0.14, 'ink', 2.5, true);
+  [-1, 1].forEach(s =>
+    [-0.25, -0.05, 0.12, 0.28].forEach((y, i) => p.line([[s * 0.25, y * 0.6], [s * (0.65 + i * 0.05), y - 0.25], [s * (0.85 + i * 0.03), y + 0.3]], 'ink', 2)),
+  );
+};
+
+/** A piece of wood (लकड़ी): a log with rings on its cut end. */
+export const log: Glyph = p => {
+  p.line([[-0.9, -0.3], [0.7, -0.3]], 'accent', 3);
+  p.line([[-0.9, 0.3], [0.7, 0.3]], 'accent', 3);
+  p.line(arc([-0.9, 0], 0.3, 90, 270, 8, 1), 'accent', 3);
+  p.ring([0.7, 0], 0.3, 'accent', 3);
+  p.ring([0.7, 0], 0.14, 'accent', 1.5);
+};
+
+/** A beetroot (चुकंदर): a round root with a thin tail and leaves on top. */
+export const beetroot: Glyph = p => {
+  p.ring([0, 0.2], 0.5, 'accent', 3, true);
+  p.line([[0, 0.7], [0.05, 1]], 'accent', 2);
+  p.line([[-0.1, -0.3], [-0.4, -0.95], [-0.15, -0.6], [-0.05, -0.3]], 'primary', 2.5, true, 'tint');
+  p.line([[0.1, -0.3], [0.35, -0.9], [0.2, -0.55], [0.08, -0.3]], 'primary', 2.5, true, 'tint');
+};
+
+/** A monkey sitting, facing us: a round head with ears, a body and a curled tail; sits on y = 1. */
+export const monkey: Glyph = p => {
+  p.line(arc([0, 0.5], 0.42, 0, 360, 16, 0.46), 'ink', 3, true);
+  p.ring([0, -0.3], 0.3, 'ink', 3);
+  p.ring([-0.36, -0.32], 0.1, 'ink', 2.5);
+  p.ring([0.36, -0.32], 0.1, 'ink', 2.5);
+  p.line(arc([0, -0.2], 0.17, 0, 360, 10, 0.11), 'accent', 2);
+  eye(p, [-0.1, -0.38]);
+  eye(p, [0.1, -0.38]);
+  p.line([[-0.3, 0.2], [-0.45, 0.6], [-0.2, 0.75]], 'ink', 2.5);
+  p.line([[0.3, 0.2], [0.45, 0.6], [0.2, 0.75]], 'ink', 2.5);
+  p.line([[-0.3, 0.95], [0.3, 0.95]], 'ink', 3);
+  p.line([[0.4, 0.75], [0.75, 0.8], [0.85, 0.5], [0.7, 0.35]], 'ink', 2.5);
+};
+
+/** A cart wheel with spokes. */
+export const wheel: Glyph = p => {
+  p.ring([0, 0], 0.95, 'accent', 3.5);
+  p.ring([0, 0], 0.16, 'accent', 3);
+  [0, 45, 90, 135].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    p.line([[Math.cos(r) * 0.16, Math.sin(r) * 0.16], [Math.cos(r) * 0.95, Math.sin(r) * 0.95]], 'accent', 2.5);
+    p.line([[-Math.cos(r) * 0.16, -Math.sin(r) * 0.16], [-Math.cos(r) * 0.95, -Math.sin(r) * 0.95]], 'accent', 2.5);
+  });
+};
+
+/** A wooden chest (box) with a lid: a square-ish shape. */
+export const chest: Glyph = p => {
+  p.line([[-0.9, -0.5], [0.9, -0.5], [0.9, 0.9], [-0.9, 0.9]], 'accent', 3, true, 'tint');
+  p.line([[-0.9, -0.5], [-0.8, -0.9], [0.8, -0.9], [0.9, -0.5]], 'accent', 3);
+  p.line([[-0.9, 0], [0.9, 0]], 'accent', 2);
+  p.line([[-0.12, -0.2], [0.12, -0.2], [0.12, 0.2], [-0.12, 0.2]], 'ink', 2.5, true);
+};
+
+/** A samosa: a fat triangle with a crimped edge. */
+export const samosa: Glyph = p => {
+  p.line([[0, -0.9], [0.95, 0.75], [-0.95, 0.75]], 'accent', 3, true, 'tint');
+  [-0.6, -0.3, 0, 0.3, 0.6].forEach(x => p.line([[x, 0.75], [x, 0.6]], 'accent', 1.5));
+};
