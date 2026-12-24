@@ -234,3 +234,46 @@ export const misri: Glyph = p => {
     p.line([[x - 0.18, y], [x, y - 0.2], [x + 0.18, y], [x, y + 0.2]], 'accent', 2.5, true),
   );
 };
+
+/** Sugarcane (गन्ना): two jointed canes with long leaves at the top, standing. */
+export const sugarcane: Glyph = p => {
+  [-0.18, 0.18].forEach((x, k) => {
+    const top = k === 0 ? -0.55 : -0.4;
+    p.line([[x - 0.06, 1], [x - 0.06, top], [x + 0.06, top], [x + 0.06, 1]], 'primary', 2.5, true);
+    for (let y = top + 0.3; y < 1; y += 0.3) p.line([[x - 0.09, y], [x + 0.09, y]], 'primary', 2.5);
+    p.line([[x, top], [x - 0.45, top - 0.4], [x - 0.6, top - 0.2]], 'primary', 2.5);
+    p.line([[x, top], [x + 0.4, top - 0.45], [x + 0.6, top - 0.3]], 'primary', 2.5);
+    p.line([[x, top], [x + 0.05, top - 0.45]], 'primary', 2.5);
+  });
+};
+
+/** A heap of sugar (शक्कर) on a small plate: a mound with grains. */
+export const sugarHeap: Glyph = p => {
+  p.line(arc([0, 0.55], 0.95, 0, 360, 20, 0.2), 'ink', 3, true);
+  p.line([[-0.7, 0.5], [-0.35, 0], [0, -0.25], [0.35, 0], [0.7, 0.5]], 'ink', 3);
+  [[-0.3, 0.3], [0, 0.1], [0.25, 0.32], [-0.05, 0.4], [0.4, 0.42], [-0.45, 0.45]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.04, 'accent', 2, true));
+};
+
+/** A glass of sharbat (शरबत) with a straw and a slice of lemon. */
+export const sharbat: Glyph = p => {
+  p.line([[-0.5, -0.6], [-0.38, 0.95], [0.38, 0.95], [0.5, -0.6]], 'ink', 3, true);
+  p.line([[-0.46, -0.25], [0.46, -0.25]], 'accent', 2.5);
+  p.line([[0.1, 0.6], [0.3, -0.95], [0.55, -1]], 'primary', 2.5);
+  p.line(arc([-0.5, -0.6], 0.22, 180, 360, 8, 0.22), 'accent', 2.5, true);
+};
+
+/** A roti (रोटी): a flat round bread with a few brown spots. */
+export const roti: Glyph = p => {
+  p.line(arc([0, 0], 0.95, 0, 360, 22, 0.5), 'accent', 3, true);
+  [[-0.4, -0.1], [0.2, 0.15], [0.45, -0.2], [-0.1, 0.25]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.07, 'ink', 1.5));
+};
+
+/** A market stall (बाज़ार की दुकान) with a striped awning, standing. */
+export const stall: Glyph = p => {
+  p.line([[-0.9, -0.5], [0.9, -0.5], [1, -0.25], [-1, -0.25]], 'accent', 3, true);
+  [-0.5, 0, 0.5].forEach(x => p.line([[x, -0.5], [x + 0.05, -0.25]], 'accent', 2));
+  p.line([[-0.85, -0.25], [-0.85, 1]], 'ink', 3);
+  p.line([[0.85, -0.25], [0.85, 1]], 'ink', 3);
+  p.line([[-0.85, 0.35], [0.85, 0.35], [0.85, 0.6], [-0.85, 0.6]], 'ink', 3, true);
+  [-0.5, -0.15, 0.2, 0.55].forEach(x => p.line(arc([x, 0.35], 0.13, 180, 360, 6, 0.12), 'primary', 2));
+};
