@@ -151,3 +151,92 @@ export const sugarBowl: Glyph = p => {
   p.line(arc([0, 0.2], 0.6, 180, 360, 10, 0.4), 'grid', 2);
   ([[-0.3, 0], [0, -0.1], [0.3, 0], [-0.15, 0.1], [0.15, 0.1]] as Pt[]).forEach(c => p.ring(c, 0.05, 'ink', 1.5, true));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3: कितने पैर?
+
+/** An earthworm (केंचुआ): a long wavy body with rings and no legs. */
+export const earthworm: Glyph = p => {
+  const body = wave([-0.95, 0.2], [0.9, 0.2], 0.18, 1.5, 30);
+  p.line(body, 'accent', 6);
+  [6, 12, 18, 24].forEach(i => {
+    const c = body[i];
+    if (c) {
+      p.line([[c[0], c[1] - 0.08], [c[0], c[1] + 0.08]], 'ink', 1.5);
+    }
+  });
+  p.ring([0.92, 0.2], 0.05, 'ink', 2, true);
+};
+
+/** Points on an ellipse centred on `c` (radii `rx`, `ry`), turned by `tilt` degrees. */
+function ellipse(c: Pt, rx: number, ry: number, tilt = 0, n = 18): Pt[] {
+  const t = (tilt * Math.PI) / 180;
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const a = (i / n) * 2 * Math.PI;
+    const [x, y] = [rx * Math.cos(a), ry * Math.sin(a)];
+    return [c[0] + x * Math.cos(t) - y * Math.sin(t), c[1] + x * Math.sin(t) + y * Math.cos(t)] as Pt;
+  });
+}
+
+/** A kangaroo upright on its big back legs, tail on the ground, with a pouch (stands, faces right). */
+export const kangaroo: Glyph = p => {
+  p.line([[-0.2, 0.45], [-0.55, 0.75], [-0.95, 0.97]], 'ink', 5);
+  p.line(ellipse([0, 0.1], 0.3, 0.5, -18), 'ink', 3, true);
+  p.line(ellipse([0.36, -0.58], 0.2, 0.12, 10), 'ink', 3, true);
+  p.line([[0.06, -0.36], [0.2, -0.54]], 'ink', 3);
+  p.line([[0.2, -0.28], [0.3, -0.47]], 'ink', 3);
+  p.line([[0.24, -0.66], [0.16, -0.95]], 'ink', 2.5);
+  p.line([[0.32, -0.68], [0.3, -0.97]], 'ink', 2.5);
+  p.ring([0.4, -0.62], 0.025, 'ink', 2, true);
+  p.line([[0.22, -0.18], [0.42, -0.02], [0.5, 0.06]], 'ink', 2.5);
+  p.line([[0.12, 0.45], [0.28, 0.72], [0.08, 0.97], [0.6, 1]], 'ink', 3.5);
+  p.line(arc([0.16, 0.18], 0.13, 10, 170, 8, 0.09), 'accent', 2.5);
+};
+
+/** Where a slow kangaroo touches the ground, in its unit box: 2 front paws, 2 back feet, then the tail. */
+export const KANGAROO_LOW_TOUCH: Pt[] = [[0.42, 1], [0.56, 1], [-0.28, 1], [-0.1, 1], [-0.98, 1]];
+
+/** A kangaroo walking slowly: bent over on four legs, tail on the ground (stands, faces right). */
+export const kangarooLow: Glyph = p => {
+  p.line([[-0.45, 0.4], [-0.75, 0.75], [-0.98, 1]], 'ink', 5);
+  p.line(ellipse([0, 0.32], 0.5, 0.27, -8), 'ink', 3, true);
+  p.line(ellipse([0.66, 0.02], 0.18, 0.11, 15), 'ink', 3, true);
+  p.line([[0.4, 0.16], [0.5, 0.04]], 'ink', 3);
+  p.line([[0.48, 0.24], [0.56, 0.1]], 'ink', 3);
+  p.line([[0.58, -0.06], [0.52, -0.32]], 'ink', 2.5);
+  p.line([[0.66, -0.07], [0.66, -0.33]], 'ink', 2.5);
+  p.line([[0.4, 0.5], [0.42, 1]], 'ink', 2.5);
+  p.line([[0.48, 0.48], [0.56, 1]], 'ink', 2.5);
+  p.line([[-0.2, 0.55], [-0.05, 0.78], [-0.28, 1], [-0.1, 1]], 'ink', 3.5);
+};
+
+/** A shoe, side view (toe to the right). */
+export const shoe: Glyph = p => {
+  p.line([[-0.8, -0.5], [-0.8, 0.5], [0.9, 0.5], [0.9, 0.2], [0.3, 0], [0, -0.5]], 'ink', 3, true);
+  p.line([[-0.8, 0.35], [0.9, 0.35]], 'ink', 2);
+  p.line([[-0.1, -0.3], [0.2, -0.1]], 'accent', 2);
+};
+
+/** A lump of jaggery (गुड़ की डली). */
+export const jaggery: Glyph = p => {
+  p.line([[-0.8, 0.5], [-0.6, -0.4], [0, -0.7], [0.7, -0.3], [0.85, 0.45], [0, 0.7]], 'accent', 3, true, 'accent');
+};
+
+/** A buffalo (भैंस): a heavy body, four legs and curved horns (stands, faces right). */
+export const buffalo: Glyph = p => {
+  p.line([[-0.85, -0.3], [0.55, -0.3], [0.6, 0.35], [-0.85, 0.35]], 'ink', 3, true);
+  [-0.7, -0.45, 0.25, 0.45].forEach(x => p.line([[x, 0.35], [x, 1]], 'ink', 3));
+  p.line([[0.55, -0.25], [0.95, -0.1], [0.95, 0.2], [0.6, 0.15]], 'ink', 3, true);
+  p.line(arc([0.75, -0.3], 0.2, 180, 360, 8), 'ink', 2.5);
+  p.line([[-0.85, -0.2], [-1, 0.3]], 'ink', 2);
+};
+
+/** A firefly (जुगनू): a small bug with wings and a glowing tail. */
+export const firefly: Glyph = p => {
+  p.ring([0.45, 0.35], 0.42, 'glow', 2, true);
+  p.line(arc([0, 0], 0.4, 0, 360, 14, 0.22), 'ink', 3, true);
+  p.ring([0.45, 0.35], 0.16, 'accent', 2, true);
+  p.line([[-0.1, -0.15], [-0.45, -0.75], [0.15, -0.3]], 'ink', 2, true);
+  p.line([[0.05, -0.15], [0.3, -0.8], [0.35, -0.2]], 'ink', 2, true);
+  p.ring([-0.42, -0.02], 0.1, 'ink', 2, true);
+};
