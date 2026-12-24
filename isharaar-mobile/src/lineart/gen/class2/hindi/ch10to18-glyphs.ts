@@ -83,3 +83,50 @@ export const dogLying: Glyph = p => {
 export const spot: Glyph = p => {
   p.ring([0, 0], 0.8, 'accent', 2, true);
 };
+
+/** A brinjal (बैंगन): a long curved body with a green cap. */
+export const brinjal: Glyph = p => {
+  p.line([[-0.55, -0.35], [-0.2, -0.55], [0.4, -0.2], [0.8, 0.35], [0.7, 0.8], [0.25, 0.85], [-0.1, 0.4], [-0.55, -0.1]], 'ink', 3, true, 'tint');
+  p.line([[-0.85, -0.65], [-0.55, -0.35], [-0.3, -0.7], [-0.15, -0.45]], 'primary', 3);
+};
+
+/** A tomato (टमाटर): round, with a small leafy top. */
+export const tomato: Glyph = p => {
+  p.line(arc([0, 0.15], 0.75, 0, 360, 18, 0.65), 'accent', 3, true);
+  p.line([[-0.3, -0.45], [0, -0.3], [0.3, -0.45]], 'primary', 3);
+  p.line([[0, -0.3], [0, -0.7]], 'primary', 3);
+};
+
+/** A pea pod (मटर) with three peas showing. */
+export const peaPod: Glyph = p => {
+  p.line(arc([0, 0], 0.95, 160, 380, 16, 0.42), 'primary', 3, true);
+  [-0.45, 0, 0.45].forEach(x => p.ring([x, 0.02], 0.2, 'primary', 2.5));
+};
+
+/** A sunflower (सूरजमुखी): a big centre ring with petals all round, on a stalk. Stands on y = 1. */
+export const sunflower: Glyph = p => {
+  p.line([[0, -0.2], [0, 1]], 'primary', 3);
+  p.line([[0, 0.5], [0.4, 0.25]], 'primary', 3);
+  for (let a = 0; a < 360; a += 30) {
+    const r = (a * Math.PI) / 180;
+    p.line([[0.28 * Math.cos(r), -0.55 + 0.28 * Math.sin(r)], [0.55 * Math.cos(r), -0.55 + 0.55 * Math.sin(r)]], 'accent', 3);
+  }
+  p.ring([0, -0.55], 0.26, 'ink', 3, true);
+};
+
+/** A chunni (चुन्नी, a long scarf) hanging from a rod, with a fringe at the bottom. */
+export const chunni: Glyph = p => {
+  p.line([[-0.9, -0.85], [0.9, -0.85]], 'ink', 3);
+  p.line([[-0.45, -0.85], [-0.55, 0.7], [0.15, 0.7], [0.3, -0.85]], 'accent', 3, true, 'tint');
+  [-0.45, -0.3, -0.15, 0, 0.12].forEach(x => p.line([[x, 0.7], [x, 0.9]], 'accent', 2));
+  p.line([[-0.5, 0.2], [0.2, 0.2]], 'accent', 2);
+};
+
+/** A bed seen from the side with a pillow; two sleepers are drawn by the lesson. Stands on y = 1. */
+export const bigBed: Glyph = p => {
+  p.line([[-1, 1], [-1, -0.2]], 'ink', 3);
+  p.line([[1, 1], [1, 0.1]], 'ink', 3);
+  p.line([[-1, 0.35], [1, 0.35]], 'ink', 3);
+  p.line([[-1, 0.6], [1, 0.6]], 'ink', 3);
+  p.line(arc([-0.72, 0.22], 0.22, 0, 360, 10, 0.12), 'grid', 2, true);
+};

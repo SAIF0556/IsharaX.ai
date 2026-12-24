@@ -75,15 +75,16 @@ export function hasLetter(word: string, letter: string): boolean {
   });
 }
 
+/** A sign shown on its own, on a dotted circle as the book prints it: ◌ी, ◌ं. */
+export const signOnCircle = (sign: string): string => '\u25CC' + sign;
+
 /** The index of each akshar of a word that holds this letter. */
 export const partsWithLetter = (word: string, letter: string): number[] =>
   akshars(word).flatMap((p, i) => (hasLetter(p, letter) ? [i] : []));
 
-/** Does `word` begin with `inner` as whole akshar blocks (गुलाबी begins with गुलाब)? */
+/** Does `word` begin with the shorter word `inner`, letter for letter (गुलाबी begins with गुलाब, then ी)? */
 export function startsWithWord(word: string, inner: string): boolean {
-  const a = akshars(word);
-  const c = akshars(inner);
-  return c.length < a.length && c.every((p, i) => a[i] === p);
+  return word.length > inner.length && word.startsWith(inner);
 }
 
 // ---------------------------------------------------------------------------------------------------
