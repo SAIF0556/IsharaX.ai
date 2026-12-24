@@ -440,3 +440,21 @@ export const fruitTree: Glyph = p => {
     i % 2 ? p.ring(c, 0.08, 'accent', 2.5) : p.ring(c, 0.1, 'accent', 2.5, true),
   );
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 17: the wind.
+
+/** One balloon (फुग्गा) on a string, tied at the bottom (y = 1). */
+export const balloon: Glyph = p => {
+  p.line(arc([0, -0.35], 0.5, 0, 360, 18, 0.6), 'accent', 3, true, 'tint');
+  p.line([[-0.08, 0.25], [0.08, 0.25], [0, 0.33]], 'accent', 2.5, true);
+  p.line([[0, 0.33], [0.1, 0.6], [-0.05, 0.8], [0, 1]], 'grid', 1.5);
+};
+
+/** Gusts of wind: three curling lines blowing to the right. */
+export const gust: Glyph = p => {
+  [-0.5, 0, 0.5].forEach((y, i) => {
+    const x0 = -0.9 + i * 0.15;
+    p.line([[x0, y], [0.3, y], ...arc([0.3, y - 0.18], 0.18, 90, -180, 8)], 'grid', 2.5);
+  });
+};
