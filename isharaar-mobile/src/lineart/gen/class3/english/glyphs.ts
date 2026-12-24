@@ -183,9 +183,84 @@ const present: Glyph = p => {
   p.line([[0, -0.55], [0.4, -0.9], [0.35, -0.55]], 'accent', 3);
 };
 
+/** A chair, side view (feet at y = 1). */
+const chair: Glyph = p => {
+  p.line([[-0.45, -0.95], [-0.45, 1]], 'ink', 3);
+  p.line([[-0.45, 0.1], [0.5, 0.1], [0.5, 1]], 'ink', 3);
+  p.line([[-0.45, -0.95], [-0.25, -0.95], [-0.25, 0.1]], 'ink', 2.5);
+};
+
+/** A sewing needle with a thread through its eye. */
+const needle: Glyph = p => {
+  p.line([[-0.8, 0.8], [0.7, -0.7]], 'ink', 3);
+  p.line(oval([0.62, -0.62], 0.09, 0.05, 8).map(([x, y]) => [x, y] as Pt), 'ink', 2, true);
+  p.line([[0.62, -0.62], [0.9, -0.9], [0.95, -0.3], [0.6, 0.1], [0.9, 0.6]], 'accent', 2);
+};
+
+/** A reel of thread. */
+const thread: Glyph = p => {
+  p.line([[-0.6, -0.8], [0.6, -0.8], [0.6, -0.62], [-0.6, -0.62]], 'ink', 3, true);
+  p.line([[-0.6, 0.62], [0.6, 0.62], [0.6, 0.8], [-0.6, 0.8]], 'ink', 3, true);
+  p.line([[-0.45, -0.62], [0.45, -0.62], [0.45, 0.62], [-0.45, 0.62]], 'accent', 3, true, 'tint');
+  [-0.35, -0.1, 0.15, 0.4].forEach(y => p.line([[-0.45, y], [0.45, y + 0.12]], 'accent', 1.5));
+};
+
+/** A padlock. */
+const lock: Glyph = p => {
+  p.line(arc([0, -0.2], 0.42, 180, 360, 12), 'ink', 4);
+  p.line([[-0.42, -0.2], [-0.42, 0]], 'ink', 4);
+  p.line([[0.42, -0.2], [0.42, 0]], 'ink', 4);
+  p.line([[-0.65, 0], [0.65, 0], [0.65, 0.9], [-0.65, 0.9]], 'ink', 3, true, 'tint');
+  p.ring([0, 0.38], 0.1, 'ink', 2, true);
+  p.line([[0, 0.45], [0, 0.68]], 'ink', 3);
+};
+
+/** A key. */
+const key: Glyph = p => {
+  p.ring([-0.55, 0], 0.32, 'ink', 3);
+  p.line([[-0.23, 0], [0.9, 0]], 'ink', 3);
+  p.line([[0.55, 0], [0.55, 0.3]], 'ink', 3);
+  p.line([[0.8, 0], [0.8, 0.25]], 'ink', 3);
+};
+
+/** Two idlis on a plate. */
+const idli: Glyph = p => {
+  p.line(oval([0, 0.55], 0.95, 0.22), 'ink', 3, true);
+  p.line(arc([-0.38, 0.45], 0.36, 180, 360, 10, 0.3).concat([[-0.02, 0.45], [-0.74, 0.45]]), 'ink', 3, true, 'tint');
+  p.line(arc([0.38, 0.45], 0.36, 180, 360, 10, 0.3).concat([[0.74, 0.45], [0.02, 0.45]]), 'ink', 3, true, 'tint');
+};
+
+/** A bowl of sambar with steam. */
+const sambar: Glyph = p => {
+  p.line(arc([0, 0], 0.8, 0, 180, 12, 0.75).concat([[-0.8, 0]]), 'ink', 3, true);
+  p.line([[-0.8, 0], [0.8, 0]], 'ink', 3);
+  p.line(oval([0, 0], 0.8, 0.12), 'accent', 2, true, 'accent');
+  [-0.3, 0, 0.3].forEach(x => p.line([[x, -0.25], [x + 0.08, -0.45], [x - 0.04, -0.65], [x + 0.06, -0.85]], 'grid', 2));
+};
+
+/** A coil of rope. */
+const rope: Glyph = p => {
+  [0.7, 0.5, 0.3].forEach(r => p.ring([0, 0.1], r, 'accent', 3));
+  p.line([[0.7, 0.1], [0.85, -0.5], [0.6, -0.9]], 'accent', 3);
+};
+
+/** A leaf floating (flat, pointed both ends). */
+const floatLeaf: Glyph = p => {
+  p.line([...arc([0, 0.6], 1, 215, 325, 8), ...arc([0, -0.6], 1, 35, 145, 8)], 'primary', 3, true, 'primary');
+  p.line([[-0.8, 0], [0.8, 0]], 'ink', 1.5);
+};
+
+/** A hunter's net on a short handle. */
+const net: Glyph = p => {
+  p.line([[0.9, 0.9], [0.25, 0.25]], 'ink', 3);
+  p.ring([-0.2, -0.2], 0.62, 'ink', 3);
+  [-0.55, -0.2, 0.15].forEach(x => p.line([[x, -0.75], [x, 0.35]], 'grid', 1.5));
+  [-0.55, -0.2, 0.15].forEach(y => p.line([[-0.75, y], [0.35, y]], 'grid', 1.5));
+};
+
 /** Glyphs of this unit by name. */
-export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present } satisfies Record<string, Glyph>;
+export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net } satisfies Record<string, Glyph>;
 export type G3Name = keyof typeof G3;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow']);
+export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair']);
