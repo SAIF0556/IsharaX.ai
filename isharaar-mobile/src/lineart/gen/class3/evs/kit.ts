@@ -739,3 +739,84 @@ export const antTop: Glyph = p => {
   });
   [-1, 1].forEach(s => p.line([[s * 0.08, -0.76], [s * 0.25, -0.98]], 'ink', 2));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 7 (Water: A Precious Gift).
+
+export type Vessel = 'clay' | 'surahi' | 'copper' | 'brass' | 'steel' | 'aluminium' | 'glass' | 'plastic' | 'bucket';
+
+/** A water vessel of the given kind, standing on y = 1. */
+export const vesselOf =
+  (kind: Vessel): Glyph =>
+  p => {
+    const warm = kind === 'clay' || kind === 'surahi' || kind === 'copper' || kind === 'brass';
+    const role = kind === 'copper' || kind === 'brass' ? 'accent' : 'ink';
+    const fill = warm ? 'accent' : 'tint';
+    if (kind === 'clay' || kind === 'brass' || kind === 'steel') {
+      p.line([...arc([0, 0.3], 0.72, -68, 248, 20, 0.68), [-0.24, -0.5], [-0.34, -0.7], [0.34, -0.7], [0.24, -0.5]], role, 3, true, fill);
+      if (kind === 'steel') p.line([[-0.45, 0.05], [-0.4, 0.5]], 'grid', 3);
+    } else if (kind === 'surahi') {
+      p.line([...arc([0, 0.45], 0.55, -78, 258, 20, 0.52), [-0.12, -0.75], [-0.22, -0.92], [0.22, -0.92], [0.12, -0.75]], role, 3, true, fill);
+    } else if (kind === 'copper') {
+      p.line([...arc([0, 0.4], 0.62, -66, 246, 20, 0.58), [-0.2, -0.3], [-0.42, -0.55], [0.42, -0.55], [0.2, -0.3]], role, 3, true, fill);
+    } else if (kind === 'aluminium') {
+      p.line([[-0.7, -0.3], [0.7, -0.3], [0.65, 0.98], [-0.65, 0.98]], 'ink', 3, true, 'tint');
+      p.line([[-0.78, -0.3], [0.78, -0.3]], 'ink', 4);
+      p.line([[-0.7, -0.1], [-0.9, -0.1]], 'ink', 3);
+      p.line([[0.7, -0.1], [0.9, -0.1]], 'ink', 3);
+    } else if (kind === 'glass' || kind === 'plastic') {
+      p.line([[-0.14, -0.9], [0.14, -0.9], [0.14, -0.6], [0.38, -0.38], [0.38, 0.98], [-0.38, 0.98], [-0.38, -0.38], [-0.14, -0.6]], 'ink', 3, true, 'tint');
+      if (kind === 'glass') p.line([[-0.38, 0.2], [0.38, 0.2]], 'primary', 2.5);
+      if (kind === 'plastic') {
+        p.line([[-0.16, -1], [0.16, -1], [0.16, -0.86], [-0.16, -0.86]], 'accent', 2.5, true, 'accent');
+        [0.1, 0.45].forEach(y => p.line([[-0.38, y], [0.38, y]], 'ink', 2));
+      }
+    } else {
+      p.line([[-0.7, -0.4], [0.7, -0.4], [0.52, 0.98], [-0.52, 0.98]], 'ink', 3, true, 'tint');
+      p.line(arc([0, -0.4], 0.66, 180, 360, 10, 0.5), 'ink', 2.5);
+    }
+  };
+
+/** A well with a pulley, rope and bucket; the well stands on the ground at x. */
+export function wellPulley(d: Draw, x: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.rect([x - 40, 160], [x + 40, 196], { stroke: 3, fill: 'tint', fillOpacity: 0.6, at });
+  [[x - 40, 172], [x - 10, 184], [x + 18, 172]].forEach(([a = 0, b = 0]) => d.line([a, b], [a + 22, b], { role: 'grid', stroke: 1.5, at }));
+  d.line([x - 34, 160], [x - 34, 90], { stroke: 3, at: at + 0.2 });
+  d.line([x + 34, 160], [x + 34, 90], { stroke: 3, at: at + 0.2 });
+  d.line([x - 40, 90], [x + 40, 90], { stroke: 3.5, at: at + 0.2 });
+  d.circle([x, 100], 9, { stroke: 2.5, role: 'accent', at: at + 0.4 });
+  d.line([x + 9, 100], [x + 9, 136], { stroke: 1.5, at: at + 0.5 });
+  d.poly([[x + 1, 136], [x + 17, 136], [x + 15, 150], [x + 3, 150]], { stroke: 2.5, fill: 'tint', at: at + 0.6 });
+}
+
+/** A hand pump standing on the ground at x, spout to the right. */
+export function handPump(d: Draw, x: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.rect([x - 8, 110], [x + 8, 196], { stroke: 3, fill: 'tint', at });
+  d.line([x + 8, 140], [x + 34, 148], { stroke: 4, at });
+  d.line([x - 8, 116], [x - 50, 100], { stroke: 4, role: 'accent', at: at + 0.2 });
+  d.circle([x, 110], 5, { stroke: 2.5, at });
+}
+
+/** A water tanker lorry, wheels on the ground, front at the right. */
+export function tanker(d: Draw, x: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.poly(arc([x - 20, 156], 52, 0, 360, 20, 22), { stroke: 3, fill: 'tint', at });
+  d.poly([[x + 38, 180], [x + 38, 136], [x + 62, 136], [x + 76, 156], [x + 76, 180]], { stroke: 3, at });
+  d.line([x - 76, 180], [x + 76, 180], { stroke: 3, at });
+  [x - 52, x + 6, x + 56].forEach(cx => d.circle([cx, 186], 10, { stroke: 3, fill: 'ink', fillOpacity: 0.3, at }));
+  d.line([x - 20, 134], [x - 20, 128], { stroke: 3, at });
+}
+
+/** Rain between x0 and x1, from y0 to y1: light (short dashes) or heavy (long lines), straight or slanting. */
+export function rainLines(d: Draw, x0: number, x1: number, y0: number, y1: number, o: { heavy?: boolean; slant?: number; at?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const slant = o.slant ?? 0;
+  const step = o.heavy ? 14 : 30;
+  for (let x = x0, i = 0; x <= x1; x += step, i++) {
+    if (o.heavy) d.line([x, y0], [x + slant, y1], { role: 'primary', stroke: 2, at: at + i * 0.03 });
+    else
+      for (let y = y0 + (i % 2) * 16; y < y1 - 8; y += 34) d.line([x + (slant * (y - y0)) / (y1 - y0), y], [x + (slant * (y + 8 - y0)) / (y1 - y0), y + 8], { role: 'primary', stroke: 2, at: at + i * 0.03 });
+  }
+}
