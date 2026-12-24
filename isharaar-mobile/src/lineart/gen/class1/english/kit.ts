@@ -6,6 +6,7 @@
 import type { Draw, Opts } from '@/lineart/draw';
 import { animal, arc, front, glyph, thing, THING_NAMES, type AnimalKind, type Glyph, type ThingName, type ThingOptions } from '@/lineart/gen/figures';
 import { FOOD } from '@/lineart/gen/class1/english/food';
+import { SEASONS } from '@/lineart/gen/class1/english/seasons';
 import type { Bi, Pt, Role } from '@/lineart/scene';
 
 /** English and Hindi text. */
@@ -929,7 +930,7 @@ const beak: Glyph = p => {
 const num = (n: string): Glyph => p => p.text([0, 0.4], n, 44, 'ink');
 
 /** Glyphs of this kit by name. */
-export const G = { egg, cap: capHat, balloon, clock, axe, hand, tap, soap, goat, iceCube, jug, lion, mango, orange, nose, parrot, quilt, rat, umbrella, van, well, xray, yarn, zebra, foot, bee, cart, door, den, ear, arm, comb, gate, iron, inkpot, jacket, jackfruit, fox, pen, bus, ship, kettle, key, lemon, owl, nest, quill, rose, ring, swan, tomato, vase, wall, xylophone, yak, yoyo, zip, feather, flag, monkey, mug, map, fan, milk, toothbrush, rainbow, mouth, food, snake, rabbit, deer, tiger, men, bat, whale, spider, web, hive, anthill, burrow, box, boxOpen, hat, crow, pigeon, sparrow, cock, peacock, pig, jam, grass, field, verandah, beak, ...FOOD, six: num('6'), seven: num('7'), nine: num('9'), ten: num('10'), five: num('5'), question: num('?') } satisfies Record<string, Glyph>;
+export const G = { egg, cap: capHat, balloon, clock, axe, hand, tap, soap, goat, iceCube, jug, lion, mango, orange, nose, parrot, quilt, rat, umbrella, van, well, xray, yarn, zebra, foot, bee, cart, door, den, ear, arm, comb, gate, iron, inkpot, jacket, jackfruit, fox, pen, bus, ship, kettle, key, lemon, owl, nest, quill, rose, ring, swan, tomato, vase, wall, xylophone, yak, yoyo, zip, feather, flag, monkey, mug, map, fan, milk, toothbrush, rainbow, mouth, food, snake, rabbit, deer, tiger, men, bat, whale, spider, web, hive, anthill, burrow, box, boxOpen, hat, crow, pigeon, sparrow, cock, peacock, pig, jam, grass, field, verandah, beak, ...FOOD, ...SEASONS, six: num('6'), seven: num('7'), nine: num('9'), ten: num('10'), five: num('5'), question: num('?') } satisfies Record<string, Glyph>;
 export type GName = keyof typeof G;
 
 /** Glyphs that stand on `at` (feet on the ground). */
@@ -944,7 +945,7 @@ const KIT_ANIMAL = new Set(['dog', 'cat', 'horse', 'lamb']);
 const GLYPH_ANIMAL = new Set(['ant', 'bird', 'fish', 'butterfly', 'snail', 'frog', 'elephant', 'hen', 'cow']);
 const THING_ALIAS: Record<string, ThingName> = { lamp: 'diya', utensils: 'pot' };
 const STANDING_THING = new Set(['tree', 'house', 'school', 'table', 'bed', 'mat', 'hut', 'mountain', 'pole', 'goal', 'plant']);
-const ALIAS: Record<string, GName> = { 'ice-cube': 'iceCube', 'x-ray': 'xray', 'yo-yo': 'yoyo', mouse: 'rat', uniform: 'jacket', coat: 'jacket', 'question mark': 'question', ice: 'iceCube' };
+const ALIAS: Record<string, GName> = { 'ice-cube': 'iceCube', 'x-ray': 'xray', 'yo-yo': 'yoyo', mouse: 'rat', uniform: 'jacket', coat: 'jacket', 'question mark': 'question', ice: 'iceCube', 't-shirt': 'tshirt', 'woollen cap': 'woollenCap', 'dhoti-kurta': 'dhotiKurta', 'salwar suit': 'salwarSuit', 'lungi-angavastram': 'lungi', shirt: 'jacket', boat: 'paperBoat', 'new leaves': 'leaves' };
 
 /**
  * Draws the picture for a word (an animal, a kit thing or one of this kit's glyphs) in a box of half-width
