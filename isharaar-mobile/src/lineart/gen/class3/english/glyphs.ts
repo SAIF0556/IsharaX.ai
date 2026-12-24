@@ -1,0 +1,191 @@
+/**
+ * Glyphs for the Class 3 English (Santoor) pictures: the book's animals, foods and things that the shared kit
+ * lacks. Each draws with a `Pen` in a -1..1 box (y down); `STANDING3` lists the ones whose feet are at y = 1.
+ * Colours are roles and never carry meaning alone: lessons name every colour in words.
+ */
+import { arc, type Glyph } from '@/lineart/gen/figures';
+import type { Pt } from '@/lineart/scene';
+
+const oval = (c: Pt, rx: number, ry: number, n = 16): Pt[] => arc(c, rx, 0, 360, n, ry);
+
+/** A duck swimming or standing, side view, facing right; the bottom of its body is at y = 1. */
+const duck: Glyph = p => {
+  p.line([[-0.62, 0.42], [-1, 0.18], [-0.72, 0.72]], 'ink', 3, true, 'tint');
+  p.line(oval([-0.05, 0.62], 0.72, 0.36), 'ink', 3, true, 'tint');
+  p.line([[0.35, 0.35], [0.42, 0.02]], 'ink', 3);
+  p.line([[0.62, 0.38], [0.68, 0.02]], 'ink', 3);
+  p.line(oval([0.55, -0.22], 0.27, 0.27, 12), 'ink', 3, true, 'tint');
+  p.line([[0.78, -0.24], [1, -0.14], [0.78, -0.06]], 'accent', 2.5, true, 'accent');
+  p.ring([0.6, -0.28], 0.05, 'ink', 1.5, true);
+  p.line(arc([-0.15, 0.6], 0.38, 200, 330, 6, 0.18), 'ink', 2);
+};
+
+/** A small round chick with two thin legs (feet at y = 1). */
+const chick: Glyph = p => {
+  p.line(oval([-0.05, 0.35], 0.55, 0.45), 'ink', 3, true, 'tint');
+  p.ring([0.4, -0.3], 0.3, 'ink', 3);
+  p.line([[0.68, -0.34], [0.92, -0.26], [0.68, -0.18]], 'accent', 2.5, true, 'accent');
+  p.ring([0.46, -0.36], 0.05, 'ink', 1.5, true);
+  p.line([[-0.1, 0.78], [-0.15, 1]], 'accent', 2.5);
+  p.line([[0.12, 0.78], [0.15, 1]], 'accent', 2.5);
+};
+
+/** A crayon lying flat, point to the right. */
+const crayon: Glyph = p => {
+  p.line([[-0.95, -0.22], [0.45, -0.22], [0.45, 0.22], [-0.95, 0.22]], 'ink', 3, true, 'tint');
+  p.line([[0.45, -0.22], [0.95, 0], [0.45, 0.22]], 'ink', 3, true);
+  p.line([[-0.6, -0.22], [-0.6, 0.22]], 'ink', 2);
+  p.line([[0.1, -0.22], [0.1, 0.22]], 'ink', 2);
+};
+
+/** A bunch of grapes. */
+const grapes: Glyph = p => {
+  p.line([[0, -0.95], [0.05, -0.65]], 'ink', 3);
+  p.line([[0.05, -0.8], [0.45, -0.95], [0.35, -0.7]], 'primary', 2.5, true, 'primary');
+  ([[-0.3, -0.45], [0, -0.45], [0.3, -0.45], [-0.15, -0.15], [0.15, -0.15], [-0.42, -0.15], [0.42, -0.15], [0, 0.15], [-0.28, 0.15], [0.28, 0.15], [-0.14, 0.45], [0.14, 0.45], [0, 0.72]] as Pt[]).forEach(c => p.ring(c, 0.15, 'ink', 2.5));
+};
+
+/** A crab seen from above: body, eyes on stalks, claws and legs. */
+const crab: Glyph = p => {
+  p.line(oval([0, 0.2], 0.55, 0.35), 'ink', 3, true, 'tint');
+  [-1, 1].forEach(s => {
+    p.line([[0.15 * s, -0.12], [0.18 * s, -0.35]], 'ink', 2);
+    p.ring([0.18 * s, -0.4], 0.06, 'ink', 1.5, true);
+    p.line([[0.45 * s, 0], [0.75 * s, -0.3], [0.7 * s, -0.6]], 'ink', 3);
+    p.line([[0.7 * s, -0.6], [0.95 * s, -0.75], [0.85 * s, -0.45], [0.7 * s, -0.6]], 'ink', 2.5, true, 'tint');
+    [0.25, 0.4, 0.52].forEach((y, i) => p.line([[0.5 * s, y], [(0.85 + i * 0.03) * s, y + 0.25]], 'ink', 2.5));
+  });
+};
+
+/** A crow standing side-on (feet at y = 1). */
+const crow: Glyph = p => {
+  for (let i = 0; i < 3; i++) {
+    p.line([[-0.5, 0.15], [-0.95, -0.02], [-0.9, 0.22], [-0.5, 0.36]], 'ink', 3, true, 'ink');
+    p.line(oval([-0.05, 0.2], 0.5, 0.32), 'ink', 3, true, 'ink');
+    p.line(oval([0.42, -0.22], 0.2, 0.2, 12), 'ink', 3, true, 'ink');
+  }
+  p.line([[0.6, -0.28], [0.88, -0.2], [0.6, -0.13]], 'ink', 2.5, true, 'grid');
+  p.ring([0.47, -0.27], 0.045, 'tint', 1.5, true);
+  p.line([[-0.08, 0.5], [-0.12, 1]], 'ink', 2.5);
+  p.line([[0.1, 0.5], [0.12, 1]], 'ink', 2.5);
+};
+
+/** A frock (a dress). */
+const dress: Glyph = p => {
+  p.line([[-0.3, -0.9], [-0.12, -0.75], [0.12, -0.75], [0.3, -0.9], [0.55, -0.6], [0.35, -0.45], [0.3, -0.2], [0.8, 0.9], [-0.8, 0.9], [-0.3, -0.2], [-0.35, -0.45], [-0.55, -0.6]], 'ink', 3, true, 'tint');
+  p.line([[-0.3, -0.2], [0.3, -0.2]], 'ink', 2);
+};
+
+/** A prize cup on a stand. */
+const prize: Glyph = p => {
+  p.line([[-0.55, -0.85], [0.55, -0.85], [0.45, -0.2], [0.15, 0.1], [-0.15, 0.1], [-0.45, -0.2]], 'accent', 3, true, 'accent');
+  p.line(arc([-0.55, -0.55], 0.25, 90, 270, 8), 'accent', 3);
+  p.line(arc([0.55, -0.55], 0.25, -90, 90, 8), 'accent', 3);
+  p.line([[-0.1, 0.1], [-0.1, 0.5], [0.1, 0.5], [0.1, 0.1]], 'ink', 2.5);
+  p.line([[-0.45, 0.5], [0.45, 0.5], [0.45, 0.85], [-0.45, 0.85]], 'ink', 3, true);
+};
+
+/** Two cherries on stems. */
+const cherry: Glyph = p => {
+  p.ring([-0.4, 0.45], 0.32, 'accent', 3, false);
+  p.ring([0.4, 0.5], 0.32, 'accent', 3, false);
+  p.line([[-0.35, 0.13], [0.05, -0.8], [0.38, 0.18]], 'primary', 2.5);
+  p.line([[0.05, -0.8], [0.45, -0.85], [0.3, -0.6]], 'primary', 2.5, true, 'primary');
+};
+
+/** A folded newspaper with a heading and lines of print. */
+const newspaper: Glyph = p => {
+  p.line([[-0.85, -0.7], [0.85, -0.7], [0.85, 0.75], [-0.85, 0.75]], 'ink', 3, true);
+  p.text([0, -0.12], 'NEWS', 13, 'ink');
+  [0.12, 0.3, 0.48].forEach(y => {
+    p.line([[-0.7, y], [-0.08, y]], 'grid', 2);
+    p.line([[0.08, y], [0.7, y]], 'grid', 2);
+  });
+};
+
+/** A wriggly earthworm. */
+const earthworm: Glyph = p => {
+  const pts: Pt[] = Array.from({ length: 17 }, (_, i) => [-0.9 + i * 0.11, 0.2 + 0.25 * Math.sin(i * 0.8)]);
+  p.line(pts, 'accent', 7);
+  p.ring(pts[pts.length - 1] ?? [0.9, 0], 0.06, 'ink', 1.5, true);
+  p.line([[-1, 0.85], [1, 0.85]], 'grid', 2);
+};
+
+/** Three small round berries with a little crown on each. */
+const blueberry: Glyph = p => {
+  ([[-0.38, 0.25], [0.38, 0.25], [0, -0.3]] as Pt[]).forEach(([x, y]) => {
+    p.ring([x, y], 0.36, 'ink', 3);
+    p.line([[x - 0.1, y - 0.06], [x, y + 0.04], [x + 0.1, y - 0.06]], 'ink', 2);
+  });
+};
+
+/** A basketball: a ball under a hoop and net. */
+const basketball: Glyph = p => {
+  p.line([[0.55, -0.95], [0.55, 0.95]], 'ink', 3);
+  p.line([[0.55, -0.6], [-0.05, -0.6]], 'ink', 3);
+  p.line(oval([-0.3, -0.6], 0.28, 0.08, 12), 'accent', 3, true);
+  p.line([[-0.55, -0.58], [-0.42, -0.25], [-0.18, -0.25], [-0.05, -0.58]], 'grid', 2);
+  p.ring([-0.35, 0.5], 0.38, 'ink', 3);
+  p.line([[-0.73, 0.5], [0.03, 0.5]], 'ink', 2);
+  p.line(arc([-0.35, 0.5], 0.38, 260, 460, 8, 0.38).map(([x, y]) => [x * 0.45 - 0.19, y] as Pt), 'ink', 2);
+};
+
+/** A rainbow of three arcs over a little cloud. */
+const rainbow: Glyph = p => {
+  (['accent', 'primary', 'ink'] as const).forEach((role, i) => p.line(arc([0, 0.6], 0.95 - i * 0.2, 180, 360, 16), role, 3));
+};
+
+/** An ice-cream in a cone. */
+const icecream: Glyph = p => {
+  p.line(arc([0, -0.25], 0.45, 180, 360, 12).concat([[0.45, -0.2], [-0.45, -0.2]]), 'ink', 3, true, 'tint');
+  p.line([[-0.42, -0.15], [0.42, -0.15], [0, 0.95]], 'accent', 3, true);
+  p.line([[-0.2, 0.15], [0.25, -0.05]], 'accent', 1.5);
+  p.line([[-0.1, 0.45], [0.15, 0.3]], 'accent', 1.5);
+};
+
+/** An orange: a ring with a small leaf. */
+const orange: Glyph = p => {
+  p.ring([0, 0.1], 0.75, 'accent', 3, false);
+  p.line([[0, -0.65], [0.05, -0.85]], 'ink', 2.5);
+  p.line([[0.05, -0.8], [0.45, -0.9], [0.3, -0.65]], 'primary', 2.5, true, 'primary');
+  p.ring([0.25, -0.15], 0.06, 'accent', 1.5, true);
+};
+
+/** A box of crayons (a pack). */
+const crayonPack: Glyph = p => {
+  [-0.6, -0.36, -0.12, 0.12, 0.36, 0.6].forEach((x, i) => {
+    const top = i % 2 ? -0.55 : -0.75;
+    p.line([[x - 0.09, -0.2], [x - 0.09, top + 0.15], [x, top], [x + 0.09, top + 0.15], [x + 0.09, -0.2]], 'ink', 2.5);
+  });
+  p.line([[-0.8, -0.2], [0.8, -0.2], [0.8, 0.85], [-0.8, 0.85]], 'ink', 3, true, 'tint');
+  p.text([0, 0.45], 'crayons', 13, 'ink');
+};
+
+/** A cricket bat, standing on its toe. */
+const bat: Glyph = p => {
+  p.line([[-0.05, -0.95], [0.05, -0.95], [0.06, -0.35], [-0.06, -0.35]], 'ink', 3, true);
+  p.line([[-0.2, -0.35], [0.2, -0.35], [0.22, 0.9], [-0.22, 0.9]], 'ink', 3, true, 'tint');
+};
+
+/** A full sack, tied at the top. */
+const sack: Glyph = p => {
+  p.line([[-0.25, -0.55], [-0.7, 0.1], [-0.65, 0.85], [0.65, 0.85], [0.7, 0.1], [0.25, -0.55]], 'ink', 3, true, 'tint');
+  p.line([[-0.3, -0.55], [0.3, -0.55]], 'ink', 3);
+  p.line([[-0.2, -0.55], [-0.3, -0.85], [0, -0.65], [0.3, -0.85], [0.2, -0.55]], 'ink', 2.5);
+};
+
+/** A present: a box with a ribbon and a bow. */
+const present: Glyph = p => {
+  p.line([[-0.75, -0.3], [0.75, -0.3], [0.75, 0.85], [-0.75, 0.85]], 'ink', 3, true, 'tint');
+  p.line([[-0.85, -0.55], [0.85, -0.55], [0.85, -0.3], [-0.85, -0.3]], 'ink', 3, true);
+  p.line([[0, -0.55], [0, 0.85]], 'accent', 4);
+  p.line([[0, -0.55], [-0.4, -0.9], [-0.35, -0.55]], 'accent', 3);
+  p.line([[0, -0.55], [0.4, -0.9], [0.35, -0.55]], 'accent', 3);
+};
+
+/** Glyphs of this unit by name. */
+export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present } satisfies Record<string, Glyph>;
+export type G3Name = keyof typeof G3;
+
+/** Glyphs whose feet (or bottom) sit on `at`. */
+export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow']);
