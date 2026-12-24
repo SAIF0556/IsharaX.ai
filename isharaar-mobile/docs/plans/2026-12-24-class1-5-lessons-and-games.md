@@ -289,6 +289,14 @@ export const CHAPTER_5: Chapter = {
 - **Class-aware test helpers** with limits by age (`gameLimitsFor`, `lessonLimitsFor`), a cross-class registry test
   (`__tests__/chapterGames/allClasses.test.ts`, `__tests__/lineart/allClasses.test.ts`), and `PREVIEW_CLASS` in the
   picture preview tool.
+- **Screens that follow the class.** Play -> Chapter games -> Class 1 to 5 lists the class's subjects (EVS included)
+  and every chapter, with "Coming soon" on a chapter that has nothing yet. A chapter's games, its sign game, its
+  picture lessons and the links between them all carry the class (`ConceptList` takes `klass`; `PictureLessonsCard`
+  reports it). Picture lessons of a Class 1 to 5 chapter open from its downloaded book ("Learn using visuals"), its
+  Signs Library topic and its games, the same three ways as Class 6. Tested end to end for Class 3
+  (`__tests__/chapterGames/class3Path.test.tsx`).
+- **Guides:** section 7, "Classes 1 to 5", in `docs/chapter-games-authoring.md` and `docs/line-art-authoring.md`,
+  each with a worked Class 3 example from stub to filled.
 
 ## Decisions
 
@@ -331,6 +339,17 @@ none is hard to undo.
     now shows its chapter title.
 11. **Textbook text and PDFs stay out of git.** Authors read them from the paths in the contract; only chapter
     titles are in the code.
+12. **EVS in lists: name and order only.** The app has no translation keys or icons per subject: subject names are
+    data (`SUBJECT_NAMES`, both languages: "The World Around Us" / "हमारे आसपास की दुनिया", as the Signs Library
+    names it) and every subject row shares the books icon. So "adding EVS everywhere" meant its name
+    and its place in `ALL_SUBJECT_IDS`: second, after Maths, as NCERT lists the Class 3 to 5 books. A per-subject
+    icon set is in Further improvements.
+13. **The sign game follows the class.** Its id is the chapter's prefix + `signs` (`c3-maths-ch5-signs`), so stars
+    for Class 3 Maths 5 and Class 6 Maths 5 never mix. A chapter whose topic is missing from the library, or has too
+    few signs in the learner's medium, simply has no sign game: nothing is logged and nothing breaks (tested).
+14. **A stub chapter still opens.** Its chapter-games page offers the sign game when the library has enough signs,
+    and otherwise says "Games for this chapter are coming soon."; it shows no picture-lessons link until the
+    chapter has lessons.
 
 ## Every chapter
 
@@ -725,7 +744,8 @@ Not needed for this branch; worth doing next, roughly in order.
 4. **Re-extract Class 3 Arts (Hindi medium).** Its text came out in a legacy font and is unreadable; titles were taken
    from page images. OCR or a Unicode conversion would let authors use the Hindi book.
 5. **Younger-child screens.** Classes 1 and 2 may want bigger buttons, fewer words on the chapter list, and a picture
-   on each chapter card.
+   on each chapter card. A small icon per subject (EVS a leaf, Arts a flute, Physical Education a ball) would help
+   children who read slowly; today every subject row shows the same books icon.
 6. **Lazy loading by class**, if start-up time suffers: today every class's chapter files load with the registry
    (626 small modules in Classes 1 to 5). Loading a class's files the first time that class is opened would cut
    this.

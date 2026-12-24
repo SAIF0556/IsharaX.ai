@@ -1,7 +1,8 @@
 # Writing picture lessons (the authoring guide)
 
 For anyone adding line-art lessons to a Class 6 chapter: Maths (sections 1 to 5) and every other subject
-(section 6: Science, Social Science, Hindi, English, Arts, Physical Education, Vocational Education). Read
+(section 6: Science, Social Science, Hindi, English, Arts, Physical Education, Vocational Education); and to a
+Class 1 to 5 chapter (section 7). Read
 `docs/line-art-lessons.md` (what exists and why) and the "Rules" in section 3.3 there first. This page is the
 practical part. Chapter games have their own guide: `docs/chapter-games-authoring.md`.
 
@@ -232,3 +233,166 @@ in the book's order, then list what you skipped and why.
 - **Vocational Education** (kitchen garden, biodiversity register, maker skills, animation, museum, cooking
   without fire): the project as a sequence of steps with the tools it uses (`plant`, `bucket`, `scissors`,
   `bowl`, `spoon`); no knives or flames.
+
+## 7. Classes 1 to 5
+
+Every Class 1 to 5 chapter already has a lessons file (a stub with no sections or lessons), registered. Everything in
+sections 1 to 6 applies, with the differences below. The full contract (also for chapter games) is at the top of
+`docs/plans/2026-12-24-class1-5-lessons-and-games.md`.
+
+### 7.1 Where things go
+
+| What | Path | Export / rule |
+|---|---|---|
+| Chapter N of class K, subject S | `src/lineart/lessons/class<K>/<S>/ch<N>.ts` (stub exists) | `CHAPTER_<N>: Chapter`; keep `klass`, `subject`, `number`, `topicId` and `title: chapterTitle(K, S, N)` |
+| Lesson ids | inside the chapter | start with `c<K>-<S>-ch<N>-` for every subject, Maths too: `c3-maths-ch5-triangle` |
+| Section ids | inside the chapter | unique within the chapter; `ref` is the chapter number (`'5'`) when the book has no numbered sections |
+| Drawing helpers only you need | top of your chapter file, or a **new** file `src/lineart/gen/class<K>/<S>/<name>.ts` | never edit shared kit files |
+| Test (you create it) | `__tests__/lineart/class<K>/<S>/chapter<N>.test.ts` | `describeChapter(CHAPTER_<N>)` |
+| Preview | `PREVIEW_CLASS=<K> PREVIEW_SUBJECT=<S> PREVIEW_CHAPTER=<N> npx jest __tests__/lineart/preview.test.ts` | add `PREVIEW_LANG=hi` for Hindi |
+
+Subjects: Classes 1 and 2 have `maths`, `hindi` and `english`. Classes 3 to 5 have `maths`, `evs` (The World Around
+Us), `hindi`, `english`, `arts` and `physical`. Chapter N is the NCERT file number (`cemm105.pdf` and `chmm105.pdf`
+are Class 3 Maths chapter 5). The Signs Library topic is `class<K>.<S>.<N>`, except EVS: `class<K>.world.<N>`. Once a
+chapter has lessons, "Learn using visuals" on its downloaded book, the Picture lessons card on its library topic and
+the link from its chapter games all open it.
+
+### 7.2 Rules for young learners (the test checks the numbers)
+
+| | Classes 1 and 2 | Classes 3 to 5 |
+|---|---|---|
+| Lessons per written chapter | at least 5 | at least 5 |
+| Steps per lesson | 2 to 5 | 2 to 6 |
+| Quick check | in every lesson | in every lesson |
+| Lesson title | 40 | 50 |
+| Caption | 100 | 140 |
+| Check question / option / why | 80 / 30 / 120 | 100 / 35 / 140 |
+| Smallest text in a picture | 12 | 12 |
+
+- Lengths are characters, in each language. A stub passes as a stub; as soon as the file has lessons, all the rules
+  apply.
+- A very short chapter (a four-line poem, say) may ask for fewer lessons, never below 3, with the reason in the
+  test: `describeChapter(CHAPTER_7, { minLessons: 3 }); // the poem has two ideas`.
+- One idea per lesson and one fact per caption. The picture carries the idea; the caption names what to look at.
+  Use words from the book, Western digits, no idioms.
+- Every lesson ends with a quick check the child can answer from the picture.
+- Language books (Mridang, Santoor, Sarangi, Veena): draw the story's scenes and its new words. Arts (Bansuri) and
+  Physical Education (Khel Yoga): draw the ideas, the things and the poses (`front`, `personMoves` in
+  `lineart/gen/figures.ts`).
+- Sign chips (`terms`) must be titles in the Signs Library. A worktree has no copy of the library; read the main
+  checkout's, read-only: `sqlite3 -readonly /Users/saipher256/Personal/Projects/IsharaAR/isharaar-mobile/android/app/src/main/assets/starter/library.db "select v.title, v.lang from lib_videos v join lib_video_topics t on t.video_id = v.id where t.topic_id = 'class3.maths.5'"`.
+
+### 7.3 The books (read only; never commit them or quote more than a line or two)
+
+- Text, one file per chapter: `/Users/saipher256/Personal/Projects/IsharaAR/isharaar-content-pipeline/.local/ncert-text/class<K>/<file>.txt`
+  (`class3/cemm105.txt`, `class3/chmm105.txt`; `…1ps.txt` is the contents). Git-ignored.
+- PDFs, to look at a page: `/Users/saipher256/Personal/Projects/NCERT/Class <K>/<English|Hindi>/<Subject>/<Book>/<file>.pdf`
+  (`pdftoppm -r 70 -f P -l P -png <pdf> <out>`, then open the PNG).
+
+### 7.4 Commands (from `isharaar-mobile/`)
+
+```sh
+npx jest __tests__/lineart/class3/maths/chapter5.test.ts        # your chapter
+npx jest __tests__/lineart/allClasses.test.ts                   # wiring, ids unique across classes, a test per chapter
+npx tsc --noEmit
+npx eslint src/lineart/lessons/class3/maths/ch5.ts __tests__/lineart/class3/maths/chapter5.test.ts --max-warnings 0
+PREVIEW_CLASS=3 PREVIEW_SUBJECT=maths PREVIEW_CHAPTER=5 npx jest __tests__/lineart/preview.test.ts   # then look at every sheet
+```
+
+### 7.5 Worked example: Class 3 Maths chapter 5 (Fun with Shapes), from stub to filled
+
+The stub, as it comes:
+
+```ts
+import { chapterTitle } from '@/lineart/lessons/subjects';
+import type { Chapter } from '@/lineart/lessons/types';
+
+export const CHAPTER_5: Chapter = {
+  klass: 3,
+  subject: 'maths',
+  number: 5,
+  topicId: 'class3.maths.5',
+  title: chapterTitle(3, 'maths', 5),
+  sections: [],
+  lessons: [],
+};
+```
+
+Filled (abridged: one of the five lessons; the full file, which passes the checks as Class 3 and as Class 1, is
+`__tests__/lineart/_support/fixturePrimary.ts`). The number of corners in the caption and in the check come from
+the drawing, so they cannot disagree:
+
+```ts
+import type { Draw } from '@/lineart/draw';
+import { chapterTitle } from '@/lineart/lessons/subjects';
+import { step, type Chapter, type Lesson } from '@/lineart/lessons/types';
+import type { Bi, Pt } from '@/lineart/scene';
+
+const T = (en: string, hi: string): Bi => ({ en, hi });
+
+export const TRIANGLE: Pt[] = [
+  [160, 50],
+  [240, 180],
+  [80, 180],
+];
+
+/** Numbers each corner, one after another. */
+function countCorners(d: Draw, corners: readonly Pt[]): void {
+  corners.forEach(([x, y], i) => {
+    d.after(0.4);
+    d.circle([x, y], 6, { role: 'accent' });
+    d.text([x, y - 14], String(i + 1), { size: 16 });
+  });
+}
+
+const triangle: Lesson = {
+  id: 'c3-maths-ch5-triangle',
+  section: 'shapes',
+  title: T('A triangle', 'त्रिभुज'),
+  steps: [
+    step('draw', T('Look: this shape has 3 sides.', 'देखो: इस आकृति की 3 भुजाएँ हैं।'), d => {
+      d.poly(TRIANGLE);
+    }),
+    step(
+      'count',
+      T(`Count the corners: ${TRIANGLE.length}.`, `कोने गिनो: ${TRIANGLE.length}।`),
+      d => {
+        d.poly(TRIANGLE);
+        countCorners(d, TRIANGLE);
+      },
+      ['triangle'],
+      {
+        question: T('How many corners does a triangle have?', 'त्रिभुज के कितने कोने हैं?'),
+        options: [2, 3, 4].map(n => T(String(n), String(n))),
+        answer: [2, 3, 4].indexOf(TRIANGLE.length),
+        why: T('We counted 1, 2, 3.', 'हमने गिना: 1, 2, 3।'),
+      },
+    ),
+  ],
+};
+
+export const CHAPTER_5: Chapter = {
+  klass: 3,
+  subject: 'maths',
+  number: 5,
+  topicId: 'class3.maths.5',
+  title: chapterTitle(3, 'maths', 5),
+  sections: [{ id: 'shapes', title: T('Shapes', 'आकृतियाँ'), ref: '5' }],
+  lessons: [triangle /* , and at least 4 more: circle, square, what rolls, shapes around us */],
+};
+```
+
+The test, `__tests__/lineart/class3/maths/chapter5.test.ts`:
+
+```ts
+import { describeChapter } from '../../_support/chapterChecks';
+import { CHAPTER_5, TRIANGLE } from '@/lineart/lessons/class3/maths/ch5';
+
+describeChapter(CHAPTER_5);
+
+describe('the facts behind the class 3 maths chapter 5 pictures', () => {
+  it('draws a triangle with 3 corners', () => expect(TRIANGLE.length).toBe(3));
+});
+```
+
+Then run the commands in 7.4 and look at every preview sheet, in English and in Hindi.

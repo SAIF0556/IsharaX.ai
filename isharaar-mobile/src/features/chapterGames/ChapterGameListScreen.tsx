@@ -19,7 +19,7 @@ import { useChapterSignGame } from '@/features/chapterGames/useChapterSignGame';
 import { useGameStars } from '@/features/chapterGames/useGameStars';
 import { useContentLanguage } from '@/features/study/useContentLanguage';
 import { useTranslation } from '@/i18n';
-import { chapterByNumber } from '@/lineart/lessons';
+import { classChapter } from '@/lineart/lessons';
 import { chapterTitle, topicIdOf } from '@/lineart/lessons/subjects';
 
 export function ChapterGameListScreen({ navigation, route }: ScreenProps<'ChapterGameList'>) {
@@ -30,9 +30,9 @@ export function ChapterGameListScreen({ navigation, route }: ScreenProps<'Chapte
   const { best } = useGameStars();
   const { klass, subject, chapter } = route.params;
   const entry = chapterGames(klass, subject, chapter);
-  const title = chapterTitle(subject, chapter);
-  const signGame = useChapterSignGame(subject, chapter, entry?.topicId ?? topicIdOf(subject, chapter), language);
-  const lessons = klass === 6 ? chapterByNumber(chapter, subject) : undefined;
+  const title = chapterTitle(klass, subject, chapter);
+  const signGame = useChapterSignGame(klass, subject, chapter, entry?.topicId ?? topicIdOf(klass, subject, chapter), language);
+  const lessons = classChapter(klass, subject, chapter);
   const games: PlayableGame[] = [...(entry?.games ?? []), ...(signGame ? [signGame] : [])];
 
   const open = (gameId: string) => navigation.navigate('ChapterGamePlay', { klass, subject, chapter, gameId });
@@ -58,7 +58,7 @@ export function ChapterGameListScreen({ navigation, route }: ScreenProps<'Chapte
             icon="picture"
             title={t('chapterGames.lessons')}
             accessibilityLabel={t('chapterGames.lessons')}
-            onPress={() => navigation.navigate('ConceptList', { chapter, subject })}
+            onPress={() => navigation.navigate('ConceptList', { klass, chapter, subject })}
           />
         ) : null}
 

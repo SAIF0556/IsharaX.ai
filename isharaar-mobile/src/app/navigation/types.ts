@@ -53,7 +53,8 @@ export type RootStackParamList = {
   /** Sign Your Name: a typed name fingerspelled with the letter clips (never saved). */
   SignName: undefined;
   /** The picture lessons of one Class 6 chapter (Maths chapter 6 when none is named; Maths when no subject is). */
-  ConceptList: { chapter?: number; subject?: Subject } | undefined;
+  /** A chapter's picture lessons; `klass` defaults to 6 (Classes 1 to 5 pass it), `subject` to maths, `chapter` to 6. */
+  ConceptList: { klass?: number; chapter?: number; subject?: Subject } | undefined;
   ConceptLesson: { lessonId: string };
   /** Chapter games: pick a class (the learner's study class first) and a subject. */
   ChapterGames: { klass?: number } | undefined;

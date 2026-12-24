@@ -24,7 +24,7 @@ import { subjectName, type Subject } from '@/lineart/lessons/subjects';
  * (whether a chapter has a sign game depends on the Signs Library, so an unplayed one is not counted).
  */
 export const chapterGameIds = (c: ChapterGames, best: Readonly<Record<string, number>>): string[] => {
-  const sign = signMatchId(c.subject, c.chapter);
+  const sign = signMatchId(c.subject, c.chapter, c.klass);
   return [...c.games.map(g => g.id), ...(best[sign] ? [sign] : [])];
 };
 

@@ -149,7 +149,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
         {pane === 'books' ? (
           <BooksPane
             onOpenBook={book => navigation.navigate('BookReader', { bookId: book.id })}
-            onLearnBook={chapter => navigation.navigate('ConceptList', { chapter: chapter.number, subject: chapter.subject })}
+            onLearnBook={chapter => navigation.navigate('ConceptList', { klass: chapter.klass ?? 6, chapter: chapter.number, subject: chapter.subject })}
           />
         ) : null}
       </View>

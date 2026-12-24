@@ -59,8 +59,8 @@ export function ChapterGamePlayScreen({ navigation, route }: ScreenProps<'Chapte
   const { record } = useGameStars();
   const { klass, subject, chapter, gameId } = route.params;
   const entry = chapterGames(klass, subject, chapter);
-  const isSign = gameId === signMatchId(subject, chapter);
-  const signGame = useChapterSignGame(subject, chapter, entry?.topicId ?? topicIdOf(subject, chapter), language, isSign);
+  const isSign = gameId === signMatchId(subject, chapter, klass);
+  const signGame = useChapterSignGame(klass, subject, chapter, entry?.topicId ?? topicIdOf(klass, subject, chapter), language, isSign);
   const game: PlayableGame | null | undefined = isSign ? signGame : (entry?.games.find(g => g.id === gameId) ?? null);
 
   const [index, setIndex] = useState(0);

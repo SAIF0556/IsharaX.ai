@@ -285,7 +285,7 @@ export function LibraryScreen({ navigation, route }: ScreenProps<'Library'>) {
         </View>
       ) : null}
 
-      {topicId ? <PictureLessonsCard topicId={topicId} onOpen={chapter => navigation.navigate('ConceptList', { chapter, subject: subjectOfTopic(topicId) ?? 'maths' })} /> : null}
+      {topicId ? <PictureLessonsCard topicId={topicId} onOpen={(chapter, chapterClass) => navigation.navigate('ConceptList', { klass: chapterClass, chapter, subject: subjectOfTopic(topicId) ?? 'maths' })} /> : null}
 
       {topicId && data?.topic ? (
         <>

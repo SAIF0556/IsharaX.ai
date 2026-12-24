@@ -6,12 +6,12 @@ import { chunky } from '@/design/elevation';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { useTranslation } from '@/i18n';
-import { chapterForTopic } from '@/lineart/lessons';
+import { chapterForTopic, classOfChapter } from '@/lineart/lessons';
 
 export interface PictureLessonsCardProps {
   topicId: string;
-  /** Called with the chapter number whose lessons to open. */
-  onOpen: (chapter: number) => void;
+  /** Called with the chapter number whose lessons to open, and its class (1 to 6). */
+  onOpen: (chapter: number, klass: number) => void;
 }
 
 /** Shown at the top of a library topic whose chapter has picture lessons. */
@@ -28,7 +28,7 @@ export function PictureLessonsCard({ topicId, onOpen }: PictureLessonsCardProps)
       testID="picture-lessons"
       accessibilityRole="button"
       accessibilityLabel={`${t('concepts.open')}, ${t('concepts.lessonCount', { count })}`}
-      onPress={() => onOpen(chapter.number)}
+      onPress={() => onOpen(chapter.number, classOfChapter(chapter))}
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: colors.primaryTint, borderColor: colors.primary },
