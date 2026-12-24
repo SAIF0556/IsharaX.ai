@@ -820,3 +820,138 @@ export function rainLines(d: Draw, x0: number, x1: number, y0: number, y1: numbe
       for (let y = y0 + (i % 2) * 16; y < y1 - 8; y += 34) d.line([x + (slant * (y - y0)) / (y1 - y0), y], [x + (slant * (y + 8 - y0)) / (y1 - y0), y + 8], { role: 'primary', stroke: 2, at: at + i * 0.03 });
   }
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 8 (Food We Eat).
+
+export type Food =
+  | 'lemon' | 'chilli' | 'karela' | 'laddoo'
+  | 'coconut' | 'kulfi' | 'soup' | 'melon' | 'apple'
+  | 'spinach' | 'cabbage' | 'coriander' | 'guava' | 'sapota'
+  | 'radish' | 'beetroot' | 'potato' | 'onion' | 'ginger' | 'bamboo'
+  | 'grains' | 'pulses' | 'curd' | 'jar' | 'cheese' | 'paneer' | 'eggs' | 'sugarcane';
+
+/** One simple food item, centred in the unit box. */
+export const foodOf =
+  (kind: Food): Glyph =>
+  p => {
+    switch (kind) {
+      case 'lemon':
+        p.line(arc([0, 0], 0.7, 0, 360, 16, 0.5), 'accent', 3, true, 'tint');
+        p.line([[0.7, 0], [0.85, -0.05]], 'accent', 3);
+        break;
+      case 'chilli':
+        p.line([[-0.7, -0.5], [-0.3, -0.4], [0.2, -0.1], [0.6, 0.4], [0.75, 0.8], [0.45, 0.55], [0, 0.2], [-0.5, -0.15], [-0.75, -0.3]], 'accent', 3, true, 'accent');
+        p.line([[-0.72, -0.42], [-0.95, -0.7]], 'primary', 3);
+        break;
+      case 'karela':
+        p.line([[-0.9, 0], [-0.5, -0.3], [0.5, -0.3], [0.9, 0], [0.5, 0.3], [-0.5, 0.3]], 'primary', 3, true, 'primary');
+        [-0.4, -0.1, 0.2, 0.5].forEach(x => p.line([[x, -0.15], [x + 0.1, 0.15]], 'ink', 1.5));
+        break;
+      case 'laddoo':
+        [[-0.4, 0.3], [0.4, 0.3], [0, -0.35]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.38, 'accent', 3, true));
+        break;
+      case 'coconut':
+        p.line(arc([0, 0.15], 0.75, 0, 360, 18, 0.7), 'primary', 3, true, 'primary');
+        p.line([[0.15, -0.5], [0.45, -1]], 'ink', 3);
+        break;
+      case 'kulfi':
+        p.line([[-0.35, -0.9], [0.35, -0.9], [0.3, 0.4], [-0.3, 0.4]], 'ink', 3, true, 'tint');
+        p.line([[0, 0.4], [0, 1]], 'accent', 4);
+        break;
+      case 'soup':
+        p.line([[-0.9, 0], ...arc([0, 0], 0.9, 0, 180, 12, 0.7).reverse(), [0.9, 0]], 'ink', 3, true, 'accent');
+        [-0.3, 0.1, 0.5].forEach(x => p.line([[x, -0.2], [x + 0.1, -0.45], [x, -0.7], [x + 0.1, -0.95]], 'grid', 2));
+        break;
+      case 'melon':
+        p.line([[-0.9, -0.1], ...arc([0, -0.1], 0.9, 0, 180, 14, 0.9).reverse(), [0.9, -0.1]], 'primary', 3.5, true, 'accent');
+        [-0.4, 0, 0.4].forEach(x => p.ring([x, 0.2], 0.05, 'ink', 2, true));
+        break;
+      case 'apple':
+        p.line([...arc([-0.3, 0.1], 0.6, 100, 300, 10), ...arc([0.3, 0.1], 0.6, 240, 440, 10)], 'ink', 3, true, 'accent');
+        p.line([[0, -0.4], [0.1, -0.9]], 'ink', 2.5);
+        break;
+      case 'spinach':
+        [-0.45, 0, 0.45].forEach((x, i) => {
+          p.line([[x * 0.4, 1], [x, -0.1]], 'primary', 2.5);
+          p.line(arc([x, -0.45 - (i === 1 ? 0.15 : 0)], 0.3, 0, 360, 12, 0.5), 'primary', 2.5, true, 'primary');
+        });
+        break;
+      case 'cabbage':
+        p.line(arc([0, 0], 0.85, 0, 360, 18, 0.8), 'primary', 3, true, 'primary');
+        p.line(arc([0, 0.1], 0.5, 200, 340, 8, 0.45), 'ink', 2);
+        p.line(arc([0, 0.2], 0.3, 200, 340, 8, 0.25), 'ink', 2);
+        break;
+      case 'coriander':
+        p.line([[0, 1], [0, -0.2]], 'primary', 2.5);
+        [[-0.4, -0.4], [0.4, -0.4], [0, -0.7], [-0.35, 0.1], [0.35, 0.1]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.2, 'primary', 2.5, true));
+        break;
+      case 'guava':
+        p.line(arc([0, 0.1], 0.7, 0, 360, 16, 0.75), 'primary', 3, true, 'tint');
+        p.line([[-0.15, -0.65], [0, -0.8], [0.15, -0.65]], 'ink', 2);
+        break;
+      case 'sapota':
+        p.line(arc([0, 0.05], 0.7, 0, 360, 16, 0.55), 'accent', 3, true, 'accent');
+        p.line([[0, -0.5], [0.05, -0.8]], 'ink', 2.5);
+        break;
+      case 'radish':
+        p.line([[-0.25, -0.4], [0.25, -0.4], [0.15, 0.4], [0, 1], [-0.15, 0.4]], 'ink', 3, true, 'tint');
+        [-0.25, 0, 0.25].forEach(x => p.line([[0, -0.4], [x * 2, -1]], 'primary', 3));
+        break;
+      case 'beetroot':
+        p.line([...arc([0, 0], 0.55, -60, 240, 14), [0, 0.9]], 'accent', 3, true, 'accent');
+        [-0.2, 0.2].forEach(x => p.line([[0, -0.5], [x * 2, -1]], 'primary', 3));
+        break;
+      case 'potato':
+        p.line([[-0.8, 0], [-0.6, -0.4], [0, -0.5], [0.6, -0.35], [0.85, 0.05], [0.6, 0.4], [0, 0.5], [-0.55, 0.4]], 'accent', 3, true, 'tint');
+        [[-0.3, -0.1], [0.25, 0.1], [0.5, -0.15]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.05, 'accent', 2, true));
+        break;
+      case 'onion':
+        p.line([[0, -1], [0.2, -0.55], [0.65, -0.1], [0.6, 0.45], [0, 0.75], [-0.6, 0.45], [-0.65, -0.1], [-0.2, -0.55]], 'accent', 3, true, 'tint');
+        p.line([[0, -0.55], [0, 0.7]], 'accent', 1.5);
+        p.line([[0, 0.75], [-0.1, 0.95]], 'ink', 1.5);
+        p.line([[0, 0.75], [0.1, 0.95]], 'ink', 1.5);
+        break;
+      case 'ginger':
+        p.line([[-0.9, 0.2], [-0.6, -0.1], [-0.3, -0.5], [-0.1, -0.1], [0.3, -0.3], [0.5, -0.7], [0.75, -0.2], [0.9, 0.3], [0.2, 0.4], [-0.5, 0.5]], 'accent', 3, true, 'tint');
+        break;
+      case 'bamboo':
+        p.line([[-0.2, 1], [-0.12, -0.8], [0.12, -0.8], [0.2, 1]], 'primary', 3, true, 'primary');
+        [0.4, -0.2].forEach(y => p.line([[-0.18, y], [0.18, y]], 'ink', 2));
+        break;
+      case 'grains':
+        p.line([[-0.85, 0.6], [-0.35, -0.2], [0.35, -0.2], [0.85, 0.6]], 'accent', 3, true, 'accent');
+        [[-0.3, 0.3], [0.1, 0.1], [0.35, 0.4], [-0.05, 0.45]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.06, 'ink', 2, true));
+        break;
+      case 'pulses':
+      case 'curd':
+        p.line([[-0.9, -0.1], ...arc([0, -0.1], 0.9, 0, 180, 12, 0.8).reverse(), [0.9, -0.1]], 'ink', 3, true, 'tint');
+        p.line(arc([0, -0.1], 0.8, 180, 360, 10, 0.25), kind === 'pulses' ? 'accent' : 'ink', 2.5, true, kind === 'pulses' ? 'accent' : 'tint');
+        break;
+      case 'jar':
+        p.line([[-0.5, -0.5], [0.5, -0.5], [0.55, 0.9], [-0.55, 0.9]], 'ink', 3, true, 'accent');
+        p.line([[-0.55, -0.8], [0.55, -0.8], [0.55, -0.5], [-0.55, -0.5]], 'ink', 3, true, 'tint');
+        break;
+      case 'cheese':
+        p.line([[-0.9, 0.5], [0.8, 0.5], [0.8, -0.1], [-0.9, 0.2]], 'accent', 3, true, 'tint');
+        [[0.2, 0.25], [0.5, 0.05]].forEach(([x = 0, y = 0]) => p.ring([x, y], 0.08, 'accent', 2, false));
+        break;
+      case 'paneer':
+        [[-0.45, 0.3], [0.45, 0.3], [0, -0.4]].forEach(([x = 0, y = 0]) => p.line([[x - 0.35, y - 0.3], [x + 0.35, y - 0.3], [x + 0.35, y + 0.3], [x - 0.35, y + 0.3]], 'ink', 3, true, 'tint'));
+        break;
+      case 'eggs':
+        [-0.45, 0.45].forEach(x => p.line(arc([x, 0.1], 0.38, 0, 360, 14, 0.5), 'ink', 3, true, 'tint'));
+        break;
+      case 'sugarcane':
+        p.line([[-0.12, 1], [-0.12, -1], [0.12, -1], [0.12, 1]], 'primary', 3, true, 'primary');
+        [-0.5, 0, 0.5].forEach(y => p.line([[-0.14, y], [0.14, y]], 'ink', 2));
+        p.line([[0.12, -0.9], [0.6, -1]], 'primary', 2.5);
+        break;
+    }
+  };
+
+/** A medal on a ribbon. */
+export const medal: Glyph = p => {
+  p.line([[-0.4, -1], [0, -0.1], [0.4, -1]], 'primary', 3);
+  p.ring([0, 0.35], 0.45, 'accent', 3, true);
+};
