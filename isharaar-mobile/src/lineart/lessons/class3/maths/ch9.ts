@@ -11,7 +11,7 @@ import type { Draw } from '@/lineart/draw';
 import { animal, front, person, thing } from '@/lineart/gen/figures';
 import { numberLine, type NumberLine } from '@/lineart/gen/numberline';
 import { equation, regularPolygon } from '@/lineart/gen/shapes';
-import { arrow, askAt, bi, box, ellipse, placeValues, same, tilesFor } from '@/lineart/gen/class3/maths/ch8to14-kit';
+import { arrow, askAt, bi, box, ellipse, hop, placeValues, same, tilesFor } from '@/lineart/gen/class3/maths/ch8to14-kit';
 import { chapterTitle } from '@/lineart/lessons/subjects';
 import { step, type Chapter, type Lesson, type Section } from '@/lineart/lessons/types';
 import type { Bi, Pt, Role } from '@/lineart/scene';
@@ -29,23 +29,6 @@ export const expanded = (n: number): string => {
   const { h, t, o } = placeValues(n);
   return [h * 100, t * 10, o].filter(v => v > 0).join(' + ');
 };
-
-/** An arc hop from a to b above (or below) a line, with a label. */
-function hop(d: Draw, a: Pt, b: Pt, label: string, at: number, o: { below?: boolean; role?: Role; height?: number } = {}): void {
-  const dir = o.below ? -1 : 1;
-  const h = o.height ?? Math.min(30, Math.max(12, Math.abs(b[0] - a[0]) * 0.4));
-  const role = o.role ?? 'primary';
-  const pts: Pt[] = Array.from({ length: 17 }, (_, i) => {
-    const t = i / 16;
-    return [a[0] + (b[0] - a[0]) * t, a[1] - dir * h * Math.sin(Math.PI * t)] as Pt;
-  });
-  d.path(pts, { role, stroke: 2.5, at, dur: 0.5 });
-  const prev = pts[14] ?? a;
-  const ang = Math.atan2(b[1] - prev[1], b[0] - prev[0]);
-  const head = (da: number): Pt => [b[0] - 7 * Math.cos(ang + da), b[1] - 7 * Math.sin(ang + da)];
-  d.path([head(0.5), b, head(-0.5)], { role, stroke: 2.5, at: at + 0.4, dur: 0.1 });
-  d.text([(a[0] + b[0]) / 2, o.below ? a[1] + h + 16 : a[1] - h - 6], label, { size: 13, role, at: at + 0.5, dur: 0.2 });
-}
 
 /** A dot on a number line with its number written above it (`lift` raises the label to dodge a neighbour). */
 function pin(d: Draw, nl: NumberLine, v: number, at: number, lift = 0, role: Role = 'accent'): void {
