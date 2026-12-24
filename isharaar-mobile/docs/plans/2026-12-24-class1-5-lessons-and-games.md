@@ -465,18 +465,18 @@ filled in by the coordinator as chapters land.
 | 3 | maths | 12 | Give and Take | लेन-देन | book/book | cemm112.pdf / chmm112.pdf | stub | stub |
 | 3 | maths | 13 | Time Goes On | समय-समय की बात | book/book | cemm113.pdf / chmm113.pdf | stub | stub |
 | 3 | maths | 14 | The Surajkund Fair | सूरजकुंड मेला | book/book | cemm114.pdf / chmm114.pdf | stub | stub |
-| 3 | evs | 1 | Family and Friends | मेरा परिवार और मित्र | book/book | ceev101.pdf / chev101.pdf | stub | stub |
-| 3 | evs | 2 | Going to the Mela | मेले में हम | book/book | ceev102.pdf / chev102.pdf | stub | stub |
-| 3 | evs | 3 | Celebrating Festivals | त्योहार मनाएँ एक साथ | book/book | ceev103.pdf / chev103.pdf | stub | stub |
-| 3 | evs | 4 | Getting to Know Plants | कुछ खोज पेड़-पौधों की | book/book | ceev104.pdf / chev104.pdf | stub | stub |
-| 3 | evs | 5 | Plants and Animals Live Together | पेड़-पौधे और पशु-पक्षी हैं साथ | book/book | ceev105.pdf / chev105.pdf | stub | stub |
-| 3 | evs | 6 | Living in Harmony | निर्भरता एक-दूसरे पर | book/book | ceev106.pdf / chev106.pdf | stub | stub |
-| 3 | evs | 7 | Water — A Precious Gift | पानी है अनमोल | book/book | ceev107.pdf / chev107.pdf | stub | stub |
-| 3 | evs | 8 | Food We Eat | हमारा भोजन | book/book | ceev108.pdf / chev108.pdf | stub | stub |
-| 3 | evs | 9 | Staying Healthy and Happy | स्वस्थ रहो, प्रसन्न रहो | book/book | ceev109.pdf / chev109.pdf | stub | stub |
-| 3 | evs | 10 | This World of Things | वस्तुओं की दुनिया | book/book | ceev110.pdf / chev110.pdf | stub | stub |
-| 3 | evs | 11 | Making Things | कैसे बनीं ये वस्तुएँ? | book/book | ceev111.pdf / chev111.pdf | stub | stub |
-| 3 | evs | 12 | Taking Charge of Waste | क्या और कैसे करें इसका? | book/book | ceev112.pdf / chev112.pdf | stub | stub |
+| 3 | evs | 1 | Family and Friends | मेरा परिवार और मित्र | book/book | ceev101.pdf / chev101.pdf | 6 games | 11 lessons |
+| 3 | evs | 2 | Going to the Mela | मेले में हम | book/book | ceev102.pdf / chev102.pdf | 6 games | 10 lessons |
+| 3 | evs | 3 | Celebrating Festivals | त्योहार मनाएँ एक साथ | book/book | ceev103.pdf / chev103.pdf | 6 games | 9 lessons |
+| 3 | evs | 4 | Getting to Know Plants | कुछ खोज पेड़-पौधों की | book/book | ceev104.pdf / chev104.pdf | 6 games | 11 lessons |
+| 3 | evs | 5 | Plants and Animals Live Together | पेड़-पौधे और पशु-पक्षी हैं साथ | book/book | ceev105.pdf / chev105.pdf | 6 games | 7 lessons |
+| 3 | evs | 6 | Living in Harmony | निर्भरता एक-दूसरे पर | book/book | ceev106.pdf / chev106.pdf | 6 games | 10 lessons |
+| 3 | evs | 7 | Water — A Precious Gift | पानी है अनमोल | book/book | ceev107.pdf / chev107.pdf | 6 games | 10 lessons |
+| 3 | evs | 8 | Food We Eat | हमारा भोजन | book/book | ceev108.pdf / chev108.pdf | 6 games | 8 lessons |
+| 3 | evs | 9 | Staying Healthy and Happy | स्वस्थ रहो, प्रसन्न रहो | book/book | ceev109.pdf / chev109.pdf | 6 games | 9 lessons |
+| 3 | evs | 10 | This World of Things | वस्तुओं की दुनिया | book/book | ceev110.pdf / chev110.pdf | 6 games | 11 lessons |
+| 3 | evs | 11 | Making Things | कैसे बनीं ये वस्तुएँ? | book/book | ceev111.pdf / chev111.pdf | 6 games | 11 lessons |
+| 3 | evs | 12 | Taking Charge of Waste | क्या और कैसे करें इसका? | book/book | ceev112.pdf / chev112.pdf | 6 games | 10 lessons |
 | 3 | hindi | 1 | Learn | सीखो | ours/book | chve101.pdf | stub | stub |
 | 3 | hindi | 2 | The Ant | चींटी | ours/book | chve102.pdf | stub | stub |
 | 3 | hindi | 3 | How Many Legs? | कितने पैर? | ours/book | chve103.pdf | stub | stub |
@@ -793,6 +793,22 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     follow the poem; ch 6 treats cars and trains as not seen on Ravi's way, though a main road would have cars.
   - Not drawn on purpose: an India map (ch 13). Skipped: the home address page (ch 7, privacy), listening tasks, and
     personal or open talk. The bicycle is drawn gold because the kit has no red (see item 9 below).
+
+- *Class 3 EVS (Our Wondrous World), ch 1–12.*
+  - The English and Hindi books differ in many small ways, and each choice is listed in the author's notes. Examples:
+    sugar from sugarcane in English, गुड़ in Hindi (ch 4, kept different on purpose); camels in English, camels and
+    goats in Hindi (ch 5); "one of the first" waste-free villages in English, "the first" in Hindi (ch 12, we follow
+    the English in both).
+  - Hindi to check: शरद for winter (the Hindi book's word; many readers expect शीत or सर्दी); festival spellings
+    (सद्या, होलिगे, उगादि, ईद-उल-फ़ित्र); "पानी का डिब्बा" for a watering can (perhaps झारा).
+  - One book claim was dropped: Rafflesia "seen in Mizoram" (it grows in South-East Asia). The lesson keeps "biggest
+    flower, as big as an umbrella".
+  - Answers the book does not print were filled with common knowledge and are marked as ours in the notes:
+    festival foods, tastes of foods, leg counts, indoor and outdoor games, and the clear waste-bin items.
+  - The kit has no blue, so water is drawn in the kit's water colour and the blue dustbin is grey with a band and
+    the label "Blue bin" (see item 9).
+  - Skipped: questions about the learner's own family, home or relatives; going outside to observe; drawing and
+    hands-on tasks; sound activities (Orchestra).
 
 ## Further improvements
 
