@@ -150,8 +150,10 @@ export interface MarksOpts {
   /** Space between two strokes of a group, and the extra gap between groups. */
   pitch?: number;
   gap?: number;
-  /** Groups of five in one row before a new row starts. */
+  /** Groups in one row before a new row starts. */
   perRow?: number;
+  /** Marks in a group (default 5). */
+  group?: number;
   rowGap?: number;
   role?: Role;
   stroke?: number;
@@ -166,12 +168,13 @@ export function marks(d: Draw, x: number, y: number, n: number, o: MarksOpts = {
   const rowGap = o.rowGap ?? 12;
   const at = o.at ?? d.t;
   const every = o.every ?? 0.05;
-  const groupW = 4 * pitch + gap;
+  const size = o.group ?? 5;
+  const groupW = (size - 1) * pitch + gap;
   const out: Pt[] = [];
   for (let i = 0; i < n; i++) {
-    const g = Math.floor(i / 5);
+    const g = Math.floor(i / size);
     const row = Math.floor(g / perRow);
-    const px = x + (g % perRow) * groupW + (i % 5) * pitch;
+    const px = x + (g % perRow) * groupW + (i % size) * pitch;
     const py = y + row * (h + rowGap);
     d.line([px, py], [px, py + h], { role: o.role ?? 'ink', stroke: o.stroke ?? 2.5, at: at + i * every, dur: 0.12 });
     out.push([px, py]);
@@ -386,9 +389,9 @@ export function dieFace(d: Draw, x: number, y: number, s: number, n: number, o: 
 // ---------------------------------------------------------------------------------------------------
 // Matchsticks and bundles (chapters 3, 6): a stick is a line with a round head.
 
-export function stick(d: Draw, x: number, y: number, len = 34, o: { at?: number; role?: Role; hideAt?: number } = {}): void {
+export function stick(d: Draw, x: number, y: number, len = 34, o: { at?: number; role?: Role; hideAt?: number; stroke?: number } = {}): void {
   const at = o.at ?? d.t;
-  d.line([x, y + 3], [x, y + len], { role: o.role ?? 'ink', stroke: 2, at, dur: 0.2, hideAt: o.hideAt });
+  d.line([x, y + 3], [x, y + len], { role: o.role ?? 'ink', stroke: o.stroke ?? 2, at, dur: 0.2, hideAt: o.hideAt });
   d.circle([x, y + 3], 2.4, { role: 'accent', fill: 'accent', fillOpacity: 1, stroke: 1, at, dur: 0.2, hideAt: o.hideAt });
 }
 
@@ -396,7 +399,7 @@ export function stick(d: Draw, x: number, y: number, len = 34, o: { at?: number;
 export function bundle(d: Draw, x: number, y: number, len = 34, o: { at?: number; hideAt?: number } = {}): void {
   const at = o.at ?? d.t;
   for (let i = 0; i < 10; i++) {
-    stick(d, x + 2 + i * 2, y, len, { at: at + i * 0.01, hideAt: o.hideAt });
+    stick(d, x + 2 + i * 2, y, len, { at: at + i * 0.01, hideAt: o.hideAt, stroke: 1.2 });
   }
   d.rect([x - 1, y + len * 0.45], [x + 23, y + len * 0.6], { role: 'primary', stroke: 2, fill: 'primary', fillOpacity: 0.5, at: at + 0.15, dur: 0.2, hideAt: o.hideAt });
 }
