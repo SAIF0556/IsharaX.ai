@@ -88,7 +88,7 @@ const market: Lesson = {
   steps: [
     step(
       'market',
-      bi('Anju and Farida went to the market. Anju bought a bag. Farida bought a water bottle.', 'अंजू और फ़रीदा बाज़ार (market) गईं। अंजू ने बैग ख़रीदा। फ़रीदा ने पानी की बोतल ख़रीदी।'),
+      bi('Anju and Farida went shopping in the market. Anju got a bag and Farida got a water bottle.', 'अंजू और फ़रीदा बाज़ार (market) गईं। अंजू ने बैग ख़रीदा। फ़रीदा ने पानी की बोतल ख़रीदी।'),
       d => {
         ground(d, G);
         front(d, { at: [90, G], look: 'girl', height: 110 });
@@ -102,7 +102,7 @@ const market: Lesson = {
     ),
     step(
       'shop',
-      bi('At a shop they bought a packet of groundnuts and a bottle of juice.', 'एक दुकान से उन्होंने मूँगफली (groundnuts) का पैकेट और जूस (juice) की बोतल ख़रीदी।'),
+      bi('From a shop they also got groundnuts in a packet and juice in a bottle.', 'एक दुकान से उन्होंने मूँगफली (groundnuts) का पैकेट और जूस (juice) की बोतल ख़रीदी।'),
       d => {
         ground(d, G);
         pic(d, 'shop', [110, G - 70], 70);
@@ -122,7 +122,7 @@ const rest: Lesson = {
   steps: [
     step(
       'rest',
-      bi('They felt tired. They sat on a bench under a tree to rest.', 'वे थक गईं। वे आराम करने के लिए पेड़ के नीचे बेंच (bench) पर बैठ गईं।'),
+      bi('Tired, the girls rested on a bench under a tree.', 'वे थक गईं। वे आराम करने के लिए पेड़ के नीचे बेंच (bench) पर बैठ गईं।'),
       d => {
         ground(d, G);
         tree(d, 60);
@@ -191,7 +191,7 @@ const smart: Lesson = {
   steps: [
     step(
       'climb',
-      bi('The monkey climbed down the tree with the banana peel.', 'बंदर केले का छिलका (peel) लेकर पेड़ से नीचे उतरा।'),
+      bi('Holding the banana peel, the monkey came down the tree.', 'बंदर केले का छिलका (peel) लेकर पेड़ से नीचे उतरा।'),
       d => {
         ground(d, G);
         tree(d, 60);
@@ -238,7 +238,7 @@ const ashamed: Lesson = {
     ),
     step(
       'pick-up',
-      bi('They picked up the packet and the empty bottle and threw them in the dustbin.', 'उन्होंने पैकेट और ख़ाली (empty) बोतल उठाकर कूड़ेदान में डाल दी।'),
+      bi('The girls put the empty bottle and the packet into the dustbin.', 'उन्होंने पैकेट और ख़ाली (empty) बोतल उठाकर कूड़ेदान में डाल दी।'),
       d => {
         ground(d, G);
         person(d, { at: [120, G], pose: 'bend', look: 'girl', height: 110 });

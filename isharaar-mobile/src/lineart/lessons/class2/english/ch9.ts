@@ -60,7 +60,7 @@ const forgot: Lesson = {
   steps: [
     step(
       'fly',
-      bi('Once there was a little fly. One day he could not remember his name!', 'एक छोटी मक्खी (fly) थी। एक दिन उसे अपना नाम (name) याद नहीं आया!'),
+      bi('One day, a little fly forgot his name. He just could not remember it!', 'एक छोटी मक्खी (fly) थी। एक दिन उसे अपना नाम (name) याद नहीं आया!'),
       d => {
         theFly(d, 120, 140, 0, 34);
         [[170, 104, 4], [186, 88, 6]].forEach(([x, y, r], i) => d.circle([x ?? 0, y ?? 0], r ?? 4, { stroke: 2, at: 0.6 + i * 0.2 }));
@@ -70,7 +70,7 @@ const forgot: Lesson = {
     ),
     step(
       'ant',
-      bi('He asked an ant: Do you know my name? The ant said: I don\'t know. Ask the tree I climb.', 'उसने चींटी से नाम पूछा। चींटी बोली: पता नहीं। उस पेड़ से पूछो जिस पर मैं चढ़ती हूँ।'),
+      bi('He asked an ant for his name. The ant did not know and said, "Ask the tree I climb."', 'उसने चींटी से नाम पूछा। चींटी बोली: पता नहीं। उस पेड़ से पूछो जिस पर मैं चढ़ती हूँ।'),
       d => {
         ground(d, G);
         thing(d, 'tree', { at: [270, G], size: 55 });
@@ -141,7 +141,7 @@ const remembered: Lesson = {
   steps: [
     step(
       'wind',
-      bi('The fly asked a leaf. The leaf was about to answer when the wind blew.', 'मक्खी ने एक पत्ते से पूछा। पत्ता जवाब देने ही वाला था कि हवा (wind) चली।'),
+      bi('Next, the fly asked a leaf. Before the leaf could answer, the wind blew.', 'मक्खी ने एक पत्ते से पूछा। पत्ता जवाब देने ही वाला था कि हवा (wind) चली।'),
       d => {
         ground(d, G);
         pic(d, 'grass', [200, G - 20], 20);

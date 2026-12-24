@@ -159,7 +159,7 @@ const indians: Lesson = {
         d.text([160, 205], 'unique', { size: 22, role: 'accent', at: 1.4 });
       },
       ['different', 'same'],
-      q(bi('What do we call the people who live in India?', 'भारत में रहने वाले लोगों को क्या कहते हैं?'), [w('Indians'), w('Tamils only'), w('visitors')], 0, bi('We are all Indians.', 'हम सब भारतीय हैं।')),
+      q(bi('What name do we give to all the people of India?', 'भारत के सब लोगों को क्या कहते हैं?'), [w('Indians'), w('Tamils only'), w('visitors')], 0, bi('We are all Indians.', 'हम सब भारतीय हैं।')),
     ),
   ],
 };

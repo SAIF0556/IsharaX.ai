@@ -125,7 +125,7 @@ const feathers: Lesson = {
   steps: [
     step(
       'one',
-      bi('He found one peacock feather. He stuck it in his tail.', 'उसे मोर (peacock) का एक पंख मिला। उसने उसे अपनी पूँछ (tail) में लगा लिया।'),
+      bi('He saw a peacock feather and put it in his tail.', 'उसे मोर (peacock) का एक पंख मिला। उसने उसे अपनी पूँछ (tail) में लगा लिया।'),
       d => {
         ground(d, G);
         crow(d, 180, 60, ['tail']);
@@ -191,7 +191,7 @@ const message: Lesson = {
   steps: [
     step(
       'love',
-      bi('They said: You are beautiful in black. We love you just as you are.', 'उन्होंने कहा: तुम काले रंग में सुंदर हो। हम तुम्हें जैसे हो वैसे ही प्यार (love) करते हैं।'),
+      bi('His friends told him: black is beautiful on you. We love you the way you are.', 'उन्होंने कहा: तुम काले रंग में सुंदर हो। हम तुम्हें जैसे हो वैसे ही प्यार (love) करते हैं।'),
       d => {
         ground(d, G);
         crow(d, 160, 50, []);

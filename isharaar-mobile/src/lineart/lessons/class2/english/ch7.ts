@@ -148,7 +148,7 @@ const backOut: Lesson = {
     ),
     step(
       'boxes',
-      bi('Bed in the room. Room in the house. House in the street. Street in the town.', 'पलंग कमरे में। कमरा घर में। घर गली में। गली शहर में।'),
+      bi('The bed is in a room, the room in a house, the house on a street, the street in a town.', 'पलंग कमरे में। कमरा घर में। घर गली में। गली शहर में।'),
       d => {
         const names = ['town', 'street', 'house', 'room', 'bed'];
         names.forEach((n, i) => {
@@ -257,7 +257,7 @@ const countLetters: Lesson = {
   steps: [
     step(
       'count-e',
-      bi(`Count e in the new words: train, town, street, house, flower, basket. There are ${countLetter(NEW_WORDS, 'e')}.`, `नए शब्दों में e गिनो: train, town, street, house, flower, basket। कुल ${countLetter(NEW_WORDS, 'e')} हैं।`),
+      bi(`Count the letter e in these new words: train, basket, town, flower, street, house. There are ${countLetter(NEW_WORDS, 'e')}.`, `इन नए शब्दों में e गिनो: train, basket, town, flower, street, house। कुल ${countLetter(NEW_WORDS, 'e')} हैं।`),
       d => {
         NEW_WORDS.forEach((word, i) => {
           const x = i % 2 === 0 ? 90 : 230;

@@ -182,7 +182,7 @@ const iCanAct: Lesson = {
     ),
     step(
       'fun',
-      bi("I can act just like them all. It's fun to be this. It's fun to be that.", 'मैं उन सब जैसा कर सकता हूँ। यह बनना भी मज़ेदार है, वह बनना भी।'),
+      bi('The child can act like all of them, and enjoys being each one.', 'मैं उन सब जैसा कर सकता हूँ। यह बनना भी मज़ेदार है, वह बनना भी।'),
       d => {
         ground(d, G);
         front(d, { at: [160, G], pose: 'star', look: 'girl', height: 110 });
@@ -191,7 +191,7 @@ const iCanAct: Lesson = {
         say(d, [265, 160], 'fun!', [180, 104], { at: 2, size: 18 });
       },
       ['animals'],
-      q(bi('What can the child in the poem do?', 'कविता का बच्चा क्या कर सकता है?'), [bi('act like the animals', 'जानवरों जैसा करना'), bi('only sleep', 'केवल सोना')], 0, bi('The child can act just like them all.', 'बच्चा उन सब जैसा कर सकता है।')),
+      q(bi('In the poem, what is the child able to do?', 'कविता का बच्चा क्या कर सकता है?'), [bi('act like the animals', 'जानवरों जैसा करना'), bi('only sleep', 'केवल सोना')], 0, bi('The child can act like all of them.', 'बच्चा उन सब जैसा कर सकता है।')),
     ),
   ],
 };

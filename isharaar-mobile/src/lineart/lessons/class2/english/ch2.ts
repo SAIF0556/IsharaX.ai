@@ -122,7 +122,7 @@ const holiday: Lesson = {
     ),
     step(
       'bat-ball',
-      bi('Then they played bat and ball. Jeet got ready to throw the ball.', 'फिर वे bat and ball खेले। जीत गेंद फेंकने को तैयार हुआ।'),
+      bi('Next came bat and ball. Jeet was ready to throw.', 'फिर वे bat and ball खेले। जीत गेंद फेंकने को तैयार हुआ।'),
       d => {
         ground(d, G);
         person(d, { at: [80, G], pose: 'throw', look: 'boy', height: 110 });
@@ -144,7 +144,7 @@ const lostBall: Lesson = {
   steps: [
     step(
       'hit',
-      bi('Jeet threw the ball. Babli hit the ball.', 'जीत ने गेंद फेंकी। बबली ने गेंद पर बल्ला मारा (hit)।'),
+      bi('Jeet threw. Babli swung the bat and hit the ball.', 'जीत ने गेंद फेंकी। बबली ने गेंद पर बल्ला मारा (hit)।'),
       d => {
         ground(d, G);
         person(d, { at: [70, G], pose: 'throw', look: 'boy', height: 105 });
@@ -174,7 +174,7 @@ const lostBall: Lesson = {
     ),
     step(
       'stopped',
-      bi('They could not find the ball. So the game stopped.', 'उन्हें गेंद नहीं मिली। इसलिए खेल रुक गया (stopped)।'),
+      bi('The ball was lost, so the game stopped.', 'उन्हें गेंद नहीं मिली। इसलिए खेल रुक गया (stopped)।'),
       d => {
         ground(d, G);
         front(d, { at: [110, G], pose: 'handsOnHips', look: 'boy', height: 100 });
@@ -193,7 +193,7 @@ const makeBall: Lesson = {
   steps: [
     step(
       'things',
-      bi('Babli knew how to make a ball. They got rags, paper and wool.', 'बबली गेंद बनाना जानती थी। वे कपड़े के टुकड़े (rags), काग़ज़ (paper) और ऊन (wool) लाए।'),
+      bi('Babli could make a ball. They collected rags, paper and wool.', 'बबली गेंद बनाना जानती थी। वे कपड़े के टुकड़े (rags), काग़ज़ (paper) और ऊन (wool) लाए।'),
       d => picRow(d, BALL_MADE_OF, { labels: [...BALL_MADE_OF], size: 32 }),
       [],
     ),
@@ -213,7 +213,7 @@ const makeBall: Lesson = {
     ),
     step(
       'tie',
-      bi('She tied the ball with a string. They liked the new ball.', 'उसने गेंद को धागे (string) से बाँधा। उन्हें नई गेंद पसंद आई।'),
+      bi('She tied it all up with string. Both liked their new ball.', 'उसने गेंद को धागे (string) से बाँधा। उन्हें नई गेंद पसंद आई।'),
       d => {
         d.circle([160, 125], 50, { stroke: 3 });
         d.path([[110, 125], [160, 110], [210, 125]], { role: 'accent', stroke: 3, at: 0.6 });
@@ -233,7 +233,7 @@ const outOut: Lesson = {
   steps: [
     step(
       'swap',
-      bi('This time Babli picked the ball. Jeet picked the bat.', 'इस बार बबली ने गेंद ली। जीत ने बल्ला (bat) लिया।'),
+      bi('Now Babli had the ball and Jeet had the bat.', 'इस बार बबली ने गेंद ली। जीत ने बल्ला (bat) लिया।'),
       d => {
         ground(d, G);
         person(d, { at: [80, G], pose: 'throw', look: 'girl', height: 105 });
@@ -246,7 +246,7 @@ const outOut: Lesson = {
     ),
     step(
       'scatter',
-      bi('Jeet hit the ball hard. The ball opened up. Pieces flew in the air!', 'जीत ने गेंद को ज़ोर से मारा। गेंद खुल गई। टुकड़े हवा में बिखर गए!'),
+      bi('Jeet hit it hard. It came apart and pieces flew everywhere!', 'जीत ने गेंद को ज़ोर से मारा। गेंद खुल गई। टुकड़े हवा में बिखर गए!'),
       d => {
         d.circle([160, 130], 22, { stroke: 3, hideAt: 1 });
         const bits: Pt[] = [[70, 60], [130, 40], [200, 50], [260, 80], [250, 170], [80, 170], [160, 200]];
@@ -259,7 +259,7 @@ const outOut: Lesson = {
     ),
     step(
       'catch',
-      bi('Babli jumped and caught a piece of rag. She shouted, "OUT! OUT!"', 'बबली ने कूदकर कपड़े का एक टुकड़ा पकड़ा। वह चिल्लाई, "OUT! OUT!"'),
+      bi('Babli jumped up and caught one piece of rag. "OUT! OUT!" she shouted.', 'बबली ने कूदकर कपड़े का एक टुकड़ा पकड़ा। वह चिल्लाई, "OUT! OUT!"'),
       d => {
         ground(d, G);
         person(d, { at: [120, G - 16], pose: 'catch', look: 'girl', height: 110 });

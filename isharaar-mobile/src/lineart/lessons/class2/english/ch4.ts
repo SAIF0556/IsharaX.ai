@@ -82,7 +82,7 @@ const quietDay: Lesson = {
   steps: [
     step(
       'home',
-      bi('Onshangla came home from school. She kept her bag on the table quietly.', 'ओनशांगला स्कूल से घर आई। उसने चुपचाप (quietly) अपना बस्ता मेज़ पर रखा।'),
+      bi('After school, Onshangla quietly put her bag on the table.', 'ओनशांगला स्कूल से घर आई। उसने चुपचाप (quietly) अपना बस्ता मेज़ पर रखा।'),
       d => {
         ground(d, G);
         pic(d, 'table', [210, G - 40], 40, 0);
@@ -93,7 +93,7 @@ const quietDay: Lesson = {
     ),
     step(
       'new-boy',
-      bi('"A new boy came to our school. He wears black glasses. He cannot see."', '"हमारे स्कूल में एक नया लड़का आया है। वह काला चश्मा पहनता है। वह देख नहीं सकता।"'),
+      bi('"There is a new boy in our school. He cannot see. He wears black glasses."', '"हमारे स्कूल में एक नया लड़का आया है। वह काला चश्मा पहनता है। वह देख नहीं सकता।"'),
       d => {
         ground(d, G);
         pic(d, 'table', [240, G - 34], 34, 0);
@@ -222,7 +222,7 @@ const iSeeYou: Lesson = {
     ),
     step(
       'other-ways',
-      bi('If a child cannot see, there are other ways to find out things: touch, smell, taste.', 'जो बच्चा देख नहीं सकता, वह दूसरे तरीकों से जान सकता है: छूकर, सूँघकर, चखकर।'),
+      bi('A child who cannot see can still learn by touch, smell and taste.', 'जो बच्चा देख नहीं सकता, वह दूसरे तरीकों से जान सकता है: छूकर, सूँघकर, चखकर।'),
       d => {
         const xs = spread(3, 100);
         (['hand', 'nose', 'tongue'] as const).forEach((g, i) => pic(d, g, [xs[i] ?? 0, 90], 26, i * 0.5));
@@ -232,7 +232,7 @@ const iSeeYou: Lesson = {
     ),
     step(
       'friends',
-      bi('"I hope all of you will be friends with the new boy." "Yes, Ava."', '"मुझे उम्मीद है तुम सब नए लड़के के दोस्त बनोगे।" "हाँ, आवा।"'),
+      bi('"Will you all make friends with the new boy?" "Yes, Ava."', '"क्या तुम सब नए लड़के से दोस्ती करोगे?" "हाँ, आवा।"'),
       d => {
         ground(d, G);
         front(d, { at: [130, G], pose: { arms: [[20, 10], [60, 30]], legs: [[4, 0], [4, 0]] }, look: 'girl', height: 105 });
@@ -351,7 +351,7 @@ const eyeExercise: Lesson = {
       bi('Look left.', 'Look left: बाईं ओर देखो।'),
       d => face(d, [-1, 0], 'look left', 0),
       ['left'],
-      q(bi('In the eye exercise, what do you move?', 'आँखों की कसरत में क्या घुमाते हैं?'), [w('only my eyes'), w('my face and body')], 0, bi('Do not move your face and body. Only move your eyes.', 'चेहरा और शरीर नहीं, सिर्फ़ आँखें घुमाओ।')),
+      q(bi('In the eye exercise, what do you move?', 'आँखों की कसरत में क्या घुमाते हैं?'), [w('only my eyes'), w('my face and body')], 0, bi('Keep your face and body still; move just your eyes.', 'चेहरा और शरीर नहीं, सिर्फ़ आँखें घुमाओ।')),
     ),
   ],
 };

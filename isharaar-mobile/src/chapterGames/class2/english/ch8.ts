@@ -39,10 +39,10 @@ export const CHAPTER_8_GAMES: ChapterGames = {
       kind: 'quiz',
       title: bi('Shapes in the clouds', 'बादलों में आकार'),
       rounds: [
-        { question: shape, options: [same('a big white bear'), same('a cat'), same('a truck')], answer: 0, why: bi('I see a big white bear, looking down at me.', 'एक बड़ा सफ़ेद भालू।'), scene: inCloud('bear') },
+        { question: shape, options: [same('a big white bear'), same('a cat'), same('a truck')], answer: 0, why: bi('The cloud looks like a big white bear.', 'एक बड़ा सफ़ेद भालू।'), scene: inCloud('bear') },
         { question: shape, options: [same('a ship sailing'), same('a bus'), same('a duck')], answer: 0, why: bi('A ship sailing on a white sea.', 'सफ़ेद समुद्र पर चलता जहाज़।'), scene: inCloud('ship') },
         { question: shape, options: [same('an elephant'), same('a horse'), same('a frog')], answer: 0, why: bi('An elephant waving its trunk.', 'सूँड हिलाता हाथी।'), scene: inCloud('elephant') },
-        { question: bi('How is the child lying?', 'बच्चा कैसे लेटा है?'), options: [same('on my back'), same('on a bed'), same('in a tree')], answer: 0, why: bi('As I lie on my back, looking up at the sky.', 'पीठ के बल लेटकर, ऊपर आसमान देखते हुए।') },
+        { question: bi('How is the child lying?', 'बच्चा कैसे लेटा है?'), options: [same('on my back'), same('on a bed'), same('in a tree')], answer: 0, why: bi('The child lies on his back and looks at the sky.', 'पीठ के बल लेटकर, ऊपर आसमान देखते हुए।') },
         { question: bi('What does the elephant wave?', 'हाथी क्या हिलाता है?'), options: [same('its trunk'), same('its tail'), same('a flag')], answer: 0, why: bi('Waving its trunk at me.', 'अपनी सूँड (trunk) हिलाता है।') },
       ],
     },
@@ -64,8 +64,8 @@ export const CHAPTER_8_GAMES: ChapterGames = {
       title: bi('Fill in the blank', 'खाली जगह भरो'),
       rounds: [
         { sentence: same('As I lie on my ___, looking up at the sky.'), options: [same('back'), same('bed'), same('bag')], answer: 0, why: bi('On my back: lying face up.', 'पीठ के बल (on my back)।') },
-        { sentence: same('I see a big white ___.'), options: [same('bear'), same('bus'), same('ball')], answer: 0, why: bi('A big white bear, looking down at me.', 'बड़ा सफ़ेद भालू।') },
-        { sentence: same('I see a ship sailing on a white ___.'), options: [same('sea'), same('sky'), same('road')], answer: 0, why: bi('A ship sails on the sea.', 'जहाज़ समुद्र (sea) पर चलता है।') },
+        { sentence: same('I see a big white ___.'), options: [same('bear'), same('bus'), same('ball')], answer: 0, why: bi('The cloud is shaped like a big white bear.', 'बड़ा सफ़ेद भालू।') },
+        { sentence: same('A ship sails on the white ___.'), options: [same('sea'), same('sky'), same('road')], answer: 0, why: bi('A ship sails on the sea.', 'जहाज़ समुद्र (sea) पर चलता है।') },
         { sentence: same('An elephant waving its ___ at me.'), options: [same('trunk'), same('wing'), same('hand')], answer: 0, why: bi('An elephant has a trunk.', 'हाथी की सूँड (trunk) होती है।') },
         { sentence: same('When I look up, I see the ___.'), options: [same('sky'), same('grass'), same('floor')], answer: 0, why: bi('The sky is up above.', 'आसमान ऊपर है।') },
         { sentence: same('At night I see the ___.'), options: [same('moon'), same('sun'), same('rainbow')], answer: 0, why: bi('The moon shines at night.', 'चाँद रात को चमकता है।') },

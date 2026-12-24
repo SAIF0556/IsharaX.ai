@@ -30,7 +30,7 @@ export const CHAPTER_10_GAMES: ChapterGames = {
         { question: bi('What colour was the crow?', 'कौआ किस रंग का था?'), options: [same('black'), same('green'), same('blue')], answer: 0, why: bi('He was black.', 'वह काला था।') },
         { question: bi('What did the crow want?', 'कौआ क्या चाहता था?'), options: [same('to be beautiful'), same('to swim'), same('to sleep')], answer: 0, why: bi('He wanted to be beautiful.', 'वह सुंदर बनना चाहता था।') },
         { question: bi('Whose feathers did he find?', 'उसे किसके पंख मिले?'), options: [same('a peacock\'s'), same('a hen\'s'), same('a duck\'s')], answer: 0, why: bi('He found peacock feathers.', 'उसे मोर के पंख मिले।'), scene: one('feather', 40) },
-        { question: bi('What did the crow do then?', 'फिर कौए ने क्या किया?'), options: [same('He danced.'), same('He cried.'), same('He flew away.')], answer: 0, why: bi('I am now beautiful, he danced and said.', 'अब मैं सुंदर हूँ, उसने नाचकर कहा।') },
+        { question: bi('What did the crow do then?', 'फिर कौए ने क्या किया?'), options: [same('He danced.'), same('He cried.'), same('He flew away.')], answer: 0, why: bi('He felt beautiful now, so he danced.', 'उसे लगा अब वह सुंदर है, इसलिए वह नाचा।') },
         { question: bi('The other crows said he was beautiful in...', 'दूसरे कौओं ने कहा वह किसमें सुंदर है?'), options: [same('black'), same('feathers'), same('red')], answer: 0, why: bi('You are beautiful in black.', 'तुम काले रंग में सुंदर हो।') },
       ],
     },

@@ -93,7 +93,7 @@ export const CHAPTER_4_GAMES: ChapterGames = {
         { pairs: [{ left: same('joy'), right: bi('happiness', 'खुशी') }, { left: same('blink'), right: bi('shut and open eyes', 'पलक झपकाना') }, { left: same('front'), right: bi('ahead', 'आगे') }], why: bi('"with joy" means happily.', '"with joy" यानी खुशी से।') },
         { prompt: bi('Thing and how she found it', 'चीज़ और पहचानने का तरीका'), pairs: [{ left: same('rose'), right: same('smell') }, { left: same('orange juice'), right: same('taste') }, { left: same('soft flower'), right: same('touch') }], why: bi('Touch, smell and taste helped her.', 'छूना, सूँघना और चखना काम आए।') },
         { prompt: bi('Body part and what it does', 'अंग और उसका काम'), pairs: [{ left: same('eyes'), right: same('see') }, { left: same('nose'), right: same('smell') }, { left: same('tongue'), right: same('taste') }, { left: same('hand'), right: same('touch') }], why: bi('We find out things with all of these.', 'इन सबसे हम चीज़ें जानते हैं।') },
-        { prompt: bi('Opposites', 'उल्टे शब्द'), pairs: [{ left: same('up'), right: same('down') }, { left: same('right'), right: same('left') }, { left: same('quiet'), right: same('noisy') }], why: bi('Look up, look down, look right, look left.', 'ऊपर-नीचे, दाएँ-बाएँ।') },
+        { prompt: bi('Opposites', 'उल्टे शब्द'), pairs: [{ left: same('up'), right: same('down') }, { left: same('right'), right: same('left') }, { left: same('quiet'), right: same('noisy') }], why: bi('Up and down, right and left, quiet and noisy: opposites.', 'ऊपर-नीचे, दाएँ-बाएँ।') },
       ],
     },
     {

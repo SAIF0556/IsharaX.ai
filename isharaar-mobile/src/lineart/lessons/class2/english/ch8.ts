@@ -90,7 +90,7 @@ const shapes: Lesson = {
   steps: [
     step(
       'bear',
-      bi('I see a big white bear, looking down at me.', 'मुझे एक बड़ा सफ़ेद भालू (bear) दिखता है, जो मुझे नीचे देख रहा है।'),
+      bi('One cloud looks like a big white bear. It looks down at the child.', 'मुझे एक बड़ा सफ़ेद भालू (bear) दिखता है, जो मुझे नीचे देख रहा है।'),
       d => {
         cloudShape(d, 'bear');
         card(d, [160, 200], 'bear', { at: 1.6, size: 20 });
@@ -99,7 +99,7 @@ const shapes: Lesson = {
     ),
     step(
       'ship',
-      bi('I see a ship sailing on a white sea.', 'मुझे सफ़ेद समुद्र (sea) पर चलता जहाज़ (ship) दिखता है।'),
+      bi('Another cloud is a ship that sails on a white sea.', 'मुझे सफ़ेद समुद्र (sea) पर चलता जहाज़ (ship) दिखता है।'),
       d => {
         cloudShape(d, 'ship');
         card(d, [160, 200], 'ship', { at: 1.6, size: 20 });
@@ -108,7 +108,7 @@ const shapes: Lesson = {
     ),
     step(
       'elephant',
-      bi('I see an elephant, waving its trunk at me.', 'मुझे एक हाथी (elephant) दिखता है, जो अपनी सूँड (trunk) हिला रहा है।'),
+      bi('One more cloud is an elephant. It waves its trunk.', 'मुझे एक हाथी (elephant) दिखता है, जो अपनी सूँड (trunk) हिला रहा है।'),
       d => {
         cloudShape(d, 'elephant');
         card(d, [160, 200], 'elephant', { at: 1.6, size: 20 });
@@ -250,7 +250,7 @@ const dayNight: Lesson = {
         picRow(d, NIGHT_SKY, { size: 30, y: 100, step: 140, at: 0.3 });
       },
       ['night', 'moon', 'star'],
-      q(bi('What do you see in the sky at night?', 'रात को आसमान में क्या दिखता है?'), [w('the moon'), w('the sun')], 0, bi('We see the moon and stars at night.', 'रात को चाँद और तारे दिखते हैं।')),
+      q(bi('At night, what is in the sky?', 'रात को आसमान में क्या दिखता है?'), [w('the moon'), w('the sun')], 0, bi('We see the moon and stars at night.', 'रात को चाँद और तारे दिखते हैं।')),
     ),
   ],
 };

@@ -41,10 +41,10 @@ export const CHAPTER_11_GAMES: ChapterGames = {
       intro: bi('The book\'s tick-and-cross exercise.', 'किताब का सही-गलत अभ्यास।'),
       rounds: [
         { statement: bi('Anju and Farida went to their school.', 'They went to school. (वे स्कूल गईं।)'), isTrue: false, why: bi('They went to the market.', 'वे बाज़ार गईं।') },
-        { statement: bi('Anju bought a bag and Farida bought a water bottle.', 'Anju: bag, Farida: bottle. (अंजू: बैग, फ़रीदा: बोतल।)'), isTrue: true, why: bi('Yes, that is what they bought.', 'हाँ, यही ख़रीदा।') },
-        { statement: bi('There was a bird on the branch of the tree.', 'A bird was on the branch. (डाल पर चिड़िया थी।)'), isTrue: false, why: bi('It was a monkey.', 'वह बंदर था।') },
+        { statement: bi('Anju got a bag; Farida got a water bottle.', 'Anju: bag, Farida: bottle. (अंजू: बैग, फ़रीदा: बोतल।)'), isTrue: true, why: bi('Yes, that is what they bought.', 'हाँ, यही ख़रीदा।') },
+        { statement: bi('A bird sat on the tree branch.', 'A bird was on the branch. (डाल पर चिड़िया थी।)'), isTrue: false, why: bi('It was a monkey.', 'वह बंदर था।') },
         { statement: bi('The monkey had a banana.', 'The monkey had a banana. (बंदर के पास केला था।)'), isTrue: true, why: bi('He peeled it and ate it.', 'उसने छीलकर खाया।') },
-        { statement: bi('The monkey threw the banana peel in the dustbin.', 'Peel in the dustbin. (छिलका कूड़ेदान में।)'), isTrue: true, why: bi('He climbed down to do it.', 'वह नीचे उतरकर डालने आया।') },
+        { statement: bi('The monkey put the banana peel into the dustbin.', 'Peel in the dustbin. (छिलका कूड़ेदान में।)'), isTrue: true, why: bi('He climbed down to do it.', 'वह नीचे उतरकर डालने आया।') },
         { statement: bi('It is fine to throw wrappers on the road.', 'Wrappers on the road are fine. (सड़क पर रैपर फेंकना ठीक है।)'), isTrue: false, why: bi('Put wrappers in a dustbin.', 'रैपर कूड़ेदान में डालो।') },
       ],
     },
@@ -55,7 +55,7 @@ export const CHAPTER_11_GAMES: ChapterGames = {
       rounds: [
         { sentence: same('Farida and Anju sat on a ___ under the tree.'), options: [same('bench'), same('branch'), same('bottle')], answer: 0, why: bi('They sat on a bench to rest.', 'वे बेंच पर बैठीं।') },
         { sentence: same('A monkey was sitting on the ___ of the tree.'), options: [same('branch'), same('bench'), same('root')], answer: 0, why: bi('On the branch above them.', 'उनके ऊपर डाल पर।') },
-        { sentence: same('The girls had a packet of ___.'), options: [same('groundnuts'), same('bananas'), same('pencils')], answer: 0, why: bi('A packet of groundnuts and a bottle of juice.', 'मूँगफली का पैकेट और जूस की बोतल।') },
+        { sentence: same('The girls had a packet of ___.'), options: [same('groundnuts'), same('bananas'), same('pencils')], answer: 0, why: bi('They had groundnuts in a packet and juice in a bottle.', 'मूँगफली का पैकेट और जूस की बोतल।') },
         { sentence: same('The monkey threw the ___ into the dustbin.'), options: [same('banana peel'), same('bag'), same('bench')], answer: 0, why: bi('He put the banana peel in the dustbin.', 'उसने केले का छिलका कूड़ेदान में डाला।') },
         { sentence: same('They picked up the ___ bottle.'), options: [same('empty'), same('full'), same('big')], answer: 0, why: bi('They had drunk the juice, so it was empty.', 'जूस पी लिया था, तो बोतल ख़ाली थी।') },
       ],

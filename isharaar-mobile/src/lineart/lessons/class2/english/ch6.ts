@@ -19,7 +19,7 @@ export const ROUTE = ['paddy fields', 'mango grove', 'main road', 'school'] as c
 /** The fun on the way, in the book's order. */
 export const FUN = ['jumping over the canals', 'climbing the trees', 'swinging from the branches', 'watching garden lizards'] as const;
 
-/** "Circle all the things that Ravi and his friend see" (page 46): seen and not seen. */
+/** Page 46 asks which things Ravi and his friend see on the way: seen and not seen. */
 export const SEEN = ['canals', 'mango grove', 'paddy fields', 'lizards', 'main road', 'trees'] as const;
 export const NOT_SEEN = ['bank', 'hospital', 'water park', 'park', 'cars', 'train'] as const;
 
@@ -60,7 +60,7 @@ const ravi: Lesson = {
   steps: [
     step(
       'hello',
-      bi('Hello, I am Ravi. I study in Class 2.', 'नमस्ते, मैं रवि हूँ। मैं कक्षा 2 में पढ़ता हूँ।'),
+      bi('Hi! My name is Ravi. I am in Class 2.', 'नमस्ते! मेरा नाम रवि है। मैं कक्षा 2 में हूँ।'),
       d => {
         ground(d, G);
         front(d, { at: [110, G], pose: 'wave', look: 'boy', height: 115 });
@@ -71,7 +71,7 @@ const ravi: Lesson = {
     ),
     step(
       'on-foot',
-      bi('My friend and I go to school on foot.', 'मैं और मेरा दोस्त पैदल (on foot) स्कूल जाते हैं।'),
+      bi('Ravi and his friend go on foot to school.', 'मैं और मेरा दोस्त पैदल (on foot) स्कूल जाते हैं।'),
       d => {
         ground(d, G);
         walkers(d, 90, 0, [60, 0]);
@@ -110,7 +110,7 @@ const route: Lesson = {
     ),
     step(
       'shortest',
-      bi('That is the shortest route to school. What fun we have every day!', 'यही स्कूल का सबसे छोटा रास्ता (shortest route) है। हमें रोज़ कितना मज़ा आता है!'),
+      bi('This is the shortest route to school, and every day is fun!', 'यही स्कूल का सबसे छोटा रास्ता (shortest route) है। हमें रोज़ कितना मज़ा आता है!'),
       d => {
         pic(d, 'house', [40, 140], 26, 0);
         pic(d, 'school', [280, 112], 28, 0.2);
