@@ -490,3 +490,63 @@ export function peaks(d: Draw, base: number, list: [number, number, number][], o
     }
   });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4 (plants): a coconut palm, leaf shapes, tall grasses and grass blades.
+
+/** A coconut palm: a thin, bending trunk, long fronds and coconuts. Draw it standing. */
+export const palm: Glyph = p => {
+  p.line([[0.05, 1], [0.1, 0.3], [0.05, -0.3], [-0.05, -0.7]], 'ink', 3);
+  [[-0.95, -0.35], [-0.6, -0.95], [0.1, -1], [0.7, -0.75], [0.9, -0.3]].forEach(([x, y]) => {
+    p.line([[-0.05, -0.7], [(x ?? 0) * 0.5, (y ?? 0) * 0.5 - 0.55], [x ?? 0, y ?? 0]], 'primary', 3);
+  });
+  ([[-0.15, -0.58], [0.05, -0.55]] as Pt[]).forEach(c => p.ring(c, 0.1, 'accent', 2, true));
+};
+
+/** The four leaves of the chapter: peepal (heart with a long tip), mango (long), lotus (round), khejri (small leaflets). */
+export type LeafKind = 'peepal' | 'mango' | 'lotus' | 'khejri';
+
+export const leafOf =
+  (kind: LeafKind): Glyph =>
+  p => {
+    if (kind === 'peepal') {
+      p.line([[0, 0.8], ...arc([-0.32, 0.05], 0.42, 70, 250, 10).slice(1), [0, -1], ...arc([0.32, 0.05], 0.42, 290, 470, 10).slice(0, -1)], 'primary', 3, true, 'primary');
+      p.line([[0, 0.8], [0, -0.85]], 'ink', 1.5);
+      p.line([[0, 0.8], [0, 1]], 'ink', 2.5);
+    } else if (kind === 'mango') {
+      p.line([[0, 1], [0, 0.85], ...arc([0, -0.05], 0.9, 90, 270, 12, 0.9).map(([x, y]) => [x * 0.3, y] as Pt), ...arc([0, -0.05], 0.9, 270, 450, 12, 0.9).map(([x, y]) => [x * 0.3, y] as Pt)], 'primary', 3, true, 'primary');
+      p.line([[0, 0.85], [0, -0.9]], 'ink', 1.5);
+    } else if (kind === 'lotus') {
+      p.line([...arc([0, 0], 0.85, -80, 260, 20)], 'primary', 3, true, 'primary');
+      p.line([[0, 0], [0, -0.8]], 'ink', 1.5);
+      [30, 90, 150, 210].forEach(a => p.line([[0, 0], arc([0, 0], 0.7, a, a, 1)[0] ?? [0, 0]], 'ink', 1.5));
+    } else {
+      p.line([[0, 1], [0, -1]], 'ink', 2);
+      for (let i = 0; i < 6; i++) {
+        const y = 0.7 - i * 0.3;
+        p.line(arc([-0.22, y], 0.18, 0, 360, 10, 0.09), 'primary', 2, true, 'primary');
+        p.line(arc([0.22, y], 0.18, 0, 360, 10, 0.09), 'primary', 2, true, 'primary');
+      }
+    }
+  };
+
+/** A tall grass stalk (bamboo or sugarcane) from (x, 196) up `h`, with `nodes` joints and a few leaves on top. */
+export function stalk(d: Draw, x: number, h: number, nodes: number, o: Opts & { w?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const w = o.w ?? 5;
+  d.poly([[x - w, 196], [x - w, 196 - h], [x + w, 196 - h], [x + w, 196]], { stroke: 2.5, role: 'primary', fill: 'primary', fillOpacity: 0.2, at });
+  for (let i = 1; i < nodes; i++) {
+    const y = 196 - (i * h) / nodes;
+    d.line([x - w - 1, y], [x + w + 1, y], { stroke: 2.5, at: at + 0.1 });
+  }
+  d.path([[x, 196 - h], [x - 18, 196 - h - 12]], { role: 'primary', stroke: 2.5, at: at + 0.2 });
+  d.path([[x, 196 - h], [x + 16, 196 - h - 16]], { role: 'primary', stroke: 2.5, at: at + 0.2 });
+}
+
+/** A clump of grass blades standing on (x, y), about `h` tall. */
+export function grassClump(d: Draw, x: number, y: number, h: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  [-10, -5, 0, 5, 10].forEach((dx, i) => {
+    d.path([[x + dx * 0.4, y], [x + dx, y - h * (0.7 + (i % 2) * 0.3)]], { role: 'primary', stroke: 2.5, at: at + i * 0.05 });
+  });
+}
