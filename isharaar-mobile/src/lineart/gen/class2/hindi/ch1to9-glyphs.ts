@@ -179,3 +179,58 @@ export const envelope: Glyph = p => {
   p.line([[-0.9, -0.55], [0, 0.1], [0.9, -0.55]], 'ink', 2.5);
   p.line([[0.45, -0.4], [0.75, -0.4], [0.75, -0.15], [0.45, -0.15]], 'accent', 2, true);
 };
+
+/** An open eye (आँख) seen from the front, with lashes. */
+export const eyeFront: Glyph = p => {
+  p.line([...arc([0, 0.375], 1.1, 210, 330, 10, 0.75), ...arc([0, -0.375], 1.1, 30, 150, 10, 0.75)], 'ink', 3, true);
+  p.ring([0, 0], 0.3, 'ink', 2.5);
+  p.ring([0, 0], 0.13, 'ink', 2, true);
+  [-0.6, -0.3, 0, 0.3, 0.6].forEach(x => {
+    const lid = 0.375 - 0.75 * Math.sqrt(1 - (x / 1.1) ** 2);
+    p.line([[x, lid - 0.04], [x * 1.2, lid - 0.3]], 'ink', 2);
+  });
+};
+
+/** Bamboo (बाँस): two jointed stalks with a few leaves, standing. */
+export const bamboo: Glyph = p => {
+  [-0.25, 0.25].forEach((x, k) => {
+    const top = k === 0 ? -1 : -0.75;
+    p.line([[x - 0.1, 1], [x - 0.1, top], [x + 0.1, top], [x + 0.1, 1]], 'primary', 3, true);
+    for (let y = top + 0.35; y < 1; y += 0.4) p.line([[x - 0.14, y], [x + 0.14, y]], 'primary', 3);
+  });
+  p.line([[-0.15, -0.5], [-0.65, -0.7], [-0.25, -0.42]], 'primary', 2.5, true);
+  p.line([[0.35, -0.2], [0.85, -0.35], [0.4, -0.08]], 'primary', 2.5, true);
+};
+
+/** Teeth (दाँत): a wide smile with a row of teeth on top and below. */
+export const teeth: Glyph = p => {
+  const top = arc([0, -0.9], 1.2, 55, 125, 12, 0.6);
+  const bottom = arc([0, -0.6], 1.2, 55, 125, 12, 1);
+  p.line([...top, ...bottom.reverse()], 'ink', 3, true);
+  p.line(arc([0, -0.75], 1.2, 58, 122, 12, 0.8), 'ink', 2);
+  [-0.45, -0.15, 0.15, 0.45].forEach(x => {
+    p.line([[x, -0.2 + Math.abs(x) * 0.25], [x, 0.12 + Math.abs(x) * 0.1]], 'ink', 1.5);
+    p.line([[x, 0.12 + Math.abs(x) * 0.1], [x, 0.5 - Math.abs(x) * 0.35]], 'ink', 1.5);
+  });
+};
+
+/** A snake (साँप) moving along the ground, head raised, tongue out. */
+export const snake: Glyph = p => {
+  const body: Pt[] = Array.from({ length: 21 }, (_, i) => {
+    const x = -1 + i * 0.08;
+    return [x, 0.75 + 0.18 * Math.sin(i * 0.9)] as Pt;
+  });
+  p.line([...body, [0.7, 0.55], [0.75, 0.2], [0.72, -0.08]], 'primary', 4);
+  p.line(arc([0.82, -0.18], 0.2, 0, 360, 12, 0.12), 'primary', 3, true);
+  eye(p, [0.86, -0.21], 0.035);
+  p.line([[0.96, -0.16], [1.06, -0.16], [1.12, -0.22]], 'accent', 1.5);
+  p.line([[1.06, -0.16], [1.12, -0.1]], 'accent', 1.5);
+};
+
+/** Misri (मिसरी): lumps of crystal sugar in a small bowl. */
+export const misri: Glyph = p => {
+  p.line([...arc([0, 0.1], 0.9, 0, 180, 12, 0.7), [-0.9, 0.1]], 'ink', 3, true);
+  [[-0.5, -0.1], [-0.05, -0.2], [0.4, -0.1], [-0.25, -0.45], [0.2, -0.5]].forEach(([x = 0, y = 0]) =>
+    p.line([[x - 0.18, y], [x, y - 0.2], [x + 0.18, y], [x, y + 0.2]], 'accent', 2.5, true),
+  );
+};
