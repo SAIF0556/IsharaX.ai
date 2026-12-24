@@ -207,17 +207,22 @@ export interface SolidOpts {
 }
 
 /** How far the back face sits from the front face, per unit of depth. */
-const DEPTH: Pt = [0.5, -0.4];
+export const DEPTH: Pt = [0.5, -0.4];
+/** Round faces are drawn as ellipses this flat (height / width). */
+export const ROUND_RY = 0.32;
 
 export interface BoxCorners {
   front: [Pt, Pt, Pt, Pt];
   top: [Pt, Pt, Pt, Pt];
   side: [Pt, Pt, Pt, Pt];
+  /** The hidden back face: bottom-left, bottom-right, top-right, top-left. */
+  back: [Pt, Pt, Pt, Pt];
   /** The point on top of the box, centred (to stack something on it). */
   topCentre: Pt;
 }
 
-export function cuboid(d: Draw, x: number, y: number, w: number, h: number, dep: number, o: SolidOpts = {}): BoxCorners {
+/** The corners of a box whose front face has its bottom-left corner at (x, y); no drawing. */
+export function boxCorners(x: number, y: number, w: number, h: number, dep: number): BoxCorners {
   const ox = dep * DEPTH[0];
   const oy = dep * DEPTH[1];
   const fl: Pt = [x, y];
@@ -228,13 +233,26 @@ export function cuboid(d: Draw, x: number, y: number, w: number, h: number, dep:
   const btr: Pt = [x + w + ox, y - h + oy];
   const bbr: Pt = [x + w + ox, y + oy];
   const bbl: Pt = [x + ox, y + oy];
+  return {
+    front: [tl, tr, fr, fl],
+    top: [btl, btr, tr, tl],
+    side: [tr, btr, bbr, fr],
+    back: [bbl, bbr, btr, btl],
+    topCentre: [x + w / 2 + ox / 2, y - h + oy / 2],
+  };
+}
+
+export function cuboid(d: Draw, x: number, y: number, w: number, h: number, dep: number, o: SolidOpts = {}): BoxCorners {
+  const b = boxCorners(x, y, w, h, dep);
+  const [tl, , fr, fl] = b.front;
+  const [bbl, bbr, btr, btl] = b.back;
   const at = o.at ?? d.t;
   const dur = o.dur ?? 0.5;
   const base = { role: o.role ?? 'ink', stroke: o.stroke ?? 2.5, at, dur, hideAt: o.hideAt, move: o.move, dash: o.dash } as const;
   const fill = o.fill ?? 'tint';
-  const front: [Pt, Pt, Pt, Pt] = [tl, tr, fr, fl];
-  const top: [Pt, Pt, Pt, Pt] = [btl, btr, tr, tl];
-  const side: [Pt, Pt, Pt, Pt] = [tr, btr, bbr, fr];
+  const { front, top, side } = b;
+  // an opaque underlay, so a solid drawn later in front hides what is behind it
+  d.poly([fl, tl, btl, btr, bbr, fr], { ...base, noStroke: true, fill: 'tint', fillOpacity: 1 });
   d.poly(front, { ...base, fill, fillOpacity: 0.25 });
   d.poly(top, { ...base, fill, fillOpacity: 0.5 });
   d.poly(side, { ...base, fill, fillOpacity: 0.75 });
@@ -243,21 +261,54 @@ export function cuboid(d: Draw, x: number, y: number, w: number, h: number, dep:
     d.path([bbl, btl], { ...base, stroke: 1.5, dash: true });
     d.path([bbl, fl], { ...base, stroke: 1.5, dash: true });
   }
-  return { front, top, side, topCentre: [x + w / 2 + ox / 2, y - h + oy / 2] };
+  return b;
 }
 
 export const cube = (d: Draw, x: number, y: number, s: number, o: SolidOpts = {}): BoxCorners => cuboid(d, x, y, s, s, s, o);
 
+/** A cuboid whose bottom face is centred on `c` (to stand it on top of another solid). */
+export const cuboidOn = (d: Draw, c: Pt, w: number, h: number, dep: number, o: SolidOpts = {}): BoxCorners =>
+  cuboid(d, c[0] - w / 2 - (dep * DEPTH[0]) / 2, c[1] - (dep * DEPTH[1]) / 2, w, h, dep, o);
+export const cubeOn = (d: Draw, c: Pt, s: number, o: SolidOpts = {}): BoxCorners => cuboidOn(d, c, s, s, s, o);
+
+/** The 12 edges (9 seen, 3 hidden at the back) and 8 corners (7 seen, 1 hidden) of a drawn box. */
+export function boxParts(b: BoxCorners): { edges: Array<[Pt, Pt]>; hiddenEdges: Array<[Pt, Pt]>; corners: Pt[]; hiddenCorner: Pt } {
+  const [tl, tr, fr, fl] = b.front;
+  const [bbl, bbr, btr, btl] = b.back;
+  return {
+    edges: [
+      [tl, tr],
+      [tr, fr],
+      [fr, fl],
+      [fl, tl],
+      [tl, btl],
+      [btl, btr],
+      [btr, tr],
+      [btr, bbr],
+      [bbr, fr],
+    ],
+    hiddenEdges: [
+      [bbl, bbr],
+      [bbl, btl],
+      [bbl, fl],
+    ],
+    corners: [tl, tr, fr, fl, btl, btr, bbr],
+    hiddenCorner: bbl,
+  };
+}
+
 /** A cylinder standing on its round face; (cx, y) is the centre of the bottom face. */
 export function cylinder(d: Draw, cx: number, y: number, rx: number, h: number, o: SolidOpts = {}): { topCentre: Pt } {
-  const ry = rx * 0.32;
+  const ry = rx * ROUND_RY;
   const at = o.at ?? d.t;
   const dur = o.dur ?? 0.5;
   const base = { role: o.role ?? 'ink', stroke: o.stroke ?? 2.5, at, dur, hideAt: o.hideAt, move: o.move, dash: o.dash } as const;
   const top: Pt = [cx, y - h];
   const bottomFront = arc([cx, y], rx, 0, 180, 14, ry);
   const topFront = arc(top, rx, 0, 180, 14, ry);
-  d.poly([[cx + rx, y - h], ...bottomFront, [cx - rx, y - h], ...topFront.slice().reverse()], {
+  const body: Pt[] = [[cx + rx, y - h], ...bottomFront, [cx - rx, y - h], ...topFront.slice().reverse()];
+  d.poly([...body, ...arc(top, rx, 180, 360, 14, ry)], { ...base, noStroke: true, fill: 'tint', fillOpacity: 1 });
+  d.poly(body, {
     ...base,
     noStroke: true,
     fill: o.fill ?? 'tint',
@@ -275,12 +326,13 @@ export function cylinder(d: Draw, cx: number, y: number, rx: number, h: number, 
 
 /** A cone standing on its round face; (cx, y) is the centre of the base. */
 export function cone(d: Draw, cx: number, y: number, rx: number, h: number, o: SolidOpts = {}): { apex: Pt } {
-  const ry = rx * 0.32;
+  const ry = rx * ROUND_RY;
   const at = o.at ?? d.t;
   const dur = o.dur ?? 0.5;
   const base = { role: o.role ?? 'ink', stroke: o.stroke ?? 2.5, at, dur, hideAt: o.hideAt, move: o.move, dash: o.dash } as const;
   const apex: Pt = [cx, y - h];
   const front = arc([cx, y], rx, 0, 180, 14, ry);
+  d.poly([apex, ...front], { ...base, noStroke: true, fill: 'tint', fillOpacity: 1 });
   d.poly([apex, ...front], { ...base, noStroke: true, fill: o.fill ?? 'tint', fillOpacity: 0.45 });
   d.path([[cx - rx, y], apex, [cx + rx, y]], base);
   d.path(front, base);
@@ -293,6 +345,7 @@ export function sphere(d: Draw, c: Pt, r: number, o: SolidOpts = {}): void {
   const at = o.at ?? d.t;
   const dur = o.dur ?? 0.5;
   const base = { role: o.role ?? 'ink', stroke: o.stroke ?? 2.5, at, dur, hideAt: o.hideAt, move: o.move, dash: o.dash } as const;
+  d.circle(c, r, { ...base, noStroke: true, fill: 'tint', fillOpacity: 1 });
   d.circle(c, r, { ...base, fill: o.fill ?? 'tint', fillOpacity: 0.45 });
   d.path(arc(c, r, 0, 180, 14, r * 0.3), { ...base, stroke: 1.5 });
   d.path(arc(c, r, 180, 360, 14, r * 0.3), { ...base, stroke: 1.2, dash: true });
