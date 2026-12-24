@@ -383,15 +383,15 @@ filled in by the coordinator as chapters land.
 | 1 | hindi | 8 | Snake in Danger | खतरे में साँप | ours/book | ahsr108.pdf | 6 games | 7 lessons |
 | 1 | hindi | 9 | The Potato Road | आलू की सड़क | ours/book | ahsr109.pdf | 6 games | 7 lessons |
 | 1 | hindi | 10 | Jhoolam-Jhooli | झूलम-झूली | ours/book | ahsr110.pdf | 6 games | 7 lessons |
-| 1 | hindi | 11 | Corn Cobs | भुट्टे | ours/book | ahsr111.pdf | stub | stub |
-| 1 | hindi | 12 | The Puffed-up Roti | फूली रोटी | ours/book | ahsr112.pdf | stub | stub |
-| 1 | hindi | 13 | The Fair | मेला | ours/book | ahsr113.pdf | stub | stub |
-| 1 | hindi | 14 | Barkha and Megha | बरखा और मेघा | ours/book | ahsr114.pdf | stub | stub |
-| 1 | hindi | 15 | Holi | होली | ours/book | ahsr115.pdf | stub | stub |
-| 1 | hindi | 16 | Plant a Tree on Your Birthday | जन्मदिवस पर पेड़ लगाओ | ours/book | ahsr116.pdf | stub | stub |
-| 1 | hindi | 17 | The Wind | हवा | ours/book | ahsr117.pdf | stub | stub |
-| 1 | hindi | 18 | How Lovely This World Is | कितनी प्यारी है ये दुनिया | ours/book | ahsr118.pdf | stub | stub |
-| 1 | hindi | 19 | The Moon’s Baby | चाँद का बच्चा | ours/book | ahsr119.pdf | stub | stub |
+| 1 | hindi | 11 | Corn Cobs | भुट्टे | ours/book | ahsr111.pdf | 6 games | 7 lessons |
+| 1 | hindi | 12 | The Puffed-up Roti | फूली रोटी | ours/book | ahsr112.pdf | 6 games | 12 lessons |
+| 1 | hindi | 13 | The Fair | मेला | ours/book | ahsr113.pdf | 6 games | 10 lessons |
+| 1 | hindi | 14 | Barkha and Megha | बरखा और मेघा | ours/book | ahsr114.pdf | 6 games | 7 lessons |
+| 1 | hindi | 15 | Holi | होली | ours/book | ahsr115.pdf | 6 games | 8 lessons |
+| 1 | hindi | 16 | Plant a Tree on Your Birthday | जन्मदिवस पर पेड़ लगाओ | ours/book | ahsr116.pdf | 6 games | 5 lessons |
+| 1 | hindi | 17 | The Wind | हवा | ours/book | ahsr117.pdf | 6 games | 5 lessons |
+| 1 | hindi | 18 | How Lovely This World Is | कितनी प्यारी है ये दुनिया | ours/book | ahsr118.pdf | 6 games | 7 lessons |
+| 1 | hindi | 19 | The Moon’s Baby | चाँद का बच्चा | ours/book | ahsr119.pdf | 6 games | 8 lessons |
 | 1 | english | 1 | Two Little Hands | दो छोटे हाथ | book/ours | aemr101.pdf | 7 games | 15 lessons |
 | 1 | english | 2 | Greetings | अभिवादन | book/ours | aemr102.pdf | 8 games | 18 lessons |
 | 1 | english | 3 | Picture Time | चित्रों का समय | book/ours | aemr103.pdf | 7 games | 10 lessons |
@@ -438,19 +438,19 @@ filled in by the coordinator as chapters land.
 | 2 | hindi | 24 | Uncle Moon Fell into the Pond | गिरे ताल में चंदा मामा | ours/book | bhsr124.pdf | stub | stub |
 | 2 | hindi | 25 | The Biggest Umbrella | सबसे बड़ा छाता | ours/book | bhsr125.pdf | stub | stub |
 | 2 | hindi | 26 | Clouds | बादल | ours/book | bhsr126.pdf | stub | stub |
-| 2 | english | 1 | My Bicycle | मेरी साइकिल | book/ours | bemr101.pdf | stub | stub |
-| 2 | english | 2 | Picture Reading | चित्र पठन | book/ours | bemr102.pdf | stub | stub |
-| 2 | english | 3 | It is Fun | यह मज़ेदार है | book/ours | bemr103.pdf | stub | stub |
-| 2 | english | 4 | Seeing without Seeing | बिना देखे देखना | book/ours | bemr104.pdf | stub | stub |
-| 2 | english | 5 | Come Back Soon | जल्दी लौट आना | book/ours | bemr105.pdf | stub | stub |
-| 2 | english | 6 | Between Home and School | घर और स्कूल के बीच | book/ours | bemr106.pdf | stub | stub |
-| 2 | english | 7 | This is My Town | यह मेरा शहर है | book/ours | bemr107.pdf | stub | stub |
-| 2 | english | 8 | A Show of Clouds | बादलों का तमाशा | book/ours | bemr108.pdf | stub | stub |
-| 2 | english | 9 | My Name | मेरा नाम | book/ours | bemr109.pdf | stub | stub |
-| 2 | english | 10 | The Crow | कौआ | book/ours | bemr110.pdf | stub | stub |
-| 2 | english | 11 | The Smart Monkey | चतुर बंदर | book/ours | bemr111.pdf | stub | stub |
-| 2 | english | 12 | Little Drops of Water | पानी की नन्ही बूँदें | book/ours | bemr112.pdf | stub | stub |
-| 2 | english | 13 | We are all Indians | हम सब भारतीय हैं | book/ours | bemr113.pdf | stub | stub |
+| 2 | english | 1 | My Bicycle | मेरी साइकिल | book/ours | bemr101.pdf | 7 games | 9 lessons |
+| 2 | english | 2 | Picture Reading | चित्र पठन | book/ours | bemr102.pdf | 7 games | 8 lessons |
+| 2 | english | 3 | It is Fun | यह मज़ेदार है | book/ours | bemr103.pdf | 7 games | 9 lessons |
+| 2 | english | 4 | Seeing without Seeing | बिना देखे देखना | book/ours | bemr104.pdf | 7 games | 8 lessons |
+| 2 | english | 5 | Come Back Soon | जल्दी लौट आना | book/ours | bemr105.pdf | 7 games | 8 lessons |
+| 2 | english | 6 | Between Home and School | घर और स्कूल के बीच | book/ours | bemr106.pdf | 6 games | 7 lessons |
+| 2 | english | 7 | This is My Town | यह मेरा शहर है | book/ours | bemr107.pdf | 7 games | 9 lessons |
+| 2 | english | 8 | A Show of Clouds | बादलों का तमाशा | book/ours | bemr108.pdf | 7 games | 8 lessons |
+| 2 | english | 9 | My Name | मेरा नाम | book/ours | bemr109.pdf | 7 games | 9 lessons |
+| 2 | english | 10 | The Crow | कौआ | book/ours | bemr110.pdf | 7 games | 9 lessons |
+| 2 | english | 11 | The Smart Monkey | चतुर बंदर | book/ours | bemr111.pdf | 7 games | 9 lessons |
+| 2 | english | 12 | Little Drops of Water | पानी की नन्ही बूँदें | book/ours | bemr112.pdf | 7 games | 9 lessons |
+| 2 | english | 13 | We are all Indians | हम सब भारतीय हैं | book/ours | bemr113.pdf | 7 games | 12 lessons |
 | 3 | maths | 1 | What’s in a Name? | नाम में क्या है? | book/book | cemm101.pdf / chmm101.pdf | 6 games | 8 lessons |
 | 3 | maths | 2 | Toy Joy | खिलौनों का आनंद | book/book | cemm102.pdf / chmm102.pdf | 6 games | 8 lessons |
 | 3 | maths | 3 | Double Century | दोहरा शतक | book/book | cemm103.pdf / chmm103.pdf | 6 games | 9 lessons |
@@ -772,6 +772,28 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     counts the chicks in twos; the book's picture may be counting legs.
   - Sign chips 'house' and 'opposite' are not in the library, so they were dropped or replaced.
 
+- *Class 1 Hindi (Sarangi), ch 11–19.*
+  - Hindi to check: our glosses (जुगत = तरकीब, "मन में नहीं समाये फूले" = so happy the joy will not fit, बेलन = "रोटी
+    बेलने की लकड़ी"); our retold lines such as "बच्चे को अपना परिवार भी प्यारा है"; the letter-shape cues ("ठ गोल और
+    बंद है, ट खुला है", and the य/व/ष cue), which are a teacher's simplification. Matras are shown on a dotted circle
+    (◌ु, ◌ू); check that it renders with Android fonts.
+  - Facts that are ours: the number of bags (from the p. 67 picture), the example foods for each way of cooking, the
+    four toys at the fair, the scene around मुन्नी (p. 96), the poster scenes (p. 101), and the usual thirsty-crow
+    story for the p. 106 pictures. Ch 14 never shows how the hen crossed, because the book does not say.
+  - Rhyme and "first sound" tasks are taught as matching written endings and first letters. The कौन परिंदा poem (bird
+    calls) and the long अक्षर गीत were left out.
+  - Ch 17 has fewer than six library signs, so it has no automatic sign game.
+- *Class 2 English (Mridang), ch 1–13.*
+  - Hindi to check: transliterations (ट्राइसाइकिल, व्हीलचेयर), "pan" = कड़ाही, trot = "दुलकी चाल चलना", आवा kept for
+    Onshangla's word for mother (ch 4).
+  - Teaching choices to check: sound words such as caw and quack are kept as written words matched to pictures (ch 9);
+    "write it, fingerspell it, or use your name sign" was added for ISL users (ch 9); the ch 10 note on skin tones
+    became "Only fair people are beautiful: false"; ch 13 adds "Indian Sign Language is a language too".
+  - Book doubts: ch 12 pairs "deeds of" with "kindness" in an exercise while the poem says "acts of kindness", and we
+    follow the poem; ch 6 treats cars and trains as not seen on Ravi's way, though a main road would have cars.
+  - Not drawn on purpose: an India map (ch 13). Skipped: the home address page (ch 7, privacy), listening tasks, and
+    personal or open talk. The bicycle is drawn gold because the kit has no red (see item 9 below).
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -829,3 +851,8 @@ Not needed for this branch; worth doing next, roughly in order.
     every round, text-only ones as a plain card.
 18. **Interactive maths scenes.** Drag sweets onto plates to share them, a number slider to tap, frog jumps one tap
     at a time, a playable flag game. Today a learner only watches and answers. (Raised by Class 3 Maths.)
+19. **Run the copy check in CI.** Content authors ran a script that flags any string sharing 8 or more consecutive
+    words (numbers ignored) with the chapter's NCERT text. It caught near-copied story and poem lines in four books,
+    which were reworded before merge; four short maths questions remain and were accepted. The book text is not in
+    the repo, so CI cannot run it today: either keep the check as a local pre-merge step for content, or store
+    n-gram hashes of the book text (not the text) so the check can run anywhere.
