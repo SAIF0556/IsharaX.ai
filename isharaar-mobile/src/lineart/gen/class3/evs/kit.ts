@@ -550,3 +550,105 @@ export function grassClump(d: Draw, x: number, y: number, h: number, o: Opts = {
     d.path([[x + dx * 0.4, y], [x + dx, y - h * (0.7 + (i % 2) * 0.3)]], { role: 'primary', stroke: 2.5, at: at + i * 0.05 });
   });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 5 (plants and animals): small animals and plant homes.
+
+/** An owl sitting: a round body, two big eyes and a small beak. */
+export const owl: Glyph = p => {
+  p.line(arc([0, 0.15], 0.6, 0, 360, 18, 0.8), 'ink', 3, true, 'tint');
+  p.ring([-0.25, -0.3], 0.2, 'ink', 2.5);
+  p.ring([0.25, -0.3], 0.2, 'ink', 2.5);
+  p.ring([-0.25, -0.3], 0.07, 'ink', 2, true);
+  p.ring([0.25, -0.3], 0.07, 'ink', 2, true);
+  p.line([[-0.08, -0.08], [0, 0.08], [0.08, -0.08]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.45, -0.55], [-0.35, -0.85], [-0.2, -0.6]], 'ink', 2.5);
+  p.line([[0.45, -0.55], [0.35, -0.85], [0.2, -0.6]], 'ink', 2.5);
+};
+
+/** A squirrel facing right: a long body, a big bushy tail curling up behind. */
+export const squirrel: Glyph = p => {
+  p.line(arc([0.1, 0.35], 0.45, 0, 360, 16, 0.3), 'ink', 3, true, 'tint');
+  p.ring([0.6, 0.05], 0.2, 'ink', 3, true);
+  p.line([[-0.3, 0.4], [-0.8, 0.1], [-0.9, -0.4], [-0.6, -0.7], [-0.4, -0.4], [-0.55, 0]], 'ink', 3, true, 'tint');
+  p.line([[0.05, 0.62], [0, 0.85]], 'ink', 2.5);
+  p.line([[0.35, 0.6], [0.4, 0.85]], 'ink', 2.5);
+  [-0.15, 0.1, 0.35].forEach(x => p.line([[x, 0.2], [x + 0.05, 0.45]], 'accent', 2));
+};
+
+/** A bat hanging upside down, wings folded. */
+export const bat: Glyph = p => {
+  p.line([[-0.1, -1], [-0.1, -0.75]], 'ink', 2.5);
+  p.line([[0.1, -1], [0.1, -0.75]], 'ink', 2.5);
+  p.line([[-0.35, -0.75], [0.35, -0.75], [0.25, 0.4], [0, 0.6], [-0.25, 0.4]], 'ink', 3, true, 'ink');
+  p.ring([0, 0.72], 0.16, 'ink', 2.5, true);
+};
+
+/** A small beetle seen from above. */
+export const beetle: Glyph = p => {
+  p.line(arc([0, 0.1], 0.5, 0, 360, 16, 0.7), 'ink', 3, true, 'accent');
+  p.line([[0, -0.6], [0, 0.8]], 'ink', 2);
+  p.ring([0, -0.75], 0.2, 'ink', 2.5, true);
+  [-0.2, 0.15, 0.5].forEach(y => {
+    p.line([[-0.45, y], [-0.85, y + 0.15]], 'ink', 2);
+    p.line([[0.45, y], [0.85, y + 0.15]], 'ink', 2);
+  });
+};
+
+/** A grasshopper facing right with long bent back legs. */
+export const grasshopper: Glyph = p => {
+  p.line(arc([0, 0.2], 0.6, 0, 360, 16, 0.2), 'primary', 3, true, 'primary');
+  p.ring([0.68, 0.1], 0.14, 'primary', 2.5, true);
+  p.line([[-0.2, 0.25], [0.1, -0.35], [-0.5, 0.6]], 'primary', 2.5);
+  p.line([[0.3, 0.35], [0.35, 0.6]], 'primary', 2);
+  p.line([[0.75, 0], [0.95, -0.4]], 'primary', 1.5);
+};
+
+/** A millipede: a long curved body with many short legs. */
+export const millipede: Glyph = p => {
+  const body: Pt[] = Array.from({ length: 13 }, (_, i) => [-0.9 + i * 0.15, 0.2 * Math.sin(i * 0.5)] as Pt);
+  p.line(body, 'ink', 6);
+  body.forEach(([x, y], i) => {
+    if (i % 1 === 0) {
+      p.line([[x, y], [x - 0.04, y + 0.22]], 'ink', 1.5);
+      p.line([[x, y], [x - 0.04, y - 0.22]], 'ink', 1.5);
+    }
+  });
+};
+
+/** A lizard seen from above: a thin body, four bent legs and a long tail. */
+export const lizard: Glyph = p => {
+  p.line([[0.9, 0], [0.55, 0], [-0.2, 0], [-0.95, 0.15]], 'ink', 3.5);
+  p.ring([0.75, 0], 0.13, 'ink', 3, true);
+  ([[0.35, 1], [-0.1, 1]] as [number, number][]).forEach(([x]) => {
+    p.line([[x, 0], [x + 0.1, -0.3], [x + 0.25, -0.35]], 'ink', 2.5);
+    p.line([[x, 0], [x + 0.1, 0.3], [x + 0.25, 0.35]], 'ink', 2.5);
+  });
+};
+
+/** A nest of twigs (crow or squirrel), a shallow cup of crossing lines. */
+export const twigNest: Glyph = p => {
+  p.line(arc([0, -0.3], 0.9, 20, 160, 12, 0.7), 'ink', 3);
+  for (let i = 0; i < 7; i++) {
+    const x = -0.8 + i * 0.27;
+    p.line([[x, -0.1 + (i % 2) * 0.2], [x + 0.35, 0.25 - (i % 2) * 0.2]], 'accent', 2);
+  }
+};
+
+/** A tailorbird's nest: two leaves stitched together into a cone. */
+export const tailorNest: Glyph = p => {
+  p.line([[-0.5, -0.9], [-0.6, 0.2], [0, 0.95], [0.6, 0.2], [0.5, -0.9]], 'primary', 3, true, 'primary');
+  for (let i = 0; i < 5; i++) {
+    const y = -0.7 + i * 0.3;
+    p.line([[-0.1, y], [0.1, y + 0.15]], 'ink', 1.5);
+  }
+  p.line([[0, -0.9], [0, 0.9]], 'primary', 1.5);
+};
+
+/** A tree trunk from (x, 196) up to y0 with a dark hollow at (x, hy). */
+export function hollowTrunk(d: Draw, x: number, y0: number, hy: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.line([x - 20, 196], [x - 16, y0], { stroke: 3.5, at });
+  d.line([x + 20, 196], [x + 16, y0], { stroke: 3.5, at });
+  d.poly(arc([x, hy], 10, 0, 360, 16, 14), { stroke: 2.5, fill: 'ink', fillOpacity: 0.7, at: at + 0.2 });
+}
