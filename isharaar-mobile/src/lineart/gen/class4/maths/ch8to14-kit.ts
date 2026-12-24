@@ -276,3 +276,108 @@ export const SQUIRREL: Glyph = p => {
   p.line([[0.2, 0.92], [0.2, 1]], 'ink', 2);
   p.line([[-0.1, 0.92], [-0.1, 1]], 'ink', 2);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Tables, arrays and jumps (chapters 9 to 14).
+
+export interface TableOpts {
+  at?: number;
+  /** Seconds between rows appearing. */
+  every?: number;
+  size?: number;
+  /** Rows (0-based) drawn as a heading: tinted, in the primary colour. */
+  head?: number;
+  /** Cells to mark (thick gold edge and a light fill), as [row, column]. */
+  hot?: ReadonlyArray<readonly [number, number]>;
+}
+
+/**
+ * A table with its top-left corner at (x, y): column widths `cols`, row height `rowH`, and the text of every cell
+ * (null leaves a cell empty). Returns the centre of each cell, so a picture can point at one.
+ */
+export function table(d: Draw, x: number, y: number, cols: readonly number[], rowH: number, rows: ReadonlyArray<ReadonlyArray<string | Bi | null>>, o: TableOpts = {}): Pt[][] {
+  const at = o.at ?? d.t;
+  const every = o.every ?? 0.25;
+  const size = o.size ?? 14;
+  const head = o.head ?? 0;
+  const hot = new Set((o.hot ?? []).map(([r, c]) => `${r},${c}`));
+  const centres: Pt[][] = [];
+  rows.forEach((row, r) => {
+    const t = at + r * every;
+    let cx = x;
+    const line: Pt[] = [];
+    row.forEach((cell, c) => {
+      const w = cols[c] ?? 40;
+      const isHot = hot.has(`${r},${c}`);
+      d.rect([cx, y + r * rowH], [cx + w, y + (r + 1) * rowH], {
+        role: isHot ? 'accent' : 'ink',
+        stroke: isHot ? 3 : 1.5,
+        fill: isHot ? 'glow' : r < head ? 'tint' : undefined,
+        fillOpacity: isHot ? 0.4 : 0.6,
+        at: t,
+        dur: 0.2,
+      });
+      const centre: Pt = [cx + w / 2, y + r * rowH + rowH / 2];
+      line.push(centre);
+      if (cell !== null && hasText(cell)) d.text([centre[0], centre[1] + size * 0.36], cell, { size, role: r < head ? 'primary' : 'ink', at: t + 0.1, dur: 0.2 });
+      cx += w;
+    });
+    centres.push(line);
+  });
+  return centres;
+}
+
+/** `rows` × `cols` round counters centred on (cx, cy), `gap` apart, appearing row by row. Returns the centres. */
+export function dotArray(d: Draw, cx: number, cy: number, rows: number, cols: number, gap: number, o: { at?: number; every?: number; r?: number; role?: Role; fill?: boolean } = {}): Pt[] {
+  const at = o.at ?? d.t;
+  const r = o.r ?? Math.min(7, gap * 0.36);
+  const pts: Pt[] = [];
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      const p: Pt = [cx + (j - (cols - 1) / 2) * gap, cy + (i - (rows - 1) / 2) * gap];
+      pts.push(p);
+      d.circle(p, r, { role: o.role ?? 'ink', stroke: 1.8, fill: o.fill === false ? undefined : (o.role ?? 'primary'), fillOpacity: 0.35, at: at + i * (o.every ?? 0.2), dur: 0.15 });
+    }
+  }
+  return pts;
+}
+
+/**
+ * A number line from `min` (default 0) to `max` with a tick every `tick`, and hops of `jump` between the multiples of
+ * `jump` up to `upTo`, every landing dotted. `y` is the line; labels go below it and hops above, so nothing covers a
+ * number. Returns where a value sits on the line.
+ */
+export function jumpsLine(
+  d: Draw,
+  max: number,
+  jump: number,
+  o: { at?: number; y?: number; min?: number; tick?: number; every?: number; labelEvery?: number; x0?: number; x1?: number; upTo?: number; role?: Role; hopH?: number; hops?: boolean } = {},
+): (v: number) => Pt {
+  const at = o.at ?? d.t;
+  const y = o.y ?? 140;
+  const min = o.min ?? 0;
+  const x0 = o.x0 ?? 24;
+  const x1 = o.x1 ?? 296;
+  const tick = o.tick ?? 1;
+  const labelEvery = o.labelEvery ?? jump;
+  const pos = (v: number): Pt => [x0 + ((x1 - x0) * (v - min)) / (max - min), y];
+  d.line([x0, y], [x1, y], { role: 'ink', stroke: 2.5, at, dur: 0.4 });
+  for (let v = min; v <= max; v += tick) {
+    const [x] = pos(v);
+    const big = v % labelEvery === 0;
+    d.line([x, y - (big ? 5 : 3)], [x, y + (big ? 5 : 3)], { role: 'ink', stroke: big ? 2 : 1, at: at + 0.2, dur: 0.1 });
+    if (big) d.text([x, y + 20], String(v), { size: 12, at: at + 0.3, dur: 0.1 });
+  }
+  const upTo = o.upTo ?? max;
+  const every = o.every ?? 0.35;
+  const role = o.role ?? 'primary';
+  const first = Math.ceil(min / jump) * jump;
+  for (let v = first, k = 0; v <= upTo; v += jump, k++) {
+    if (v > first && o.hops !== false) hop(d, pos(v - jump), pos(v), { at: at + 0.6 + k * every - every, role, height: o.hopH });
+    d.circle(pos(v), 4, { role, fill: role, fillOpacity: 0.8, stroke: 1, at: at + 0.9 + k * every - every, dur: 0.1 });
+  }
+  return pos;
+}
+
+/** The first `n` multiples of `k` (k, 2k, 3k ...). */
+export const multiples = (k: number, n: number): number[] => Array.from({ length: n }, (_, i) => (i + 1) * k);
