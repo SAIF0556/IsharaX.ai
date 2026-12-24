@@ -2,7 +2,8 @@
  * Line-art glyphs for the Class 1 Hindi (Sarangi) lessons and games, chapters 1 to 10: the animals of the stories
  * (bear, rabbit, squirrel, donkey, snake, crocodile, owl, tortoise, parrot, rooster) and things a child
  * knows (a door, a plate, a small cup, a comb, slippers, a school bag, a cloth bag, a honey pot, a mango,
- * a swing, the fruit and food of the word games, a padlock, a reel of thread, a road, a net, a toy train...). Each draws in the -1..1 unit box (y down); animals stand
+ * a swing, the fruit and food of the word games, a padlock, a reel of thread, a road, a net, a toy train, a sack,
+ * a jalebi, a damru, wool, a kurta, a surahi, a tomato...). Each draws in the -1..1 unit box (y down); animals stand
  * on y = 1, so place them with `glyph(d, g, { at: [x, groundY], size, standing: true })`. Facing right;
  * `facing: 'left'` mirrors.
  */
@@ -411,4 +412,60 @@ export const train: Glyph = p => {
   p.line([[-0.88, -0.15], [-0.88, -0.45]], 'ink', 4);
   ([[-0.25, 0.3], [0.42, 1]] as Pt[]).forEach(([x0, x1]) => p.line([[x0, -0.15], [x1, -0.15], [x1, 0.55], [x0, 0.55]], 'accent', 3, true));
   [-0.85, -0.5, -0.1, 0.15, 0.57, 0.85].forEach(x => p.ring([x, 0.68], 0.12, 'ink', 2.5));
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 9 things.
+
+/** A sack (बोरा) tied at the top, with a hole near the bottom. */
+export const sack: Glyph = p => {
+  p.line([[-0.25, -0.75], [-0.55, -0.35], [-0.7, 0.45], [-0.5, 0.9], [0.5, 0.9], [0.7, 0.45], [0.55, -0.35], [0.25, -0.75]], 'ink', 3, true, 'tint');
+  p.line([[-0.3, -0.75], [0.3, -0.75]], 'accent', 3);
+  p.line([[-0.2, -0.75], [-0.35, -0.98]], 'ink', 2);
+  p.line([[0.2, -0.75], [0.35, -0.98]], 'ink', 2);
+  p.line(arc([0.35, 0.6], 0.14, 0, 360, 10, 0.1), 'ink', 2.5, true, 'ink');
+};
+
+/** A jalebi (जलेबी): a round spiral of sweet. */
+export const jalebi: Glyph = p => {
+  p.line(Array.from({ length: 34 }, (_, i) => {
+    const a = i * 0.5;
+    const r = 0.1 + i * 0.026;
+    return [r * Math.cos(a), r * Math.sin(a)] as Pt;
+  }), 'accent', 4);
+};
+
+/** A damru (डमरू): a small hourglass drum with two beads on strings. */
+export const damru: Glyph = p => {
+  p.line([[-0.5, -0.8], [0.5, -0.8], [0, 0], [0.5, 0.8], [-0.5, 0.8], [0, 0]], 'ink', 3, true, 'tint');
+  p.line([[-0.08, 0], [-0.7, 0.2]], 'ink', 2);
+  p.line([[0.08, 0], [0.7, -0.2]], 'ink', 2);
+  p.ring([-0.75, 0.22], 0.09, 'accent', 2, true);
+  p.ring([0.75, -0.22], 0.09, 'accent', 2, true);
+};
+
+/** A ball of wool (ऊन) with a loose end. */
+export const woolBall: Glyph = p => {
+  p.ring([0, 0], 0.7, 'accent', 3);
+  p.line(arc([0, 0], 0.7, 200, 340, 8, 0.3), 'accent', 2);
+  p.line(arc([0, 0], 0.3, 100, 260, 8, 0.7), 'accent', 2);
+  p.line([[0.62, 0.32], [0.95, 0.45], [0.8, 0.7], [1, 0.95]], 'accent', 2.5);
+};
+
+/** A kurta (कुरता): a long shirt with sleeves and a slit collar. */
+export const kurta: Glyph = p => {
+  p.line([[-0.3, -0.9], [-0.85, -0.6], [-0.75, -0.25], [-0.45, -0.4], [-0.5, 0.95], [0.5, 0.95], [0.45, -0.4], [0.75, -0.25], [0.85, -0.6], [0.3, -0.9], [0, -0.75]], 'primary', 3, true, 'tint');
+  p.line([[0, -0.75], [0, -0.35]], 'primary', 2);
+};
+
+/** A surahi (सुराही): a round clay water pot with a long neck. */
+export const surahi: Glyph = p => {
+  p.line([[-0.15, -0.95], [-0.15, -0.45], ...arc([0, 0.25], 0.65, 250, 650, 24, 0.7).slice(0, 23), [0.15, -0.45], [0.15, -0.95]], 'accent', 3);
+  p.line([[-0.22, -0.95], [0.22, -0.95]], 'accent', 3);
+};
+
+/** A tomato (टमाटर): a round fruit with a star of leaves on top. */
+export const tomato: Glyph = p => {
+  p.line(arc([0, 0.1], 0.8, 0, 360, 22, 0.7), 'accent', 3, true, 'tint');
+  ([[-0.35, -0.75], [0, -0.85], [0.35, -0.75]] as Pt[]).forEach(e => p.line([[0, -0.6], e], 'primary', 2.5));
 };
