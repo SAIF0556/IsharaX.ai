@@ -290,3 +290,54 @@ export const blackBird = (koel: boolean): Glyph => p => {
   p.line([[0, 0.4], [0, 0.65]], 'ink', 2.5);
   p.line([[-0.8, 0.65], [0.8, 0.65]], 'ink', 3);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 5: आम का पेड़
+
+/** A mango (आम): a fat kidney shape with a short stalk and one leaf. */
+export const mango: Glyph = p => {
+  p.line(ellipse([0, 0.08], 0.52, 0.74, -25, 24), 'accent', 3, true, 'accent');
+  p.line([[-0.05, -0.66], [0, -0.95]], 'ink', 2.5);
+  p.line([[0, -0.9], [0.4, -1], [0.7, -0.85], [0.35, -0.78], [0, -0.9]], 'primary', 2, true, 'primary');
+};
+
+/** A mango stone (गुठली): a flat oval with hairy lines. */
+export const mangoStone: Glyph = p => {
+  p.line(arc([0, 0], 0.7, 0, 360, 20, 0.45), 'ink', 3, true, 'tint');
+  [-0.4, -0.1, 0.2, 0.45].forEach(x => p.line([[x, -0.25], [x + 0.08, 0.25]], 'ink', 1.5));
+};
+
+/** A tiny mango plant with red young leaves (लाल कोंपलें), standing on the ground. */
+export const redSprout: Glyph = p => {
+  p.line([[0, 1], [0, -0.3]], 'primary', 3);
+  p.line([[0, -0.3], [-0.5, -0.6], [-0.2, -0.1], [0, -0.3]], 'accent', 2.5, true, 'accent');
+  p.line([[0, -0.3], [0.5, -0.7], [0.25, -0.1], [0, -0.3]], 'accent', 2.5, true, 'accent');
+  p.line([[0, -0.3], [0.05, -0.95], [-0.15, -0.6], [0, -0.3]], 'accent', 2.5, true, 'accent');
+};
+
+/** A hand trowel (खुरपी): a short handle and a pointed blade. */
+export const trowel: Glyph = p => {
+  p.line([[-0.9, -0.5], [-0.3, -0.1]], 'ink', 5);
+  p.line([[-0.3, -0.1], [0.1, -0.3], [0.9, 0.5], [0.1, 0.3], [-0.3, -0.1]], 'ink', 3, true, 'tint');
+};
+
+/** A sack of manure (खाद). */
+export const sack: Glyph = p => {
+  p.line([[-0.5, -0.6], [-0.7, 0.9], [0.7, 0.9], [0.5, -0.6]], 'ink', 3, true, 'tint');
+  p.line([[-0.5, -0.6], [-0.3, -0.85], [0.3, -0.85], [0.5, -0.6]], 'ink', 3);
+  p.line([[-0.35, -0.72], [0.35, -0.72]], 'accent', 2);
+};
+
+/** A pomegranate (अनार): a round fruit with a little crown. */
+export const pomegranate: Glyph = p => {
+  p.ring([0, 0.1], 0.7, 'accent', 3, false);
+  ([[-0.3, -0.05], [0, -0.15], [0.3, -0.05], [-0.35, 0.3], [0, 0.2], [0.35, 0.3], [-0.15, 0.5], [0.15, 0.5]] as Pt[]).forEach(c => p.ring(c, 0.09, 'accent', 2, true));
+  p.line([[-0.25, -0.55], [-0.2, -0.85], [-0.05, -0.65], [0.05, -0.9], [0.15, -0.65], [0.28, -0.85], [0.25, -0.55]], 'ink', 2.5);
+};
+
+/** A watermelon slice (तरबूज): green rind, red inside, black seeds. */
+export const melonSlice: Glyph = p => {
+  p.line([...arc([0, -0.3], 0.9, 0, 180, 16), [0.9, -0.3]], 'primary', 4, true, 'accent');
+  p.line(arc([0, -0.3], 0.72, 0, 180, 16), 'primary', 2);
+  ([[-0.4, 0], [0, 0.15], [0.4, 0], [-0.15, 0.05], [0.2, -0.1]] as Pt[]).forEach(c => p.ring(c, 0.05, 'ink', 2, true));
+};
