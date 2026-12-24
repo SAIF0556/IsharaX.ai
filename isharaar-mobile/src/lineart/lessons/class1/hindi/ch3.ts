@@ -178,7 +178,7 @@ const atSchool: Lesson = {
     ),
     step(
       'study-play',
-      b('रीना studies with care. She plays with her friends, and is a little naughty too!', 'रीना मन लगाकर पढ़ाई करती है। वह सहेलियों के साथ खेलती है और थोड़ी शरारत भी करती है।'),
+      b('रीना studies with care. She plays with her friends, and is a little naughty too!', 'रीना ध्यान से पढ़ती है। सहेलियों संग खेलती है, और थोड़ी नटखट भी है!'),
       d => {
         thing(d, 'table', { at: [80, G], size: 30 });
         thing(d, 'book', { at: [80, 150], size: 14 });

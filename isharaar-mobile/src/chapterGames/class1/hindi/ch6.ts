@@ -46,7 +46,7 @@ export const CHAPTER_6_GAMES: ChapterGames = {
           question: bi('Who fell into the water?', 'पानी में कौन गिरा?'),
           options: [bi('A baby bird', 'चिड़िया का बच्चा'), hi('हाथी'), hi('बकरी')],
           answer: 0,
-          why: bi('The baby bird fell from the tree.', 'पेड़ से चिड़िया का बच्चा पानी में गिरा।'),
+          why: bi('The baby bird fell from the tree.', 'नन्ही चिड़िया डाल से फिसलकर तालाब में जा गिरी।'),
           scene: picture(d => {
             thing(d, 'tree', { at: [220, 196], size: 44 });
             d.path(arc([96, 204], 66, 0, 360, 24, 14), { role: 'primary', stroke: 2.5 });

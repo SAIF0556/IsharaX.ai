@@ -155,7 +155,7 @@ const schoolDay: Lesson = {
     ),
     step(
       'later',
-      b(`माँ explains: “When you grow a little bigger, you can go to school too.”`, `माँ ने समझाया, “थोड़ी-सी बड़ी हो जाओ, तब तुम भी स्कूल जाना।”`),
+      b(`माँ explains: “When you grow a little bigger, you can go to school too.”`, `माँ बोली, “बड़ी हो जाओगी, तब तुम्हें भी स्कूल भेजेंगे।”`),
       d => {
         rani(d, 60);
         d.after(0.6);
