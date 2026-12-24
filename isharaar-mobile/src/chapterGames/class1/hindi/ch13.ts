@@ -91,9 +91,9 @@ export const CHAPTER_13_GAMES: ChapterGames = {
       rounds: [
         { statement: bi('The fair is far from home.', 'मेला घर से बहुत दूर लगा था।'), isTrue: false, why: bi('The fair is near home.', 'मेला घर के पास लगा था।') },
         { statement: bi('A chaat cart comes to the fair.', 'मेले में चाट का ठेला आया।'), isTrue: true, why: bi('Yes, and the children eat चाट.', 'हाँ, बच्चों ने चाट खाई।') },
-        { statement: bi('The children ride the swings.', 'बच्चों ने झूले झूले।'), isTrue: true, why: bi('A swing man comes and they ride.', 'झूलेवाला आया और बच्चों ने झूले झूले।') },
+        { statement: bi('The children ride the swings.', 'बच्चों ने झूले झूले।'), isTrue: true, why: bi('A swing man comes and they ride.', 'झूलेवाला आया और बच्चे झूलों पर बैठे।') },
         { statement: bi('The children are sad at the fair.', 'मेले में बच्चे दुखी थे।'), isTrue: false, why: bi('They are so happy their joy will not fit inside.', 'बच्चे बहुत खुश थे।') },
-        { statement: bi('The toys are colourful.', 'खिलौने रंग-बिरंगे थे।'), isTrue: true, why: bi('The four toys are colourful and pretty.', 'चारों खिलौने रंग-बिरंगे और सलोने थे।') },
+        { statement: bi('The toys are colourful.', 'खिलौने रंग-बिरंगे थे।'), isTrue: true, why: bi('The four toys are colourful and pretty.', 'चारों खिलौने रंग-बिरंगे और सुंदर थे।') },
         { statement: bi('ठेला has the matra ै.', 'ठेला में ै की मात्रा है।'), isTrue: hasAi('ठेला'), why: bi('ठेला has े (one stroke). थैला has ै.', 'ठेला में े है। थैला में ै है।') },
       ],
     },
@@ -192,8 +192,8 @@ export const CHAPTER_13_GAMES: ChapterGames = {
       kind: 'fill_blank',
       title: bi('Fill in the blank', 'खाली जगह भरो'),
       rounds: [
-        { sentence: hi('घर के पास लगा था ___।'), options: [hi('मेला'), hi('ठेला'), hi('केला')], answer: 0, why: bi('A fair (मेला) was near home.', 'घर के पास मेला लगा था।') },
-        { sentence: hi('हमने ठेले पर जाकर ___ खाई।'), options: [hi('रोटी'), hi('चाट')], answer: 1, why: bi('They ate चाट at the cart.', 'बच्चों ने चाट खाई।') },
+        { sentence: hi('बच्चों के घर के पास ___ लगा।'), options: [hi('मेला'), hi('ठेला'), hi('केला')], answer: 0, why: bi('A fair (मेला) came up near home.', 'घर के पास मेला लगा।') },
+        { sentence: hi('बच्चों ने ठेले पर ___ खाई।'), options: [hi('रोटी'), hi('चाट')], answer: 1, why: bi('They ate चाट at the cart.', 'बच्चों ने चाट खाई।') },
         { sentence: hi('बच्चे ___ खिलौने लाए।'), options: [hi('चार'), hi('दो'), hi('दस')], answer: 0, why: bi('They brought four toys.', 'बच्चे चार खिलौने लाए।') },
         { sentence: hi('छोटू ने ___ पकड़ा था।'), options: [hi('झूला'), hi('हाथ'), hi('ठेला')], answer: 1, why: bi('छोटू held a hand.', 'छोटू ने हाथ पकड़ा था।') },
         { sentence: hi('थ___ला'), options: [hi(AI), hi(E)], answer: 0, why: bi('थैला has ै (two strokes).', 'थैला में ै है।') },

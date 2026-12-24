@@ -148,7 +148,7 @@ const poemChaat: Lesson = {
     ),
     step(
       'eat',
-      b('A chaat cart (ठेला) comes. We go and eat चाट. What fun!', 'मेले में चाट का ठेला आया। हमने जाकर चाट खाई।'),
+      b('A chaat cart (ठेला) comes. We go and eat चाट. What fun!', 'मेले में चाट बेचने वाला ठेला भी था। बच्चों ने वहाँ चाट खाई।'),
       d => {
         foodCart(d, [96, G], 60, 'chaat');
         lab(d, [90, 96], hi('चाट का ठेला'), { size: 18 });
@@ -175,7 +175,7 @@ const poemSwings: Lesson = {
   steps: [
     step(
       'ride',
-      b('A swing man (झूलेवाला) comes. We ride the swings again and again.', 'मेले में झूलेवाला आया। हमने जाकर झूले झूले।'),
+      b('A swing man (झूलेवाला) comes. We ride the swings again and again.', 'मेले में झूलेवाला भी आया था। बच्चे बार-बार झूलों पर बैठे।'),
       d => {
         glyph(d, giantWheel, { at: [100, G], size: 72, standing: true });
         d.after(0.6);
@@ -227,7 +227,7 @@ const poemToys: Lesson = {
     ),
     step(
       'four',
-      b('We bring home four (चार) toys. They are colourful and very pretty.', 'हम चार खिलौने लाए। रंग-बिरंगे और बड़े सलोने।'),
+      b('We bring home four (चार) toys. They are colourful and very pretty.', 'बच्चे घर चार खिलौने लाए। खिलौने रंग-बिरंगे और बहुत सुंदर थे।'),
       d => {
         const x = xs(TOY_COUNT, 70);
         glyph(d, doll, { at: [nth(x, 0), 100], size: 30 });
@@ -255,7 +255,7 @@ const together: Lesson = {
   steps: [
     step(
       'hands',
-      b(`We see all of the fair. ${CHILDREN[0]} and ${CHILDREN[1]} stay together. ${HAND_HOLDER} holds a hand.`, `हमने मन-भर मेला देखा। ${CHILDREN[0]}, ${CHILDREN[1]} दोनों साथ थीं। ${HAND_HOLDER} ने हाथ पकड़ा था।`),
+      b(`We see all of the fair. ${CHILDREN[0]} and ${CHILDREN[1]} stay together. ${HAND_HOLDER} holds a hand.`, `बच्चों ने पूरा मेला जी भरकर देखा। ${CHILDREN[0]} और ${CHILDREN[1]} साथ-साथ रहीं। ${HAND_HOLDER} ने किसी का हाथ थामे रखा।`),
       d => {
         named(d, CHILDREN[0], () => front(d, { at: [90, G], pose: 'armsOut', look: 'girl', height: 96 }));
         named(d, CHILDREN[1], () => front(d, { at: [160, G], pose: 'armsOut', look: 'girl', height: 96 }));
@@ -274,7 +274,7 @@ const together: Lesson = {
     ),
     step(
       'haat',
-      b('Such a grand fair: swings, carts and a lovely market (हाट)!', 'मेले के ठाट: झूले, ठेले और सुंदर हाट।'),
+      b('Such a grand fair: swings, carts and a lovely market (हाट)!', 'कितना बढ़िया मेला था: झूले थे, ठेले थे और सुंदर बाज़ार (हाट) था।'),
       d => {
         glyph(d, swing, { at: [60, 150], size: 32 });
         lab(d, [60, 216], hi('झूले'), { size: 18 });
