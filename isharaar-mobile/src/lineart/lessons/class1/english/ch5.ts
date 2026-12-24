@@ -119,7 +119,7 @@ const jagguHome: Lesson = {
   section: 'jaggu',
   title: bi('Jaggu and his animals', 'जग्गू और उसके जानवर'),
   steps: [
-    step('jaggu', bi('My name is Jaggu. I live in Nagpur. Come with me!', 'मेरा नाम जग्गू है। मैं नागपुर में रहता हूँ। मेरे साथ आओ!'), d => {
+    step('jaggu', bi('Meet Jaggu. His home is in Nagpur. Let us go with him!', 'यह जग्गू है। उसका घर नागपुर में है। चलो उसके साथ चलें!'), d => {
       ground(d);
       front(d, { at: [100, 196], pose: 'wave', look: 'boy', height: 110 });
       draw(d, 'verandah', { at: [240, 196], size: 60, start: 0.6 });
@@ -127,7 +127,7 @@ const jagguHome: Lesson = {
     }, []),
     step(
       'dog',
-      bi('This is a dog. It lives near the gate.', 'यह कुत्ता (dog) है। यह गेट (gate) के पास रहता है।'),
+      bi('A dog lives near the gate.', 'यह कुत्ता (dog) है। यह गेट (gate) के पास रहता है।'),
       d => {
         ground(d);
         draw(d, 'gate', { at: [200, 196], size: 50, start: 0 });
@@ -137,7 +137,7 @@ const jagguHome: Lesson = {
       ['dog', 'gate'],
       q(bi('Where does the dog live?', 'कुत्ता कहाँ रहता है?'), [w('near the gate'), w('in the field'), w('in the trees')], 0, bi('Jaggu says the dog lives near the gate.', 'जग्गू कहता है कि कुत्ता गेट के पास रहता है।')),
     ),
-    step('cats', bi('These are cats. They jump up and down in the verandah.', 'ये बिल्लियाँ (cats) हैं। वे बरामदे (verandah) में ऊपर-नीचे कूदती हैं।'), d => {
+    step('cats', bi('Cats play in the verandah. They jump up and down.', 'ये बिल्लियाँ (cats) हैं। वे बरामदे (verandah) में ऊपर-नीचे कूदती हैं।'), d => {
       ground(d);
       draw(d, 'verandah', { at: [160, 196], size: 80, start: 0 });
       animal(d, 'cat', { at: [110, 186], scale: 0.7, action: 'jump', start: 0.6 });
@@ -159,7 +159,7 @@ const jagguField: Lesson = {
   steps: [
     step(
       'rat',
-      bi('This is a rat. The rat is very small. The cat chases the rat.', 'यह चूहा (rat) है। चूहा बहुत छोटा है। बिल्ली चूहे का पीछा करती है।'),
+      bi('A very small rat runs. The cat chases it.', 'यह चूहा (rat) है। चूहा बहुत छोटा है। बिल्ली चूहे का पीछा करती है।'),
       d => {
         ground(d);
         draw(d, 'rat', { at: [140, 196], size: 14, start: 0, move: { at: 1, dur: 2, translate: [130, 0] } });
@@ -170,7 +170,7 @@ const jagguField: Lesson = {
       ['rat', 'small'],
       q(bi('Who chases the rat?', 'चूहे का पीछा कौन करता है?'), [w('the cat'), w('the cow'), w('the dog')], 0, bi('The cat chases the rat.', 'बिल्ली (cat) चूहे का पीछा करती है।')),
     ),
-    step('monkeys', bi('These are monkeys. They swing and jump in the trees.', 'ये बंदर (monkeys) हैं। वे पेड़ों पर झूलते और कूदते हैं।'), d => {
+    step('monkeys', bi('Up in the trees, monkeys swing and jump.', 'ये बंदर (monkeys) हैं। वे पेड़ों पर झूलते और कूदते हैं।'), d => {
       ground(d);
       thing(d, 'tree', { at: [80, 196], size: 70, start: 0 });
       thing(d, 'tree', { at: [240, 196], size: 70, start: 0.2 });
@@ -241,7 +241,7 @@ const birds: Lesson = {
     ),
     step(
       'peacock',
-      bi('This is a peacock. It has many colours. Jaggu loves animals and birds.', 'यह मोर (peacock) है। इसमें कई रंग हैं। जग्गू को जानवर और पक्षी पसंद हैं।'),
+      bi('A peacock has many colours. Jaggu likes all animals and birds.', 'यह मोर (peacock) है। इसमें कई रंग हैं। जग्गू को जानवर और पक्षी पसंद हैं।'),
       d => {
         ground(d);
         bird(d, 'peacock', [170, 190], 80, 0);
