@@ -932,9 +932,101 @@ const pencils: Glyph = p => {
   p.line([[-0.75, -0.05], [0.75, -0.05], [0.75, 0.9], [-0.75, 0.9]], 'ink', 3, true, 'tint');
 };
 
+// Chapter 13: We are all Indians (things the children talk about, br and fr, the charkha).
+const camel: Glyph = p => {
+  p.line([[-0.75, 0.2], ...arc([-0.3, 0.1], 0.3, 190, 350, 6, 0.4), ...arc([0.25, 0.1], 0.28, 190, 350, 6, 0.38), [0.55, 0.15], [0.7, -0.35], [0.95, -0.45], [0.98, -0.3], [0.78, -0.25], [0.62, 0.3], [0.5, 0.4], [-0.6, 0.4]], 'accent', 3, true, 'tint');
+  [-0.55, -0.35, 0.25, 0.45].forEach(x => p.line([[x, 0.4], [x, 1]], 'accent', 3));
+  p.line([[-0.72, 0.25], [-0.9, 0.6]], 'accent', 2);
+  p.ring([0.88, -0.38], 0.03, 'ink', 1.5, true);
+};
+const puppet: Glyph = p => {
+  p.line([[-0.6, -0.95], [0.6, -0.95]], 'accent', 3);
+  [-0.5, 0, 0.5].forEach(x => p.line([[x, -0.95], [x === 0 ? 0 : x * 0.8, x === 0 ? -0.55 : -0.05]], 'grid', 1.5));
+  p.ring([0, -0.42], 0.15, 'ink', 2.5);
+  p.line([[0, -0.27], [-0.35, 0.6], [0.35, 0.6]], 'accent', 2.5, true, 'tint');
+  p.line([[-0.12, -0.1], [-0.4, -0.05]], 'ink', 2);
+  p.line([[0.12, -0.1], [0.4, -0.05]], 'ink', 2);
+  p.line([[-0.12, 0.6], [-0.15, 0.95]], 'ink', 2);
+  p.line([[0.12, 0.6], [0.15, 0.95]], 'ink', 2);
+};
+const cave: Glyph = p => {
+  p.line([[-1, 1], [-0.9, -0.1], [-0.5, -0.6], [0, -0.75], [0.5, -0.6], [0.9, -0.1], [1, 1]], 'ink', 3);
+  p.line([[-0.4, 1], ...arc([0, 1], 0.4, 180, 360, 10, 0.7), [0.4, 1]], 'ink', 3, true, 'ink');
+  p.line([[-0.7, 0.2], [-0.55, 0.0]], 'ink', 1.5);
+  p.line([[0.6, -0.1], [0.75, 0.15]], 'ink', 1.5);
+};
+const taj: Glyph = p => {
+  p.line([[-0.6, 1], [-0.6, 0.0], [0.6, 0.0], [0.6, 1]], 'ink', 3);
+  p.line([[-0.4, 0.0], ...arc([0, 0.0], 0.4, 180, 360, 12, 0.55), [0.4, 0.0]], 'ink', 3);
+  p.line([[0, -0.55], [0, -0.75]], 'ink', 2);
+  p.line([[-0.15, 1], [-0.15, 0.45], ...arc([0, 0.45], 0.15, 180, 360, 6, 0.2), [0.15, 1]], 'ink', 2);
+  [-0.9, 0.9].forEach(x => {
+    p.line([[x - 0.05, 1], [x - 0.05, -0.35], [x + 0.05, -0.35], [x + 0.05, 1]], 'ink', 2);
+    p.ring([x, -0.42], 0.07, 'ink', 1.5);
+  });
+  p.line([[-1, 1], [1, 1]], 'ink', 3);
+};
+const mridang: Glyph = p => {
+  p.line([[-0.85, -0.3], ...arc([0, -0.3], 0.85, 180, 360, 10, 0.2), [0.85, 0.3], ...arc([0, 0.3], 0.85, 0, 180, 10, 0.25)], 'accent', 3, true, 'tint');
+  p.line(arc([-0.85, 0], 0.12, 0, 360, 10, 0.32), 'ink', 2.5, true, 'ink');
+  p.line(arc([0.85, 0], 0.14, 0, 360, 10, 0.36), 'ink', 2.5, true, 'ink');
+  [-0.5, -0.2, 0.1, 0.4].forEach(x => p.line([[x, -0.42], [x + 0.25, 0.45]], 'accent', 1.2));
+};
+const coconut: Glyph = p => {
+  p.line([[0.05, 1], [0.1, 0.3], [0.2, -0.3], [0.3, -0.6]], 'accent', 4);
+  [[-0.6, -0.4], [-0.3, -0.95], [0.4, -1], [0.9, -0.55], [0.85, -0.15], [-0.45, -0.05]].forEach(([x, y]) => p.line([[0.3, -0.62], [((x ?? 0) + 0.3) / 2, (y ?? 0) - 0.15], [x ?? 0, y ?? 0]], 'primary', 3));
+  [[0.2, -0.5], [0.4, -0.48], [0.3, -0.38]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.09, 'ink', 2, true));
+};
+const charkha: Glyph = p => {
+  p.ring([-0.35, -0.1], 0.6, 'accent', 3);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    p.line([[-0.35, -0.1], [-0.35 + 0.6 * Math.cos(a), -0.1 + 0.6 * Math.sin(a)]], 'accent', 1.5);
+  }
+  p.ring([-0.35, -0.1], 0.07, 'ink', 2, true);
+  p.line([[-1, 0.85], [0.95, 0.85]], 'accent', 4);
+  p.line([[-0.35, -0.1], [-0.35, 0.85]], 'accent', 3);
+  p.line([[0.75, 0.85], [0.75, 0.2]], 'accent', 3);
+  p.ring([0.75, 0.15], 0.08, 'ink', 2, true);
+  p.line([[-0.35, -0.7], [0.75, 0.07]], 'grid', 1.5);
+  p.line([[0.75, 0.15], [0.98, 0.1]], 'ink', 1.5);
+};
+const fingerprint: Glyph = p => {
+  for (let i = 1; i <= 5; i++) {
+    p.line(arc([0, 0.1], 0.16 * i, 200 - i * 8, 340 + i * 8, 14, 0.2 * i), 'ink', 2);
+  }
+  p.line(arc([0, 0.1], 0.85, 0, 360, 20, 1.0), 'grid', 2, true);
+};
+const bridge: Glyph = p => {
+  p.line([[-1, 0.0], [1, 0.0]], 'ink', 4);
+  p.line([[-1, -0.3], [1, -0.3]], 'ink', 2);
+  [-0.8, -0.4, 0, 0.4, 0.8].forEach(x => p.line([[x, -0.3], [x, 0]], 'ink', 1.5));
+  [-0.5, 0.5].forEach(cx => p.line([[cx - 0.45, 0.95], ...arc([cx, 0.95], 0.45, 180, 360, 10, 0.75), [cx + 0.45, 0.95]], 'ink', 3));
+  [0.65, 0.9].forEach((y, r) => p.line(Array.from({ length: 9 }, (_, i) => [-1 + i / 4, y + 0.05 * Math.sin(i * 1.7 + r)] as [number, number]), 'primary', 2));
+};
+const frame: Glyph = p => {
+  p.line([[-0.85, -0.85], [0.85, -0.85], [0.85, 0.85], [-0.85, 0.85]], 'accent', 4, true);
+  p.line([[-0.65, -0.65], [0.65, -0.65], [0.65, 0.65], [-0.65, 0.65]], 'accent', 2, true);
+  p.line([[-0.55, 0.5], [-0.15, -0.05], [0.1, 0.25], [0.3, 0.05], [0.55, 0.5]], 'primary', 2);
+  p.ring([0.3, -0.35], 0.1, 'accent', 2);
+};
+const pattern: Glyph = p => {
+  p.line([[-0.95, -0.9], [0.95, -0.9], [0.95, 0.9], [-0.95, 0.9]], 'ink', 3, true);
+  [[-0.5, -0.4], [0.5, -0.4], [0, 0.35]].forEach(([x, y]) => {
+    const cx = x ?? 0;
+    const cy = y ?? 0;
+    p.ring([cx, cy], 0.08, 'accent', 2, true);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      p.ring([cx + 0.2 * Math.cos(a), cy + 0.2 * Math.sin(a)], 0.08, 'accent', 1.5);
+    }
+  });
+  p.line(Array.from({ length: 11 }, (_, i) => [-0.85 + i * 0.17, 0.75 + (i % 2 ? -0.08 : 0.04)] as [number, number]), 'primary', 1.5);
+};
+
 /** Glyphs of this unit by name. */
-export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box, monkey, snake, squirrel, duck, turtle, dolphin, octopus, starfish, submarine, inkpot, igloo, pin, list, bin, ring, ship, inch, milk, otter, orange, fox, dot, top, clock, frock, scarf, rose, tv, mobile, sugar, biscuits, eye, nose, tongue, hand, glasses, bus, train, boat, plane, taxi, car, rocket, jeep, helicopter, truck, yacht, cart, raft, tractor, umbrella, jug, mug, rug, bicycle, paddy, lizard, chart, chalk, chair, lunch, chips, gate, hospital, bank, town, street, rooms, room, fan, wall, shirt, shell, shoe, shawl, shorts, bear, tick: tickMark, pack: backpack, fly, bee, grass, blanket, plum, plate, lion, crow, sparrow, feather, peacock, parrot, park, farm, village, theatre, bench, packet, groundnut, peel, flag, floor, clap, broom, shop, juice, ocean, sand, bread, toothpaste, salt, oil, rice, cotton, flour, wheat, smile, pencils } satisfies Record<string, Glyph>;
+export const G = { axe, rat, pan, cap, helmet, tricycle, wheelchair, pump, bat, rope, rag, wool, string, egg, engine, pen, kettle, well, lock, mango, grapes, cup, ice, box, monkey, snake, squirrel, duck, turtle, dolphin, octopus, starfish, submarine, inkpot, igloo, pin, list, bin, ring, ship, inch, milk, otter, orange, fox, dot, top, clock, frock, scarf, rose, tv, mobile, sugar, biscuits, eye, nose, tongue, hand, glasses, bus, train, boat, plane, taxi, car, rocket, jeep, helicopter, truck, yacht, cart, raft, tractor, umbrella, jug, mug, rug, bicycle, paddy, lizard, chart, chalk, chair, lunch, chips, gate, hospital, bank, town, street, rooms, room, fan, wall, shirt, shell, shoe, shawl, shorts, bear, tick: tickMark, pack: backpack, fly, bee, grass, blanket, plum, plate, lion, crow, sparrow, feather, peacock, parrot, park, farm, village, theatre, bench, packet, groundnut, peel, flag, floor, clap, broom, shop, juice, ocean, sand, bread, toothpaste, salt, oil, rice, cotton, flour, wheat, smile, pencils, camel, puppet, cave, taj, mridang, coconut, charkha, fingerprint, bridge, frame, pattern } satisfies Record<string, Glyph>;
 export type GName = keyof typeof G;
 
 /** Glyphs that stand on `at` (feet or wheels on the ground). */
-export const STANDING = new Set<GName>(['rat', 'tricycle', 'wheelchair', 'well', 'engine', 'monkey', 'squirrel', 'igloo', 'otter', 'fox', 'bus', 'train', 'taxi', 'car', 'jeep', 'truck', 'cart', 'tractor', 'bicycle', 'paddy', 'chair', 'gate', 'hospital', 'bank', 'town', 'street', 'rooms', 'wall', 'grass', 'crow', 'sparrow', 'peacock', 'park', 'farm', 'village', 'theatre', 'bench', 'flag', 'shop', 'juice']);
+export const STANDING = new Set<GName>(['rat', 'tricycle', 'wheelchair', 'well', 'engine', 'monkey', 'squirrel', 'igloo', 'otter', 'fox', 'bus', 'train', 'taxi', 'car', 'jeep', 'truck', 'cart', 'tractor', 'bicycle', 'paddy', 'chair', 'gate', 'hospital', 'bank', 'town', 'street', 'rooms', 'wall', 'grass', 'crow', 'sparrow', 'peacock', 'park', 'farm', 'village', 'theatre', 'bench', 'flag', 'shop', 'juice', 'camel', 'cave', 'taj', 'coconut']);
