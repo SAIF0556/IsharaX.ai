@@ -623,7 +623,7 @@ const dieLesson: Lesson = {
         d.poly(b.back, { role: 'accent', stroke: 2.5, dash: true, at: 1.2 });
         d.text([b.back[3][0] + 50, b.back[3][1] - 8], bi(`back: ${opposite(3)}`, `पीछे: ${opposite(3)}`), { size: 16, role: 'accent', at: 1.6 });
       },
-      ['die', 'opposite'],
+      ['dice'],
       askAt(
         bi('A die shows 1 on top. How many dots are on the bottom face?', 'पासे के ऊपर 1 है। नीचे की सतह पर कितने बिंदु हैं?'),
         same(opposite(1)),

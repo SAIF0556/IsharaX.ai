@@ -199,7 +199,7 @@ const wallLesson: Lesson = {
         person(d, { at: [104, 196], pose: 'walk', look: 'girl', height: 96 });
         Array.from({ length: MARKS_LEFT }, (_, i) => animal(d, 'cow', { at: [170 + i * 62, 196], scale: 0.85, facing: 'left', start: 0.6 + i * 0.4 }));
       },
-      ['cow', 'house'],
+      ['cow'],
     ),
   ],
 };
