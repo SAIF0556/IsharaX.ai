@@ -2,8 +2,9 @@
  * Line-art glyphs for the Class 1 Hindi (Sarangi) lessons and games, chapters 1 to 10: the animals of the stories
  * (bear, rabbit, squirrel, donkey, snake, crocodile, owl, tortoise, parrot, rooster) and things a child
  * knows (a door, a plate, a small cup, a comb, slippers, a school bag, a cloth bag, a honey pot, a mango,
- * a swing...). Each draws in the -1..1 unit box (y down); animals stand on y = 1, so place them with
- * `glyph(d, g, { at: [x, groundY], size, standing: true })`. Facing right; `facing: 'left'` mirrors.
+ * a swing, the fruit and food of the word games...). Each draws in the -1..1 unit box (y down); animals stand
+ * on y = 1, so place them with `glyph(d, g, { at: [x, groundY], size, standing: true })`. Facing right;
+ * `facing: 'left'` mirrors.
  */
 import { arc, type Glyph } from '@/lineart/gen/figures';
 import type { Pt } from '@/lineart/scene';
@@ -262,4 +263,33 @@ export const rope: Glyph = p => {
 export const roti: Glyph = p => {
   p.line(arc([0, 0], 0.95, 0, 360, 22, 0.42), 'ink', 3, true);
   ([[-0.4, -0.05], [0.2, -0.15], [0.45, 0.12], [-0.1, 0.15]] as Pt[]).forEach(c => p.ring(c, 0.07, 'accent', 2, true));
+};
+
+/** A pomegranate (अनार): a round fruit with a little crown on top. */
+export const pomegranate: Glyph = p => {
+  p.line(arc([0, 0.12], 0.78, 0, 360, 24), 'accent', 3, true);
+  p.line([[-0.25, -0.62], [-0.3, -0.92], [-0.1, -0.75], [0, -0.98], [0.1, -0.75], [0.3, -0.92], [0.25, -0.62]], 'accent', 2.5);
+  ([[-0.3, 0.1], [0, 0.25], [0.3, 0.05], [-0.1, -0.15], [0.15, 0.45]] as Pt[]).forEach(c => p.ring(c, 0.07, 'accent', 2, true));
+};
+
+/** A guava (अमरूद): a round green fruit, a little pointed at the bottom, with a leaf. */
+export const guava: Glyph = p => {
+  p.line([...arc([0, 0.05], 0.75, 160, 380, 18), [0.1, 0.92], [-0.1, 0.92]], 'primary', 3, true);
+  p.line([[0, -0.68], [0.05, -0.92]], 'ink', 2.5);
+  p.line([[0.05, -0.9], [-0.45, -0.98], [-0.3, -0.72], [0.05, -0.9]], 'primary', 2.5, true);
+  p.ring([0, 0.7], 0.06, 'ink', 2);
+};
+
+/** A piece of ginger (अदरक): a knobbly root with short fingers. */
+export const ginger: Glyph = p => {
+  p.line([[-0.9, 0.3], [-0.75, -0.05], [-0.4, 0.05], [-0.3, -0.45], [-0.05, -0.5], [0, -0.1], [0.3, -0.2], [0.45, -0.65], [0.75, -0.6], [0.7, -0.1], [0.9, 0.15], [0.7, 0.5], [0.1, 0.55], [-0.5, 0.6]], 'accent', 3, true);
+  p.line([[-0.5, 0.3], [-0.2, 0.25]], 'grid', 2);
+  p.line([[0.2, 0.3], [0.5, 0.25]], 'grid', 2);
+};
+
+/** An appam (अप्पम): a round rice pancake, soft in the middle with a lacy edge. */
+export const appam: Glyph = p => {
+  p.line(arc([0, 0], 0.95, 0, 360, 28, 0.5), 'ink', 3, true);
+  p.line(arc([0, 0], 0.45, 0, 360, 16, 0.22), 'accent', 2.5, true, 'tint');
+  arc([0, 0], 0.72, 0, 330, 11, 0.37).forEach(c => p.ring(c, 0.05, 'grid', 1.5));
 };
