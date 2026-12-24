@@ -204,3 +204,98 @@ export const sev: Glyph = p => {
     p.line(Array.from({ length: 9 }, (_, k) => [-0.8 + k * 0.2 + i * 0.05, y + 0.12 * Math.sin(k * 1.7 + i)] as Pt), 'accent', 2.5),
   );
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 13: the fair.
+
+/** A big wheel swing (a giant wheel) with seats; stands on y = 1. */
+export const giantWheel: Glyph = p => {
+  p.ring([0, -0.25], 0.68, 'ink', 3);
+  p.ring([0, -0.25], 0.08, 'ink', 2.5, true);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    const end: Pt = [0.68 * Math.cos(a), -0.25 + 0.68 * Math.sin(a)];
+    p.line([[0, -0.25], end], 'grid', 2);
+    p.line([[end[0] - 0.12, end[1] + 0.02], [end[0] + 0.12, end[1] + 0.02], [end[0] + 0.1, end[1] + 0.16], [end[0] - 0.1, end[1] + 0.16]], 'accent', 2.5, true);
+  }
+  p.line([[-0.5, 1], [0, -0.25], [0.5, 1]], 'ink', 3.5);
+};
+
+/** A bunch of three balloons on strings, tied at the bottom (y = 1). */
+export const balloons: Glyph = p => {
+  ([[-0.45, -0.5, 'accent'], [0.45, -0.45, 'primary'], [0, -0.75, 'ink']] as const).forEach(([x, y, role]) => {
+    p.line(arc([x, y], 0.3, 0, 360, 14, 0.36), role, 3, true);
+    p.line([[x, y + 0.36], [0, 1]], 'grid', 1.5);
+  });
+};
+
+/** A handcart (ठेला) with two wheels and a flat top; stands on y = 1. */
+export const cart: Glyph = p => {
+  p.line([[-0.95, 0.1], [0.8, 0.1], [0.8, 0.3], [-0.95, 0.3]], 'ink', 3, true, 'tint');
+  p.line([[0.8, 0.2], [1, 0.05]], 'ink', 3);
+  p.ring([-0.55, 0.68], 0.3, 'ink', 3);
+  p.ring([0.4, 0.68], 0.3, 'ink', 3);
+  p.line([[-0.55, 0.38], [-0.55, 0.98]], 'grid', 1.5);
+  p.line([[0.4, 0.38], [0.4, 0.98]], 'grid', 1.5);
+};
+
+/** A jalebi (जलेबी): an orange spiral. */
+export const jalebi: Glyph = p => {
+  p.line(Array.from({ length: 34 }, (_, i) => {
+    const a = i * 0.5;
+    const r = 0.12 + i * 0.026;
+    return [r * Math.cos(a), r * Math.sin(a)] as Pt;
+  }), 'accent', 2.5);
+};
+
+/** Spectacles (ऐनक): two round glasses and a bridge, with side arms. */
+export const specs: Glyph = p => {
+  p.ring([-0.45, 0], 0.32, 'ink', 3);
+  p.ring([0.45, 0], 0.32, 'ink', 3);
+  p.line(arc([0, 0.02], 0.13, 200, 340, 6), 'ink', 2.5);
+  p.line([[-0.77, -0.05], [-1, -0.25]], 'ink', 2.5);
+  p.line([[0.77, -0.05], [1, -0.25]], 'ink', 2.5);
+};
+
+/** Money (पैसे): a note and two coins. */
+export const money: Glyph = p => {
+  p.line([[-0.95, -0.55], [0.35, -0.55], [0.35, 0.15], [-0.95, 0.15]], 'primary', 3, true);
+  p.ring([-0.3, -0.2], 0.16, 'primary', 2);
+  p.ring([0.55, 0.45], 0.3, 'accent', 3);
+  p.ring([0.05, 0.6], 0.26, 'accent', 3);
+};
+
+/** A doll (गुड़िया) in a frock. */
+export const doll: Glyph = p => {
+  p.ring([0, -0.62], 0.26, 'ink', 3);
+  p.line([[-0.24, -0.72], [-0.38, -0.25]], 'ink', 2.5);
+  p.line([[0.24, -0.72], [0.38, -0.25]], 'ink', 2.5);
+  p.line([[0, -0.36], [-0.55, 0.65], [0.55, 0.65]], 'accent', 3, true);
+  p.line([[-0.3, -0.1], [-0.65, 0.15]], 'ink', 2.5);
+  p.line([[0.3, -0.1], [0.65, 0.15]], 'ink', 2.5);
+  p.line([[-0.2, 0.65], [-0.2, 0.98]], 'ink', 2.5);
+  p.line([[0.2, 0.65], [0.2, 0.98]], 'ink', 2.5);
+};
+
+/** A string of triangle flags (bunting) across the top of the box. */
+export const bunting: Glyph = p => {
+  p.line([[-1, -0.7], [0, -0.45], [1, -0.7]], 'grid', 2);
+  for (let i = 0; i < 8; i++) {
+    const x = -0.88 + i * 0.25;
+    const y = -0.7 + 0.25 * (1 - Math.abs(x));
+    p.line([[x - 0.09, y], [x + 0.09, y], [x, y + 0.22]], i % 2 ? 'accent' : 'primary', 2.5, true);
+  }
+};
+
+/** A toran: a string of mango leaves and flowers hung over a door (across the top of the box). */
+export const toran: Glyph = p => {
+  p.line([[-1, -0.9], [1, -0.9]], 'ink', 2.5);
+  for (let i = 0; i < 9; i++) {
+    const x = -0.88 + i * 0.22;
+    if (i % 2) {
+      p.ring([x, -0.78], 0.08, 'accent', 2.5);
+    } else {
+      p.line([[x, -0.9], [x - 0.07, -0.68], [x, -0.5], [x + 0.07, -0.68]], 'primary', 2.5, true);
+    }
+  }
+};
