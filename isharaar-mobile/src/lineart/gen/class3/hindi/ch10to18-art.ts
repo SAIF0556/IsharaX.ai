@@ -465,3 +465,86 @@ export const spectacles: Glyph = p => {
   p.line([[-0.8, 0.05], [-1, -0.2]], 'ink', 3);
   p.line([[0.8, 0.05], [1, -0.2]], 'ink', 3);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 16: चंद्रयान.
+
+/** A rocket pointing up, with fins and a flame at the bottom. */
+export const rocket: Glyph = p => {
+  p.line([[0, -1], [0.28, -0.55], [0.28, 0.55], [-0.28, 0.55], [-0.28, -0.55]], 'ink', 3, true, 'grid');
+  p.ring([0, -0.2], 0.12, 'ink', 2.5);
+  p.line([[-0.28, 0.2], [-0.55, 0.65], [-0.28, 0.55]], 'ink', 3, true);
+  p.line([[0.28, 0.2], [0.55, 0.65], [0.28, 0.55]], 'ink', 3, true);
+  p.line([[-0.18, 0.55], [0, 1], [0.18, 0.55]], 'accent', 2.5, true, 'accent');
+};
+
+/** A full moon with craters. */
+export const fullMoon: Glyph = p => {
+  p.ring([0, 0], 0.95, 'accent', 3, true);
+  ([[-0.35, -0.3, 0.18], [0.3, 0.1, 0.24], [-0.1, 0.45, 0.13]] as Array<[number, number, number]>).forEach(([x, y, r]) => p.ring([x, y], r, 'ink', 2));
+};
+
+/** The Vikram lander: a box body with a dish on top and four splayed legs (stands). */
+export const lander: Glyph = p => {
+  p.line([[-0.55, -0.4], [0.55, -0.4], [0.55, 0.3], [-0.55, 0.3]], 'ink', 3, true, 'tint');
+  p.line([[-0.15, -0.4], [0, -0.75], [0.15, -0.4]], 'ink', 2.5);
+  p.line(arc([0, -0.8], 0.22, 180, 360, 8, 0.1), 'ink', 2.5);
+  p.line([[-0.55, 0.2], [-0.9, 1]], 'ink', 3);
+  p.line([[0.55, 0.2], [0.9, 1]], 'ink', 3);
+  p.line([[-0.3, 0.3], [-0.4, 1]], 'ink', 3);
+  p.line([[0.3, 0.3], [0.4, 1]], 'ink', 3);
+  p.line([[-1, 1], [-0.8, 1]], 'ink', 3);
+  p.line([[0.8, 1], [1, 1]], 'ink', 3);
+};
+
+/** The Pragyan rover: a small box with a slanted solar panel on six wheels (stands). */
+export const rover: Glyph = p => {
+  p.line([[-0.7, 0.1], [0.7, 0.1], [0.7, 0.55], [-0.7, 0.55]], 'ink', 3, true);
+  p.line([[-0.8, -0.5], [0.6, -0.2], [0.6, -0.05], [-0.8, -0.35]], 'primary', 2.5, true, 'primary');
+  p.line([[-0.1, 0.1], [-0.1, -0.33]], 'ink', 2);
+  p.line([[0.5, 0.1], [0.6, -0.5], [0.85, -0.55]], 'ink', 2);
+  [-0.55, 0, 0.55].forEach(x => p.ring([x, 0.8], 0.2, 'ink', 3));
+};
+
+/** A ship on water (जलयान). */
+export const ship: Glyph = p => {
+  p.line([[-1, 0.1], [1, 0.1], [0.7, 0.6], [-0.75, 0.6]], 'ink', 3, true);
+  p.line([[-0.5, 0.1], [-0.5, -0.3], [0.4, -0.3], [0.4, 0.1]], 'ink', 3, true);
+  p.line([[0.05, -0.3], [0.05, -0.7], [0.3, -0.7], [0.3, -0.3]], 'ink', 3, true);
+  [-0.3, -0.05].forEach(x => p.ring([x, -0.1], 0.08, 'ink', 2));
+  p.line([[-1, 0.8], [-0.6, 0.7], [-0.2, 0.8], [0.2, 0.7], [0.6, 0.8], [1, 0.7]], 'primary', 2.5);
+};
+
+/** A glass flask with liquid, for a scientist. */
+export const flask: Glyph = p => {
+  p.line([[-0.2, -1], [0.2, -1], [0.2, -0.3], [0.75, 0.85], [-0.75, 0.85], [-0.2, -0.3]], 'ink', 3, true);
+  p.line([[-0.5, 0.35], [0.5, 0.35], [0.75, 0.85], [-0.75, 0.85]], 'primary', 2, true, 'primary');
+};
+
+/** A soldier's peaked cap. */
+export const cap: Glyph = p => {
+  p.line([[-0.8, 0.2], ...arc([0, 0.2], 0.8, 180, 360, 10, 0.7), [0.8, 0.2]], 'primary', 3, true, 'primary');
+  p.line([[-0.9, 0.2], [0.9, 0.2], [1, 0.45], [-0.3, 0.45]], 'ink', 3, true, 'ink');
+  p.ring([0, -0.15], 0.15, 'accent', 2, true);
+};
+
+/** The moon's shape on a night: 0 new (not seen), 1 crescent, 2 half, 3 more than half, 4 full. */
+export function moonPhase(d: Draw, c: Pt, r: number, k: 0 | 1 | 2 | 3 | 4, o: Opts = {}): Draw {
+  if (k === 0) {
+    return d.circle(c, r, { role: 'grid', stroke: 2, dash: true, ...o });
+  }
+  if (k === 4) {
+    return d.circle(c, r, { role: 'accent', stroke: 3, fill: 'accent', ...o });
+  }
+  const outer: Pt[] = Array.from({ length: 13 }, (_, i) => {
+    const a = (-90 + i * 15) * (Math.PI / 180);
+    return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+  });
+  const bulge = k === 1 ? 0.5 : k === 2 ? 0 : -0.5;
+  const inner: Pt[] = Array.from({ length: 13 }, (_, i) => {
+    const a = (90 - i * 15) * (Math.PI / 180);
+    return [c[0] + bulge * r * Math.cos(a), c[1] + r * Math.sin(a)];
+  });
+  d.circle(c, r, { role: 'grid', stroke: 1.5, dash: true, ...o });
+  return d.poly([...outer, ...inner], { role: 'accent', stroke: 2.5, fill: 'accent', ...o });
+}
