@@ -373,9 +373,97 @@ const doll: Glyph = p => {
   p.line([[0.15, 0.5], [0.15, 0.95]], 'ink', 2.5);
 };
 
+/** A lioness: a lion's body with no mane (feet at y = 1). */
+const lioness: Glyph = p => {
+  p.line(oval([-0.1, 0.3], 0.62, 0.28), 'ink', 3, true, 'tint');
+  p.ring([0.6, -0.1], 0.22, 'ink', 3);
+  p.ring([0.68, -0.15], 0.035, 'ink', 1.5, true);
+  p.line([[0.5, -0.3], [0.48, -0.4], [0.56, -0.32]], 'ink', 2);
+  [-0.55, -0.35, 0.15, 0.35].forEach(x => p.line([[x, 0.5], [x, 1]], 'ink', 3));
+  p.line([[-0.72, 0.25], [-0.95, 0.05], [-0.98, -0.15]], 'ink', 2.5);
+};
+
+/** A peacock with its tail spread in a fan (feet at y = 1). */
+const peacock: Glyph = p => {
+  for (let i = 0; i <= 8; i++) {
+    const a = Math.PI * (1.05 + (i / 8) * 0.9);
+    const tip: Pt = [-0.15 + 0.95 * Math.cos(a), 0.25 + 0.95 * Math.sin(a)];
+    p.line([[-0.15, 0.25], tip], 'ink', 1.5);
+    p.ring(tip, 0.09, 'accent', 2, true);
+  }
+  p.line(oval([0.05, 0.35], 0.3, 0.22), 'ink', 3, true, 'tint');
+  p.line([[0.25, 0.2], [0.42, -0.35]], 'ink', 3);
+  p.ring([0.46, -0.42], 0.1, 'ink', 2.5);
+  p.line([[0.55, -0.42], [0.68, -0.38]], 'accent', 2);
+  p.line([[0.44, -0.52], [0.4, -0.7], [0.5, -0.66]], 'accent', 1.5);
+  p.line([[0, 0.55], [0, 1]], 'ink', 2.5);
+  p.line([[0.12, 0.55], [0.15, 1]], 'ink', 2.5);
+};
+
+/** A peahen: a plain body and a short tail (feet at y = 1). */
+const peahen: Glyph = p => {
+  p.line(oval([0, 0.35], 0.4, 0.25), 'ink', 3, true, 'tint');
+  p.line([[-0.38, 0.3], [-0.75, 0.15], [-0.7, 0.4], [-0.38, 0.42]], 'ink', 2.5);
+  p.line([[0.3, 0.2], [0.42, -0.3]], 'ink', 3);
+  p.ring([0.46, -0.38], 0.1, 'ink', 2.5);
+  p.line([[0.55, -0.38], [0.68, -0.34]], 'accent', 2);
+  p.line([[0.44, -0.48], [0.4, -0.64], [0.5, -0.6]], 'accent', 1.5);
+  p.line([[-0.05, 0.6], [-0.05, 1]], 'ink', 2.5);
+  p.line([[0.1, 0.6], [0.12, 1]], 'ink', 2.5);
+};
+
+/** A feather. */
+const feather: Glyph = p => {
+  p.line([[-0.6, 0.9], [0.6, -0.9]], 'ink', 2.5);
+  p.line([[-0.35, 0.5], [-0.55, 0.05], [-0.1, -0.55], [0.6, -0.9], [0.45, -0.2], [0.05, 0.4], [-0.35, 0.5]], 'ink', 2.5, true, 'tint');
+};
+
+/** An eraser. */
+const eraser: Glyph = p => {
+  p.line([[-0.9, -0.1], [0.5, -0.45], [0.9, 0.05], [-0.5, 0.45]], 'ink', 3, true, 'tint');
+  p.line([[0.1, -0.35], [0.5, 0.15]], 'ink', 2);
+};
+
+/** A stalk of wheat. */
+const wheat: Glyph = p => {
+  p.line([[0, 1], [0, -0.3]], 'ink', 2.5);
+  for (let i = 0; i < 4; i++) {
+    const y = -0.35 - i * 0.18;
+    p.line(oval([-0.1, y], 0.1, 0.06, 8), 'accent', 2, true, 'accent');
+    p.line(oval([0.1, y], 0.1, 0.06, 8), 'accent', 2, true, 'accent');
+  }
+  p.line([[0, 0.3], [-0.35, 0.05]], 'ink', 2);
+};
+
+/** A round chapatti with brown spots. */
+const roti: Glyph = p => {
+  p.line(oval([0, 0], 0.95, 0.5), 'ink', 3, true, 'tint');
+  ([[-0.4, -0.1], [0.2, 0.15], [0.5, -0.15], [-0.1, 0.25]] as const).forEach(c => p.ring([c[0], c[1]], 0.06, 'accent', 1.5, true));
+};
+
+/** A plum with a leaf. */
+const plum: Glyph = p => {
+  p.line(oval([0, 0.15], 0.7, 0.75), 'ink', 3, true, 'tint');
+  p.line([[0, -0.6], [0.05, -0.85]], 'ink', 2.5);
+  p.line([[0.05, -0.8], [0.45, -0.95], [0.6, -0.7], [0.05, -0.8]], 'ink', 2, true);
+};
+
+/** A folded blanket with checks. */
+const blanket: Glyph = p => {
+  p.line([[-0.9, -0.5], [0.9, -0.5], [0.9, 0.5], [-0.9, 0.5]], 'ink', 3, true, 'tint');
+  [-0.45, 0, 0.45].forEach(x => p.line([[x, -0.5], [x, 0.5]], 'accent', 1.5));
+  p.line([[-0.9, 0], [0.9, 0]], 'accent', 1.5);
+};
+
+/** A round laddoo with little grains. */
+const laddoo: Glyph = p => {
+  p.line(oval([0, 0], 0.9, 0.9), 'ink', 3, true, 'tint');
+  ([[-0.4, -0.3], [0.3, -0.4], [0.1, 0.1], [-0.3, 0.4], [0.45, 0.35], [-0.55, 0.05]] as const).forEach(c => p.ring([c[0], c[1]], 0.06, 'accent', 1.5, true));
+};
+
 /** Glyphs of this unit by name. */
-export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll } satisfies Record<string, Glyph>;
+export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll, lioness, peacock, peahen, feather, eraser, wheat, roti, plum, blanket, laddoo } satisfies Record<string, Glyph>;
 export type G3Name = keyof typeof G3;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair', 'monkey', 'lion']);
+export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair', 'monkey', 'lion', 'lioness', 'peacock', 'peahen', 'wheat']);
