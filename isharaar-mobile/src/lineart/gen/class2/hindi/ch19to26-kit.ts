@@ -11,7 +11,7 @@
 import type { Draw, Opts } from '@/lineart/draw';
 import { solve, type Pose } from '@/lineart/figure/rig';
 import { arc, GROUND_Y, PERSON_HEIGHT, sidePose, type PersonLook, type SidePoseName } from '@/lineart/gen/figures';
-import type { Bi, Pt } from '@/lineart/scene';
+import type { Bi, Pt, Role } from '@/lineart/scene';
 
 export { face, heart, waves } from '@/lineart/gen/hindi/ch1-kit';
 
@@ -298,4 +298,26 @@ export function handAt(o: { at: Pt; pose: SidePoseName | Pose; height: number; l
   const k = o.height / (o.look === 'adult' || o.look === 'woman' ? PERSON_HEIGHT * 0.8 : PERSON_HEIGHT);
   const flip = o.facing === 'left' ? -1 : 1;
   return [o.at[0] + (hand[0] - 160) * k * flip, o.at[1] + (hand[1] + dy - GROUND_Y) * k];
+}
+
+/** The moon for a phase: -1 no moon (only a dashed outline), -0.5 thin, 0 half, 0.5 more than half, 1 full. `wane`
+ * mirrors it (the lit side on the left). The lit part is filled lightly; the rest of the round is dashed. */
+export function moonPhase(d: Draw, c: Pt, r: number, f: number, wane = false, o: { at?: number; role?: Role } = {}): void {
+  const side = wane ? -1 : 1;
+  const at = o.at ?? d.t;
+  d.circle(c, r, { role: 'ink', stroke: 2, dash: f < 1, at, dur: 0.3 });
+  if (f <= -1) {
+    return;
+  }
+  const n = 14;
+  const pts: Pt[] = [];
+  for (let i = 0; i <= n; i++) {
+    const a = (-90 + (180 * i) / n) * (Math.PI / 180);
+    pts.push([c[0] + side * r * Math.cos(a), c[1] + r * Math.sin(a)]);
+  }
+  for (let i = n; i >= 0; i--) {
+    const a = (-90 + (180 * i) / n) * (Math.PI / 180);
+    pts.push([c[0] - side * f * r * Math.cos(a), c[1] + r * Math.sin(a)]);
+  }
+  d.poly(pts, { role: o.role ?? 'accent', fill: o.role ?? 'accent', fillOpacity: 0.55, stroke: 2, at, dur: 0.4 });
 }
