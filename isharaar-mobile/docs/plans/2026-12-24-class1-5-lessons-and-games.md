@@ -548,16 +548,16 @@ filled in by the coordinator as chapters land.
 | 4 | maths | 12 | Ticking Clocks and Turning Calendar | टिक-टिक करती घड़ियाँ और बदलते कैलेंडर (तिथिपत्र) | book/book | demm112.pdf / dhmm112.pdf | stub | stub |
 | 4 | maths | 13 | The Transport Museum | परिवहन संग्रहालय | book/book | demm113.pdf / dhmm113.pdf | stub | stub |
 | 4 | maths | 14 | Data Handling | आँकड़ों का प्रबंधन | book/book | demm114.pdf / dhmm114.pdf | stub | stub |
-| 4 | evs | 1 | Living Together | मिलकर साथ रहना | book/book | deev101.pdf / dhev101.pdf | stub | stub |
-| 4 | evs | 2 | Exploring Our Neighbourhood | अपने परिवेश को जानना | book/book | deev102.pdf / dhev102.pdf | stub | stub |
-| 4 | evs | 3 | Nature Trail | प्रकृति की पाठशाला | book/book | deev103.pdf / dhev103.pdf | stub | stub |
-| 4 | evs | 4 | Growing up with Nature | प्रकृति की गोद में | book/book | deev104.pdf / dhev104.pdf | stub | stub |
-| 4 | evs | 5 | Food for Health | स्वास्थ्य के लिए भोजन | book/book | deev105.pdf / dhev105.pdf | stub | stub |
-| 4 | evs | 6 | Happy and Healthy Living | स्वस्थ रहो, प्रसन्न रहो | book/book | deev106.pdf / dhev106.pdf | stub | stub |
-| 4 | evs | 7 | How Things Work | वस्तुएँ कैसे कार्य करती हैं? | book/book | deev107.pdf / dhev107.pdf | stub | stub |
-| 4 | evs | 8 | How Things are Made | वस्तुओं का निर्माण | book/book | deev108.pdf / dhev108.pdf | stub | stub |
-| 4 | evs | 9 | Different Lands, Different Lives | जैसा देश, वैसा भेष | book/book | deev109.pdf / dhev109.pdf | stub | stub |
-| 4 | evs | 10 | Our Sky | हमारा आकाश | book/book | deev110.pdf / dhev110.pdf | stub | stub |
+| 4 | evs | 1 | Living Together | मिलकर साथ रहना | book/book | deev101.pdf / dhev101.pdf | 6 games | 12 lessons |
+| 4 | evs | 2 | Exploring Our Neighbourhood | अपने परिवेश को जानना | book/book | deev102.pdf / dhev102.pdf | 6 games | 12 lessons |
+| 4 | evs | 3 | Nature Trail | प्रकृति की पाठशाला | book/book | deev103.pdf / dhev103.pdf | 6 games | 12 lessons |
+| 4 | evs | 4 | Growing up with Nature | प्रकृति की गोद में | book/book | deev104.pdf / dhev104.pdf | 6 games | 12 lessons |
+| 4 | evs | 5 | Food for Health | स्वास्थ्य के लिए भोजन | book/book | deev105.pdf / dhev105.pdf | 6 games | 11 lessons |
+| 4 | evs | 6 | Happy and Healthy Living | स्वस्थ रहो, प्रसन्न रहो | book/book | deev106.pdf / dhev106.pdf | 6 games | 11 lessons |
+| 4 | evs | 7 | How Things Work | वस्तुएँ कैसे कार्य करती हैं? | book/book | deev107.pdf / dhev107.pdf | 6 games | 8 lessons |
+| 4 | evs | 8 | How Things are Made | वस्तुओं का निर्माण | book/book | deev108.pdf / dhev108.pdf | 6 games | 9 lessons |
+| 4 | evs | 9 | Different Lands, Different Lives | जैसा देश, वैसा भेष | book/book | deev109.pdf / dhev109.pdf | 6 games | 8 lessons |
+| 4 | evs | 10 | Our Sky | हमारा आकाश | book/book | deev110.pdf / dhev110.pdf | 6 games | 11 lessons |
 | 4 | hindi | 1 | The Bird’s Song | चिड़िया का गीत | ours/book | dhve101.pdf | stub | stub |
 | 4 | hindi | 2 | The Garden Snail | बगीचे का घोंघा | ours/book | dhve102.pdf | stub | stub |
 | 4 | hindi | 3 | Neem | नीम | ours/book | dhve103.pdf | stub | stub |
@@ -883,6 +883,18 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - About 75 words have no sign video yet (for example palace, hiccups, tears, brother, week). Some step sign lists
     name them; those steps show no video until the signs are added.
 
+- *Class 4 EVS (Our Wondrous World), ch 1–10.*
+  - All Hindi is a draft for a Hindi-literate Deaf educator to review: for example 'अभिनंदन पत्र' (greeting card),
+    the Hindi 5R names in ch 8, and 'धूपघड़ी' (sundial) and 'पंचांग' (calendar) in ch 10. Ch 9's book prints
+    Ritika as 'ॠतिका', which looks like a font slip, so the lessons use 'ऋतिका'.
+  - Answers that are the author's judgement, not printed in the book: which R fits Maya, Sara and Kabir (ch 8;
+    the book answers only the cloth-bag row), the float/sink results (ch 7), and shadow directions read from the
+    book's pictures (ch 10).
+  - Facts taken only from pictures or teacher notes: the grain journey (ch 6), Odissi dance and Sambalpuri saree
+    from Chandni's scrapbook (ch 9), and Saptarshi from a teacher note (ch 10).
+  - Ch 10 draws East on the left. Chhath Puja, Karva Chauth and Pongal are left out because the book gives no Sun
+    or Moon fact for them.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -966,3 +978,8 @@ Not needed for this branch; worth doing next, roughly in order.
 28. **`markedWord` letter spacing.** Narrow letters such as i and l leave uneven gaps; space letters by their width.
 29. **Authoring guide: adapting sound tasks.** Add a short section on turning "say aloud" and "listen" tasks into
     reading, letter-pattern or picture tasks, with the patterns the authors have used so far.
+30. **Shadow helper and a lying pose.** Add a proper shadow helper and a 'lying' person pose to the shared
+    figures; Class 4 EVS draws shadows as flat ground polygons. Its boat, fan, charkha, camel, yak, cactus, torch,
+    sundial and `moonShape` drawings are also good candidates for the shared kit.
+31. **Small kit fixes.** Document that `arc(...)`'s `ry` argument is an absolute radius, not a ratio (it caused a
+    Class 4 EVS ch 7 bug), and let `named()` accept an empty label instead of failing the picture test.
