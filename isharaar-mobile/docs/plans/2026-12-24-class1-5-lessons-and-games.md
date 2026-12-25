@@ -421,15 +421,15 @@ filled in by the coordinator as chapters land.
 | 2 | hindi | 7 | Tillu Ji | टिल्लू जी | ours/book | bhsr107.pdf | 6 games | 6 lessons |
 | 2 | hindi | 8 | Three Friends | तीन दोस्त | ours/book | bhsr108.pdf | 6 games | 7 lessons |
 | 2 | hindi | 9 | A Colourful World | दुनिया रंग-बिरंगी | ours/book | bhsr109.pdf | 6 games | 7 lessons |
-| 2 | hindi | 10 | Who? | कौन | ours/book | bhsr110.pdf | stub | stub |
-| 2 | hindi | 11 | Purple Jojo | बैंगनी जोजो | ours/book | bhsr111.pdf | stub | stub |
-| 2 | hindi | 12 | Tosiya’s Dream | तोसिया का सपना | ours/book | bhsr112.pdf | stub | stub |
-| 2 | hindi | 13 | The Pond | तालाब | ours/book | bhsr113.pdf | stub | stub |
-| 2 | hindi | 14 | The Seed | बीज | ours/book | bhsr114.pdf | stub | stub |
-| 2 | hindi | 15 | The Farmer | किसान | ours/book | bhsr115.pdf | stub | stub |
-| 2 | hindi | 16 | The Radish | मूली | ours/book | bhsr116.pdf | stub | stub |
-| 2 | hindi | 17 | The Rain and the Frog | बरसात और मेंढक | ours/book | bhsr117.pdf | stub | stub |
-| 2 | hindi | 18 | The Friendship of the Lion and the Mouse | शेर और चूहे की दोस्ती | ours/book | bhsr118.pdf | stub | stub |
+| 2 | hindi | 10 | Who? | कौन | ours/book | bhsr110.pdf | 6 games | 7 lessons |
+| 2 | hindi | 11 | Purple Jojo | बैंगनी जोजो | ours/book | bhsr111.pdf | 6 games | 7 lessons |
+| 2 | hindi | 12 | Tosiya’s Dream | तोसिया का सपना | ours/book | bhsr112.pdf | 6 games | 6 lessons |
+| 2 | hindi | 13 | The Pond | तालाब | ours/book | bhsr113.pdf | 6 games | 7 lessons |
+| 2 | hindi | 14 | The Seed | बीज | ours/book | bhsr114.pdf | 6 games | 6 lessons |
+| 2 | hindi | 15 | The Farmer | किसान | ours/book | bhsr115.pdf | 6 games | 7 lessons |
+| 2 | hindi | 16 | The Radish | मूली | ours/book | bhsr116.pdf | 6 games | 6 lessons |
+| 2 | hindi | 17 | The Rain and the Frog | बरसात और मेंढक | ours/book | bhsr117.pdf | 6 games | 8 lessons |
+| 2 | hindi | 18 | The Friendship of the Lion and the Mouse | शेर और चूहे की दोस्ती | ours/book | bhsr118.pdf | 6 games | 8 lessons |
 | 2 | hindi | 19 | Out | आउट | ours/book | bhsr119.pdf | stub | stub |
 | 2 | hindi | 20 | Hide and Seek | छुपन-छुपाई | ours/book | bhsr120.pdf | stub | stub |
 | 2 | hindi | 21 | The Elephant Was Riding a Bicycle | हाथी साइकिल चला रहा था | ours/book | bhsr121.pdf | stub | stub |
@@ -458,13 +458,13 @@ filled in by the coordinator as chapters land.
 | 3 | maths | 5 | Fun with Shapes | आकृतियों के साथ आनंद | book/book | cemm105.pdf / chmm105.pdf | 5 games | 10 lessons |
 | 3 | maths | 6 | House of Hundreds – I | सैकड़ों का घर-1 | book/book | cemm106.pdf / chmm106.pdf | 6 games | 10 lessons |
 | 3 | maths | 7 | Raksha Bandhan | रक्षाबंधन | book/book | cemm107.pdf / chmm107.pdf | 6 games | 13 lessons |
-| 3 | maths | 8 | Fair Share | उचित हिस्सा | book/book | cemm108.pdf / chmm108.pdf | stub | stub |
-| 3 | maths | 9 | House of Hundreds – II | सैकड़ों का घर-2 | book/book | cemm109.pdf / chmm109.pdf | stub | stub |
-| 3 | maths | 10 | Fun at Class Party! | कक्षा उत्सव का आनंद | book/book | cemm110.pdf / chmm110.pdf | stub | stub |
-| 3 | maths | 11 | Filling and Lifting | भरना और उठाना | book/book | cemm111.pdf / chmm111.pdf | stub | stub |
-| 3 | maths | 12 | Give and Take | लेन-देन | book/book | cemm112.pdf / chmm112.pdf | stub | stub |
-| 3 | maths | 13 | Time Goes On | समय-समय की बात | book/book | cemm113.pdf / chmm113.pdf | stub | stub |
-| 3 | maths | 14 | The Surajkund Fair | सूरजकुंड मेला | book/book | cemm114.pdf / chmm114.pdf | stub | stub |
+| 3 | maths | 8 | Fair Share | उचित हिस्सा | book/book | cemm108.pdf / chmm108.pdf | 7 games | 10 lessons |
+| 3 | maths | 9 | House of Hundreds – II | सैकड़ों का घर-2 | book/book | cemm109.pdf / chmm109.pdf | 7 games | 12 lessons |
+| 3 | maths | 10 | Fun at Class Party! | कक्षा उत्सव का आनंद | book/book | cemm110.pdf / chmm110.pdf | 6 games | 7 lessons |
+| 3 | maths | 11 | Filling and Lifting | भरना और उठाना | book/book | cemm111.pdf / chmm111.pdf | 7 games | 7 lessons |
+| 3 | maths | 12 | Give and Take | लेन-देन | book/book | cemm112.pdf / chmm112.pdf | 7 games | 9 lessons |
+| 3 | maths | 13 | Time Goes On | समय-समय की बात | book/book | cemm113.pdf / chmm113.pdf | 7 games | 7 lessons |
+| 3 | maths | 14 | The Surajkund Fair | सूरजकुंड मेला | book/book | cemm114.pdf / chmm114.pdf | 6 games | 6 lessons |
 | 3 | evs | 1 | Family and Friends | मेरा परिवार और मित्र | book/book | ceev101.pdf / chev101.pdf | 6 games | 11 lessons |
 | 3 | evs | 2 | Going to the Mela | मेले में हम | book/book | ceev102.pdf / chev102.pdf | 6 games | 10 lessons |
 | 3 | evs | 3 | Celebrating Festivals | त्योहार मनाएँ एक साथ | book/book | ceev103.pdf / chev103.pdf | 6 games | 9 lessons |
@@ -835,6 +835,25 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Ch 7's starred extra piece (नटखट दिवाकर) is covered lightly.
   - Signs missing from the library: caterpillar, bee, earthworm, brinjal, peacock feather, pillow.
 
+- *Class 2 Hindi (Sarangi), ch 10–18.*
+  - Sound words in the book (टर्र-टर्र, सन-सन, the lion's roar and the mouse's squeak) are taught as written words
+    matched to pictures. Ch 17's "do ढ ड ड़ द sound different?" became a letter-shape task (the dot under ड़, the curl
+    in ढ).
+  - Lists that are ours, not the book's: crops, warm clothes, paratha and lassi items, games played alone, in pairs
+    and in groups; riddle answer 2 is आसमान. Some short meanings in the match games need a Hindi teacher's look.
+  - Pictures that are ours: the bullock in ch 15 is the kit's cow with the label बैल (no ox drawing); in ch 13 the
+    children with a hearing aid and with glasses are our own drawing, because the poster does not say which child is
+    which.
+  - Ch 18's pictures were committed without a visual check, because usage was running out. Look at them first.
+- *Class 3 Maths (Maths Mela), ch 8–14.*
+  - Skipped in ch 14: p. 185 Let us Explore Q2 (4 red and 3 blue boxes mirrored works only if a box sits on the mirror
+    line), the giant-wheel guessing game and the maze (both need a large picture close to tracing the book's).
+  - Hindi: सममित is used where the book says सममितीय (both are correct); "2वें छेद" for "2nd hole".
+  - The ch 14 loudspeaker announcement about the missing grandparents is shown as a notice-board message.
+  - Page-level doubts for ch 8 to 13 are in the author's notes.
+  - Two copies of the Maths Mela games helpers now exist (`melaGames.ts` for ch 1–7, `ch8to14-games.ts` for ch 8–14,
+    with the same names). Merge them into one file.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -904,3 +923,7 @@ Not needed for this branch; worth doing next, roughly in order.
     across subjects until the kit has true colours (item 9).
 22. **An odd-one-out game with four options.** Quiz rounds allow at most 3 options in Classes 1 and 2, which is too
     few for "pick the odd one out".
+23. **Arm span in `figures.ts`.** The arms-out pose spans about 0.8 of the figure's height, but a child's arm span is
+    about equal to their height. Class 3 Maths ch 10 ("your height equals your arms wide") looks wrong because of it.
+24. **Shared helpers raised by several authors:** mala and pattern strings, a mirror grid, Hindi ordinals, and kit
+    drawings for an ox, a lizard and a pulling pose.
