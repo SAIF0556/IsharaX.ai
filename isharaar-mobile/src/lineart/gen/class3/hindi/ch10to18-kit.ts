@@ -121,13 +121,19 @@ export function commonEnd(a: string, c: string): string {
   return x.slice(x.length - n).join('');
 }
 
-/** Which akshar blocks of `word` hold its last `chars` letters (to mark a shared ending), last block first. */
+/**
+ * Which akshar blocks of `word` lie wholly inside its last `chars` letters (to mark a shared ending), last block
+ * first: खोला with ending ोला marks only ला, because खो also holds a letter that is not shared.
+ */
 export function endBlocks(word: string, chars: number): number[] {
   const parts = akshars(word);
   const out: number[] = [];
   let acc = 0;
-  for (let i = parts.length - 1; i >= 0 && acc < chars; i--) {
+  for (let i = parts.length - 1; i >= 0; i--) {
     acc += [...(parts[i] ?? '')].length;
+    if (acc > chars) {
+      break;
+    }
     out.push(i);
   }
   return out;

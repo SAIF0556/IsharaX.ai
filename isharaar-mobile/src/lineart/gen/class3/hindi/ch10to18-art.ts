@@ -64,6 +64,15 @@ export function tugOfWar(d: Draw, o: TugOptions = {}): { flagX: number; ropeY: n
   return { flagX: 160, ropeY };
 }
 
+/**
+ * A rider's pose (side view, facing right) for a figure `height` tall whose hip must sit `above` units over the
+ * figure's `at` point: legs hang down the animal's side, hands forward on the reins.
+ */
+export function riderPose(height: number, above: number): Pose {
+  const k = height / PERSON_HEIGHT;
+  return { hip: [160, GROUND_Y - above / k], lean: 6, thigh: [60, 50], knee: [75, 65], shoulder: [40, 30], elbow: [40, 40] };
+}
+
 /** A mango with a stem and a leaf. */
 export const mango: Glyph = p => {
   p.line(arc([0, 0.1], 0.6, 0, 360, 20, 0.8).map(([x, y]) => [x + 0.12 * (y + 0.1), y] as Pt), 'accent', 3, true, 'accent');
@@ -148,4 +157,104 @@ export const camel: Glyph = p => {
 export const boatWithRiver: Glyph = p => {
   p.line([[-1, -0.1], [1, -0.1], [0.65, 0.5], [-0.65, 0.5]], 'ink', 3, true);
   [-0.02, 0.22].forEach(y => p.line(Array.from({ length: 9 }, (_, i) => [-0.75 + i * 0.19, y + (i % 2 ? -0.07 : 0.07)] as Pt), 'primary', 2.5));
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 11: एक जादुई पिटारा.
+
+/** A woven box (पिटारा) with its lid lifted open. */
+export const pitara: Glyph = p => {
+  p.line([[-0.9, -0.1], [0.9, -0.1], [0.75, 0.9], [-0.75, 0.9]], 'accent', 3, true);
+  [0.2, 0.5].forEach(y => p.line([[-0.85 + y * 0.15, y], [0.85 - y * 0.15, y]], 'accent', 1.5));
+  [-0.45, 0, 0.45].forEach(x => p.line([[x, -0.1], [x * 0.85, 0.9]], 'accent', 1.5));
+  p.line([[-0.9, -0.1], [-0.55, -0.85], [0.35, -0.95], [0.1, -0.2]], 'accent', 3);
+};
+
+/** A stake (खूँटा) driven into the ground: a post with a pointed foot (stands). */
+export const peg: Glyph = p => {
+  p.line([[-0.2, -1], [0.2, -1], [0.2, 0.6], [0, 1], [-0.2, 0.6]], 'ink', 3, true);
+  p.line([[-0.2, -0.75], [0.2, -0.75]], 'ink', 1.5);
+};
+
+/** A standing camel: long legs, a hump, a long curved neck. Faces right (stands). */
+export const camelStanding: Glyph = p => {
+  p.line([[-0.75, 0.05], [-0.55, -0.3], [-0.2, -0.55], [0.1, -0.3], [0.35, -0.15], [0.5, 0], [0.45, 0.2], [-0.7, 0.2]], 'ink', 3, true);
+  p.line([[0.45, 0], [0.62, -0.55], [0.75, -0.7], [0.95, -0.65]], 'ink', 3);
+  p.ring([0.78, -0.75], 0.03, 'ink', 1.5, true);
+  [-0.6, -0.45, 0.25, 0.4].forEach(x => p.line([[x, 0.2], [x + 0.02, 1]], 'ink', 2.5));
+  p.line([[-0.75, 0.05], [-0.9, 0.45]], 'ink', 2);
+};
+
+/** A betel nut (सुपारी): a small round nut with a lined skin. `cut` shows it split in two. */
+export const supari = (cut: boolean): Glyph => p => {
+  if (cut) {
+    p.line([...arc([-0.25, 0], 0.55, 90, 270, 10), [-0.25, 0.55]], 'accent', 3, true);
+    p.line([...arc([0.25, 0], 0.55, -90, 90, 10), [0.25, -0.55]], 'accent', 3, true);
+    p.line([[-0.45, -0.25], [-0.35, 0.25]], 'accent', 1.5);
+    p.line([[0.45, -0.25], [0.35, 0.25]], 'accent', 1.5);
+    return;
+  }
+  p.ring([0, 0], 0.6, 'accent', 3);
+  p.line([[-0.3, -0.45], [-0.15, 0.5]], 'accent', 1.5);
+  p.line([[0.15, -0.5], [0.3, 0.45]], 'accent', 1.5);
+};
+
+/** A heap of flour or grain on the ground, dotted. */
+export const heap: Glyph = p => {
+  p.line([...arc([0, 0.9], 0.95, 180, 360, 16, 1.2), [0.95, 0.9], [-0.95, 0.9]], 'accent', 3, true);
+  ([[-0.4, 0.5], [0, 0.2], [0.4, 0.5], [-0.15, 0.65], [0.2, 0.7], [0, -0.05]] as Pt[]).forEach(c => p.ring(c, 0.05, 'accent', 1.5, true));
+};
+
+/** A coconut: an oval husk with three eyes at the top. */
+export const coconut: Glyph = p => {
+  p.line(arc([0, 0.1], 0.65, 0, 360, 18, 0.8), 'ink', 3, true);
+  ([[-0.15, -0.4], [0.15, -0.4], [0, -0.2]] as Pt[]).forEach(c => p.ring(c, 0.07, 'ink', 1.5, true));
+  p.line([[-0.45, 0.1], [-0.3, 0.6]], 'ink', 1.5);
+  p.line([[0.45, 0.1], [0.3, 0.6]], 'ink', 1.5);
+};
+
+/** The points of `n` small holes spread over a balloon of radius `r` centred on `c` (a glyph's unit box). */
+export function holeSpots(n: number): Pt[] {
+  return Array.from({ length: n }, (_, i) => {
+    const ring = i < 8 ? 0.42 : 0.15;
+    const k = i < 8 ? i : i - 8;
+    const of = i < 8 ? 8 : n - 8;
+    const a = (k / of) * 2 * Math.PI + (i < 8 ? 0 : 0.4);
+    return [ring * Math.cos(a), -0.15 + ring * 1.1 * Math.sin(a)] as Pt;
+  });
+}
+
+/** A balloon on a string with `holes` small holes in it. */
+export const balloon = (holes: number): Glyph => p => {
+  p.line(arc([0, -0.15], 0.62, 0, 360, 20, 0.75), 'primary', 3, true);
+  p.line([[-0.06, 0.6], [0.06, 0.6], [0, 0.68]], 'primary', 2, true);
+  p.line([[0, 0.68], [0.1, 0.85], [-0.05, 1]], 'ink', 1.5);
+  holeSpots(holes).forEach(c => p.ring(c, 0.045, 'ink', 1.5, true));
+};
+
+/** A steam engine (इंजन): boiler, cab, chimney and three wheels. Faces right. */
+export const engine: Glyph = p => {
+  p.line([[-0.9, -0.6], [-0.3, -0.6], [-0.3, 0.45], [-0.9, 0.45]], 'ink', 3, true);
+  p.line([[-0.3, -0.2], [0.85, -0.2], [0.85, 0.45], [-0.3, 0.45]], 'ink', 3, true);
+  p.line([[0.5, -0.2], [0.5, -0.6], [0.7, -0.6], [0.7, -0.2]], 'ink', 3, true);
+  p.line([[-0.75, -0.45], [-0.45, -0.45], [-0.45, -0.15], [-0.75, -0.15]], 'ink', 2, true);
+  [-0.6, 0, 0.55].forEach(x => p.ring([x, 0.62], 0.2, 'ink', 3));
+  p.line([[0.85, 0.3], [1, 0.55]], 'ink', 2.5);
+};
+
+/** A buffalo: a heavy body, big horns curving back, short legs. Faces right (stands). */
+export const buffalo: Glyph = p => {
+  p.line([[-0.85, -0.3], [0.45, -0.35], [0.6, -0.15], [0.55, 0.35], [-0.85, 0.35]], 'ink', 3, true, 'grid');
+  p.line([[0.55, -0.3], [0.95, -0.15], [0.95, 0.15], [0.62, 0.1]], 'ink', 3, true);
+  p.line([[0.62, -0.25], [0.5, -0.6], [0.2, -0.65]], 'ink', 3);
+  p.line([[0.85, -0.2], [0.95, -0.55], [0.75, -0.75]], 'ink', 3);
+  [-0.7, -0.45, 0.25, 0.45].forEach(x => p.line([[x, 0.35], [x, 1]], 'ink', 3));
+  p.line([[-0.85, -0.25], [-1, 0.3]], 'ink', 2);
+};
+
+/** A wooden plough (हल): a long beam, a handle and a blade going into the soil (stands). */
+export const plough: Glyph = p => {
+  p.line([[-1, -0.6], [0.3, 0.7]], 'ink', 3);
+  p.line([[0.3, 0.7], [0.75, 1], [0.95, 0.9]], 'ink', 3);
+  p.line([[0.45, 0.85], [0.6, 0.2], [0.8, 0.1]], 'ink', 3);
 };
