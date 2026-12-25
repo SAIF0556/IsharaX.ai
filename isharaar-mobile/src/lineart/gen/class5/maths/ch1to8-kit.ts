@@ -279,6 +279,9 @@ export function columnWork(
     }
   } else {
     const top = [...da];
+    // Each regrouped column's new values in time order; a value is hidden when the next one replaces it, so a digit
+    // regrouped twice (6,300 − 1,675: 3 becomes 2, then 12) never shows two numbers on top of each other.
+    const news = new Map<number, Array<{ t: number; v: number }>>();
     for (let i = 0; i < cols; i++) {
       if ((top[i] ?? 0) < (db[i] ?? 0)) {
         let j = i + 1;
@@ -287,14 +290,18 @@ export function columnWork(
           top[k] = (top[k] ?? 0) - 1;
           top[k - 1] = (top[k - 1] ?? 0) + 10;
         }
-        for (let k = i; k <= j; k++) {
-          d.line([x(k) - 7, y - 6], [x(k) + 7, y - 14], { role: 'accent', stroke: 1.5, at: step, dur: 0.15 });
-          d.text([x(k), y - size - 2], String(top[k]), { size: 12, role: 'accent', at: step + 0.1, dur: 0.15 });
-        }
+        for (let k = i; k <= j; k++) news.set(k, [...(news.get(k) ?? []), { t: step, v: top[k] ?? 0 }]);
       }
       if (i < dr.length) d.text([x(i), y + 2 * rh + 12], String(dr[i]), { size, role: 'primary', at: step + 0.2, dur: 0.2 });
       step += 0.35;
     }
+    news.forEach((list, k) => {
+      d.line([x(k) - 7, y - 6], [x(k) + 7, y - 14], { role: 'accent', stroke: 1.5, at: list[0]?.t ?? at, dur: 0.15 });
+      list.forEach((m, n) => {
+        const next = list[n + 1];
+        d.text([x(k), y - size - 2], String(m.v), { size: 12, role: 'accent', at: m.t + 0.1, dur: 0.15, ...(next ? { hideAt: next.t + 0.1 } : {}) });
+      });
+    });
   }
   return ans;
 }
