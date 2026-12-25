@@ -604,14 +604,14 @@ filled in by the coordinator as chapters land.
 | 4 | physical | 1 | Basic Motor Movements | आधारभूत गत्यात्मक क्रियाएँ | book/book | deky101.pdf / dhky101.pdf | stub | stub |
 | 4 | physical | 2 | Local and Traditional Games | स्थानीय एवं पारंपरिक खेल | book/book | deky102.pdf / dhky102.pdf | stub | stub |
 | 4 | physical | 3 | Yoga | योग | book/book | deky103.pdf / dhky103.pdf | stub | stub |
-| 5 | maths | 1 | We the Travellers — I | हम हैं यात्री – 1 | book/book | eemm101.pdf / ehmm101.pdf | stub | stub |
-| 5 | maths | 2 | Fractions | भिन्न | book/book | eemm102.pdf / ehmm102.pdf | stub | stub |
-| 5 | maths | 3 | Angles as Turns | घुमाव के रूप में कोण | book/book | eemm103.pdf / ehmm103.pdf | stub | stub |
-| 5 | maths | 4 | We the Travellers — II | हम हैं यात्री – 2 | book/book | eemm104.pdf / ehmm104.pdf | stub | stub |
-| 5 | maths | 5 | Far and Near | दूर और पास | book/book | eemm105.pdf / ehmm105.pdf | stub | stub |
-| 5 | maths | 6 | The Dairy Farm | दुग्धशाला (डेयरी फार्म) | book/book | eemm106.pdf / ehmm106.pdf | stub | stub |
-| 5 | maths | 7 | Shapes and Patterns | आकार और प्रतिरूप | book/book | eemm107.pdf / ehmm107.pdf | stub | stub |
-| 5 | maths | 8 | Weight and Capacity | भार और धारिता | book/book | eemm108.pdf / ehmm108.pdf | stub | stub |
+| 5 | maths | 1 | We the Travellers — I | हम हैं यात्री – 1 | book/book | eemm101.pdf / ehmm101.pdf | 8 games | 15 lessons |
+| 5 | maths | 2 | Fractions | भिन्न | book/book | eemm102.pdf / ehmm102.pdf | 8 games | 11 lessons |
+| 5 | maths | 3 | Angles as Turns | घुमाव के रूप में कोण | book/book | eemm103.pdf / ehmm103.pdf | 8 games | 6 lessons |
+| 5 | maths | 4 | We the Travellers — II | हम हैं यात्री – 2 | book/book | eemm104.pdf / ehmm104.pdf | 8 games | 10 lessons |
+| 5 | maths | 5 | Far and Near | दूर और पास | book/book | eemm105.pdf / ehmm105.pdf | 8 games | 11 lessons |
+| 5 | maths | 6 | The Dairy Farm | दुग्धशाला (डेयरी फार्म) | book/book | eemm106.pdf / ehmm106.pdf | 9 games | 9 lessons |
+| 5 | maths | 7 | Shapes and Patterns | आकार और प्रतिरूप | book/book | eemm107.pdf / ehmm107.pdf | 6 games | 7 lessons |
+| 5 | maths | 8 | Weight and Capacity | भार और धारिता | book/book | eemm108.pdf / ehmm108.pdf | 10 games | 10 lessons |
 | 5 | maths | 9 | Coconut Farm | नारियल का खेत | book/book | eemm109.pdf / ehmm109.pdf | stub | stub |
 | 5 | maths | 10 | Symmetrical Designs | सममितीय अभिकल्पनाएँ | book/book | eemm110.pdf / ehmm110.pdf | stub | stub |
 | 5 | maths | 11 | Grandmother’s Quilt | दादी माँ की रजाई | book/book | eemm111.pdf / ehmm111.pdf | stub | stub |
@@ -908,6 +908,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     Balu/बलदेव, Sansu/सिद्धार्थ). Hindi terms such as मिलान चिह्न, तिकोनी फ्रॉक and कुंजी are ours; all Hindi
     needs an educator's review.
 
+- *Class 5 Maths (Maths Mela), ch 1–8.*
+  - Ch 8: the ticks on Anu's weight list (almirah 40 g, sofa 30 g and fridge 50 g marked wrong) are the author's
+    reading; the book leaves them to the learner. The book's six scale readings are picture-only, so the lessons use
+    their own dial readings. One milligram comparison differs between the English and Hindi books and is left out.
+  - Ch 7: अष्टभुज (octagon) is our word. The name-the-shape quiz avoids wrong options that also fit (a square is
+    also a rectangle, rhombus, parallelogram and kite). Tanu's 7-shape row puzzle is skipped because its clues
+    allow more than one answer.
+  - Ch 5: the race-count rule and the statue heights come only from the book's picture. Ch 6: the king's reward
+    story needs a teacher's reading. Ch 5 had a fix commit: the km/m double number line's "×1,000" arrow pointed
+    the wrong way.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1000,3 +1011,6 @@ Not needed for this branch; worth doing next, roughly in order.
     table and pictograph), a drag-the-part-products grid and a take-away division stepper (Class 4 ch 13),
     tap-to-fold symmetry (ch 11) and a set-the-clock game (ch 12). A shared `table()` drawing helper in
     `lineart/gen/` would also help several maths chapters.
+33. **Fill-in-grid game kind.** Add a game kind for the book's 3x3 grids and number-line blanks; Class 5 Maths
+    skipped these in ch 4, 5 and 8. Also add a dial-scale and measuring-jug drawing to the shared kit, size story
+    bars to the amounts they show, and add pictures to the liquid-story rounds.
