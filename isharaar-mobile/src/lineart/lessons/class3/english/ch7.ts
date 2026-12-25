@@ -33,17 +33,17 @@ const fieldToFood: Lesson = {
     }, ['sun', 'rain']),
     step('harvest', bi('When the wheat is ripe, the farmer cuts it. This is called harvesting.', 'जब गेहूँ पक जाता है, किसान उसे काटता है। इसे फ़सल कटाई (harvesting) कहते हैं।'), d => {
       ground(d);
-      spread(5, 30, 220).forEach((x, i) => draw(d, 'wheat', { at: [x, 196], size: 30, start: i * 0.08 }));
-      person(d, { at: [90, 196], pose: 'bend', look: 'adult', height: 120, start: 0.4 });
-      d.path([[132, 178], [146, 166], [154, 176], [146, 186]], { role: 'accent', stroke: 3, at: 1 });
-      [40, 60].forEach((x, i) => d.line([x - 14, 194], [x + 14, 186], { role: 'accent', stroke: 3, at: 1.2 + i * 0.2 }));
+      spread(4, 30, 240).forEach((x, i) => draw(d, 'wheat', { at: [x, 196], size: 30, start: i * 0.08 }));
+      person(d, { at: [70, 196], pose: 'bend', look: 'adult', height: 120, start: 0.4 });
+      d.path([[150, 178], [164, 166], [172, 176], [164, 186]], { role: 'accent', stroke: 3, at: 1 });
+      [24, 44].forEach((x, i) => d.line([x - 14, 194], [x + 14, 186], { role: 'accent', stroke: 3, at: 1.2 + i * 0.2 }));
     }, ['farmer', 'harvesting']),
     step('flour', bi('The wheat grains are ground into flour, called atta, in a mill.', 'गेहूँ के दाने चक्की में पीसकर आटा (flour) बनाया जाता है।'), d => {
       d.rect([110, 90], [210, 120], { stroke: 3, fill: 'tint', at: 0 });
       d.rect([110, 122], [210, 152], { stroke: 3, fill: 'tint', at: 0.2 });
       d.line([160, 80], [160, 90], { stroke: 4, at: 0.3 });
       [0, 1, 2, 3, 4].forEach(k => d.circle([150 + k * 5, 50 + k * 6], 3, { role: 'accent', fill: 'accent', fillOpacity: 1, at: 0.5 + k * 0.1 }));
-      d.path([[120, 200], [160, 170], [200, 200]], { stroke: 3, fill: 'tint', at: 1.2 });
+      d.poly([[120, 200], [160, 170], [200, 200]], { stroke: 3, fill: 'tint', at: 1.2 });
       d.text([160, 226], 'flour (atta)', { size: 15, role: 'accent', at: 1.4 });
       d.text([250, 60], 'grains', { size: 14, at: 0.8 });
     }, ['flour']),
@@ -57,7 +57,7 @@ const fieldToFood: Lesson = {
         front(d, { at: [230, 196], pose: 'stand', look: 'girl', height: 96, start: 0.8 });
         draw(d, 'roti', { at: [270, 140], size: 16, start: 1.2 });
         thing(d, 'bowl', { at: [290, 170], size: 12, start: 1.4 });
-        d.text([270, 226], 'chapatti and dal', { size: 13, role: 'accent', at: 1.6 });
+        d.text([236, 226], 'chapatti and dal', { size: 13, role: 'accent', at: 1.6 });
       },
       ['family', 'eat'],
       q(bi('What is wheat made into before we cook chapattis?', 'चपाती बनाने से पहले गेहूँ से क्या बनता है?'), [w('flour'), w('rice'), w('milk')], 0, bi('Wheat grains are ground into flour (atta).', 'गेहूँ पीसकर आटा बनता है।')),
@@ -313,7 +313,7 @@ function pairRow(d: Draw, i: number, y: number, at: number): void {
   }
   const one = (g: string, x: number, t: number) => {
     if (g === 'hen' || g === 'horse' || g === 'cow') {
-      animal(d, g, { at: [x, y + 26], scale: 0.42, start: t });
+      animal(d, g, { at: [x, y + 26], scale: g === 'horse' ? 0.42 : g === 'cow' ? 0.85 : 1.1, start: t });
     } else {
       pic(d, g, [x, y], 20, t);
     }
@@ -428,8 +428,11 @@ const khichdi: Lesson = {
       d.line([80, 110], [240, 110], { stroke: 4, at: 0 });
       [[120, 140], [150, 150], [180, 138], [200, 160], [135, 170], [170, 172]].forEach(([x, y], i) => d.circle([x ?? 0, y ?? 0], 4, { role: 'accent', fill: 'accent', fillOpacity: 1, at: 0.4 + i * 0.1 }));
       [[128, 156], [162, 132], [190, 176], [210, 140]].forEach(([x, y], i) => d.path([[(x ?? 0) - 5, y ?? 0], [(x ?? 0) + 5, y ?? 0]], { stroke: 3, at: 0.8 + i * 0.1 }));
-      d.text([60, 60], 'rice', { size: 15, at: 1 });
-      d.text([260, 60], 'lentils', { size: 15, role: 'accent', at: 1.2 });
+      // A small key: rice grains are short dashes, lentils are round dots.
+      d.path([[30, 55], [40, 55]], { stroke: 3, at: 1 });
+      d.text([50, 60], 'rice', { size: 15, anchor: 'start', at: 1 });
+      d.circle([226, 55], 4, { role: 'accent', fill: 'accent', fillOpacity: 1, at: 1.2 });
+      d.text([236, 60], 'lentils', { size: 15, anchor: 'start', at: 1.2 });
       d.path([[140, 100], [136, 80], [144, 64]], { role: 'grid', stroke: 2, at: 1.4 });
       d.path([[180, 100], [176, 80], [184, 64]], { role: 'grid', stroke: 2, at: 1.5 });
     }, ['rice', 'lentils']),
