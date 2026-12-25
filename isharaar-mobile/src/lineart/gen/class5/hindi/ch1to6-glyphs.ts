@@ -111,3 +111,119 @@ export function earthLit(d: Draw, at: Pt, r: number, lit: 'left' | 'right', o: O
   d.line([cx, cy - r], [cx, cy + r], { role: 'grid', stroke: 2, ...o });
   return d;
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 2: न्याय की कुर्सी.
+
+/** A low grassy mound (टीला). Stands: y = 1 is the ground. */
+export const mound: Glyph = p => {
+  p.line([[-1, 1], ...arc([0, 1], 0.9, 180, 360, 16, 0.75).slice(1, -1), [1, 1]], 'ink', 3);
+  [-0.5, -0.1, 0.35].forEach((x, i) => p.line([[x, 0.55 - (i === 1 ? 0.2 : 0)], [x + 0.06, 0.42 - (i === 1 ? 0.2 : 0)]], 'primary', 2));
+};
+
+/** A big smooth stone (शिला), flat on top. */
+export const stone: Glyph = p => {
+  p.line([[-0.9, 0.5], [-0.8, -0.1], [-0.4, -0.35], [0.45, -0.35], [0.85, -0.05], [0.92, 0.5]], 'ink', 3, true, 'tint');
+  p.line([[-0.5, -0.15], [0.3, -0.15]], 'grid', 2);
+};
+
+/** A small winged figure, as carved on the throne’s legs (a statue that can fly). */
+export const wingedStatue: Glyph = p => {
+  p.ring([0, -0.55], 0.2, 'ink', 2.5);
+  p.line([[0, -0.35], [0.25, 0.7], [-0.25, 0.7]], 'ink', 2.5, true);
+  p.line([[-0.08, -0.15], [-0.6, -0.6], [-0.85, -0.2], [-0.5, 0.05], [-0.12, 0.05]], 'accent', 2.5, true, 'tint');
+  p.line([[0.08, -0.15], [0.6, -0.6], [0.85, -0.2], [0.5, 0.05], [0.12, 0.05]], 'accent', 2.5, true, 'tint');
+};
+
+/** A royal throne (सिंहासन): a tall carved back, a seat, and four legs with a small winged figure on each front leg. */
+export const throne: Glyph = p => {
+  p.line([[-0.55, 0.05], [-0.55, -0.75], ...arc([0, -0.75], 0.55, 180, 360, 12, 0.3), [0.55, 0.05]], 'accent', 3);
+  p.line(arc([0, -0.55], 0.2, 0, 360, 12), 'accent', 2);
+  p.line([[-0.8, 0.05], [0.8, 0.05], [0.8, 0.25], [-0.8, 0.25]], 'ink', 3, true, 'tint');
+  [-0.7, 0.7].forEach(x => p.line([[x, 0.25], [x, 1]], 'ink', 3.5));
+  [-0.7, 0.7].forEach(x => {
+    p.ring([x, 0.45], 0.08, 'accent', 2);
+    p.line([[x - 0.2, 0.5], [x, 0.58], [x + 0.2, 0.5]], 'accent', 2);
+  });
+  [-0.8, 0.8].forEach(x => p.line([[x, 0.05], [x, -0.25]], 'ink', 2.5));
+};
+
+/** A chair (कुर्सी), side-on. Stands. */
+export const chair: Glyph = p => {
+  p.line([[-0.45, -1], [-0.45, 1]], 'ink', 3);
+  p.line([[-0.45, 0.1], [0.5, 0.1], [0.5, 1]], 'ink', 3);
+  p.line([[-0.45, -0.4], [-0.25, -0.4]], 'ink', 2);
+};
+
+/** A woven bed on four legs (चारपाई), seen from the side, with criss-cross weaving. Stands. */
+export const charpai: Glyph = p => {
+  p.line([[-1, 0.1], [1, 0.1], [1, 0.3], [-1, 0.3]], 'ink', 3, true);
+  [-0.9, 0.9].forEach(x => p.line([[x, 0.3], [x, 1]], 'ink', 3.5));
+  for (let i = 0; i < 6; i += 1) {
+    const x = -0.85 + i * 0.32;
+    p.line([[x, 0.12], [x + 0.18, 0.28]], 'accent', 1.5);
+  }
+};
+
+/** A round stool of reed (मूढ़ा): narrow waist, flat top. Stands. */
+export const mooda: Glyph = p => {
+  p.line([[-0.6, -0.3], [-0.3, 0.35], [-0.6, 1], [0.6, 1], [0.3, 0.35], [0.6, -0.3]], 'ink', 3, true, 'tint');
+  p.line(arc([0, -0.3], 0.6, 0, 360, 16, 0.14), 'ink', 3, true);
+  p.line([[-0.45, 0], [0.45, 0.7]], 'accent', 1.5);
+  p.line([[0.45, 0], [-0.45, 0.7]], 'accent', 1.5);
+};
+
+/** A low flat wooden seat (पीढ़ा) on short legs. Stands. */
+export const peedha: Glyph = p => {
+  p.line([[-0.9, 0.45], [0.9, 0.45], [0.9, 0.65], [-0.9, 0.65]], 'ink', 3, true, 'tint');
+  [-0.7, 0.7].forEach(x => p.line([[x, 0.65], [x, 1]], 'ink', 3.5));
+};
+
+/** A floor rug with stripes (दरी), seen slightly from above. */
+export const dari: Glyph = p => {
+  p.line([[-0.85, -0.35], [0.85, -0.35], [1, 0.35], [-1, 0.35]], 'ink', 3, true);
+  [-0.15, 0.1].forEach(y => p.line([[-0.9 + (0.35 - y) * 0.2, y], [0.9 - (0.35 - y) * 0.2, y]], 'primary', 2.5));
+  p.line([[-0.95, 0.2], [0.95, 0.2]], 'accent', 2.5);
+};
+
+/** A long jute strip (टाट पट्टी) that children sit on in a row. */
+export const tatPatti: Glyph = p => {
+  p.line([[-1, -0.15], [1, -0.15], [1, 0.15], [-1, 0.15]], 'ink', 3, true, 'tint');
+  for (let i = 0; i < 9; i += 1) {
+    p.line([[-0.9 + i * 0.22, -0.15], [-0.9 + i * 0.22, 0.15]], 'grid', 1.5);
+  }
+};
+
+/** A slice of watermelon (तरबूज): green rind, the flesh, black seeds. */
+export const melonSlice: Glyph = p => {
+  p.line([...arc([0, -0.3], 0.9, 0, 180, 16), [0.9, -0.3]], 'primary', 4, true, 'accent');
+  p.line(arc([0, -0.3], 0.72, 0, 180, 16), 'primary', 2);
+  ([[-0.4, 0], [0, 0.15], [0.4, 0], [-0.15, 0.05], [0.2, -0.1]] as Pt[]).forEach(c => p.ring(c, 0.05, 'ink', 2, true));
+};
+
+/** A peacock (मोर) with its tail feathers spread, each ending in an “eye”. Stands. */
+export const peacock: Glyph = p => {
+  const base: Pt = [-0.05, 0.45];
+  for (let i = 0; i < 9; i += 1) {
+    const a = ((195 + i * 18.75) * Math.PI) / 180;
+    const end: Pt = [base[0] + 0.9 * Math.cos(a), base[1] + 0.9 * Math.sin(a)];
+    p.line([base, end], 'primary', 2);
+    p.ring(end, 0.08, 'accent', 2, true);
+  }
+  p.line(arc([0.05, 0.5], 0.28, 0, 360, 14, 0.2), 'primary', 3, true, 'tint');
+  p.line([[0.22, 0.42], [0.32, 0.0]], 'primary', 4);
+  p.ring([0.34, -0.06], 0.08, 'primary', 3, true);
+  p.line([[0.4, -0.06], [0.52, -0.02], [0.4, 0.0]], 'ink', 2, true);
+  [-0.08, 0.0, 0.08].forEach(dx => p.line([[0.34 + dx * 0.5, -0.14], [0.34 + dx, -0.3]], 'primary', 1.5));
+  p.line([[0.0, 0.68], [-0.03, 1]], 'ink', 2.5);
+  p.line([[0.12, 0.68], [0.15, 1]], 'ink', 2.5);
+};
+
+/** A stick of sugarcane (गन्ना) with its joints and leaves. Stands. */
+export const sugarcane: Glyph = p => {
+  p.line([[-0.08, 1], [-0.08, -0.55], [0.08, -0.55], [0.08, 1]], 'primary', 3, true);
+  [0.6, 0.2, -0.2].forEach(y => p.line([[-0.12, y], [0.12, y]], 'ink', 2.5));
+  p.line([[0, -0.55], [-0.5, -0.95]], 'primary', 2.5);
+  p.line([[0, -0.55], [0.45, -0.95]], 'primary', 2.5);
+  p.line([[0, -0.55], [0.08, -1]], 'primary', 2.5);
+};
