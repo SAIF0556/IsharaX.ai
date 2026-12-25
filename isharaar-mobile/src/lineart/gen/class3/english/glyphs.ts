@@ -583,9 +583,50 @@ const pen: Glyph = p => {
   p.line([[-0.6, -0.14], [-0.2, -0.3], [-0.2, -0.14]], 'ink', 2);
 };
 
+/** A sunflower on a stalk with two leaves (stalk foot at y = 1). */
+const sunflower: Glyph = p => {
+  p.line([[0, 1], [0, -0.2]], 'primary', 3);
+  p.line([[0, 0.5], [-0.4, 0.3], [-0.05, 0.4]], 'primary', 2.5, true, 'primary');
+  p.line([[0, 0.65], [0.4, 0.45], [0.05, 0.55]], 'primary', 2.5, true, 'primary');
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * 2 * Math.PI;
+    p.ring([0.42 * Math.cos(a), -0.55 + 0.42 * Math.sin(a)], 0.14, 'accent', 2);
+  }
+  p.ring([0, -0.55], 0.28, 'ink', 3, true);
+};
+
+/** A pair of sunglasses with dark lenses. */
+const sunglasses: Glyph = p => {
+  p.line(oval([-0.45, 0.05], 0.38, 0.3, 12), 'ink', 3, true, 'ink');
+  p.line(oval([0.45, 0.05], 0.38, 0.3, 12), 'ink', 3, true, 'ink');
+  p.line([[-0.08, -0.05], [0.08, -0.05]], 'ink', 3);
+  p.line([[-0.83, -0.05], [-1, -0.25]], 'ink', 2.5);
+  p.line([[0.83, -0.05], [1, -0.25]], 'ink', 2.5);
+};
+
+/** A dustbin with a lid (bottom at y = 1). */
+const dustbin: Glyph = p => {
+  p.line([[-0.6, -0.6], [0.6, -0.6], [0.48, 1], [-0.48, 1]], 'ink', 3, true, 'tint');
+  p.line([[-0.72, -0.6], [0.72, -0.6], [0.72, -0.78], [-0.72, -0.78]], 'ink', 3, true);
+  p.line([[-0.15, -0.78], [-0.15, -0.92], [0.15, -0.92], [0.15, -0.78]], 'ink', 2.5);
+  [-0.25, 0, 0.25].forEach(x => p.line([[x, -0.35], [x * 0.85, 0.8]], 'ink', 1.5));
+};
+
+/** A roller skate seen from the side (wheels at y = 1). */
+const skate: Glyph = p => {
+  p.line([[-0.7, -0.8], [-0.2, -0.8], [-0.2, 0.1], [0.8, 0.2], [0.85, 0.6], [-0.75, 0.6]], 'ink', 3, true, 'tint');
+  [-0.45, 0.5].forEach(x => p.ring([x, 0.82], 0.18, 'ink', 3));
+  [-0.55, -0.4, -0.25].forEach(y => p.line([[-0.6, y], [-0.3, y]], 'accent', 1.5));
+};
+
+/** A short flight of stairs going up to the right (bottom at y = 1). */
+const stairs: Glyph = p => {
+  p.line([[-1, 1], [-1, 0.5], [-0.5, 0.5], [-0.5, 0], [0, 0], [0, -0.5], [0.5, -0.5], [0.5, -1], [1, -1], [1, 1]], 'ink', 3, true, 'tint');
+};
+
 /** Glyphs of this unit by name. */
-export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll, lioness, peacock, peahen, feather, eraser, wheat, roti, plum, blanket, laddoo, watermelon, papaya, lemon, hanky, rabbit, tortoise, mango, guava, jackfruit, samosa, vada, chips, jug, tv, pen } satisfies Record<string, Glyph>;
+export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll, lioness, peacock, peahen, feather, eraser, wheat, roti, plum, blanket, laddoo, watermelon, papaya, lemon, hanky, rabbit, tortoise, mango, guava, jackfruit, samosa, vada, chips, jug, tv, pen, sunflower, sunglasses, dustbin, skate, stairs } satisfies Record<string, Glyph>;
 export type G3Name = keyof typeof G3;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair', 'monkey', 'lion', 'lioness', 'peacock', 'peahen', 'wheat', 'rabbit', 'tortoise']);
+export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair', 'monkey', 'lion', 'lioness', 'peacock', 'peahen', 'wheat', 'rabbit', 'tortoise', 'sunflower', 'dustbin', 'skate', 'stairs']);
