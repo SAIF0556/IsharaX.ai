@@ -231,7 +231,7 @@ const kitePoem: Lesson = {
 };
 
 /** A swing frame; the seat and ropes swing about the top bar. */
-function swing(d: Draw, x: number, at: number, kid: PersonLook = 'boy'): void {
+export function swing(d: Draw, x: number, at: number, kid: PersonLook = 'boy'): void {
   d.path([[x - 44, 196], [x - 30, 60], [x + 30, 60], [x + 44, 196]], { stroke: 3, at });
   const mv = { at: at + 0.8, dur: 1.2, rotate: { c: [x, 60] as Pt, deg: 28 } };
   d.line([x - 10, 60], [x - 10, 150], { stroke: 2, at: at + 0.2, move: mv });
@@ -241,7 +241,7 @@ function swing(d: Draw, x: number, at: number, kid: PersonLook = 'boy'): void {
 }
 
 /** A slide; a child slides down it. */
-function slide(d: Draw, x: number, at: number, kid: PersonLook = 'girl'): void {
+export function slide(d: Draw, x: number, at: number, kid: PersonLook = 'girl'): void {
   d.line([x, 196], [x, 100], { stroke: 3, at });
   d.line([x + 14, 196], [x + 14, 100], { stroke: 3, at });
   [120, 140, 160, 180].forEach(y => d.line([x, y], [x + 14, y], { stroke: 2, at }));
