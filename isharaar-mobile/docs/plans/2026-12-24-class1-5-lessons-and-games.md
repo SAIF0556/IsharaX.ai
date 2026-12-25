@@ -534,13 +534,13 @@ filled in by the coordinator as chapters land.
 | 3 | physical | 5 | Local and Traditional Games | स्थानीय और परंपरागत खेल | book/book | ceky105.pdf / chky105.pdf | stub | stub |
 | 3 | physical | 6 | Yoga for Daily Life | दैनिक जीवन के लिए योग | book/book | ceky106.pdf / chky106.pdf | stub | stub |
 | 3 | physical | 7 | Yogic Practices (Yoga Sadhana) | योग का अभ्यास (योग साधना) | book/book | ceky107.pdf / chky107.pdf | stub | stub |
-| 4 | maths | 1 | Shapes Around Us | हमारे आस-पास की आकृतियाँ | book/book | demm101.pdf / dhmm101.pdf | stub | stub |
-| 4 | maths | 2 | Hide and Seek | लुका-छिपी | book/book | demm102.pdf / dhmm102.pdf | stub | stub |
-| 4 | maths | 3 | Patterns Around Us | हमारे चारों ओर पैटर्न (प्रतिरूप) | book/book | demm103.pdf / dhmm103.pdf | stub | stub |
-| 4 | maths | 4 | Thousands Around Us | हमारे आस-पास हजार | book/book | demm104.pdf / dhmm104.pdf | stub | stub |
-| 4 | maths | 5 | Sharing and Measuring | बाँटना और मापना | book/book | demm105.pdf / dhmm105.pdf | stub | stub |
-| 4 | maths | 6 | Measuring Length | लंबाई मापन | book/book | demm106.pdf / dhmm106.pdf | stub | stub |
-| 4 | maths | 7 | The Cleanest Village | स्वच्छतम गाँव | book/book | demm107.pdf / dhmm107.pdf | stub | stub |
+| 4 | maths | 1 | Shapes Around Us | हमारे आस-पास की आकृतियाँ | book/book | demm101.pdf / dhmm101.pdf | 7 games | 17 lessons |
+| 4 | maths | 2 | Hide and Seek | लुका-छिपी | book/book | demm102.pdf / dhmm102.pdf | 7 games | 8 lessons |
+| 4 | maths | 3 | Patterns Around Us | हमारे चारों ओर पैटर्न (प्रतिरूप) | book/book | demm103.pdf / dhmm103.pdf | 7 games | 8 lessons |
+| 4 | maths | 4 | Thousands Around Us | हमारे आस-पास हजार | book/book | demm104.pdf / dhmm104.pdf | 7 games | 11 lessons |
+| 4 | maths | 5 | Sharing and Measuring | बाँटना और मापना | book/book | demm105.pdf / dhmm105.pdf | 7 games | 9 lessons |
+| 4 | maths | 6 | Measuring Length | लंबाई मापन | book/book | demm106.pdf / dhmm106.pdf | 7 games | 8 lessons |
+| 4 | maths | 7 | The Cleanest Village | स्वच्छतम गाँव | book/book | demm107.pdf / dhmm107.pdf | 7 games | 8 lessons |
 | 4 | maths | 8 | Weigh It, Pour It | तौलना और उड़ेलना | book/book | demm108.pdf / dhmm108.pdf | stub | stub |
 | 4 | maths | 9 | Equal Groups | समान समूह | book/book | demm109.pdf / dhmm109.pdf | stub | stub |
 | 4 | maths | 10 | Elephants, Tigers, and Leopards | हाथी, बाघ और तेंदुए | book/book | demm110.pdf / dhmm110.pdf | stub | stub |
@@ -863,6 +863,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     festival; the book leaves it open.
   - Signs missing from the library: jackal, tail, stamp, jaggery, comma, full stop, bee, money.
 
+- *Class 4 Maths (Maths Mela), ch 1–7.*
+  - Numbers taken only from the book's pictures: ch 6's bus (15 m) and cricket bat (1 m), Ashwin's broken scale
+    (8 to 14 and 16 to 12), and ch 3's four unreadable coins (taken as ₹1 each). Check these against the printed book.
+  - Ch 6 asks what two stacked ostriches equal ("the height of ___"); the book probably means the giraffe, but it
+    was taught as 6 m, the crocodile's length. Please confirm.
+  - Some Hindi is ours, not the book's: the सै / द / इ column heads, book titles, क्यारी, परत, बिस्कुट.
+  - Ch 5 "Sharing and Measuring" covers fractions only; it has no length work. Ch 6's dot-grid shapes are ours,
+    except the book's labelled 10 cm example.
+  - Signs missing from the library: whole, fold, rope, boundary, breadth, money, rupee, buy, vegetable, fruit,
+    estimate, difference.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -936,3 +947,7 @@ Not needed for this branch; worth doing next, roughly in order.
     about equal to their height. Class 3 Maths ch 10 ("your height equals your arms wide") looks wrong because of it.
 24. **Shared helpers raised by several authors:** mala and pattern strings, a mirror grid, Hindi ordinals, and kit
     drawings for an ox, a lizard and a pulling pose.
+25. **Shared maths drawing helpers.** Move fraction pies and bars, a dot grid with perimeter counting, and column
+    sums with regrouping marks into the shared kit. Class 4 Maths 1–7 built its own copies in `ch1to7-kit.ts`.
+26. **Bilingual unit text.** Add a text helper that writes units as m/cm in English and मी./से.मी. in Hindi, so
+    authors stop spelling them out by hand in each string.
