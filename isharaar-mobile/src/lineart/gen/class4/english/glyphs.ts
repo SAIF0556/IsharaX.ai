@@ -258,6 +258,77 @@ const lunchBox: Glyph = p => {
   p.line([[0.2, 0.4], [0.65, 0.4]], 'ink', 2);
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3: Be Smart, Be Safe.
+
+const car: Glyph = p => {
+  p.line([[-0.95, 0.15], [-0.6, 0.15], [-0.4, -0.25], [0.35, -0.25], [0.6, 0.15], [0.95, 0.2], [0.95, 0.75], [-0.95, 0.75]], 'ink', 3, true);
+  p.line([[-0.05, -0.25], [-0.05, 0.15]], 'ink', 2);
+  wheels(p, [-0.55, 0.55], 0.22);
+};
+const bus: Glyph = p => {
+  p.line([[-0.95, -0.35], [0.85, -0.35], [0.95, -0.1], [0.95, 0.8], [-0.95, 0.8]], 'accent', 3, true);
+  [-0.75, -0.35, 0.05].forEach(x => p.line([[x, -0.2], [x + 0.3, -0.2], [x + 0.3, 0.15], [x, 0.15]], 'ink', 2, true));
+  p.line([[0.5, -0.2], [0.8, -0.2], [0.8, 0.8]], 'ink', 2);
+  p.line([[0.5, -0.2], [0.5, 0.8]], 'ink', 2);
+  wheels(p, [-0.6, 0.65], 0.2);
+};
+const bicycle: Glyph = p => {
+  p.ring([-0.55, 0.5], 0.42, 'ink', 3);
+  p.ring([0.55, 0.5], 0.42, 'ink', 3);
+  p.line([[-0.55, 0.5], [-0.1, 0.5], [0.3, -0.1], [-0.25, -0.1], [-0.55, 0.5]], 'accent', 3);
+  p.line([[-0.1, 0.5], [-0.3, -0.25]], 'accent', 3);
+  p.line([[0.3, -0.1], [0.55, 0.5]], 'accent', 3);
+  p.line([[0.3, -0.1], [0.25, -0.35], [0.45, -0.38]], 'ink', 3);
+  p.line([[-0.42, -0.28], [-0.18, -0.28]], 'ink', 4);
+};
+/** A traffic light on a pole: three lamps (top, middle, bottom). */
+const trafficLight: Glyph = p => {
+  p.line([[0, 0.2], [0, 1]], 'ink', 3);
+  p.line([[-0.3, -1], [0.3, -1], [0.3, 0.2], [-0.3, 0.2]], 'ink', 3, true);
+  [-0.75, -0.4, -0.05].forEach(y => p.ring([0, y], 0.14, 'ink', 2.5));
+};
+const phone: Glyph = p => {
+  p.line([[-0.45, -0.9], [0.45, -0.9], [0.45, 0.9], [-0.45, 0.9]], 'ink', 3, true);
+  p.line([[-0.32, -0.65], [0.32, -0.65], [0.32, 0.55], [-0.32, 0.55]], 'grid', 2, true, 'tint');
+  p.ring([0, 0.72], 0.08, 'ink', 2);
+};
+const headphones: Glyph = p => {
+  p.line(arc([0, 0.2], 0.7, 180, 360, 14), 'ink', 3.5);
+  [-0.7, 0.7].forEach(x => p.line([[x - 0.18, 0.1], [x + 0.18, 0.1], [x + 0.18, 0.65], [x - 0.18, 0.65]], 'ink', 3, true, 'tint'));
+};
+/** A shining reflective sticker (a star with rays). */
+const sticker: Glyph = p => {
+  const pts: Pt[] = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 ? 0.28 : 0.6;
+    return [r * Math.cos(a), r * Math.sin(a)];
+  });
+  p.line(pts, 'accent', 3, true, 'accent');
+  [0, 1, 2, 3].forEach(i => {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    p.line([[0.72 * Math.cos(a), 0.72 * Math.sin(a)], [0.98 * Math.cos(a), 0.98 * Math.sin(a)]], 'accent', 2);
+  });
+};
+const blender: Glyph = p => {
+  p.line([[-0.45, -0.9], [0.45, -0.9], [0.35, 0.35], [-0.35, 0.35]], 'ink', 3, true);
+  p.line([[-0.5, 0.35], [0.5, 0.35], [0.55, 0.95], [-0.55, 0.95]], 'ink', 3, true, 'tint');
+  p.line([[-0.5, -1], [0.5, -1]], 'ink', 4);
+  p.ring([0, 0.65], 0.12, 'ink', 2);
+};
+const iceCubes: Glyph = p => {
+  [[-0.45, 0.25], [0.35, 0.3], [-0.05, -0.4]].forEach(([x, y]) => {
+    const cx = x ?? 0;
+    const cy = y ?? 0;
+    p.line([[cx - 0.35, cy - 0.35], [cx + 0.35, cy - 0.35], [cx + 0.35, cy + 0.35], [cx - 0.35, cy + 0.35]], 'primary', 2.5, true, 'tint');
+  });
+};
+const honey: Glyph = p => {
+  p.line([[-0.55, -0.45], [0.55, -0.45], [0.6, 0.9], [-0.6, 0.9]], 'accent', 3, true, 'tint');
+  p.line([[-0.6, -0.75], [0.6, -0.75], [0.6, -0.45], [-0.6, -0.45]], 'ink', 3, true);
+  p.line(arc([0, 0.3], 0.3, 0, 360, 10, 0.2), 'accent', 2, true);
+};
+
 /** Glyphs of this unit by name. */
 export const G4 = {
   hospital,
@@ -293,8 +364,18 @@ export const G4 = {
   brokenPen,
   notebook,
   lunchBox,
+  car,
+  bus,
+  bicycle,
+  trafficLight,
+  phone,
+  headphones,
+  sticker,
+  blender,
+  iceCubes,
+  honey,
 } satisfies Record<string, Glyph>;
 export type G4Name = keyof typeof G4;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf', 'goat', 'shop', 'chair']);
+export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf', 'goat', 'shop', 'chair', 'car', 'bus', 'bicycle', 'trafficLight']);
