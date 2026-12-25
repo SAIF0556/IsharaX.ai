@@ -449,3 +449,69 @@ export const jackal: Glyph = p => {
   p.line([[-0.45, 0.12], [-0.75, 0.05], [-0.95, 0.4], [-0.7, 0.35], [-0.45, 0.25]], 'accent', 3, true, 'accent');
   [-0.35, -0.2, 0.25, 0.38].forEach(x => p.line([[x, 0.3], [x, 1]], 'ink', 3));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 9: प्रकृति पर्व — फूलदेई
+
+/** A front door with its frame and a raised doorstep (देहली) at the bottom, marked in gold (stands on y = 1). */
+export const doorway: Glyph = p => {
+  p.line([[-0.7, 0.85], [-0.7, -0.9], [0.7, -0.9], [0.7, 0.85]], 'ink', 3);
+  p.line([[-0.5, 0.85], [-0.5, -0.7], [0.5, -0.7], [0.5, 0.85]], 'ink', 2);
+  p.ring([0.32, 0.1], 0.05, 'ink', 2, true);
+  p.line([[-0.9, 0.85], [0.9, 0.85], [0.9, 1], [-0.9, 1]], 'accent', 3, true, 'tint');
+};
+
+/** A toran: a string that sags a little, hung with leaves and flowers. Drawn at the doorway's size it fits its top. */
+export const toran: Glyph = p => {
+  const sag = (x: number): number => -0.9 + 0.12 * (1 - x * x);
+  p.line(Array.from({ length: 11 }, (_, i) => { const x = -0.8 + i * 0.16; return [x, sag(x)] as Pt; }), 'ink', 2);
+  for (let i = 0; i < 9; i++) {
+    const x = -0.72 + i * 0.18;
+    const y = sag(x);
+    if (i % 2 === 0) p.line([[x - 0.06, y], [x, y + 0.3], [x + 0.06, y]], 'primary', 2, true, 'primary');
+    else p.ring([x, y + 0.1], 0.07, 'accent', 2, true);
+  }
+};
+
+/** A फ्योंली flower: five round yellow (gold) petals around a small centre. */
+export const fyonli: Glyph = p => {
+  for (let k = 0; k < 5; k++) {
+    const a = ((-90 + k * 72) * Math.PI) / 180;
+    p.ring([0.45 * Math.cos(a), 0.45 * Math.sin(a)], 0.38, 'accent', 2, true);
+  }
+  p.ring([0, 0], 0.22, 'primary', 2, true);
+};
+
+/** A बुरांस branch: a round bunch of flowers with long leaves under it. */
+export const buransh: Glyph = p => {
+  p.line([[0, 0.3], [0, 1]], 'ink', 3);
+  ([[-0.9, 0.55], [0.9, 0.55], [-0.6, 0.9], [0.6, 0.9]] as Pt[]).forEach(([x, y]) => p.line([[0, 0.35], [x, y], [x * 0.5, y - 0.2]], 'primary', 2, true, 'primary'));
+  ([[0, -0.55], [-0.4, -0.25], [0.4, -0.25], [-0.2, 0.1], [0.2, 0.1], [0, -0.15]] as Pt[]).forEach(([x, y]) => {
+    p.line(arc([x, y], 0.2, 0, 360, 10), 'ink', 2.5, true, 'tint');
+    p.ring([x, y], 0.05, 'ink', 1.5, true);
+  });
+};
+
+/** A sunflower (सूरजमुखी): a ring of pointed petals round a dark centre, on a stem with a leaf (stands on y = 1). */
+export const sunflower: Glyph = p => {
+  p.line([[0, 0.1], [0, 1]], 'primary', 3);
+  p.line([[0, 0.6], [0.4, 0.35], [0.05, 0.45]], 'primary', 2, true, 'primary');
+  const c: Pt = [0, -0.45];
+  for (let k = 0; k < 12; k++) {
+    const a = (k * 30 * Math.PI) / 180;
+    const w = (12 * Math.PI) / 180;
+    const at = (r: number, t: number): Pt => [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)];
+    p.line([at(0.24, a - w), at(0.55, a), at(0.24, a + w)], 'accent', 2, true, 'accent');
+  }
+  p.ring(c, 0.25, 'ink', 2.5, true);
+};
+
+/** A mountain peak (outline only). Draw `snowCap` on top at the same place and size for snow. */
+export const peak: Glyph = p => {
+  p.line([[-1, 1], [-0.1, -0.8], [0.3, -0.2], [0.55, -0.5], [1, 1]], 'ink', 3);
+};
+
+/** The snow on top of `peak`. */
+export const snowCap: Glyph = p => {
+  p.line([[-0.42, -0.15], [-0.1, -0.8], [0.2, -0.35], [0.05, -0.25], [-0.1, -0.4], [-0.25, -0.2]], 'ink', 2, true, 'tint');
+};
