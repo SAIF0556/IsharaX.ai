@@ -316,3 +316,113 @@ export const paddy: Glyph = p => {
     p.line([[x, 0.4], [x - 0.3, -0.1]], 'primary', 2);
   });
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3 (The Mystery of Food): microbes, food that spoils or keeps, the fridge, teeth.
+
+/** One microbe: a rounded rod with a wavy tail. Not to scale: real ones need a microscope. */
+export const microbe: Glyph = p => {
+  p.line([...arc([-0.35, 0], 0.3, 90, 270, 6), ...arc([0.35, 0], 0.3, -90, 90, 6)], 'ink', 2.5, true, 'tint');
+  p.line([[0.65, 0], [0.75, -0.12], [0.85, 0.1], [0.95, -0.08], [1, 0.02]], 'ink', 1.5);
+  p.ring([-0.25, 0.05], 0.06, 'ink', 1, true);
+  p.ring([0.15, -0.08], 0.06, 'ink', 1, true);
+};
+
+/** A microscope seen from the side: base, arm, tube and eyepiece. Base on y = 1. */
+export const microscope: Glyph = p => {
+  p.line([[-0.7, 1], [0.7, 1], [0.7, 0.85], [-0.7, 0.85]], 'ink', 2.5, true);
+  p.line([[0.4, 0.85], [0.4, 0.1], [0.1, -0.3]], 'ink', 3);
+  p.line([[-0.25, -0.95], [0.05, -1], [0.25, 0.1], [-0.05, 0.15]], 'ink', 2.5, true);
+  p.line([[-0.5, 0.4], [0.5, 0.4]], 'ink', 2.5);
+};
+
+/** A slice of bread: a puffed top (two humps) and straight sides. */
+export const bread: Glyph = p => {
+  p.line([[-0.7, 0.9], [-0.7, -0.2], ...arc([-0.35, -0.35], 0.45, 160, 300, 8), ...arc([0.35, -0.35], 0.45, 240, 380, 8), [0.7, -0.2], [0.7, 0.9]], 'ink', 2.5, true, 'tint');
+};
+
+/** A red chilli lying on its side: a curved, tapering pod with a green cap and stalk. */
+export const redChilli: Glyph = p => {
+  p.line([[-0.7, -0.35], [-0.2, -0.3], [0.3, -0.1], [0.7, 0.25], [0.95, 0.6], [0.6, 0.4], [0.2, 0.15], [-0.25, 0.05], [-0.7, 0.05]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.7, -0.4], [-0.85, -0.15], [-0.7, 0.1]], 'primary', 2.5);
+  p.line([[-0.85, -0.15], [-1, -0.3]], 'primary', 2.5);
+};
+
+/** A mango: a fat tear shape with a stalk and a leaf. */
+export const mango: Glyph = p => {
+  p.line([[0.1, -0.8], [0.6, -0.5], [0.75, 0.1], [0.5, 0.7], [-0.1, 0.9], [-0.6, 0.6], [-0.7, 0], [-0.4, -0.6]], 'accent', 2.5, true, 'accent');
+  p.line([[0.1, -0.8], [0.15, -1]], 'ink', 2);
+  p.line([[0.15, -1], [0.55, -1.05], [0.35, -0.85]], 'primary', 2, true, 'primary');
+};
+
+/** A slice of tomato: a ring with seeds around the centre. */
+export const tomatoSlice: Glyph = p => {
+  p.ring([0, 0], 0.9, 'accent', 3);
+  p.ring([0, 0], 0.3, 'accent', 1.5);
+  [0, 60, 120, 180, 240, 300].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    p.ring([0.58 * Math.cos(r), 0.58 * Math.sin(r)], 0.08, 'ink', 1.5, true);
+  });
+};
+
+/** A lychee: a round, bumpy fruit with a stalk. */
+export const lychee: Glyph = p => {
+  const pts: Pt[] = Array.from({ length: 24 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    const r = i % 2 ? 0.8 : 0.9;
+    return [r * Math.cos(a), 0.1 + r * Math.sin(a)];
+  });
+  p.line(pts, 'accent', 2, true);
+  p.line([[0, -0.8], [0.1, -1]], 'ink', 2);
+};
+
+/** A fridge: a tall box with a freezer door on top and two handles. Base on y = 1. */
+export const fridge: Glyph = p => {
+  p.line([[-0.6, -1], [0.6, -1], [0.6, 1], [-0.6, 1]], 'ink', 3, true);
+  p.line([[-0.6, -0.4], [0.6, -0.4]], 'ink', 2.5);
+  p.line([[0.45, -0.85], [0.45, -0.55]], 'ink', 3);
+  p.line([[0.45, -0.25], [0.45, 0.2]], 'ink', 3);
+  [-0.7, -0.6].forEach(y => p.line([[-0.45, y + 0.05], [-0.3, y + 0.05]], 'primary', 2));
+};
+
+/** A food tin (can): a short cylinder with a label band. Base on y = 1. */
+export const tin: Glyph = p => {
+  p.line(oval([0, -0.7], 0.6, 0.2), 'ink', 2.5, true);
+  p.line([[-0.6, -0.7], [-0.6, 0.8]], 'ink', 2.5);
+  p.line([[0.6, -0.7], [0.6, 0.8]], 'ink', 2.5);
+  p.line(oval([0, 0.8], 0.6, 0.2, 12).filter(([, y]) => y >= 0.8), 'ink', 2.5);
+  p.line([[-0.6, -0.2], [0.6, -0.2]], 'grid', 2);
+  p.line([[-0.6, 0.35], [0.6, 0.35]], 'grid', 2);
+};
+
+/** One tooth of a kind, root down: an incisor (flat edge), canine (one point), premolar (two bumps), molar (wide). */
+export function toothShape(kind: 'incisor' | 'canine' | 'premolar' | 'molar'): Glyph {
+  return p => {
+    const crown: Record<typeof kind, Pt[]> = {
+      incisor: [[-0.3, 0], [-0.32, -0.9], [0.32, -0.9], [0.3, 0]],
+      canine: [[-0.32, 0], [-0.3, -0.6], [0, -1], [0.3, -0.6], [0.32, 0]],
+      premolar: [[-0.45, 0], [-0.45, -0.7], [-0.25, -0.9], [0, -0.75], [0.25, -0.9], [0.45, -0.7], [0.45, 0]],
+      molar: [[-0.7, 0], [-0.7, -0.7], [-0.5, -0.9], [-0.25, -0.75], [0, -0.9], [0.25, -0.75], [0.5, -0.9], [0.7, -0.7], [0.7, 0]],
+    };
+    const roots: Record<typeof kind, Pt[][]> = {
+      incisor: [[[-0.3, 0], [-0.1, 0.9], [0.1, 0.9], [0.3, 0]]],
+      canine: [[[-0.32, 0], [-0.05, 1], [0.05, 1], [0.32, 0]]],
+      premolar: [[[-0.45, 0], [-0.2, 0.85], [0, 0.4], [0.2, 0.85], [0.45, 0]]],
+      molar: [[[-0.7, 0], [-0.5, 0.9], [-0.25, 0.35], [0.25, 0.35], [0.5, 0.9], [0.7, 0]]],
+    };
+    p.line(crown[kind], 'ink', 2.5, true, 'tint');
+    roots[kind].forEach(r => p.line(r, 'ink', 2.5));
+  };
+}
+
+/** A molar with a dark hole (cavity) in its top. */
+export const cavityTooth: Glyph = p => {
+  toothShape('molar')(p);
+  p.line([[-0.15, -0.78], [0.05, -0.5], [0.2, -0.78]], 'ink', 2.5, true, 'ink');
+};
+
+/** A few idlis: white domes on a plate. */
+export const idlis: Glyph = p => {
+  p.line([[-1, 0.5], [-0.85, 0.7], [0.85, 0.7], [1, 0.5]], 'ink', 2.5);
+  [-0.5, 0.05, 0.6].forEach(x => p.line([...oval([x, 0.45], 0.32, 0.3, 12).filter(([, y]) => y <= 0.5)], 'ink', 2.5, true, 'tint'));
+};
