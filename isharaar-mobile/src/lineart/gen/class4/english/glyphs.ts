@@ -329,6 +329,45 @@ const honey: Glyph = p => {
   p.line(arc([0, 0.3], 0.3, 0, 360, 10, 0.2), 'accent', 2, true);
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4: One Thing at a Time.
+
+const computer: Glyph = p => {
+  p.line([[-0.85, -0.85], [0.85, -0.85], [0.85, 0.3], [-0.85, 0.3]], 'ink', 3, true);
+  p.line([[-0.7, -0.7], [0.7, -0.7], [0.7, 0.15], [-0.7, 0.15]], 'grid', 2, true, 'tint');
+  p.line([[0, 0.3], [0, 0.5]], 'ink', 3);
+  p.line([[-0.9, 0.6], [0.9, 0.6], [1, 0.9], [-1, 0.9]], 'ink', 3, true);
+  [-0.6, -0.3, 0, 0.3, 0.6].forEach(x => p.line([[x, 0.72], [x + 0.12, 0.72]], 'ink', 2));
+};
+/** A candle: tall white body, a flame on top. */
+const candle: Glyph = p => {
+  p.line([[-0.25, -0.35], [0.25, -0.35], [0.25, 0.95], [-0.25, 0.95]], 'ink', 3, true);
+  p.line([[0, -0.35], [0, -0.5]], 'ink', 2);
+  p.line([[0, -0.95], [0.15, -0.65], [0, -0.5], [-0.15, -0.65]], 'accent', 2.5, true, 'accent');
+};
+const coconut: Glyph = p => {
+  p.line(arc([0, 0.05], 0.8, 0, 360, 18, 0.88), 'ink', 3, true, 'accent');
+  [[-0.2, -0.3], [0.15, -0.35], [0, -0.05]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.08, 'ink', 2, true));
+};
+/** Half a coconut: brown shell outside, white inside. */
+const coconutHalf: Glyph = p => {
+  p.line([...arc([0, 0], 0.85, 0, 180, 14), [-0.85, 0]], 'ink', 3, true, 'accent');
+  p.line([...arc([0, 0], 0.65, 0, 180, 12), [-0.65, 0]], 'ink', 2, true, 'tint');
+};
+/** An open smiling mouth with a row of teeth on top and below. */
+const teeth: Glyph = p => {
+  p.line([[-0.95, -0.2], [-0.5, -0.45], [0.5, -0.45], [0.95, -0.2], [0.5, 0.5], [-0.5, 0.5]], 'accent', 3, true);
+  p.line([[-0.75, -0.1], [0.75, -0.1]], 'ink', 2);
+  p.line([[-0.6, 0.2], [0.6, 0.2]], 'ink', 2);
+  [-0.5, -0.2, 0.1, 0.4].forEach(x => p.line([[x + 0.05, -0.4], [x + 0.05, -0.1]], 'ink', 2));
+  [-0.35, -0.05, 0.25].forEach(x => p.line([[x + 0.05, 0.2], [x + 0.05, 0.45]], 'ink', 2));
+};
+const toothbrush: Glyph = p => {
+  p.line([[-0.95, 0.15], [0.4, 0.15], [0.4, 0.3], [-0.95, 0.3]], 'ink', 3, true);
+  p.line([[0.4, 0.1], [0.95, 0.1], [0.95, 0.3], [0.4, 0.3]], 'ink', 2, true);
+  [0.5, 0.65, 0.8].forEach(x => p.line([[x, 0.1], [x, -0.15]], 'primary', 2.5));
+};
+
 /** Glyphs of this unit by name. */
 export const G4 = {
   hospital,
@@ -374,6 +413,12 @@ export const G4 = {
   blender,
   iceCubes,
   honey,
+  computer,
+  candle,
+  coconut,
+  coconutHalf,
+  teeth,
+  toothbrush,
 } satisfies Record<string, Glyph>;
 export type G4Name = keyof typeof G4;
 
