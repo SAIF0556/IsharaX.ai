@@ -1237,3 +1237,121 @@ export const giftBag: Glyph = p => {
   p.line([[0, -0.1], [-0.35, -0.25], [-0.35, 0.05], [0, -0.1], [0.35, -0.25], [0.35, 0.05], [0, -0.1]], 'accent', 2.5);
   p.line([[0, -0.1], [0, 0.9]], 'accent', 2);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 9 (Different Lands, Different Lives): plains, desert, coast and mountains.
+
+/** A camel standing, facing right, with one hump. */
+export const camel: Glyph = p => {
+  p.line([[-0.8, 0.05], [-0.6, -0.25], [-0.25, -0.55], [0.1, -0.25], [0.35, -0.15], [0.55, -0.55], [0.7, -0.8], [0.95, -0.75], [0.95, -0.62], [0.75, -0.6], [0.65, -0.1], [0.45, 0.15], [-0.7, 0.15]], 'ink', 3, true, 'accent');
+  [[-0.6, 0.15], [-0.45, 0.15], [0.25, 0.15], [0.4, 0.15]].forEach(([x, y]) => p.line([[x ?? 0, y ?? 0], [x ?? 0, 0.95]], 'ink', 3));
+  p.line([[-0.8, 0.05], [-0.95, 0.4]], 'ink', 2);
+};
+
+/** A cactus: a column with two arms. */
+export const cactus: Glyph = p => {
+  p.line([[-0.18, 1], [-0.18, -0.85], [0.18, -0.85], [0.18, 1]], 'primary', 3, true, 'primary');
+  p.line([[-0.18, 0.2], [-0.6, 0.2], [-0.6, -0.4], [-0.38, -0.4], [-0.38, 0.0], [-0.18, 0.0]], 'primary', 3, true, 'primary');
+  p.line([[0.18, 0.0], [0.6, 0.0], [0.6, -0.6], [0.4, -0.6], [0.4, -0.2], [0.18, -0.2]], 'primary', 3, true, 'primary');
+};
+
+/** A desert fort: thick walls with battlements. */
+export const fort: Glyph = p => {
+  const top: Pt[] = [[-1, -0.3]];
+  for (let i = 0; i < 8; i++) {
+    const x = -1 + i * 0.25;
+    top.push([x, -0.45], [x + 0.125, -0.45], [x + 0.125, -0.3], [x + 0.25, -0.3]);
+  }
+  p.line([...top, [1, 0.9], [-1, 0.9]], 'ink', 3, true, 'accent');
+  p.line([[-0.2, 0.9], [-0.2, 0.35], ...arc([0, 0.35], 0.2, 180, 360, 6).slice(1), [0.2, 0.9]], 'ink', 2.5);
+  p.line([[-0.35, -0.75], [-0.35, -0.45]], 'ink', 2);
+  p.line([[-0.35, -0.75], [-0.1, -0.65], [-0.35, -0.58]], 'accent', 2, true, 'accent');
+};
+
+/** A conch shell (shankh). */
+export const conch: Glyph = p => {
+  p.line([[-0.95, 0.1], [-0.4, -0.55], [0.3, -0.6], [0.8, -0.3], [0.95, 0.05], [0.7, 0.35], [0.1, 0.5], [-0.5, 0.35]], 'ink', 3, true, 'tint');
+  p.line([[0.2, -0.55], [0.45, -0.1], [0.75, 0.25]], 'ink', 1.5);
+  p.line([[-0.2, -0.5], [0.0, 0.0], [0.2, 0.45]], 'ink', 1.5);
+};
+
+/** A starfish. */
+export const starfish: Glyph = p => {
+  const pts: Pt[] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = ((i * 36 - 90) * Math.PI) / 180;
+    const r = i % 2 === 0 ? 0.95 : 0.4;
+    pts.push([r * Math.cos(a), r * Math.sin(a)]);
+  }
+  p.line(pts, 'accent', 3, true, 'accent');
+};
+
+/** A dolphin leaping, facing right. */
+export const dolphin: Glyph = p => {
+  p.line([[-0.95, 0.35], [-0.6, -0.05], [-0.1, -0.35], [0.4, -0.35], [0.75, -0.15], [0.95, -0.15], [0.75, 0.0], [0.3, 0.05], [-0.2, 0.15], [-0.6, 0.4]], 'ink', 3, true, 'tint');
+  p.line([[0.0, -0.32], [0.1, -0.6], [0.25, -0.35]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.95, 0.35], [-1, 0.15], [-0.8, 0.3], [-0.85, 0.55]], 'ink', 2.5);
+  p.ring([0.55, -0.22], 0.04, 'ink', 2, true);
+};
+
+/** Seaweed: wavy strands. */
+export const seaweed: Glyph = p => {
+  [-0.4, 0, 0.4].forEach((x, i) => p.line(Array.from({ length: 9 }, (_, k): Pt => [x + 0.12 * Math.sin(k * 1.1 + i), 1 - k * 0.24]), 'primary', 3));
+};
+
+/** Coral: branching stems. */
+export const coral: Glyph = p => {
+  p.line([[0, 1], [0, 0.2], [-0.45, -0.35], [-0.5, -0.8]], 'accent', 3.5);
+  p.line([[0, 0.2], [0.4, -0.3], [0.35, -0.85]], 'accent', 3.5);
+  p.line([[-0.25, -0.05], [-0.05, -0.6]], 'accent', 3);
+  p.line([[0.25, -0.15], [0.7, -0.45]], 'accent', 3);
+};
+
+/** A cyclone: a spiral of wind. */
+export const cyclone: Glyph = p => {
+  const pts: Pt[] = Array.from({ length: 40 }, (_, i) => {
+    const a = i * 0.45;
+    const r = 0.05 + i * 0.023;
+    return [r * Math.cos(a), r * Math.sin(a)];
+  });
+  p.line(pts, 'ink', 3);
+};
+
+/** A yak: shaggy body, horns, facing right. */
+export const yak: Glyph = p => {
+  p.line([[-0.85, -0.25], [0.45, -0.4], [0.6, -0.2], [0.55, 0.35], [-0.85, 0.35]], 'ink', 3, true, 'tint');
+  [-0.7, -0.4, -0.1, 0.2, 0.45].forEach(x => p.line([[x, 0.35], [x - 0.04, 0.5]], 'ink', 1.5));
+  [[-0.65, 0.35], [-0.4, 0.35], [0.25, 0.35], [0.45, 0.35]].forEach(([x]) => p.line([[x ?? 0, 0.4], [x ?? 0, 0.95]], 'ink', 3));
+  p.line([[0.55, -0.3], [0.95, -0.1], [0.85, 0.15], [0.6, 0.1]], 'ink', 3, true, 'tint');
+  p.line([[0.7, -0.22], [0.6, -0.6], [0.8, -0.55]], 'ink', 2.5);
+};
+
+/** A pine tree: stacked triangles on a trunk. */
+export const pine: Glyph = p => {
+  p.line([[0, -1], [-0.45, -0.35], [-0.2, -0.35], [-0.6, 0.3], [0.6, 0.3], [0.2, -0.35], [0.45, -0.35]], 'primary', 3, true, 'primary');
+  p.line([[0, 0.3], [0, 1]], 'ink', 3.5);
+};
+
+/** A wooden mountain house with a steep sloping roof. */
+export const slopedHouse: Glyph = p => {
+  p.line([[-0.7, -0.05], [0.7, -0.05], [0.7, 0.9], [-0.7, 0.9]], 'ink', 3, true, 'accent');
+  p.line([[-0.95, 0.05], [0, -0.9], [0.95, 0.05]], 'ink', 3.5);
+  p.line([[-0.2, 0.9], [-0.2, 0.4], [0.2, 0.4], [0.2, 0.9]], 'ink', 2.5);
+  [0.15, 0.3].forEach(y => p.line([[-0.7, y], [-0.3, y]], 'ink', 1));
+};
+
+/** A temple with a dome and a pool in front (used for the Golden Temple). */
+export const domeTemple: Glyph = p => {
+  p.line([[-0.6, 0.45], [-0.6, -0.1], [0.6, -0.1], [0.6, 0.45]], 'ink', 3, true, 'accent');
+  p.line([[-0.35, -0.1], ...arc([0, -0.1], 0.35, 180, 360, 10).slice(1)], 'ink', 3, true, 'accent');
+  p.line([[0, -0.45], [0, -0.65]], 'ink', 2.5);
+  p.line([[-1, 0.6], [1, 0.6], [0.9, 0.9], [-0.9, 0.9]], 'primary', 2.5, true, 'primary');
+};
+
+/** A corn cob with husk leaves. */
+export const corn: Glyph = p => {
+  p.line(arc([0, 0], 0.32, 0, 360, 14, 0.9), 'accent', 3, true, 'accent');
+  [-0.5, -0.2, 0.1, 0.4].forEach(y => p.line([[-0.25, y], [0.25, y]], 'ink', 1));
+  p.line([[0, 0.9], [-0.45, 0.2], [-0.4, -0.5]], 'primary', 2.5);
+  p.line([[0, 0.9], [0.45, 0.2], [0.4, -0.5]], 'primary', 2.5);
+};
