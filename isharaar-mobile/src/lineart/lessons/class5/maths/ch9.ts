@@ -426,7 +426,7 @@ const partialLesson: Lesson = {
         takeAwayWork(d, 170, 50, SOLD.coconuts, SOLD.customers, SUNITHA_PARTS, { at: 0.2, every: 1, rh: 30, size: 16 });
         d.text([160, 196], T(`Each customer gets ${soldQ} coconuts.`, `हर ग्राहक को ${soldQ} नारियल।`), { size: 14, role: 'primary', at: 2.8 });
       },
-      ['divide', 'estimate'],
+      ['divide', 'estimation'],
     ),
     step(
       'bags',
@@ -653,7 +653,7 @@ const placeLesson: Lesson = {
         d.text([176, 60], T('2 left', '2 बचीं'), { size: 13, role: 'accent', anchor: 'start', at: 2.6 });
         line(d, 204, `62 = 5 × 12 + 2`, 2.8, 'accent', 18);
       },
-      ['ones', 'remainder'],
+      ['unit', 'remainder'],
     ),
     step(
       'zero',
@@ -683,7 +683,7 @@ const placeLesson: Lesson = {
         line(d, 152, T('16 ones ÷ 6 = 2 ones each, 4 left', '16 इकाई ÷ 6 = 2 इकाई, 4 बचीं'), 2, 'ink', 14);
         line(d, 196, `136 = 6 × ${w.q} + ${w.r}`, 2.6, 'accent', 18);
       },
-      ['regroup', 'remainder'],
+      ['remainder', 'tens'],
     ),
   ],
 };
@@ -702,7 +702,7 @@ const bigLesson: Lesson = {
       d => {
         takeAwayWork(d, 180, 40, 7032, 6, [1000, 100, 70, 2], { at: 0.2, every: 0.8, rh: 26, size: 15 });
       },
-      ['thousand', 'divide'],
+      ['thousands', 'divide'],
     ),
     step(
       'zero',
