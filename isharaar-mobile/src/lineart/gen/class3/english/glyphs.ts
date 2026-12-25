@@ -510,8 +510,81 @@ const tortoise: Glyph = p => {
   p.line([[-0.75, 0.65], [-0.92, 0.75]], 'ink', 2);
 };
 
+/** A mango: a fat curved oval with a short stalk and a leaf. */
+const mango: Glyph = p => {
+  const body: Pt[] = Array.from({ length: 20 }, (_, k) => {
+    const a = (k / 20) * 2 * Math.PI;
+    const x = 0.62 * Math.cos(a) + 0.18 * Math.sin(a) * Math.sin(a) - 0.06;
+    const y = 0.82 * Math.sin(a) + 0.05;
+    const r = (20 * Math.PI) / 180;
+    return [x * Math.cos(r) - y * Math.sin(r), x * Math.sin(r) + y * Math.cos(r)];
+  });
+  p.line(body, 'ink', 3, true, 'tint');
+  p.line([[0.2, -0.72], [0.25, -0.95]], 'ink', 2.5);
+  p.line([[0.25, -0.9], [0.65, -1], [0.55, -0.75]], 'primary', 2.5, true, 'primary');
+};
+
+/** A guava: round, with a small crown at the bottom. */
+const guava: Glyph = p => {
+  p.line(oval([0, 0], 0.75, 0.8), 'ink', 3, true, 'tint');
+  p.line([[-0.15, 0.8], [0, 0.65], [0.15, 0.8]], 'ink', 2);
+  p.line([[0, -0.8], [0.05, -0.98]], 'ink', 2.5);
+};
+
+/** A jackfruit: a big oval covered in small bumps. */
+const jackfruit: Glyph = p => {
+  p.line(oval([0, 0.05], 0.65, 0.92), 'ink', 3, true, 'tint');
+  for (let r = -2; r <= 2; r++) {
+    for (let c = -1; c <= 1; c++) {
+      p.line([[c * 0.3 - 0.06, r * 0.3 + 0.1], [c * 0.3, r * 0.3 + 0.02], [c * 0.3 + 0.06, r * 0.3 + 0.1]], 'accent', 1.5);
+    }
+  }
+};
+
+/** A samosa: a fat triangle with a crimped edge. */
+const samosa: Glyph = p => {
+  p.line([[-0.9, 0.7], [0, -0.85], [0.9, 0.7]], 'ink', 3, true, 'tint');
+  p.line([[-0.6, 0.7], [-0.5, 0.55], [-0.3, 0.7], [-0.15, 0.55], [0, 0.7], [0.15, 0.55], [0.3, 0.7], [0.5, 0.55], [0.6, 0.7]], 'accent', 1.5);
+};
+
+/** A vada: a round ring with a hole. */
+const vada: Glyph = p => {
+  p.line(oval([0, 0], 0.9, 0.7), 'ink', 3, true, 'tint');
+  p.line(oval([0, 0], 0.22, 0.17, 10), 'ink', 2.5, true);
+};
+
+/** A packet of chips. */
+const chips: Glyph = p => {
+  p.line([[-0.6, -0.9], [0.6, -0.9], [0.7, 0.9], [-0.7, 0.9]], 'ink', 3, true, 'tint');
+  p.line(oval([0, 0.05], 0.3, 0.22, 10), 'accent', 2, true);
+  p.line([[-0.6, -0.7], [0.6, -0.7]], 'ink', 1.5);
+};
+
+/** A jug with a handle and a spout. */
+const jug: Glyph = p => {
+  p.line([[-0.5, -0.8], [0.45, -0.8], [0.55, 0.9], [-0.6, 0.9]], 'ink', 3, true, 'tint');
+  p.line([[-0.5, -0.8], [-0.78, -0.95]], 'ink', 3);
+  p.line([[0.48, -0.5], [0.9, -0.4], [0.9, 0.3], [0.52, 0.4]], 'ink', 3);
+  p.line([[-0.53, -0.3], [0.47, -0.3]], 'primary', 1.5);
+};
+
+/** A television on short legs. */
+const tv: Glyph = p => {
+  p.line([[-0.95, -0.7], [0.95, -0.7], [0.95, 0.6], [-0.95, 0.6]], 'ink', 3, true);
+  p.line([[-0.8, -0.55], [0.8, -0.55], [0.8, 0.45], [-0.8, 0.45]], 'ink', 2, true, 'tint');
+  p.line([[-0.5, 0.6], [-0.65, 0.9]], 'ink', 3);
+  p.line([[0.5, 0.6], [0.65, 0.9]], 'ink', 3);
+};
+
+/** A pen lying flat, nib to the right. */
+const pen: Glyph = p => {
+  p.line([[-0.95, -0.14], [0.5, -0.14], [0.5, 0.14], [-0.95, 0.14]], 'ink', 3, true, 'tint');
+  p.line([[0.5, -0.14], [0.95, 0], [0.5, 0.14]], 'ink', 2.5, true);
+  p.line([[-0.6, -0.14], [-0.2, -0.3], [-0.2, -0.14]], 'ink', 2);
+};
+
 /** Glyphs of this unit by name. */
-export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll, lioness, peacock, peahen, feather, eraser, wheat, roti, plum, blanket, laddoo, watermelon, papaya, lemon, hanky, rabbit, tortoise } satisfies Record<string, Glyph>;
+export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll, lioness, peacock, peahen, feather, eraser, wheat, roti, plum, blanket, laddoo, watermelon, papaya, lemon, hanky, rabbit, tortoise, mango, guava, jackfruit, samosa, vada, chips, jug, tv, pen } satisfies Record<string, Glyph>;
 export type G3Name = keyof typeof G3;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
