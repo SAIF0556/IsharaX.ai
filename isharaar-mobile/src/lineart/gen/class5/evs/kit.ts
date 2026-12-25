@@ -606,3 +606,142 @@ export const spectacles: Glyph = p => {
   p.line([[-0.83, -0.05], [-1, -0.2]], 'ink', 2);
   p.line([[0.83, -0.05], [1, -0.2]], 'ink', 2);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 6 (Some Unique Places): island trees and birds, sea animals, mangroves, the Northeast, the Western Ghats.
+
+/** A tall island tree with wide buttress roots spreading out at its base. Base on y = 1. */
+export const buttressTree: Glyph = p => {
+  p.line([[-0.12, 1], [-0.1, -0.5]], 'ink', 3);
+  p.line([[0.12, 1], [0.1, -0.5]], 'ink', 3);
+  p.line([[-0.12, 0.45], [-0.35, 0.8], [-0.7, 1]], 'ink', 2.5);
+  p.line([[0.12, 0.45], [0.35, 0.8], [0.7, 1]], 'ink', 2.5);
+  p.line([[-0.08, 0.6], [-0.2, 1]], 'ink', 2);
+  p.line([[0.08, 0.6], [0.2, 1]], 'ink', 2);
+  p.line(oval([0, -0.7], 0.6, 0.3), 'primary', 2.5, true, 'primary');
+};
+
+/** A hornbill perched, facing right: a big curved beak with a casque on top. Feet on y = 1. */
+export const hornbill: Glyph = p => {
+  p.line(oval([-0.1, 0.25], 0.45, 0.3), 'ink', 2.5, true, 'tint');
+  p.ring([0.35, -0.2], 0.18, 'ink', 2.5);
+  p.line([[0.5, -0.28], [0.95, -0.05], [0.5, -0.1]], 'accent', 2.5, true, 'accent');
+  p.line([[0.45, -0.32], [0.75, -0.3], [0.5, -0.4]], 'accent', 2, true);
+  p.line([[-0.5, 0.3], [-0.95, 0.6]], 'ink', 3);
+  p.line([[0, 0.55], [0, 1]], 'ink', 2);
+  p.line([[0.15, 0.5], [0.15, 1]], 'ink', 2);
+};
+
+/** A branch of coral with round tips. */
+export const coral: Glyph = p => {
+  p.line([[0, 1], [0, 0.2], [-0.4, -0.3], [-0.5, -0.8]], 'accent', 3);
+  p.line([[0, 0.2], [0.35, -0.2], [0.4, -0.7]], 'accent', 3);
+  p.line([[0, 0.5], [0.6, 0.1], [0.75, -0.3]], 'accent', 3);
+  p.line([[-0.4, -0.3], [-0.8, -0.4]], 'accent', 3);
+  ([[-0.5, -0.8], [0.4, -0.7], [0.75, -0.3], [-0.8, -0.4]] as Pt[]).forEach(c => p.ring(c, 0.08, 'accent', 2, true));
+};
+
+/** A starfish with five arms. */
+export const starfish: Glyph = p => {
+  const pts: Pt[] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = ((-90 + i * 36) * Math.PI) / 180;
+    const r = i % 2 ? 0.35 : 0.95;
+    pts.push([r * Math.cos(a), r * Math.sin(a)]);
+  }
+  p.line(pts, 'accent', 2.5, true, 'tint');
+};
+
+/** A seahorse standing upright, facing right, with a curled tail. */
+export const seahorse: Glyph = p => {
+  p.line([[0.1, -0.9], [0.45, -0.75], [0.3, -0.6], [0.2, -0.4], [0.35, 0], [0.25, 0.4], [0, 0.6], [-0.1, 0.85], [0.1, 0.95], [0.15, 0.8]], 'ink', 2.5);
+  p.line([[0.1, -0.9], [-0.15, -0.6], [-0.2, -0.2], [-0.1, 0.3], [0, 0.6]], 'ink', 2.5);
+  p.line([[0.45, -0.75], [0.75, -0.7]], 'ink', 2.5);
+  p.ring([0.18, -0.72], 0.05, 'ink', 1.5, true);
+  p.line([[-0.2, -0.2], [-0.45, -0.1], [-0.2, 0.05]], 'primary', 2);
+};
+
+/** An octopus: a round head and eight wavy arms. */
+export const octopus: Glyph = p => {
+  p.line(oval([0, -0.45], 0.45, 0.45), 'ink', 2.5, true, 'tint');
+  p.ring([-0.15, -0.45], 0.06, 'ink', 1.5, true);
+  p.ring([0.15, -0.45], 0.06, 'ink', 1.5, true);
+  for (let i = 0; i < 8; i++) {
+    const x = -0.42 + i * 0.12;
+    const s = i % 2 ? 0.1 : -0.1;
+    p.line([[x, -0.1], [x * 1.4 + s, 0.35], [x * 1.8 - s, 0.7], [x * 2, 0.95]], 'ink', 2);
+  }
+};
+
+/** A jellyfish: a see-through dome with long trailing tentacles. */
+export const jellyfish: Glyph = p => {
+  p.line([...arc([0, 0], 0.6, 180, 360, 12), [0.6, 0], [-0.6, 0]], 'primary', 2.5, true, 'tint');
+  [-0.4, -0.15, 0.15, 0.4].forEach((x, i) => p.line([[x, 0], [x + (i % 2 ? 0.1 : -0.1), 0.4], [x, 0.7], [x + (i % 2 ? -0.1 : 0.1), 1]], 'primary', 1.5));
+};
+
+/** A dolphin leaping, facing right. */
+export const dolphin: Glyph = p => {
+  p.line([[-0.95, 0.35], [-0.5, -0.1], [0, -0.3], [0.5, -0.2], [0.95, 0.05], [0.5, 0.05], [0, 0.15], [-0.5, 0.3]], 'ink', 2.5, true, 'tint');
+  p.line([[0, -0.3], [-0.15, -0.6], [0.2, -0.28]], 'ink', 2.5, true);
+  p.line([[-0.95, 0.35], [-1, 0.05], [-0.8, 0.3], [-0.95, 0.55]], 'ink', 2.5);
+  p.ring([0.55, -0.1], 0.04, 'ink', 1.5, true);
+};
+
+/** A life jacket: a sleeveless vest with straps and buckles. */
+export const lifeJacket: Glyph = p => {
+  p.line([[-0.5, -0.9], [-0.2, -0.9], [-0.1, -0.5], [-0.1, 0.9], [-0.7, 0.9], [-0.7, -0.4]], 'accent', 2.5, true, 'accent');
+  p.line([[0.5, -0.9], [0.2, -0.9], [0.1, -0.5], [0.1, 0.9], [0.7, 0.9], [0.7, -0.4]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.7, 0.2], [0.7, 0.2]], 'ink', 2.5);
+  p.line([[-0.7, 0.55], [0.7, 0.55]], 'ink', 2.5);
+};
+
+/** A face mask worn on the back of the head: an oval face with two eyes. */
+export const faceMask: Glyph = p => {
+  p.line(oval([0, 0], 0.6, 0.85), 'ink', 2.5, true, 'tint');
+  p.ring([-0.22, -0.2], 0.1, 'ink', 2, true);
+  p.ring([0.22, -0.2], 0.1, 'ink', 2, true);
+  p.line([[-0.2, 0.35], [0, 0.45], [0.2, 0.35]], 'ink', 2);
+};
+
+/** A greater adjutant stork (hargila): long legs, a big heavy beak and a pouch at the neck. Feet on y = 1. */
+export const adjutant: Glyph = p => {
+  p.line(oval([-0.1, -0.05], 0.4, 0.3), 'ink', 2.5, true, 'tint');
+  p.line([[0.2, -0.2], [0.3, -0.6]], 'ink', 2.5);
+  p.ring([0.32, -0.7], 0.13, 'ink', 2.5);
+  p.line([[0.42, -0.75], [0.9, -0.45], [0.42, -0.62]], 'accent', 2.5, true, 'accent');
+  p.line(oval([0.32, -0.38], 0.1, 0.14), 'accent', 2, true);
+  p.line([[-0.15, 0.25], [-0.15, 1]], 'ink', 2);
+  p.line([[0.05, 0.25], [0.05, 1]], 'ink', 2);
+};
+
+/** A bird's nest with three eggs. */
+export const nest: Glyph = p => {
+  ([-0.2, 0.1, 0.4] as const).forEach(x => p.line(oval([x - 0.1, -0.05], 0.18, 0.24), 'ink', 2, true, 'tint'));
+  p.line([...arc([0, -0.05], 0.8, 0, 180, 12, 0.6)], 'accent', 3, true, 'accent');
+  p.line([[-0.7, 0.15], [0.7, 0.25]], 'ink', 1.5);
+  p.line([[-0.6, 0.35], [0.6, 0.3]], 'ink', 1.5);
+};
+
+/** A lion-tailed macaque sitting: a grey mane round the face and a tufted tail. Base on y = 1. */
+export const macaque: Glyph = p => {
+  p.line(oval([0, 0.4], 0.38, 0.5), 'ink', 2.5, true);
+  const mane: Pt[] = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i * 22.5 * Math.PI) / 180;
+    const r = i % 2 ? 0.42 : 0.32;
+    mane.push([r * Math.cos(a), -0.45 + r * Math.sin(a)]);
+  }
+  p.line(mane, 'ink', 1.5, true, 'tint');
+  p.ring([0, -0.45], 0.18, 'ink', 2);
+  p.line([[0.35, 0.7], [0.75, 0.6], [0.85, 0.2]], 'ink', 2);
+  p.ring([0.85, 0.12], 0.08, 'ink', 2, true);
+};
+
+/** A house of bamboo raised on stilts above the ground. Stilt feet on y = 1. */
+export const stiltHouse: Glyph = p => {
+  p.line([[-0.7, -0.1], [0.7, -0.1], [0.7, 0.5], [-0.7, 0.5]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.85, -0.1], [0, -0.75], [0.85, -0.1]], 'accent', 2.5, true, 'accent');
+  [-0.6, -0.2, 0.2, 0.6].forEach(x => p.line([[x, 0.5], [x, 1]], 'ink', 2.5));
+  p.line([[-0.2, 0.1], [0.2, 0.1], [0.2, 0.5], [-0.2, 0.5]], 'ink', 2, true);
+  [-0.55, -0.4, 0.4, 0.55].forEach(x => p.line([[x, -0.05], [x, 0.45]], 'grid', 1));
+};
