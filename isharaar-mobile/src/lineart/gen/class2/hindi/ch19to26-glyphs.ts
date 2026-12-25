@@ -193,3 +193,54 @@ export const fox: Glyph = p => {
   p.line([[-0.3, 0.6], [-0.3, 1]], 'ink', 3);
   p.line([[0.1, 0.6], [0.1, 1]], 'ink', 3);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 21: the elephant's bicycle and the friends of the picture story.
+
+/** A bicycle (साइकिल) facing right: two wheels with spokes, a frame, a seat, handlebars and a carrier. Stands on y = 1. */
+export const bicycle: Glyph = p => {
+  [-0.58, 0.58].forEach(x => {
+    p.ring([x, 0.6], 0.4, 'ink', 3);
+    p.line([[x - 0.28, 0.32], [x + 0.28, 0.88]], 'grid', 1.5);
+    p.line([[x - 0.28, 0.88], [x + 0.28, 0.32]], 'grid', 1.5);
+  });
+  p.line([[-0.58, 0.6], [-0.15, 0.6], [0.35, 0.05], [-0.25, 0.05], [-0.15, 0.6]], 'accent', 3, true);
+  p.line([[-0.58, 0.6], [-0.3, 0.05]], 'accent', 3);
+  p.line([[0.35, 0.05], [0.58, 0.6]], 'accent', 3);
+  p.line([[-0.3, 0.05], [-0.35, -0.15]], 'ink', 2.5);
+  p.line([[-0.5, -0.17], [-0.2, -0.17]], 'ink', 4);
+  p.line([[0.35, 0.05], [0.3, -0.3], [0.48, -0.32]], 'ink', 3);
+  p.line([[-0.62, 0.05], [-0.95, 0.05]], 'ink', 3);
+  p.ring([-0.15, 0.6], 0.08, 'ink', 2);
+};
+
+/** A rabbit (खरगोश), facing right: round body, round head, two long ears, puff tail; standing on y = 1. */
+export const rabbit: Glyph = p => {
+  p.line(arc([-0.15, 0.55], 0.5, 0, 360, 16, 0.42), 'ink', 3, true);
+  p.ring([0.45, 0.15], 0.25, 'ink', 3);
+  eye(p, [0.52, 0.12], 0.04);
+  p.line([[0.35, -0.08], [0.25, -0.85], [0.42, -0.1]], 'ink', 2.5, true);
+  p.line([[0.5, -0.08], [0.62, -0.85], [0.6, -0.08]], 'ink', 2.5, true);
+  p.ring([-0.68, 0.5], 0.1, 'ink', 2.5, true);
+  p.line([[0.05, 0.95], [0.3, 1]], 'ink', 2.5);
+};
+
+/** A tortoise (कछुआ): a domed shell with a pattern, head, legs and a tail, standing on y = 1. */
+export const tortoise: Glyph = p => {
+  p.line(arc([0, 0.65], 0.75, 180, 360, 14, 0.6).concat([[0.75, 0.65], [-0.75, 0.65]]), 'primary', 3, true);
+  p.line([[-0.35, 0.65], [-0.2, 0.25], [0.2, 0.25], [0.35, 0.65]], 'primary', 2);
+  p.line([[-0.2, 0.25], [0, 0.08], [0.2, 0.25]], 'primary', 2);
+  p.ring([0.95, 0.55], 0.17, 'ink', 3);
+  eye(p, [1, 0.5], 0.035);
+  [-0.5, 0.45].forEach(x => p.line([[x, 0.65], [x, 0.95]], 'ink', 4));
+  p.line([[-0.75, 0.6], [-0.95, 0.72]], 'ink', 2.5);
+};
+
+/** A wolf (भेड़िया), facing right: a long body, pointed ears, a long snout and a drooping tail; standing on y = 1. */
+export const wolf: Glyph = p => {
+  p.line(arc([-0.15, 0.2], 0.62, 0, 360, 16, 0.3), 'ink', 3, true, 'grid');
+  p.line([[0.35, 0.05], [0.45, -0.55], [0.6, -0.25], [0.72, -0.5], [0.78, -0.18], [1, 0.05], [0.6, 0.25]], 'ink', 3, true, 'grid');
+  eye(p, [0.7, -0.08], 0.05);
+  p.line([[-0.75, 0.15], [-1, 0.5], [-0.85, 0.55]], 'ink', 3);
+  [-0.55, -0.3, 0.1, 0.3].forEach(x => p.line([[x, 0.45], [x, 1]], 'ink', 3));
+};
