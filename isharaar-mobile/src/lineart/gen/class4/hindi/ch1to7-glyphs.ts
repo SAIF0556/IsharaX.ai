@@ -350,3 +350,188 @@ export const flowerBed: Glyph = p => {
     }
   });
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3: नीम.
+
+/** A neem tree (नीम): a round, leafy crown of small leaf sprays on a strong trunk (stands). */
+export const neemTree: Glyph = p => {
+  p.line([[-0.14, 1], [-0.1, 0.05], [0.1, 0.05], [0.14, 1]], 'ink', 3, true);
+  p.line([[-0.05, 0.3], [-0.45, -0.1]], 'ink', 2.5);
+  p.line([[0.05, 0.25], [0.45, -0.15]], 'ink', 2.5);
+  p.line(arc([0, -0.3], 0.85, 0, 360, 24, 0.6), 'primary', 3, true);
+  ([[-0.5, -0.4], [0, -0.6], [0.5, -0.4], [-0.3, -0.05], [0.3, -0.05], [0, -0.25]] as Pt[]).forEach(([x, y]) => {
+    p.line([[x - 0.15, y + 0.06], [x + 0.15, y - 0.06]], 'primary', 1.5);
+    [-0.1, 0, 0.1].forEach(t => {
+      p.line([[x + t, y - t * 0.4], [x + t - 0.05, y - t * 0.4 - 0.08]], 'primary', 1.5);
+      p.line([[x + t, y - t * 0.4], [x + t + 0.05, y - t * 0.4 + 0.08]], 'primary', 1.5);
+    });
+  });
+};
+
+/** A neem leaf spray: a stalk with pairs of thin, toothed leaflets. */
+export const neemLeaf: Glyph = p => {
+  p.line([[-1, 0.4], [0.9, -0.3]], 'ink', 2);
+  [-0.6, -0.2, 0.2, 0.6].forEach(x => {
+    const y = 0.4 - ((x + 1) / 1.9) * 0.7;
+    [-1, 1].forEach(s => {
+      const tip: Pt = [x + 0.1, y + s * 0.42];
+      p.line([[x, y], [x + 0.18, y + s * 0.14], tip, [x - 0.05, y + s * 0.18], [x, y]], 'primary', 2, true);
+      p.line([[x + 0.06, y + s * 0.2], [x + 0.13, y + s * 0.22]], 'primary', 1);
+    });
+  });
+  p.line([[0.9, -0.3], [1, -0.55], [0.8, -0.45], [0.9, -0.3]], 'primary', 2, true);
+};
+
+/** A factory (कारखाना) with a chimney giving out dark smoke (stands). */
+export const factory: Glyph = p => {
+  p.line([[-0.9, 1], [-0.9, 0.2], [-0.5, 0.45], [-0.5, 0.2], [-0.1, 0.45], [-0.1, 0.2], [0.3, 0.45], [0.3, 1]], 'ink', 3, true);
+  p.line([[0.45, 1], [0.45, -0.4], [0.7, -0.4], [0.7, 1]], 'ink', 3);
+  p.ring([0.6, -0.6], 0.15, 'ink', 2.5, true);
+  p.ring([0.75, -0.85], 0.12, 'ink', 2.5, true);
+  p.ring([0.5, -0.95], 0.1, 'ink', 2.5, true);
+  [-0.7, -0.3].forEach(x => p.line([[x, 0.65], [x + 0.2, 0.65], [x + 0.2, 0.85], [x, 0.85]], 'ink', 2, true));
+};
+
+/** A neem twig used as a toothbrush (दातुन). */
+export const datun: Glyph = p => {
+  p.line([[-0.9, 0.3], [0.9, -0.3]], 'accent', 4);
+  [-0.9, -0.85, -0.8].forEach((x, i) => p.line([[x, 0.3 - i * 0.02], [x - 0.12, 0.42 - i * 0.12]], 'accent', 1.5));
+};
+
+/** A string of mango leaves hung over a door (बंदनवार / तोरण). */
+export const toran: Glyph = p => {
+  p.line([[-1, -0.6], [-0.5, -0.45], [0, -0.4], [0.5, -0.45], [1, -0.6]], 'ink', 2.5);
+  [-0.8, -0.48, -0.16, 0.16, 0.48, 0.8].forEach(x => {
+    const y = -0.5 + Math.abs(x) * -0.1 + 0.05;
+    p.line([[x, y], [x - 0.11, y + 0.3], [x, y + 0.6], [x + 0.11, y + 0.3]], 'primary', 2.5, true);
+    p.line([[x, y], [x, y + 0.6]], 'primary', 1);
+  });
+};
+
+/** A long, pointed mango leaf. */
+export const mangoLeaf: Glyph = p => {
+  p.line([[-1, 0], [-0.4, -0.28], [0.4, -0.22], [1, 0], [0.4, 0.22], [-0.4, 0.28]], 'primary', 3, true);
+  p.line([[-1, 0], [1, 0]], 'primary', 1.5);
+};
+
+/** A peepal leaf: shaped like a heart, with a long pointed tip. */
+export const peepalLeaf: Glyph = p => {
+  p.line([[0, 0.95], [-0.45, 0.35], [-0.75, -0.15], [-0.6, -0.55], [-0.25, -0.62], [0, -0.45], [0.25, -0.62], [0.6, -0.55], [0.75, -0.15], [0.45, 0.35]], 'primary', 3, true);
+  p.line([[0, -0.45], [0, -0.95]], 'primary', 2);
+  p.line([[0, -0.45], [0, 0.9]], 'primary', 1.5);
+};
+
+/** A papaya leaf: big, with deep cuts, like a star. */
+export const papayaLeaf: Glyph = p => {
+  const pts: Pt[] = [];
+  for (let i = 0; i < 14; i += 1) {
+    const a = ((i * 360) / 14 - 90) * (Math.PI / 180);
+    const r = i % 2 === 0 ? 0.95 : 0.4;
+    pts.push([r * Math.cos(a), r * Math.sin(a) * 0.9]);
+  }
+  p.line(pts, 'primary', 3, true);
+  p.line([[0, 0], [0, 1]], 'primary', 2);
+};
+
+/** A coconut leaf: long thin strips along a midrib, like a paper fan. */
+export const coconutLeaf: Glyph = p => {
+  p.line([[-0.95, 0.8], [0.9, -0.7]], 'primary', 2.5);
+  for (let i = 1; i < 9; i += 1) {
+    const t = i / 9;
+    const x = -0.95 + 1.85 * t;
+    const y = 0.8 - 1.5 * t;
+    p.line([[x, y], [x - 0.15, y - 0.45]], 'primary', 1.5);
+    p.line([[x, y], [x + 0.4, y + 0.2]], 'primary', 1.5);
+  }
+};
+
+/** A semal leaf: five leaflets spread like the fingers of a hand. */
+export const semalLeaf: Glyph = p => {
+  p.line([[0, 0.5], [0, 1]], 'primary', 2);
+  [-60, -30, 0, 30, 60].forEach(a => {
+    const r = ((a - 90) * Math.PI) / 180;
+    const tip: Pt = [0.9 * Math.cos(r), 0.5 + 0.9 * Math.sin(r)];
+    const side: Pt = [-Math.sin(r) * 0.12, Math.cos(r) * 0.12];
+    const mid: Pt = [0.45 * Math.cos(r), 0.5 + 0.45 * Math.sin(r)];
+    p.line([[0, 0.5], [mid[0] + side[0], mid[1] + side[1]], tip, [mid[0] - side[0], mid[1] - side[1]]], 'primary', 2.5, true);
+  });
+};
+
+/** A kachnar leaf: two round lobes joined, like a camel’s foot. */
+export const kachnarLeaf: Glyph = p => {
+  p.line([[0, 0.8], ...arc([-0.38, -0.05], 0.42, 90, 300, 10), [0, -0.35], ...arc([0.38, -0.05], 0.42, 240, 450, 10), [0, 0.8]], 'primary', 3, true);
+  p.line([[0, 0.8], [0, 1]], 'primary', 2);
+};
+
+/** A cactus (नागफनी) with thorns (stands). */
+export const cactus: Glyph = p => {
+  p.line([[-0.2, 1], [-0.2, -0.8], [0.2, -0.8], [0.2, 1]], 'primary', 3, true);
+  p.line([[-0.2, 0.1], [-0.6, 0.1], [-0.6, -0.4]], 'primary', 3);
+  p.line([[0.2, 0.3], [0.6, 0.3], [0.6, -0.2]], 'primary', 3);
+  ([[-0.3, -0.5], [0.3, -0.3], [-0.3, 0.4], [0.3, 0.7], [-0.7, -0.2], [0.7, 0.0]] as Pt[]).forEach(([x, y]) => p.line([[x, y], [x + (x < 0 ? -0.12 : 0.12), y - 0.08]], 'ink', 1.5));
+};
+
+/** A banana leaf, very big, used as a plate. */
+export const bananaLeaf: Glyph = p => {
+  p.line([[-1, 0.1], [-0.6, -0.45], [0.5, -0.5], [1, -0.1], [0.6, 0.4], [-0.5, 0.45]], 'primary', 3, true);
+  p.line([[-1, 0.1], [1, -0.1]], 'primary', 2);
+  [-0.5, -0.1, 0.3].forEach(x => {
+    p.line([[x, 0.05 - x * 0.1], [x + 0.12, -0.38]], 'primary', 1);
+    p.line([[x, 0.05 - x * 0.1], [x + 0.12, 0.36]], 'primary', 1);
+  });
+};
+
+/** Tiny tamarind leaflets on a stalk, next to a fingertip for size. */
+export const tamarindLeaf: Glyph = p => {
+  p.line([[-0.9, 0.2], [0.9, -0.2]], 'ink', 2);
+  for (let i = 0; i < 9; i += 1) {
+    const x = -0.75 + i * 0.18;
+    const y = 0.17 - (x + 0.9) * 0.22;
+    p.ring([x, y - 0.1], 0.05, 'primary', 1.5);
+    p.ring([x, y + 0.1], 0.05, 'primary', 1.5);
+  }
+};
+
+/** A tulsi plant: small round leaves in pairs up a stem, in a pot (stands). */
+export const tulsi: Glyph = p => {
+  p.line([[-0.45, 0.4], [0.45, 0.4], [0.35, 1], [-0.35, 1]], 'ink', 3, true);
+  p.line([[0, 0.4], [0, -0.8]], 'primary', 2.5);
+  [0.1, -0.2, -0.5].forEach(y => {
+    p.line(arc([-0.2, y], 0.15, 0, 360, 10, 0.1), 'primary', 2, true);
+    p.line(arc([0.2, y], 0.15, 0, 360, 10, 0.1), 'primary', 2, true);
+  });
+  p.line(arc([0, -0.85], 0.08, 0, 360, 8, 0.12), 'primary', 2, true);
+};
+
+/** Half a coconut showing the white kernel (गरी). */
+export const coconutHalf: Glyph = p => {
+  p.line([...arc([0, -0.1], 0.9, 0, 180, 16, 0.75), [0.9, -0.1]], 'ink', 3.5, true);
+  p.line([...arc([0, -0.1], 0.7, 0, 180, 14, 0.55), [0.7, -0.1]], 'ink', 2);
+};
+
+/** A wristwatch (हाथ घड़ी). */
+export const wristwatch: Glyph = p => {
+  p.line([[-0.25, -1], [-0.25, -0.5]], 'ink', 3);
+  p.line([[0.25, -1], [0.25, -0.5]], 'ink', 3);
+  p.line([[-0.25, 1], [-0.25, 0.5]], 'ink', 3);
+  p.line([[0.25, 1], [0.25, 0.5]], 'ink', 3);
+  p.ring([0, 0], 0.5, 'ink', 3);
+  p.line([[0, 0], [0, -0.32]], 'ink', 2.5);
+  p.line([[0, 0], [0.22, 0.1]], 'accent', 2.5);
+};
+
+/** A map (मानचित्र): a sheet with a coastline, a river and a dot for a city. */
+export const mapSheet: Glyph = p => {
+  p.line([[-0.95, -0.7], [0.95, -0.7], [0.95, 0.7], [-0.95, 0.7]], 'ink', 3, true);
+  p.line([[-0.5, -0.7], [-0.3, -0.3], [-0.45, 0.1], [-0.2, 0.4], [-0.3, 0.7]], 'ink', 2);
+  p.line(wave([-0.95, 0.5], [-0.55, 0.6], 0.04, 1.5, 10), 'primary', 2);
+  p.line([[0.6, -0.7], [0.3, -0.2], [0.45, 0.2], [0.1, 0.7]], 'primary', 2.5);
+  p.ring([0.0, -0.15], 0.06, 'accent', 2, true);
+};
+
+/** A flower pot (गमला): a wide rim on a tapering pot (stands). */
+export const flowerPot: Glyph = p => {
+  p.line([[-0.8, -0.5], [0.8, -0.5], [0.8, -0.3], [-0.8, -0.3]], 'ink', 3, true);
+  p.line([[-0.7, -0.3], [0.7, -0.3], [0.5, 1], [-0.5, 1]], 'ink', 3, true);
+};
