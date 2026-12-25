@@ -309,3 +309,41 @@ export const radish: Glyph = p => {
     p.line(arc([((x ?? 0) * 2) / 3, ((y ?? 0) * 2) / 3 - 0.1], 0.1, 0, 360, 8, 0.18), 'primary', 2, true, 'primary');
   });
 };
+
+/** A damru (डमरू): a small hourglass drum with two beads on strings; centred. */
+export const damru: Glyph = p => {
+  p.line([[-0.5, -0.8], [0.5, -0.8], [0.08, 0], [0.5, 0.8], [-0.5, 0.8], [-0.08, 0]], 'accent', 3, true, 'tint');
+  p.line(arc([0, -0.8], 0.5, 0, 360, 14, 0.12), 'accent', 2.5, true);
+  p.line(arc([0, 0.8], 0.5, 0, 360, 14, 0.12), 'accent', 2.5, true);
+  p.line([[-0.1, 0], [-0.7, -0.2]], 'ink', 2);
+  p.line([[0.1, 0], [0.7, 0.2]], 'ink', 2);
+  p.ring([-0.75, -0.22], 0.08, 'ink', 2, true);
+  p.ring([0.75, 0.22], 0.08, 'ink', 2, true);
+};
+
+/** A clock or watch face (घड़ी): a ring, hour marks and two hands; centred. */
+export const clock: Glyph = p => {
+  p.ring([0, 0], 0.9, 'ink', 3);
+  for (let h = 0; h < 12; h += 3) {
+    const a = (h / 12) * Math.PI * 2;
+    p.line([[0.72 * Math.sin(a), -0.72 * Math.cos(a)], [0.85 * Math.sin(a), -0.85 * Math.cos(a)]], 'ink', 2.5);
+  }
+  p.line([[0, 0], [0, -0.6]], 'ink', 3);
+  p.line([[0, 0], [0.4, 0.15]], 'accent', 3);
+};
+
+/** An almond (बादाम): a pointed oval nut with a line; centred. */
+export const almond: Glyph = p => {
+  const pts: Pt[] = [];
+  for (let i = 0; i <= 16; i++) {
+    const t = (i / 16) * Math.PI * 2;
+    pts.push([0.5 * Math.sin(t) * (1 - 0.35 * Math.cos(t)), -0.9 * Math.cos(t)]);
+  }
+  p.line(pts, 'accent', 3, true, 'tint');
+  p.line([[0, -0.6], [0.05, 0.6]], 'accent', 1.5);
+};
+
+/** A stone (पत्थर): a lumpy round shape; centred. */
+export const stone: Glyph = p => {
+  p.line([[-0.9, 0.3], [-0.6, -0.4], [0, -0.6], [0.7, -0.35], [0.95, 0.25], [0.5, 0.6], [-0.4, 0.6]], 'ink', 3, true, 'grid');
+};
