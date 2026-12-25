@@ -654,9 +654,30 @@ const crescent: Glyph = p => {
   p.line([...outer, ...inner], 'ink', 3, true, 'tint');
 };
 
+/** A rocket standing upright with fins and a window (bottom at y = 1). */
+const rocket: Glyph = p => {
+  p.line([[0, -1], [0.3, -0.55], [0.3, 0.6], [-0.3, 0.6], [-0.3, -0.55]], 'ink', 3, true, 'tint');
+  p.ring([0, -0.2], 0.13, 'accent', 2.5);
+  p.line([[-0.3, 0.2], [-0.6, 0.75], [-0.3, 0.6]], 'ink', 2.5, true);
+  p.line([[0.3, 0.2], [0.6, 0.75], [0.3, 0.6]], 'ink', 2.5, true);
+  p.line([[-0.15, 0.6], [0, 1], [0.15, 0.6]], 'accent', 2.5, true, 'accent');
+};
+
+/** A Moon lander: a box body on four thin legs (feet at y = 1). */
+const lander: Glyph = p => {
+  p.line([[-0.5, -0.4], [0.5, -0.4], [0.5, 0.3], [-0.5, 0.3]], 'ink', 3, true, 'tint');
+  p.line([[0, -0.4], [0, -0.7]], 'ink', 2);
+  p.line([[-0.25, -0.75], [0.25, -0.75]], 'ink', 2.5);
+  p.line([[-0.5, 0.2], [-0.85, 1]], 'ink', 2.5);
+  p.line([[0.5, 0.2], [0.85, 1]], 'ink', 2.5);
+  p.line([[-0.25, 0.3], [-0.35, 1]], 'ink', 2);
+  p.line([[0.25, 0.3], [0.35, 1]], 'ink', 2);
+  [-0.85, 0.85].forEach(x => p.line([[x - 0.12, 1], [x + 0.12, 1]], 'ink', 2.5));
+};
+
 /** Glyphs of this unit by name. */
-export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll, lioness, peacock, peahen, feather, eraser, wheat, roti, plum, blanket, laddoo, watermelon, papaya, lemon, hanky, rabbit, tortoise, mango, guava, jackfruit, samosa, vada, chips, jug, tv, pen, sunflower, sunglasses, dustbin, skate, stairs, sharpener, pencilBox, camera, crescent } satisfies Record<string, Glyph>;
+export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll, lioness, peacock, peahen, feather, eraser, wheat, roti, plum, blanket, laddoo, watermelon, papaya, lemon, hanky, rabbit, tortoise, mango, guava, jackfruit, samosa, vada, chips, jug, tv, pen, sunflower, sunglasses, dustbin, skate, stairs, sharpener, pencilBox, camera, crescent, rocket, lander } satisfies Record<string, Glyph>;
 export type G3Name = keyof typeof G3;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair', 'monkey', 'lion', 'lioness', 'peacock', 'peahen', 'wheat', 'rabbit', 'tortoise', 'sunflower', 'dustbin', 'skate', 'stairs']);
+export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair', 'monkey', 'lion', 'lioness', 'peacock', 'peahen', 'wheat', 'rabbit', 'tortoise', 'sunflower', 'dustbin', 'skate', 'stairs', 'rocket', 'lander']);
