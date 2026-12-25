@@ -424,3 +424,44 @@ export const tomato: Glyph = p => {
   p.line([[-0.25, -0.5], [0, -0.42], [0.25, -0.5]], 'primary', 3);
   p.line([[0, -0.45], [0, -0.75]], 'primary', 3);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 15: भारत.
+
+/** A crown (मुकुट) with five points and jewels. */
+export const crown: Glyph = p => {
+  p.line([[-0.9, 0.6], [-0.9, -0.5], [-0.45, 0], [0, -0.75], [0.45, 0], [0.9, -0.5], [0.9, 0.6]], 'accent', 3, true, 'tint');
+  p.line([[-0.9, 0.3], [0.9, 0.3]], 'accent', 2.5);
+  ([[-0.5, 0.45], [0, 0.45], [0.5, 0.45]] as Pt[]).forEach(c => p.ring(c, 0.09, 'primary', 2, true));
+  ([[-0.9, -0.55], [0, -0.82], [0.9, -0.55]] as Pt[]).forEach(c => p.ring(c, 0.08, 'accent', 2, true));
+};
+
+/** A cut gem (रत्न) seen from the side: a flat top, a crown of facets and a pointed bottom. */
+export const gem: Glyph = p => {
+  p.line([[-0.5, -0.6], [0.5, -0.6], [0.9, -0.15], [0, 0.85], [-0.9, -0.15]], 'ink', 3, true);
+  p.line([[-0.9, -0.15], [0.9, -0.15]], 'ink', 2);
+  p.line([[-0.5, -0.6], [-0.25, -0.15], [0, -0.6], [0.25, -0.15], [0.5, -0.6]], 'ink', 1.5);
+  p.line([[-0.25, -0.15], [0, 0.85], [0.25, -0.15]], 'ink', 1.5);
+};
+
+/** The flag on its pole, drawn in outline: three bands and the wheel in the middle. Stands. */
+export const flag: Glyph = p => {
+  p.line([[-0.9, 1], [-0.9, -1]], 'ink', 3);
+  p.line([[-0.9, -0.95], [0.9, -0.95], [0.9, -0.6], [-0.9, -0.6]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.9, -0.6], [0.9, -0.6], [0.9, -0.25], [-0.9, -0.25]], 'ink', 2.5, true);
+  p.line([[-0.9, -0.25], [0.9, -0.25], [0.9, 0.1], [-0.9, 0.1]], 'primary', 2.5, true, 'primary');
+  p.ring([0, -0.425], 0.14, 'ink', 2);
+  for (let i = 0; i < 12; i++) {
+    const a = (i * 15 * Math.PI) / 180;
+    p.line([[-0.13 * Math.cos(a), -0.425 - 0.13 * Math.sin(a)], [0.13 * Math.cos(a), -0.425 + 0.13 * Math.sin(a)]], 'ink', 0.8);
+  }
+};
+
+/** A pair of spectacles (चश्मा). */
+export const spectacles: Glyph = p => {
+  p.ring([-0.45, 0.1], 0.35, 'ink', 3.5);
+  p.ring([0.45, 0.1], 0.35, 'ink', 3.5);
+  p.line([[-0.1, 0.05], [0, -0.05], [0.1, 0.05]], 'ink', 3);
+  p.line([[-0.8, 0.05], [-1, -0.2]], 'ink', 3);
+  p.line([[0.8, 0.05], [1, -0.2]], 'ink', 3);
+};
