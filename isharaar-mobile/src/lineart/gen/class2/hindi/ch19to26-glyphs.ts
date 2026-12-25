@@ -121,3 +121,75 @@ export const rope: Glyph = p => {
   p.line([[0.85, -0.6], [0.85, -0.2]], 'ink', 4);
   p.line(arc([0, -0.2], 0.85, 0, 180, 16, 1.1), 'accent', 2.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 20: hiding places and the animals of "who can hide behind whom".
+
+/** A door (दरवाज़ा) standing open a little: frame, door leaf and a knob. Stands on y = 1. */
+export const door: Glyph = p => {
+  p.line([[-0.6, 1], [-0.6, -1], [0.6, -1], [0.6, 1]], 'ink', 3);
+  p.line([[-0.6, -1], [0.25, -0.85], [0.25, 0.9], [-0.6, 1]], 'ink', 3, true, 'tint');
+  p.ring([0.12, 0.05], 0.06, 'accent', 2.5, true);
+};
+
+/** A cupboard (अलमारी): a tall box with two doors and two knobs. Stands on y = 1. */
+export const cupboard: Glyph = p => {
+  p.line([[-0.6, -1], [0.6, -1], [0.6, 1], [-0.6, 1]], 'ink', 3, true, 'tint');
+  p.line([[0, -1], [0, 1]], 'ink', 2.5);
+  p.ring([-0.1, 0], 0.05, 'accent', 2.5, true);
+  p.ring([0.1, 0], 0.05, 'accent', 2.5, true);
+  p.line([[-0.55, 0.8], [0.55, 0.8]], 'ink', 2);
+};
+
+/** A sheet (चादर) hanging on a line between two poles. Stands on y = 1. */
+export const sheetOnLine: Glyph = p => {
+  p.line([[-1, 1], [-1, -0.9]], 'ink', 3);
+  p.line([[1, 1], [1, -0.9]], 'ink', 3);
+  p.line([[-1, -0.85], [1, -0.85]], 'grid', 2);
+  p.line([[-0.7, -0.85], [0.7, -0.85], [0.75, 0.45], [0.35, 0.55], [0, 0.45], [-0.35, 0.55], [-0.75, 0.45]], 'primary', 3, true, 'tint');
+};
+
+/** A crow (कौआ), standing, facing right: a filled body so it reads as black. */
+export const crow: Glyph = p => {
+  p.line(arc([-0.05, 0.15], 0.55, 0, 360, 16, 0.35), 'ink', 3, true, 'ink');
+  p.ring([0.5, -0.25], 0.25, 'ink', 3, true);
+  p.line([[0.72, -0.32], [1, -0.22], [0.72, -0.14]], 'ink', 3, true, 'ink');
+  p.line([[-0.55, 0.05], [-1, -0.15], [-0.95, 0.15], [-0.55, 0.25]], 'ink', 3, true, 'ink');
+  p.ring([0.55, -0.3], 0.06, 'tint', 2, true);
+  p.line([[-0.05, 0.5], [-0.1, 1]], 'ink', 2.5);
+  p.line([[0.15, 0.5], [0.15, 1]], 'ink', 2.5);
+};
+
+/** A snake (साँप): a wavy body with a head and a forked tongue, lying along y = 0.6. */
+export const snake: Glyph = p => {
+  const body: Pt[] = [];
+  for (let i = 0; i <= 16; i++) {
+    const x = -1 + (i / 16) * 1.6;
+    body.push([x, 0.55 + 0.22 * Math.sin((i / 16) * Math.PI * 3)]);
+  }
+  p.line(body, 'primary', 4);
+  p.line(arc([0.72, 0.35], 0.2, 0, 360, 10, 0.14), 'primary', 3, true);
+  eye(p, [0.76, 0.3], 0.04);
+  p.line([[0.92, 0.36], [1, 0.3], [0.95, 0.37], [1, 0.44]], 'accent', 2);
+};
+
+/** A sarus crane (सारस): long legs, long neck and beak, standing on y = 1. */
+export const sarus: Glyph = p => {
+  p.line(arc([-0.15, 0.05], 0.42, 0, 360, 14, 0.24), 'ink', 3, true);
+  p.line([[-0.55, 0.0], [-0.85, 0.25]], 'ink', 2.5);
+  p.line([[0.2, -0.05], [0.35, -0.55], [0.3, -0.85]], 'ink', 3);
+  p.ring([0.33, -0.88], 0.1, 'accent', 3, true);
+  p.line([[0.4, -0.88], [0.8, -0.78]], 'ink', 2.5);
+  p.line([[-0.2, 0.28], [-0.25, 1]], 'ink', 2.5);
+  p.line([[0, 0.28], [0.05, 1]], 'ink', 2.5);
+};
+
+/** A fox (लोमड़ी), side view facing right, with a big bushy tail; standing on y = 1. */
+export const fox: Glyph = p => {
+  p.line(arc([-0.15, 0.3], 0.55, 0, 360, 14, 0.3), 'ink', 3, true);
+  p.line([[0.3, 0.1], [0.38, -0.55], [0.6, -0.2], [0.98, 0.15], [0.55, 0.3]], 'ink', 3, true);
+  p.ring([0.55, -0.02], 0.06, 'ink', 1.5, true);
+  p.line([[-0.65, 0.25], [-1, -0.2], [-0.98, 0.45], [-0.65, 0.4]], 'ink', 3, true, 'tint');
+  p.line([[-0.3, 0.6], [-0.3, 1]], 'ink', 3);
+  p.line([[0.1, 0.6], [0.1, 1]], 'ink', 3);
+};
