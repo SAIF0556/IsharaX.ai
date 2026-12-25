@@ -535,3 +535,147 @@ export const flowerPot: Glyph = p => {
   p.line([[-0.8, -0.5], [0.8, -0.5], [0.8, -0.3], [-0.8, -0.3]], 'ink', 3, true);
   p.line([[-0.7, -0.3], [0.7, -0.3], [0.5, 1], [-0.5, 1]], 'ink', 3, true);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4: हमारा आहार.
+
+/** A potato (आलू): a lumpy oval with eyes. */
+export const potato: Glyph = p => {
+  p.line([[-0.9, 0], [-0.7, -0.45], [-0.1, -0.6], [0.5, -0.5], [0.9, -0.1], [0.8, 0.35], [0.2, 0.55], [-0.5, 0.5]], 'ink', 3, true);
+  ([[-0.4, -0.1], [0.2, 0.1], [0.5, -0.25]] as Pt[]).forEach(c => p.ring(c, 0.05, 'ink', 1.5, true));
+};
+
+/** A tomato (टमाटर): round, with a small star of leaves on top. */
+export const tomato: Glyph = p => {
+  p.line(arc([0, 0.1], 0.85, 0, 360, 22, 0.75), 'ink', 3, true);
+  [-50, -20, 20, 50].forEach(a => {
+    const r = (a - 90) * (Math.PI / 180);
+    p.line([[0, -0.45], [0.35 * Math.cos(r), -0.45 + 0.3 * Math.sin(r) + 0.2]], 'primary', 2.5);
+  });
+  p.line([[0, -0.45], [0, -0.75]], 'primary', 2.5);
+};
+
+/** A long gourd or cucumber (लौकी, खीरा, परवल, तोरई): a long, slightly bent shape with stripes. */
+export const gourd: Glyph = p => {
+  p.line([[-0.95, -0.1], [-0.6, -0.35], [0.4, -0.3], [0.9, -0.05], [0.95, 0.1], [0.4, 0.3], [-0.6, 0.3], [-0.95, 0.05]], 'primary', 3, true);
+  [-0.4, 0, 0.4].forEach(x => p.line([[x - 0.15, -0.05], [x + 0.15, -0.05]], 'primary', 1.5));
+  p.line([[0.95, 0.02], [1, -0.2]], 'ink', 2);
+};
+
+/** Okra (भिंडी): a thin, ridged pod with a cap. */
+export const okra: Glyph = p => {
+  p.line([[-0.9, 0], [-0.6, -0.15], [0.7, -0.08], [1, 0], [0.7, 0.08], [-0.6, 0.15]], 'primary', 3, true);
+  p.line([[-0.6, 0], [0.8, 0]], 'primary', 1.2);
+  p.line([[-0.9, 0], [-1, -0.1]], 'ink', 2);
+};
+
+/** Bitter gourd (करेला): a pointed gourd covered in bumps. */
+export const karela: Glyph = p => {
+  p.line([[-1, 0], [-0.5, -0.28], [0.4, -0.25], [0.9, 0], [0.4, 0.25], [-0.5, 0.28]], 'primary', 3, true);
+  for (let i = 0; i < 5; i += 1) {
+    const x = -0.55 + i * 0.27;
+    p.ring([x, -0.08], 0.05, 'primary', 1.5);
+    p.ring([x + 0.13, 0.1], 0.05, 'primary', 1.5);
+  }
+};
+
+/** A watermelon slice (तरबूज): a half circle with a rind and seeds. */
+export const watermelon: Glyph = p => {
+  p.line([...arc([0, -0.2], 0.95, 0, 180, 18), [-0.95, -0.2]], 'primary', 3.5, true);
+  p.line(arc([0, -0.2], 0.75, 0, 180, 16), 'ink', 1.5);
+  ([[-0.35, 0.05], [0, 0.2], [0.35, 0.05], [-0.15, 0.3], [0.2, 0.32]] as Pt[]).forEach(c => p.ring(c, 0.04, 'ink', 2, true));
+};
+
+/** A muskmelon (खरबूज): round with lines from top to bottom. */
+export const melon: Glyph = p => {
+  p.ring([0, 0], 0.8, 'accent', 3);
+  [-0.4, 0, 0.4].forEach(x => p.line(arc([0, 0], 0.8, -90, 90, 10).map(([px, py]) => [px * (x / 0.8) * 1.8 * 0.5, py] as Pt), 'accent', 1.5));
+};
+
+/** A mango (आम): a kidney shape with a stalk and a leaf. */
+export const mangoFruit: Glyph = p => {
+  p.line([[-0.2, -0.75], [0.4, -0.6], [0.75, -0.1], [0.6, 0.5], [0.1, 0.8], [-0.45, 0.55], [-0.6, 0], [-0.5, -0.5]], 'accent', 3, true);
+  p.line([[-0.2, -0.75], [-0.15, -0.95]], 'ink', 2);
+  p.line([[-0.15, -0.9], [0.3, -1], [0.55, -0.85], [0.1, -0.8], [-0.15, -0.9]], 'primary', 2, true);
+};
+
+/** A guava (अमरूद): round with a little crown at the bottom. */
+export const guava: Glyph = p => {
+  p.line(arc([0, 0], 0.75, 0, 360, 20, 0.7), 'primary', 3, true);
+  p.line([[-0.1, 0.7], [0, 0.85], [0.1, 0.7]], 'primary', 2);
+  p.line([[0, -0.7], [0.05, -0.9]], 'ink', 2);
+};
+
+/** A papaya (पपीता): long and pear-shaped. */
+export const papaya: Glyph = p => {
+  p.line([[0, -0.95], [0.3, -0.7], [0.5, 0], [0.45, 0.6], [0, 0.9], [-0.45, 0.6], [-0.5, 0], [-0.3, -0.7]], 'accent', 3, true);
+  p.line([[0, -0.6], [0, 0.7]], 'accent', 1);
+};
+
+/** A radish (मूली): a long white root with leaves on top. */
+export const radish: Glyph = p => {
+  p.line([[-0.25, -0.3], [0.25, -0.3], [0.15, 0.4], [0, 1], [-0.15, 0.4]], 'ink', 3, true);
+  p.line([[0, -0.3], [-0.35, -0.95]], 'primary', 2.5);
+  p.line([[0, -0.3], [0, -1]], 'primary', 2.5);
+  p.line([[0, -0.3], [0.35, -0.95]], 'primary', 2.5);
+};
+
+/** A bunch of spinach (पालक): broad leaves on stalks, tied together. */
+export const spinach: Glyph = p => {
+  ([-0.5, 0, 0.5] as const).forEach(x => {
+    p.line([[x * 0.3, 0.9], [x, -0.1]], 'primary', 2);
+    p.line([[x, -0.1], [x - 0.28, -0.55], [x, -0.95], [x + 0.28, -0.55]], 'primary', 2.5, true);
+  });
+  p.line([[-0.25, 0.55], [0.25, 0.55]], 'ink', 3);
+};
+
+/** A corn cob (भुट्टा) in its green husk. */
+export const corn: Glyph = p => {
+  p.line([[0, -0.95], [0.3, -0.6], [0.32, 0.4], [0, 0.7], [-0.32, 0.4], [-0.3, -0.6]], 'accent', 3, true);
+  for (let i = 0; i < 4; i += 1) {
+    const y = -0.5 + i * 0.25;
+    p.line([[-0.25, y], [0.25, y]], 'accent', 1);
+  }
+  p.line([[0, 0.7], [-0.5, 0.1], [-0.45, 0.95], [0, 0.7]], 'primary', 2.5, true);
+  p.line([[0, 0.7], [0.5, 0.1], [0.45, 0.95], [0, 0.7]], 'primary', 2.5, true);
+};
+
+/** An onion (प्याज): round with a pointed top and roots. */
+export const onion: Glyph = p => {
+  p.line([[0, -0.95], [0.15, -0.55], [0.7, -0.15], [0.65, 0.45], [0, 0.75], [-0.65, 0.45], [-0.7, -0.15], [-0.15, -0.55]], 'ink', 3, true);
+  p.line([[0, -0.5], [0, 0.7]], 'ink', 1);
+  [-0.15, 0, 0.15].forEach(x => p.line([[x * 0.5, 0.75], [x, 0.95]], 'ink', 1.5));
+};
+
+/** A bowl of curd or dal: a bowl with a filled top. */
+export const filledBowl: Glyph = p => {
+  p.line([...arc([0, -0.1], 0.9, 0, 180, 16, 0.7), [-0.9, -0.1]], 'ink', 3, true);
+  p.line(arc([0, -0.1], 0.9, 180, 360, 16, 0.18), 'accent', 2, true, 'accent');
+};
+
+/** A cold drink bottle with bubbles (कोल्ड ड्रिंक). */
+export const coldDrink: Glyph = p => {
+  p.line([[-0.12, -1], [0.12, -1], [0.12, -0.7], [0.35, -0.4], [0.35, 1], [-0.35, 1], [-0.35, -0.4], [-0.12, -0.7]], 'ink', 3, true);
+  ([[-0.1, 0.2], [0.12, 0.5], [-0.05, 0.75]] as Pt[]).forEach(c => p.ring(c, 0.06, 'ink', 1.5));
+  p.line([[-0.35, -0.1], [0.35, -0.1]], 'ink', 1.5);
+};
+
+/** A plant with its parts labelled by position: roots, stem, leaves, flower, fruit (stands). */
+export const plantParts: Glyph = p => {
+  p.line([[0, 0.4], [0, -0.75]], 'primary', 3);
+  p.line([[0, -0.1], [-0.45, -0.3], [-0.75, -0.2], [-0.45, -0.05], [0, -0.1]], 'primary', 2.5, true);
+  p.line([[0, 0.1], [0.45, -0.05], [0.75, 0.05], [0.45, 0.2], [0, 0.1]], 'primary', 2.5, true);
+  p.ring([0, -0.85], 0.12, 'accent', 2.5, true);
+  [0, 72, 144, 216, 288].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    p.ring([0.22 * Math.cos(r), -0.85 + 0.22 * Math.sin(r)], 0.1, 'accent', 2);
+  });
+  p.line([[0, -0.4], [0.35, -0.5]], 'primary', 2);
+  p.ring([0.42, -0.5], 0.09, 'accent', 2.5, true);
+  p.line([[-1, 0.4], [1, 0.4]], 'grid', 2);
+  p.line([[0, 0.4], [0, 0.95]], 'ink', 2);
+  p.line([[0, 0.55], [-0.3, 0.85]], 'ink', 1.5);
+  p.line([[0, 0.55], [0.3, 0.85]], 'ink', 1.5);
+  p.line([[0, 0.7], [-0.18, 0.95]], 'ink', 1.5);
+  p.line([[0, 0.7], [0.18, 0.95]], 'ink', 1.5);
+};
