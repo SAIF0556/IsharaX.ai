@@ -381,3 +381,99 @@ export function jumpsLine(
 
 /** The first `n` multiples of `k` (k, 2k, 3k ...). */
 export const multiples = (k: number, n: number): number[] => Array.from({ length: n }, (_, i) => (i + 1) * k);
+
+/** An operation chart (addition or multiplication): a header row and column, then f(row, column) in each cell. */
+export function opChart(
+  d: Draw,
+  x: number,
+  y: number,
+  sign: string,
+  rows: readonly number[],
+  cols: readonly number[],
+  f: (r: number, c: number) => number,
+  o: { at?: number; every?: number; cell?: number; rowH?: number; size?: number; mark?: (r: number, c: number) => boolean } = {},
+): Pt[][] {
+  const head: Array<string | null> = [sign, ...cols.map(String)];
+  const body = rows.map(r => [String(r), ...cols.map(c => String(f(r, c)))]);
+  const hot: Array<[number, number]> = [];
+  if (o.mark) rows.forEach((r, i) => cols.forEach((c, j) => o.mark?.(r, c) && hot.push([i + 1, j + 1])));
+  return table(d, x, y, Array.from({ length: cols.length + 1 }, () => o.cell ?? 26), o.rowH ?? 16.5, [head, ...body], { at: o.at, every: o.every ?? 0.12, head: 1, size: o.size ?? 12, hot });
+}
+
+/** Place-value headings: thousands, hundreds, tens, ones (the Hindi book's ह. सै. द. इ.). */
+export const PLACES: readonly Bi[] = [
+  { en: 'Th', hi: 'ह.' },
+  { en: 'H', hi: 'सै.' },
+  { en: 'T', hi: 'द.' },
+  { en: 'O', hi: 'इ.' },
+];
+
+const digitsOf = (n: number, places: number): number[] => String(n).padStart(places, ' ').split('').map(ch => (ch === ' ' ? -1 : Number(ch)));
+
+/** Carries of a column addition, by place from the left (thousands first); 0 where nothing is carried in. */
+export function carries(nums: readonly number[], places = 4): number[] {
+  const out = Array.from({ length: places }, () => 0);
+  let carry = 0;
+  for (let p = places - 1; p >= 0; p--) {
+    const sum = nums.reduce((s, n) => s + (Math.floor(n / 10 ** (places - 1 - p)) % 10), 0) + carry;
+    carry = Math.floor(sum / 10);
+    if (p > 0) out[p - 1] = carry;
+  }
+  return out;
+}
+
+/** The top number's digits after regrouping for a - b, by place from the left; null where the digit is unchanged. */
+export function regroup(a: number, b: number, places = 4): Array<number | null> {
+  const top = digitsOf(a, places).map(v => Math.max(v, 0));
+  const bot = digitsOf(b, places).map(v => Math.max(v, 0));
+  const changed = top.map(() => false);
+  for (let p = places - 1; p > 0; p--) {
+    if ((top[p] ?? 0) < (bot[p] ?? 0)) {
+      top[p] = (top[p] ?? 0) + 10;
+      top[p - 1] = (top[p - 1] ?? 0) - 1;
+      changed[p] = true;
+      changed[p - 1] = true;
+    }
+  }
+  return top.map((v, i) => (changed[i] ? v : null));
+}
+
+/**
+ * A column sum like the book's: place headings, each number in its row, the line, and the answer. Addition shows the
+ * carried digits above the headings; subtraction shows the top number's regrouped digits there. Every digit comes from
+ * the numbers passed in. `x` is the left edge of the sign column; each place is `w` wide.
+ */
+export function columnSum(d: Draw, x: number, y: number, nums: readonly number[], op: '+' | '−', o: { at?: number; every?: number; w?: number; rowH?: number; size?: number } = {}): number {
+  const at = o.at ?? d.t;
+  const every = o.every ?? 0.5;
+  const w = o.w ?? 30;
+  const rowH = o.rowH ?? 26;
+  const size = o.size ?? 20;
+  const places = 4;
+  const answer = op === '+' ? nums.reduce((a, b) => a + b, 0) : (nums[0] ?? 0) - (nums[1] ?? 0);
+  const cx = (p: number) => x + w * (p + 1) + w / 2;
+  const top = y + 18;
+  PLACES.forEach((h, p) => d.text([cx(p), top + rowH * 0.5], h, { size: 13, role: 'primary', at, dur: 0.2 }));
+  const marks = op === '+' ? carries(nums, places).map(c => (c > 0 ? c : null)) : regroup(nums[0] ?? 0, nums[1] ?? 0, places);
+  nums.forEach((n, i) => {
+    const t = at + 0.3 + i * every;
+    const rowY = top + rowH * (i + 1.5);
+    digitsOf(n, places).forEach((v, p) => {
+      if (v >= 0) d.text([cx(p), rowY], String(v), { size, at: t, dur: 0.2 });
+    });
+    if (i === nums.length - 1) d.text([x + w / 2, rowY], op, { size, at: t, dur: 0.2 });
+  });
+  const lineY = top + rowH * (nums.length + 1.8);
+  d.line([x + 4, lineY], [x + w * (places + 1), lineY], { role: 'ink', stroke: 2.5, at: at + 0.3 + nums.length * every, dur: 0.3 });
+  const tMarks = at + 0.6 + nums.length * every;
+  marks.forEach((m, p) => {
+    if (m === null) return;
+    d.text([cx(p), y + 10], String(m), { size: 13, role: 'accent', at: tMarks + (places - p) * 0.3, dur: 0.2 });
+    if (op === '−') d.line([cx(p) - 8, top + rowH * 1.5 - 4], [cx(p) + 8, top + rowH * 1.5 - 14], { role: 'accent', stroke: 1.5, at: tMarks + (places - p) * 0.3, dur: 0.15 });
+  });
+  const tAns = tMarks + places * 0.3 + 0.3;
+  digitsOf(answer, places).forEach((v, p) => {
+    if (v >= 0) d.text([cx(p), lineY + rowH * 0.8], String(v), { size, role: 'primary', at: tAns + (places - p) * 0.25, dur: 0.2 });
+  });
+  return answer;
+}
