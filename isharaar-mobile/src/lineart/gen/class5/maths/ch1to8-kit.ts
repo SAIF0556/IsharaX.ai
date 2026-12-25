@@ -238,3 +238,63 @@ export function blob(d: Draw, c: Pt, r = 6, o: { at?: number; role?: Role; hideA
   const role = o.role ?? 'accent';
   d.circle(c, r, { role: 'ink', fill: role, fillOpacity: 0.85, stroke: 1.5, at: o.at ?? d.t, dur: 0.2, hideAt: o.hideAt, move: o.move });
 }
+
+/**
+ * Column addition or subtraction of two whole numbers, digits right-aligned at `right` (the ones column).
+ * Addition writes each carry small above its column; subtraction crosses out a digit it regroups and writes the
+ * new value above it. The answer row appears last. Returns the answer.
+ */
+export function columnWork(
+  d: Draw,
+  right: number,
+  y: number,
+  a: number,
+  b: number,
+  op: '+' | '−',
+  o: { at?: number; cw?: number; rh?: number; size?: number } = {},
+): number {
+  const at = o.at ?? d.t;
+  const cw = o.cw ?? 22;
+  const rh = o.rh ?? 30;
+  const size = o.size ?? 20;
+  const ans = op === '+' ? a + b : a - b;
+  const da = String(a).split('').reverse().map(Number);
+  const db = String(b).split('').reverse().map(Number);
+  const dr = String(ans).split('').reverse().map(Number);
+  const cols = Math.max(da.length, db.length, dr.length);
+  const x = (i: number) => right - i * cw;
+  da.forEach((v, i) => d.text([x(i), y], String(v), { size, at, dur: 0.2 }));
+  db.forEach((v, i) => d.text([x(i), y + rh], String(v), { size, at: at + 0.3, dur: 0.2 }));
+  d.text([x(cols) - 4, y + rh], op, { size, at: at + 0.3, dur: 0.2 });
+  d.line([x(cols) - 14, y + rh + 10], [right + cw / 2, y + rh + 10], { role: 'ink', stroke: 2, at: at + 0.5, dur: 0.3 });
+  let step = at + 0.8;
+  if (op === '+') {
+    let carry = 0;
+    for (let i = 0; i < cols; i++) {
+      const s = (da[i] ?? 0) + (db[i] ?? 0) + carry;
+      carry = s >= 10 ? 1 : 0;
+      if (carry && i + 1 < cols) d.text([x(i + 1), y - size - 2], '1', { size: 13, role: 'accent', at: step + 0.1, dur: 0.15 });
+      d.text([x(i), y + 2 * rh + 12], String(dr[i] ?? ''), { size, role: 'primary', at: step, dur: 0.2 });
+      step += 0.35;
+    }
+  } else {
+    const top = [...da];
+    for (let i = 0; i < cols; i++) {
+      if ((top[i] ?? 0) < (db[i] ?? 0)) {
+        let j = i + 1;
+        while ((top[j] ?? 0) === 0) j++;
+        for (let k = j; k > i; k--) {
+          top[k] = (top[k] ?? 0) - 1;
+          top[k - 1] = (top[k - 1] ?? 0) + 10;
+        }
+        for (let k = i; k <= j; k++) {
+          d.line([x(k) - 7, y - 6], [x(k) + 7, y - 14], { role: 'accent', stroke: 1.5, at: step, dur: 0.15 });
+          d.text([x(k), y - size - 2], String(top[k]), { size: 12, role: 'accent', at: step + 0.1, dur: 0.15 });
+        }
+      }
+      if (i < dr.length) d.text([x(i), y + 2 * rh + 12], String(dr[i]), { size, role: 'primary', at: step + 0.2, dur: 0.2 });
+      step += 0.35;
+    }
+  }
+  return ans;
+}
