@@ -416,3 +416,36 @@ export const island: Glyph = p => {
   p.line(wave([-1, -0.65], [1, -0.65], 0.05, 4, 28), 'primary', 1.5);
   p.line(wave([-1, 0.65], [1, 0.65], 0.05, 4, 28), 'primary', 1.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 8: चतुर गीदड़
+
+/** A crocodile (मगरमच्छ) lying flat, seen from the side, with a long tail on the left (stands on y = 1). */
+export const crocodile: Glyph = p => {
+  p.line([[-1, 0.85], [-0.4, 0.6], [0.3, 0.55], [0.75, 0.62], [1, 0.75], [0.75, 0.88], [0.3, 0.92], [-0.4, 0.95], [-1, 0.85]], 'primary', 3, true, 'tint');
+  [-0.55, -0.35, -0.15, 0.05, 0.25].forEach(x => p.line([[x, 0.62], [x + 0.07, 0.52], [x + 0.14, 0.6]], 'primary', 2));
+  p.line([[0.55, 0.78], [1, 0.78]], 'ink', 2);
+  p.ring([0.55, 0.6], 0.05, 'ink', 2, true);
+  [-0.2, 0.3].forEach(x => p.line([[x, 0.93], [x - 0.08, 1]], 'primary', 3));
+};
+
+/** A tortoise (कछुआ): a domed shell with a pattern, head and feet (stands on y = 1, faces right). */
+export const tortoise: Glyph = p => {
+  p.line([[-0.75, 0.75], ...arc([0, 0.75], 0.75, 180, 360, 14, 0.7), [0.75, 0.75]], 'ink', 3, true, 'tint');
+  p.line([[-0.35, 0.75], [-0.25, 0.35], [0.25, 0.35], [0.35, 0.75]], 'ink', 2);
+  p.line([[-0.25, 0.35], [0, 0.1], [0.25, 0.35]], 'ink', 2);
+  p.line([[0.72, 0.7], [0.95, 0.55], [1, 0.7], [0.8, 0.8]], 'ink', 3, true);
+  p.ring([0.93, 0.62], 0.03, 'ink', 2, true);
+  [-0.5, 0.45].forEach(x => p.line([[x, 0.78], [x, 1]], 'ink', 4));
+};
+
+/** A jackal (गीदड़): a thin dog-like body, tall pointed ears and a bushy tail (stands on y = 1, faces right). */
+export const jackal: Glyph = p => {
+  p.line([[-0.45, 0.05], [0.4, 0.05], [0.45, 0.3], [-0.45, 0.32], [-0.45, 0.05]], 'ink', 3, true, 'tint');
+  p.line([[0.4, 0.08], [0.55, -0.3], [0.9, -0.2], [0.6, -0.05], [0.45, 0.2]], 'ink', 3, true, 'tint');
+  p.line([[0.55, -0.3], [0.55, -0.6], [0.68, -0.32]], 'ink', 2.5);
+  p.line([[0.66, -0.32], [0.72, -0.58], [0.78, -0.27]], 'ink', 2.5);
+  p.ring([0.68, -0.18], 0.03, 'ink', 2, true);
+  p.line([[-0.45, 0.12], [-0.75, 0.05], [-0.95, 0.4], [-0.7, 0.35], [-0.45, 0.25]], 'accent', 3, true, 'accent');
+  [-0.35, -0.2, 0.25, 0.38].forEach(x => p.line([[x, 0.3], [x, 1]], 'ink', 3));
+};
