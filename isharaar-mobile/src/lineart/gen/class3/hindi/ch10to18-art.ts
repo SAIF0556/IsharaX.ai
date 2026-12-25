@@ -289,3 +289,68 @@ export const nest: Glyph = p => {
   [-0.6, -0.2, 0.2, 0.6].forEach(x => p.line([[x - 0.15, 0.1], [x + 0.15, 0.4]], 'accent', 1.5));
   ([[-0.3, -0.12], [0.05, -0.15], [0.38, -0.12]] as Pt[]).forEach(c => p.ring(c, 0.14, 'ink', 2));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 13: पेड़ों की अम्मा 'तिमक्का'.
+
+/** A wooden chair seen from the front; stands (pass `standing: true`). */
+export const chair: Glyph = p => {
+  p.line([[-0.45, -1], [0.45, -1], [0.45, -0.45], [-0.45, -0.45]], 'accent', 3, true);
+  p.line([[-0.45, -0.45], [-0.45, 0.05]], 'accent', 3);
+  p.line([[0.45, -0.45], [0.45, 0.05]], 'accent', 3);
+  p.line([[-0.6, 0.05], [0.6, 0.05], [0.6, 0.2], [-0.6, 0.2]], 'accent', 3, true, 'accent');
+  p.line([[-0.5, 0.2], [-0.5, 1]], 'accent', 3);
+  p.line([[0.5, 0.2], [0.5, 1]], 'accent', 3);
+};
+
+/** A rubber tyre with its tread. */
+export const tyre: Glyph = p => {
+  p.ring([0, 0], 0.9, 'ink', 5);
+  p.ring([0, 0], 0.42, 'ink', 3);
+  for (let i = 0; i < 12; i++) {
+    const a = (i * 30 * Math.PI) / 180;
+    p.line([[0.6 * Math.cos(a), 0.6 * Math.sin(a)], [0.85 * Math.cos(a), 0.85 * Math.sin(a)]], 'ink', 2);
+  }
+};
+
+/** A pair of eyes with eyebrows (नेत्र). */
+export const eyes: Glyph = p => {
+  [-0.5, 0.5].forEach(x => {
+    p.line(arc([x, 0.1], 0.42, 0, 360, 18, 0.24), 'ink', 3, true);
+    p.ring([x, 0.1], 0.15, 'primary', 2, true);
+    p.ring([x, 0.1], 0.05, 'ink', 2, true);
+    p.line(arc([x, -0.05], 0.45, 200, 340, 8, 0.3), 'ink', 4);
+  });
+};
+
+/** The पद्मश्री: a round medal with a lotus on it, hanging from a ribbon. */
+export const lotusMedal: Glyph = p => {
+  p.line([[-0.45, -1], [-0.05, -0.1]], 'primary', 4);
+  p.line([[0.45, -1], [0.05, -0.1]], 'primary', 4);
+  p.ring([0, 0.4], 0.55, 'accent', 3);
+  p.line([[0, 0.05], [0.13, 0.35], [0, 0.65], [-0.13, 0.35]], 'primary', 2, true, 'primary');
+  p.line([[-0.05, 0.62], [-0.32, 0.3], [-0.35, 0.6]], 'primary', 2, true);
+  p.line([[0.05, 0.62], [0.32, 0.3], [0.35, 0.6]], 'primary', 2, true);
+};
+
+/** A hill with the dark mouth of a mine (खान) in it; stands (pass `standing: true`). */
+export const mineHill: Glyph = p => {
+  p.line([[-1, 1], [-0.55, -0.3], [-0.15, -0.75], [0.3, -0.45], [0.65, -0.6], [1, 1]], 'ink', 3);
+  p.line([[-0.35, 1], ...arc([0, 1], 0.35, 180, 360, 10, 0.55), [0.35, 1]], 'ink', 2.5, true, 'ink');
+};
+
+/** A low fence of stakes (बाड़) put round a young plant; stands (pass `standing: true`). */
+export const plantGuard: Glyph = p => {
+  [-0.8, -0.4, 0.4, 0.8].forEach(x => p.line([[x, 1], [x, -0.2]], 'accent', 3));
+  p.line([[-0.9, 0.05], [-0.3, 0.05]], 'accent', 2.5);
+  p.line([[0.3, 0.05], [0.9, 0.05]], 'accent', 2.5);
+  p.line([[-0.9, 0.55], [-0.3, 0.55]], 'accent', 2.5);
+  p.line([[0.3, 0.55], [0.9, 0.55]], 'accent', 2.5);
+};
+
+/** A road across the picture between y and y + 22, with a dashed middle line. */
+export function road(d: Draw, y: number, o: Opts = {}): Draw {
+  d.line([0, y], [320, y], { role: 'ink', stroke: 2.5, ...o });
+  d.line([0, y + 22], [320, y + 22], { role: 'ink', stroke: 2.5, ...o });
+  return d.line([8, y + 11], [312, y + 11], { role: 'grid', stroke: 2, dash: true, ...o });
+}
