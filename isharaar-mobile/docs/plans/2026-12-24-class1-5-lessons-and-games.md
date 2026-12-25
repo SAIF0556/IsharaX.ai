@@ -477,15 +477,15 @@ filled in by the coordinator as chapters land.
 | 3 | evs | 10 | This World of Things | वस्तुओं की दुनिया | book/book | ceev110.pdf / chev110.pdf | 6 games | 11 lessons |
 | 3 | evs | 11 | Making Things | कैसे बनीं ये वस्तुएँ? | book/book | ceev111.pdf / chev111.pdf | 6 games | 11 lessons |
 | 3 | evs | 12 | Taking Charge of Waste | क्या और कैसे करें इसका? | book/book | ceev112.pdf / chev112.pdf | 6 games | 10 lessons |
-| 3 | hindi | 1 | Learn | सीखो | ours/book | chve101.pdf | stub | stub |
-| 3 | hindi | 2 | The Ant | चींटी | ours/book | chve102.pdf | stub | stub |
-| 3 | hindi | 3 | How Many Legs? | कितने पैर? | ours/book | chve103.pdf | stub | stub |
-| 3 | hindi | 4 | Baya, Our Bird Queen! | बया हमारी चिड़िया रानी! | ours/book | chve104.pdf | stub | stub |
-| 3 | hindi | 5 | The Mango Tree | आम का पेड़ | ours/book | chve105.pdf | stub | stub |
-| 3 | hindi | 6 | Birbal’s Khichdi | बीरबल की खिचड़ी | ours/book | chve106.pdf | stub | stub |
-| 3 | hindi | 7 | A Letter to a Friend | मित्र को पत्र | ours/book | chve107.pdf | stub | stub |
-| 3 | hindi | 8 | The Clever Jackal | चतुर गीदड़ | ours/book | chve108.pdf | stub | stub |
-| 3 | hindi | 9 | Festival of Nature — Phooldei | प्रकृति पर्व — फूलदेई | ours/book | chve109.pdf | stub | stub |
+| 3 | hindi | 1 | Learn | सीखो | ours/book | chve101.pdf | 7 games | 11 lessons |
+| 3 | hindi | 2 | The Ant | चींटी | ours/book | chve102.pdf | 6 games | 9 lessons |
+| 3 | hindi | 3 | How Many Legs? | कितने पैर? | ours/book | chve103.pdf | 7 games | 14 lessons |
+| 3 | hindi | 4 | Baya, Our Bird Queen! | बया हमारी चिड़िया रानी! | ours/book | chve104.pdf | 7 games | 12 lessons |
+| 3 | hindi | 5 | The Mango Tree | आम का पेड़ | ours/book | chve105.pdf | 7 games | 14 lessons |
+| 3 | hindi | 6 | Birbal’s Khichdi | बीरबल की खिचड़ी | ours/book | chve106.pdf | 7 games | 15 lessons |
+| 3 | hindi | 7 | A Letter to a Friend | मित्र को पत्र | ours/book | chve107.pdf | 7 games | 11 lessons |
+| 3 | hindi | 8 | The Clever Jackal | चतुर गीदड़ | ours/book | chve108.pdf | 7 games | 10 lessons |
+| 3 | hindi | 9 | Festival of Nature — Phooldei | प्रकृति पर्व — फूलदेई | ours/book | chve109.pdf | 7 games | 12 lessons |
 | 3 | hindi | 10 | Tug of War | रस्साकशी | ours/book | chve110.pdf | stub | stub |
 | 3 | hindi | 11 | A Magic Box | एक जादुई पिटारा | ours/book | chve111.pdf | stub | stub |
 | 3 | hindi | 12 | Everyone’s Own Work | अपना-अपना काम | ours/book | chve112.pdf | stub | stub |
@@ -853,6 +853,15 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Page-level doubts for ch 8 to 13 are in the author's notes.
   - Two copies of the Maths Mela games helpers now exist (`melaGames.ts` for ch 1–7, `ch8to14-games.ts` for ch 8–14,
     with the same names). Merge them into one file.
+
+- *Class 3 Hindi (Veena), ch 1–9.*
+  - Ch 7: the word chain takes a word's last syllable and skips half letters, so रस्सी ends in सी; please check this
+    rule. The game-hunt grid is ours, not the book's.
+  - Ch 8: the preview font draws a lone भ oddly (words containing भ look fine); check it on a device. The coded
+    sentence ("मगरमच्छ बलुत सूखा लै।") is ours.
+  - Ch 9: the kit has no red, so बुरांस's red is given only in words (see item 9). क्रिसमस was chosen as the हेमंत
+    festival; the book leaves it open.
+  - Signs missing from the library: jackal, tail, stamp, jaggery, comma, full stop, bee, money.
 
 ## Further improvements
 
