@@ -1,0 +1,186 @@
+/**
+ * Glyphs for the Class 4 English (Santoor) words that the shared kit cannot draw: things and places from the
+ * stories, poems and exercises. Each draws in the unit box (-1..1, y down); draw them with `pic(d, word, ...)`
+ * or `draw(d, name, ...)` from `./kit`. Some generic shapes follow the Class 2 English glyphs.
+ */
+import { arc, type Glyph, type Pen } from '@/lineart/gen/figures';
+import type { Pt } from '@/lineart/scene';
+
+const oval = (c: Pt, rx: number, ry: number, n = 16): Pt[] => arc(c, rx, 0, 360, n, ry);
+const wheels = (p: Pen, xs: number[], r = 0.2, y = 1 - r): void => xs.forEach(x => p.ring([x, y], r, 'ink', 3));
+
+// ---------------------------------------------------------------------------------------------------
+// Places (they stand on `at`).
+
+const hospital: Glyph = p => {
+  p.line([[-0.85, -0.6], [0.85, -0.6], [0.85, 1], [-0.85, 1]], 'ink', 3, true);
+  p.line([[-0.12, -0.45], [0.12, -0.45], [0.12, -0.3], [0.27, -0.3], [0.27, -0.06], [0.12, -0.06], [0.12, 0.09], [-0.12, 0.09], [-0.12, -0.06], [-0.27, -0.06], [-0.27, -0.3], [-0.12, -0.3]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.2, 1], [-0.2, 0.5], [0.2, 0.5], [0.2, 1]], 'ink', 2.5);
+  [-0.6, 0.45].forEach(x => p.line([[x, 0.3], [x + 0.18, 0.3], [x + 0.18, 0.55], [x, 0.55]], 'ink', 2, true));
+};
+const bank: Glyph = p => {
+  p.line([[-0.95, -0.4], [0, -0.9], [0.95, -0.4]], 'ink', 3, true);
+  [-0.65, -0.22, 0.22, 0.65].forEach(x => p.line([[x, -0.3], [x, 0.85]], 'ink', 3));
+  p.line([[-0.95, 0.95], [0.95, 0.95]], 'ink', 4);
+};
+/** A post office: a building with a letter (envelope) on its front. */
+const postOffice: Glyph = p => {
+  p.line([[-0.85, -0.5], [0.85, -0.5], [0.85, 1], [-0.85, 1]], 'ink', 3, true);
+  p.line([[-0.95, -0.5], [0, -0.95], [0.95, -0.5]], 'ink', 3);
+  p.line([[-0.35, -0.3], [0.35, -0.3], [0.35, 0.15], [-0.35, 0.15]], 'accent', 2.5, true);
+  p.line([[-0.35, -0.3], [0, -0.05], [0.35, -0.3]], 'accent', 2.5);
+  p.line([[-0.2, 1], [-0.2, 0.5], [0.2, 0.5], [0.2, 1]], 'ink', 2.5);
+};
+/** A book store: a shop front with books on a shelf. */
+const bookStore: Glyph = p => {
+  p.line([[-0.95, -0.5], [0.95, -0.5], [0.8, -0.85], [-0.8, -0.85]], 'accent', 3, true, 'tint');
+  p.line([[-0.85, -0.5], [-0.85, 1]], 'ink', 3);
+  p.line([[0.85, -0.5], [0.85, 1]], 'ink', 3);
+  p.line([[-0.85, 0.35], [0.85, 0.35]], 'ink', 3);
+  [-0.6, -0.42, -0.24, 0.1, 0.28, 0.46].forEach((x, i) => p.line([[x, 0.35], [x, i % 2 ? 0.0 : -0.08], [x + 0.13, i % 2 ? 0.0 : -0.08], [x + 0.13, 0.35]], i % 3 ? 'ink' : 'primary', 2));
+};
+const park: Glyph = p => {
+  p.line([[-0.75, 1], [-0.75, 0.2]], 'ink', 3);
+  p.line(arc([-0.75, -0.2], 0.4, 0, 360, 14), 'primary', 3, true, 'tint');
+  p.line([[0.05, 1], [0.25, -0.2], [0.45, 1]], 'ink', 2.5);
+  p.line([[0.45, 1], [0.65, -0.2], [0.85, 1]], 'ink', 2.5);
+  p.line([[0.25, -0.2], [0.65, -0.2]], 'ink', 3);
+  p.line([[0.4, -0.2], [0.4, 0.55]], 'ink', 1.5);
+  p.line([[0.5, -0.2], [0.5, 0.55]], 'ink', 1.5);
+  p.line([[0.33, 0.55], [0.57, 0.55]], 'accent', 3);
+  p.line([[-0.4, 0.75], [0.0, 0.75]], 'accent', 3);
+  p.line([[-0.35, 0.75], [-0.35, 1]], 'accent', 2);
+  p.line([[-0.05, 0.75], [-0.05, 1]], 'accent', 2);
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Vehicles and things.
+
+/** An ambulance: a van with a cross and a light on top. */
+const ambulance: Glyph = p => {
+  p.line([[-0.95, -0.35], [0.4, -0.35], [0.95, 0.15], [0.95, 0.75], [-0.95, 0.75]], 'ink', 3, true);
+  p.line([[0.4, -0.35], [0.4, 0.15], [0.95, 0.15]], 'ink', 2);
+  p.line([[-0.55, -0.18], [-0.35, -0.18], [-0.35, 0.02], [-0.15, 0.02], [-0.15, 0.22], [-0.35, 0.22], [-0.35, 0.42], [-0.55, 0.42], [-0.55, 0.22], [-0.75, 0.22], [-0.75, 0.02], [-0.55, 0.02]], 'accent', 2, true, 'accent');
+  p.line([[-0.2, -0.35], [-0.2, -0.5], [0, -0.5], [0, -0.35]], 'accent', 2.5, true, 'accent');
+  wheels(p, [-0.55, 0.55], 0.22);
+};
+const wheelchair: Glyph = p => {
+  p.ring([-0.1, 0.35], 0.6, 'ink', 3.5);
+  p.ring([-0.1, 0.35], 0.08, 'ink', 2, true);
+  p.ring([0.75, 0.82], 0.16, 'ink', 3);
+  p.line([[-0.45, -0.85], [-0.35, -0.05], [0.55, -0.05], [0.75, 0.66]], 'ink', 3.5);
+  p.line([[-0.35, -0.05], [-0.45, -0.85], [-0.7, -0.85]], 'ink', 3.5);
+  p.line([[-0.35, -0.45], [0.35, -0.45]], 'grid', 2.5);
+};
+const broom: Glyph = p => {
+  p.line([[0.35, -0.95], [-0.05, 0.2]], 'accent', 3);
+  p.line([[-0.25, 0.15], [0.15, 0.25], [0.05, 1], [-0.7, 0.85]], 'accent', 2.5, true, 'tint');
+  [-0.5, -0.3, -0.1].forEach(x => p.line([[x + 0.15, 0.25], [x, 0.9]], 'accent', 1.2));
+};
+const key: Glyph = p => {
+  p.ring([-0.55, 0], 0.32, 'ink', 3);
+  p.line([[-0.23, 0], [0.9, 0]], 'ink', 3);
+  p.line([[0.55, 0], [0.55, 0.3]], 'ink', 3);
+  p.line([[0.8, 0], [0.8, 0.25]], 'ink', 3);
+};
+/** A bunch of keys on a ring. */
+const keys: Glyph = p => {
+  p.ring([0, -0.6], 0.25, 'ink', 3);
+  [-35, 0, 35].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    const s = Math.sin(r);
+    const c = Math.cos(r);
+    const P = (x: number, y: number): Pt => [x * c - y * s, -0.45 + x * s + y * c];
+    p.ring(P(0, 0.2), 0.14, 'ink', 2.5);
+    p.line([P(0, 0.34), P(0, 1.2)], 'ink', 3);
+    p.line([P(0, 1.0), P(0.18, 1.0)], 'ink', 2.5);
+    p.line([P(0, 1.15), P(0.15, 1.15)], 'ink', 2.5);
+  });
+};
+/** A bundle of sticks tied in the middle. */
+const sticks: Glyph = p => {
+  [-0.36, -0.18, 0, 0.18, 0.36].forEach((x, i) => p.line([[x - 0.1 + i * 0.04, -0.95], [x + 0.1 - i * 0.04, 0.95]], 'ink', 3));
+  p.line([[-0.5, 0], [0.5, 0]], 'accent', 4);
+  p.line([[-0.5, 0.12], [0.5, 0.12]], 'accent', 2);
+};
+/** A bouquet: flowers tied together. */
+const bouquet: Glyph = p => {
+  p.line([[-0.25, 0.25], [0, 1], [0.25, 0.25]], 'primary', 3, true, 'tint');
+  [[-0.45, -0.35], [0, -0.6], [0.45, -0.35], [-0.2, 0.0], [0.25, 0.0]].forEach(([x, y]) => {
+    const c: Pt = [x ?? 0, y ?? 0];
+    p.ring(c, 0.1, 'accent', 2, true);
+    for (let i = 0; i < 5; i++) {
+      const a = (i * 2 * Math.PI) / 5;
+      p.ring([c[0] + 0.17 * Math.cos(a), c[1] + 0.17 * Math.sin(a)], 0.09, 'accent', 2);
+    }
+  });
+  p.line([[-0.2, 0.55], [0.2, 0.55]], 'accent', 3);
+};
+const bee: Glyph = p => {
+  p.line(arc([-0.1, -0.3], 0.28, 0, 360, 10, 0.2), 'ink', 2, true, 'tint');
+  p.line(arc([0.25, -0.3], 0.28, 0, 360, 10, 0.2), 'ink', 2, true, 'tint');
+  p.line(arc([0.05, 0.2], 0.6, 0, 360, 16, 0.36), 'ink', 3, true, 'accent');
+  [-0.15, 0.1, 0.35].forEach(x => p.line([[x, -0.12], [x, 0.52]], 'ink', 3));
+  p.ring([-0.72, 0.15], 0.2, 'ink', 3, true);
+  p.line([[0.65, 0.2], [0.9, 0.2]], 'ink', 2.5);
+};
+/** A beehive hanging from a branch. */
+const hive: Glyph = p => {
+  p.line([[-1, -0.9], [1, -0.9]], 'ink', 3);
+  p.line([[0, -0.9], [0, -0.7]], 'ink', 2);
+  [[-0.7, 0.35], [-0.4, 0.55], [-0.05, 0.7], [0.3, 0.6], [0.6, 0.45]].forEach(([y, r]) => p.line(oval([0, y ?? 0], r ?? 0.5, 0.15, 14), 'accent', 2.5, true));
+  p.ring([0, 0.55], 0.12, 'ink', 2.5, true);
+};
+/** A wolf: a dog-like animal with pointed ears, standing on `at`. */
+const wolf: Glyph = p => {
+  p.line(oval([-0.1, 0.2], 0.6, 0.26), 'ink', 3, true, 'tint');
+  p.line([[0.38, 0.05], [0.55, -0.25], [0.72, -0.22], [1.0, -0.02], [0.62, 0.12]], 'ink', 3, true, 'tint');
+  p.line([[0.56, -0.24], [0.6, -0.48], [0.7, -0.22]], 'ink', 2.5, true);
+  p.ring([0.72, -0.1], 0.04, 'ink', 1.5, true);
+  p.line([[-0.68, 0.12], [-0.98, 0.42], [-0.88, 0.55], [-0.62, 0.3]], 'ink', 2.5, true, 'tint');
+  [-0.5, -0.3, 0.15, 0.35].forEach(x => p.line([[x, 0.42], [x, 1]], 'ink', 3));
+};
+/** An envelope (a letter). */
+const letter: Glyph = p => {
+  p.line([[-0.9, -0.55], [0.9, -0.55], [0.9, 0.55], [-0.9, 0.55]], 'ink', 3, true);
+  p.line([[-0.9, -0.55], [0, 0.1], [0.9, -0.55]], 'ink', 2.5);
+};
+/** A window with four panes. */
+const window: Glyph = p => {
+  p.line([[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]], 'ink', 3, true);
+  p.line([[0, -0.8], [0, 0.8]], 'ink', 2);
+  p.line([[-0.8, 0], [0.8, 0]], 'ink', 2);
+};
+/** A plate of food (a roti and rice). */
+const plate: Glyph = p => {
+  p.line(oval([0, 0.3], 0.95, 0.35), 'ink', 3, true);
+  p.line(oval([0, 0.3], 0.7, 0.24), 'grid', 1.5, true);
+  p.line(oval([-0.25, 0.22], 0.3, 0.12), 'accent', 2.5, true, 'tint');
+  [0.2, 0.32, 0.44].forEach(x => p.ring([x, 0.25], 0.05, 'ink', 1.5, true));
+};
+
+/** Glyphs of this unit by name. */
+export const G4 = {
+  hospital,
+  bank,
+  postOffice,
+  bookStore,
+  park,
+  ambulance,
+  wheelchair,
+  broom,
+  key,
+  keys,
+  sticks,
+  bouquet,
+  bee,
+  hive,
+  wolf,
+  letter,
+  window,
+  plate,
+} satisfies Record<string, Glyph>;
+export type G4Name = keyof typeof G4;
+
+/** Glyphs whose feet (or bottom) sit on `at`. */
+export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf']);
