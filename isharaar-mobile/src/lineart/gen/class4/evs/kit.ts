@@ -1143,3 +1143,97 @@ export const walnutBoat: Glyph = p => {
   p.line([[0, 0], [0, -0.8]], 'ink', 2);
   p.line([[0.03, -0.75], [0.4, -0.3], [0.03, -0.3]], 'ink', 2, true, 'accent');
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 8 (How Things are Made): paper, pulp, dyes and the 5Rs.
+
+/** A folded newspaper with column lines and a small tree picture on the front. */
+export const newspaper: Glyph = p => {
+  p.line([[-0.9, -0.7], [0.9, -0.7], [0.9, 0.7], [-0.9, 0.7]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.75, -0.5], [0.75, -0.5]], 'ink', 3);
+  [-0.25, -0.05, 0.15, 0.35, 0.5].forEach(y => p.line([[0.05, y], [0.75, y]], 'grid', 1.5));
+  p.line([[-0.45, 0.5], [-0.45, 0.15]], 'ink', 2);
+  p.ring([-0.45, -0.05], 0.22, 'primary', 2);
+};
+
+/** A rough pot made of recycled paper: bumpy outline and dotted texture. */
+export const paperPot: Glyph = p => {
+  p.line([[-0.5, -0.8], [-0.62, -0.4], [-0.75, 0.1], [-0.6, 0.6], [-0.35, 0.9], [0.35, 0.9], [0.6, 0.6], [0.75, 0.1], [0.62, -0.4], [0.5, -0.8]], 'ink', 3, true, 'tint');
+  ([[-0.3, -0.4], [0.2, -0.5], [0.4, -0.1], [-0.4, 0.2], [0, 0.1], [0.3, 0.45], [-0.15, 0.55]] as Pt[]).forEach(c => p.ring(c, 0.05, 'ink', 1.5, true));
+};
+
+/** A bowl of torn paper bits soaking in water, with a few seeds. */
+export const soakingBowl: Glyph = p => {
+  p.line(arc([0, -0.1], 0.95, 0, 180, 12, 0.85), 'ink', 3, true, 'tint');
+  p.line([[-0.9, 0.05], [0.9, 0.05]], 'primary', 2);
+  ([[-0.5, 0.25], [-0.1, 0.35], [0.3, 0.22], [0.55, 0.4], [-0.3, 0.5]] as Pt[]).forEach(([x, y]) => p.line([[x - 0.12, y - 0.06], [x + 0.12, y - 0.1], [x + 0.1, y + 0.06], [x - 0.1, y + 0.08]], 'ink', 1.5, true));
+  ([[0.1, 0.55], [-0.6, 0.45], [0.45, 0.6]] as Pt[]).forEach(c => p.ring(c, 0.04, 'accent', 2, true));
+};
+
+/** A rolling pin over a thin sheet. */
+export const rollingPin: Glyph = p => {
+  p.line([[-1, 0.5], [1, 0.5], [0.85, 0.65], [-0.85, 0.65]], 'ink', 2, true, 'tint');
+  p.line([[-0.55, -0.05], [0.55, -0.05], [0.55, 0.3], [-0.55, 0.3]], 'accent', 3, true, 'accent');
+  p.line([[-0.55, 0.12], [-0.9, 0.12]], 'ink', 3);
+  p.line([[0.55, 0.12], [0.9, 0.12]], 'ink', 3);
+};
+
+/** A greeting card standing open, with a flower on the front. */
+export const greetingCard: Glyph = p => {
+  p.line([[0, -0.8], [-0.85, -0.6], [-0.85, 0.85], [0, 0.95]], 'ink', 2.5, true, 'tint');
+  p.line([[0, -0.8], [0.85, -0.6], [0.85, 0.85], [0, 0.95]], 'ink', 2.5, true);
+  p.ring([-0.42, 0], 0.16, 'accent', 2.5, true);
+  [0, 72, 144, 216, 288].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    p.ring([-0.42 + 0.28 * Math.cos(r), 0.28 * Math.sin(r)], 0.11, 'accent', 2);
+  });
+  [0.1, 0.3, 0.5].forEach(y => p.line([[0.2, y], [0.65, y + 0.03]], 'grid', 1.5));
+};
+
+/** A palm-leaf manuscript (talapatra): long strips tied with a string. */
+export const talapatra: Glyph = p => {
+  [-0.3, 0, 0.3].forEach(y => p.line([[-0.95, y - 0.1], [0.95, y - 0.1], [0.95, y + 0.1], [-0.95, y + 0.1]], 'ink', 2, true, 'accent'));
+  [-0.3, 0, 0.3].forEach(y => p.line([[-0.6, y], [0.6, y]], 'ink', 1));
+  p.line([[0, -0.55], [0, 0.55]], 'ink', 1.5);
+};
+
+/** A tissue box with a tissue sticking out. */
+export const tissueBox: Glyph = p => {
+  p.line([[-0.9, -0.2], [0.9, -0.2], [0.9, 0.7], [-0.9, 0.7]], 'ink', 3, true, 'tint');
+  p.line([[-0.3, -0.2], [-0.2, -0.75], [0.05, -0.55], [0.25, -0.85], [0.3, -0.2]], 'ink', 2, true);
+};
+
+/** A cardboard box, taped. */
+export const cardboardBox: Glyph = p => {
+  p.line([[-0.9, -0.4], [0.5, -0.4], [0.5, 0.8], [-0.9, 0.8]], 'ink', 3, true, 'accent');
+  p.line([[-0.9, -0.4], [-0.5, -0.8], [0.9, -0.8], [0.5, -0.4]], 'ink', 3, true, 'tint');
+  p.line([[0.5, 0.8], [0.9, 0.4], [0.9, -0.8]], 'ink', 3);
+  p.line([[-0.2, -0.4], [0.2, -0.8]], 'ink', 1.5);
+};
+
+/** Braille dots: a sheet with raised dot cells (filled dots are raised). */
+export const braille: Glyph = p => {
+  p.line([[-0.95, -0.7], [0.95, -0.7], [0.95, 0.7], [-0.95, 0.7]], 'ink', 2.5, true, 'tint');
+  const cells: number[][] = [[1, 0, 1, 1, 0, 0], [1, 1, 0, 0, 1, 0], [1, 0, 0, 1, 1, 1]];
+  cells.forEach((cell, ci) =>
+    cell.forEach((on, k) => {
+      const c: Pt = [-0.55 + ci * 0.55 + (k % 2) * 0.2, -0.3 + Math.floor(k / 2) * 0.3];
+      p.ring(c, 0.07, 'ink', 1.5, on === 1);
+    }),
+  );
+};
+
+/** A single-use paper cup. */
+export const paperCup: Glyph = p => {
+  p.line([[-0.55, -0.8], [0.55, -0.8], [0.4, 0.85], [-0.4, 0.85]], 'ink', 3, true, 'tint');
+  p.line([[-0.6, -0.8], [0.6, -0.8]], 'ink', 3.5);
+  p.line([[-0.48, -0.3], [0.48, -0.3]], 'accent', 2);
+};
+
+/** A gift bag with handles and a bow. */
+export const giftBag: Glyph = p => {
+  p.line([[-0.7, -0.4], [0.7, -0.4], [0.8, 0.9], [-0.8, 0.9]], 'ink', 3, true, 'tint');
+  p.line(arc([0, -0.4], 0.35, 180, 360, 8, 0.4), 'ink', 2.5);
+  p.line([[0, -0.1], [-0.35, -0.25], [-0.35, 0.05], [0, -0.1], [0.35, -0.25], [0.35, 0.05], [0, -0.1]], 'accent', 2.5);
+  p.line([[0, -0.1], [0, 0.9]], 'accent', 2);
+};
