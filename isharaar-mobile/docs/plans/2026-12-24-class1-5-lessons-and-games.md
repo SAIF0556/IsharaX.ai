@@ -495,18 +495,18 @@ filled in by the coordinator as chapters land.
 | 3 | hindi | 16 | Chandrayaan (A Dialogue) | चंद्रयान (संवाद) | ours/book | chve116.pdf | stub | stub |
 | 3 | hindi | 17 | The Talking Cave | बोलने वाली माँद | ours/book | chve117.pdf | stub | stub |
 | 3 | hindi | 18 | We Are Many, Yet One | हम अनेक किंतु एक | ours/book | chve118.pdf | stub | stub |
-| 3 | english | 1 | Colours | रंग | book/ours | cesa101.pdf | stub | stub |
-| 3 | english | 2 | Badal and Moti | बादल और मोती | book/ours | cesa102.pdf | stub | stub |
-| 3 | english | 3 | Best Friends | सबसे अच्छे दोस्त | book/ours | cesa103.pdf | stub | stub |
-| 3 | english | 4 | Out in the Garden | बगीचे में | book/ours | cesa104.pdf | stub | stub |
-| 3 | english | 5 | Talking Toys | बोलते खिलौने | book/ours | cesa105.pdf | stub | stub |
-| 3 | english | 6 | Paper Boats | कागज़ की नावें | book/ours | cesa106.pdf | stub | stub |
-| 3 | english | 7 | The Big Laddoo | बड़ा लड्डू | book/ours | cesa107.pdf | stub | stub |
-| 3 | english | 8 | Thank God! | भगवान का शुक्रिया! | book/ours | cesa108.pdf | stub | stub |
-| 3 | english | 9 | Madhu’s Wish | मधु की इच्छा | book/ours | cesa109.pdf | stub | stub |
-| 3 | english | 10 | Night | रात | book/ours | cesa110.pdf | stub | stub |
-| 3 | english | 11 | Chanda Mama Counts the Stars | चंदा मामा तारे गिनते हैं | book/ours | cesa111.pdf | stub | stub |
-| 3 | english | 12 | Chandrayaan | चंद्रयान | book/ours | cesa112.pdf | stub | stub |
+| 3 | english | 1 | Colours | रंग | book/ours | cesa101.pdf | 7 games | 10 lessons |
+| 3 | english | 2 | Badal and Moti | बादल और मोती | book/ours | cesa102.pdf | 7 games | 10 lessons |
+| 3 | english | 3 | Best Friends | सबसे अच्छे दोस्त | book/ours | cesa103.pdf | 7 games | 9 lessons |
+| 3 | english | 4 | Out in the Garden | बगीचे में | book/ours | cesa104.pdf | 7 games | 9 lessons |
+| 3 | english | 5 | Talking Toys | बोलते खिलौने | book/ours | cesa105.pdf | 8 games | 11 lessons |
+| 3 | english | 6 | Paper Boats | कागज़ की नावें | book/ours | cesa106.pdf | 7 games | 9 lessons |
+| 3 | english | 7 | The Big Laddoo | बड़ा लड्डू | book/ours | cesa107.pdf | 7 games | 9 lessons |
+| 3 | english | 8 | Thank God! | भगवान का शुक्रिया! | book/ours | cesa108.pdf | 7 games | 10 lessons |
+| 3 | english | 9 | Madhu’s Wish | मधु की इच्छा | book/ours | cesa109.pdf | 7 games | 9 lessons |
+| 3 | english | 10 | Night | रात | book/ours | cesa110.pdf | 7 games | 8 lessons |
+| 3 | english | 11 | Chanda Mama Counts the Stars | चंदा मामा तारे गिनते हैं | book/ours | cesa111.pdf | 7 games | 9 lessons |
+| 3 | english | 12 | Chandrayaan | चंद्रयान | book/ours | cesa112.pdf | 7 games | 9 lessons |
 | 3 | arts | 1 | Objects in Art | कला एवं वस्तुएँ | book/book | cebu101.pdf / chbu101.pdf | stub | stub |
 | 3 | arts | 2 | Plants in Art | कला एवं पेड़-पौधे | book/book | cebu102.pdf / chbu102.pdf | stub | stub |
 | 3 | arts | 3 | Animals in Art | कला एवं जीव-जंतु | book/book | cebu103.pdf / chbu103.pdf | stub | stub |
@@ -874,6 +874,15 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Signs missing from the library: whole, fold, rope, boundary, breadth, money, rupee, buy, vegetable, fruit,
     estimate, difference.
 
+- *Class 3 English (Santoor), ch 1–12.*
+  - a/an: the book teaches it by sound; the lessons use the first-letter rule (a, e, i, o, u take "an") because
+    learners work from the written word. Teachers should add exceptions such as "an hour".
+  - Sound tasks made visual: blends, listening lists, hiccups and wind chimes. Each change is in the author's notes
+    and needs a teacher review.
+  - Colours are named in words (wet/dry bins, red/yellow paper bits) because the kit has no true colours (item 9).
+  - About 75 words have no sign video yet (for example palace, hiccups, tears, brother, week). Some step sign lists
+    name them; those steps show no video until the signs are added.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -951,3 +960,9 @@ Not needed for this branch; worth doing next, roughly in order.
     sums with regrouping marks into the shared kit. Class 4 Maths 1–7 built its own copies in `ch1to7-kit.ts`.
 26. **Bilingual unit text.** Add a text helper that writes units as m/cm in English and मी./से.मी. in Hindi, so
     authors stop spelling them out by hand in each string.
+27. **Shared English glyphs and poses.** Move common drawings from `gen/class3/english/glyphs.ts` into the shared
+    kit (rabbit, tortoise, mango, jug, TV, rocket, crescent moon, dustbin), and add a person `sit` pose without the
+    bench and a `holding` option for front-view figures.
+28. **`markedWord` letter spacing.** Narrow letters such as i and l leave uneven gaps; space letters by their width.
+29. **Authoring guide: adapting sound tasks.** Add a short section on turning "say aloud" and "listen" tasks into
+    reading, letter-pattern or picture tasks, with the patterns the authors have used so far.
