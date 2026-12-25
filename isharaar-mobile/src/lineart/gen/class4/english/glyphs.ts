@@ -159,6 +159,105 @@ const plate: Glyph = p => {
   [0.2, 0.32, 0.44].forEach(x => p.ring([x, 0.25], 0.05, 'ink', 1.5, true));
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 2: The Tinkling Bells.
+
+/** A young goat (a kid): small body, short horns, a little tail; stands on `at`. */
+const goat: Glyph = p => {
+  p.line(oval([-0.1, 0.15], 0.55, 0.28), 'ink', 3, true);
+  p.line([[0.35, 0.0], [0.5, -0.45], [0.85, -0.35], [0.9, -0.15], [0.55, -0.05]], 'ink', 3, true);
+  p.line([[0.55, -0.42], [0.5, -0.65]], 'ink', 2.5);
+  p.line([[0.66, -0.42], [0.66, -0.66]], 'ink', 2.5);
+  p.line([[0.5, -0.3], [0.32, -0.2]], 'ink', 2.5);
+  p.ring([0.7, -0.28], 0.04, 'ink', 1.5, true);
+  p.line([[-0.62, 0.02], [-0.75, -0.18]], 'ink', 2.5);
+  [-0.45, -0.28, 0.12, 0.28].forEach(x => p.line([[x, 0.4], [x, 1]], 'ink', 3));
+};
+/** Two small bells on a string. */
+const bells: Glyph = p => {
+  p.line(arc([0, -0.55], 0.75, 200, 340, 10, 0.3), 'ink', 2);
+  [-0.45, 0.45].forEach(x => {
+    p.line([[x, -0.55], [x, -0.3]], 'ink', 2);
+    p.line([[x - 0.12, -0.3], [x + 0.12, -0.3], [x + 0.3, 0.45], [x - 0.3, 0.45]], 'accent', 3, true, 'accent');
+    p.ring([x, 0.58], 0.1, 'accent', 2.5, true);
+  });
+};
+const shop: Glyph = p => {
+  p.line([[-0.95, -0.5], [0.95, -0.5], [0.8, -0.85], [-0.8, -0.85]], 'accent', 3, true, 'tint');
+  [-0.57, -0.19, 0.19, 0.57].forEach(x => p.line([[x, -0.5], [x + 0.06, -0.85]], 'accent', 1.5));
+  p.line([[-0.85, -0.5], [-0.85, 1]], 'ink', 3);
+  p.line([[0.85, -0.5], [0.85, 1]], 'ink', 3);
+  p.line([[-0.85, 0.35], [0.85, 0.35]], 'ink', 3);
+  p.line([[-0.85, -0.05], [0.85, -0.05]], 'ink', 1.5);
+  [-0.55, -0.15, 0.25, 0.6].forEach((x, i) => p.line([[x - 0.1, i % 2 ? -0.05 : 0.35], [x - 0.1, (i % 2 ? -0.05 : 0.35) - 0.25], [x + 0.1, (i % 2 ? -0.05 : 0.35) - 0.25], [x + 0.1, i % 2 ? -0.05 : 0.35]], 'primary', 2));
+};
+const mango: Glyph = p => {
+  p.line([[-0.2, -0.6], [0.35, -0.55], [0.7, -0.1], [0.6, 0.45], [0.1, 0.72], [-0.45, 0.5], [-0.62, 0.0], [-0.5, -0.42]], 'accent', 3, true, 'accent');
+  p.line([[-0.15, -0.6], [-0.1, -0.82]], 'ink', 2.5);
+  p.line([[-0.1, -0.82], [0.3, -0.98], [0.52, -0.82], [0.15, -0.7]], 'primary', 2.5, true);
+};
+const tomato: Glyph = p => {
+  p.line(oval([0, 0.15], 0.75, 0.62), 'accent', 3, true, 'accent');
+  p.line([[-0.35, -0.5], [0, -0.35], [0.35, -0.5], [0.15, -0.3], [0, -0.6], [-0.15, -0.3]], 'primary', 2.5, true);
+};
+const brinjal: Glyph = p => {
+  p.line([[-0.2, -0.45], [0.35, -0.3], [0.6, 0.2], [0.45, 0.75], [-0.05, 0.9], [-0.45, 0.6], [-0.5, 0.0]], 'ink', 3, true, 'tint');
+  p.line([[-0.35, -0.45], [0.05, -0.65], [0.35, -0.4], [0.05, -0.3]], 'primary', 2.5, true, 'primary');
+  p.line([[0.05, -0.65], [0.1, -0.95]], 'primary', 3);
+};
+const pineapple: Glyph = p => {
+  p.line(oval([0, 0.35], 0.5, 0.6), 'accent', 3, true, 'tint');
+  [-0.25, 0.05, 0.35].forEach(y => p.line([[-0.45, y], [0.45, y + 0.3]], 'accent', 1.5));
+  [-0.25, 0.05, 0.35].forEach(y => p.line([[0.45, y], [-0.45, y + 0.3]], 'accent', 1.5));
+  p.line([[-0.3, -0.25], [-0.45, -0.75], [-0.1, -0.35], [0, -0.95], [0.1, -0.35], [0.45, -0.75], [0.3, -0.25]], 'primary', 2.5);
+};
+/** A rupee note; the text is drawn by the caller. */
+const note: Glyph = p => {
+  p.line([[-0.95, -0.5], [0.95, -0.5], [0.95, 0.5], [-0.95, 0.5]], 'primary', 3, true, 'tint');
+  p.ring([0.55, 0], 0.25, 'primary', 2);
+};
+const chocolate: Glyph = p => {
+  p.line([[-0.9, -0.45], [0.9, -0.45], [0.9, 0.45], [-0.9, 0.45]], 'ink', 3, true, 'tint');
+  [-0.45, 0, 0.45].forEach(x => p.line([[x, -0.45], [x, 0.45]], 'ink', 1.5));
+  p.line([[-0.9, 0], [0.9, 0]], 'ink', 1.5);
+};
+const shoes: Glyph = p => {
+  [-0.5, 0.45].forEach(dx => {
+    p.line([[dx - 0.45, 0.6], [dx - 0.45, 0.1], [dx - 0.15, 0.1], [dx, 0.3], [dx + 0.4, 0.38], [dx + 0.48, 0.6]], 'ink', 3, true);
+  });
+};
+const chair: Glyph = p => {
+  p.line([[-0.45, -0.95], [-0.45, 1]], 'ink', 3.5);
+  p.line([[-0.45, 0.15], [0.55, 0.15], [0.55, 1]], 'ink', 3.5);
+  p.line([[-0.45, -0.95], [-0.15, -0.95], [-0.15, 0.15]], 'ink', 3);
+};
+const pen: Glyph = p => {
+  p.line([[-0.9, 0.55], [0.55, -0.45], [0.7, -0.25], [-0.75, 0.75]], 'ink', 3, true);
+  p.line([[-0.9, 0.55], [-1, 0.85], [-0.75, 0.75]], 'ink', 2.5);
+  p.line([[0.2, -0.35], [0.5, -0.7]], 'ink', 2.5);
+};
+/** A pen broken in two. */
+const brokenPen: Glyph = p => {
+  p.line([[-0.95, 0.65], [-0.2, 0.1], [-0.05, 0.3], [-0.8, 0.85]], 'ink', 3, true);
+  p.line([[0.1, 0.05], [0.75, -0.45], [0.9, -0.25], [0.25, 0.25]], 'ink', 3, true);
+  p.line([[-0.15, 0.0], [0.05, -0.2]], 'accent', 2);
+  p.line([[0.05, 0.4], [0.2, 0.55]], 'accent', 2);
+};
+const notebook: Glyph = p => {
+  p.line([[-0.65, -0.85], [0.7, -0.85], [0.7, 0.85], [-0.65, 0.85]], 'ink', 3, true);
+  [-0.6, -0.3, 0, 0.3, 0.6].forEach(y => p.ring([-0.65, y], 0.08, 'ink', 1.5));
+  [-0.45, -0.15, 0.15, 0.45].forEach(y => p.line([[-0.4, y], [0.5, y]], 'grid', 1.5));
+};
+/** A lunch box with food. */
+const lunchBox: Glyph = p => {
+  p.line([[-0.85, -0.2], [0.85, -0.2], [0.85, 0.7], [-0.85, 0.7]], 'accent', 3, true);
+  p.line([[-0.9, -0.2], [-0.9, -0.45], [0.9, -0.45], [0.9, -0.2]], 'accent', 3, true, 'tint');
+  p.line([[0, -0.2], [0, 0.7]], 'accent', 2);
+  p.ring([-0.42, 0.25], 0.18, 'ink', 2);
+  p.line([[0.2, 0.15], [0.65, 0.15]], 'ink', 2);
+  p.line([[0.2, 0.4], [0.65, 0.4]], 'ink', 2);
+};
+
 /** Glyphs of this unit by name. */
 export const G4 = {
   hospital,
@@ -179,8 +278,23 @@ export const G4 = {
   letter,
   window,
   plate,
+  goat,
+  bells,
+  shop,
+  mango,
+  tomato,
+  brinjal,
+  pineapple,
+  note,
+  chocolate,
+  shoes,
+  chair,
+  pen,
+  brokenPen,
+  notebook,
+  lunchBox,
 } satisfies Record<string, Glyph>;
 export type G4Name = keyof typeof G4;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf']);
+export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf', 'goat', 'shop', 'chair']);
