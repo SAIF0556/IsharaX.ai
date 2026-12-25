@@ -244,3 +244,26 @@ export const wolf: Glyph = p => {
   p.line([[-0.75, 0.15], [-1, 0.5], [-0.85, 0.55]], 'ink', 3);
   [-0.55, -0.3, 0.1, 0.3].forEach(x => p.line([[x, 0.45], [x, 1]], 'ink', 3));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 22: the four directions.
+
+/**
+ * A child seen from above, facing right (+x), arms spread: the left hand reaches up the picture (-y) and the right
+ * hand down (+y), as on a map with north at the top. The nose marks the way the child faces; centred.
+ */
+export const childFromAbove: Glyph = p => {
+  p.line([[0, -0.5], [0, -0.92]], 'ink', 3.5);
+  p.line([[0, 0.5], [0, 0.92]], 'ink', 3.5);
+  p.ring([0, -0.95], 0.08, 'ink', 2.5, true);
+  p.ring([0, 0.95], 0.08, 'ink', 2.5, true);
+  p.line(arc([0, 0], 0.22, 0, 360, 16, 0.55), 'primary', 3, true, 'tint');
+  p.ring([0.04, 0], 0.22, 'ink', 3);
+  p.line([[0.24, -0.07], [0.4, 0], [0.24, 0.07]], 'ink', 2.5, true, 'ink');
+};
+
+/** Hailstones (ओले): little round stones falling from a cloud; centred. */
+export const hail: Glyph = p => {
+  p.line(arc([-0.35, -0.45], 0.35, 180, 360, 8).concat(arc([0.2, -0.5], 0.45, 200, 360, 8), [[0.65, -0.2], [-0.7, -0.2]]), 'ink', 3, true);
+  [[-0.5, 0.2], [0, 0.35], [0.45, 0.15], [-0.25, 0.7], [0.25, 0.8]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.1, 'grid', 2.5, true));
+};
