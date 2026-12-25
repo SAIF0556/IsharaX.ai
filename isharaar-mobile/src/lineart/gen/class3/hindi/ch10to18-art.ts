@@ -258,3 +258,34 @@ export const plough: Glyph = p => {
   p.line([[0.3, 0.7], [0.75, 1], [0.95, 0.9]], 'ink', 3);
   p.line([[0.45, 0.85], [0.6, 0.2], [0.8, 0.1]], 'ink', 3);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 12: अपना-अपना काम.
+
+/** A tree loaded with round fruit, its roots showing below the ground line (y 0.55 in the box). */
+export const fruitTree = (roots: boolean): Glyph => p => {
+  p.line([[-0.1, 0.55], [-0.08, -0.15], [0.08, -0.15], [0.1, 0.55]], 'ink', 3, true);
+  p.line(arc([0, -0.45], 0.75, 0, 360, 22, 0.45), 'primary', 3, true);
+  ([[-0.45, -0.5], [-0.15, -0.65], [0.2, -0.45], [0.45, -0.6], [-0.3, -0.25], [0.35, -0.25], [0, -0.3]] as Pt[]).forEach(c => p.ring(c, 0.08, 'accent', 2, true));
+  if (roots) {
+    p.line([[-0.05, 0.55], [-0.35, 0.8], [-0.55, 0.85]], 'accent', 2.5);
+    p.line([[0, 0.55], [0, 0.95]], 'accent', 2.5);
+    p.line([[0.05, 0.55], [0.35, 0.78], [0.55, 0.9]], 'accent', 2.5);
+  }
+};
+
+/** A jar of honey with a lid and a drip. */
+export const honeyJar: Glyph = p => {
+  p.line([[-0.6, -0.4], [0.6, -0.4], [0.7, 0.85], [-0.7, 0.85]], 'ink', 3, true);
+  p.line([[-0.7, -0.75], [0.7, -0.75], [0.7, -0.4], [-0.7, -0.4]], 'accent', 3, true, 'accent');
+  p.line([[-0.6, 0.1], [0.62, 0.1]], 'accent', 2);
+  p.line([[-0.2, -0.4], [-0.2, -0.1]], 'accent', 2.5);
+};
+
+/** A bird's nest: a woven bowl with eggs in it. */
+export const nest: Glyph = p => {
+  p.line([...arc([0, 0], 0.85, 0, 180, 14, 0.6)], 'accent', 3);
+  p.line([[-0.85, 0], [0.85, 0]], 'accent', 3);
+  [-0.6, -0.2, 0.2, 0.6].forEach(x => p.line([[x - 0.15, 0.1], [x + 0.15, 0.4]], 'accent', 1.5));
+  ([[-0.3, -0.12], [0.05, -0.15], [0.38, -0.12]] as Pt[]).forEach(c => p.ring(c, 0.14, 'ink', 2));
+};
