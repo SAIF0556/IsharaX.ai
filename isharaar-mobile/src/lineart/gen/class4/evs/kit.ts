@@ -1010,3 +1010,136 @@ export function rope(d: Draw, a: Pt, b: Pt, depth: number, o: { at?: number } = 
   });
   d.path(pts, { stroke: 2, role: 'accent', at: o.at ?? d.t });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 7 (How Things Work): spinners, tops, boats, floating and sinking.
+
+/** A bangle seen at a slant: a thick ring. */
+export const bangle: Glyph = p => {
+  p.line(arc([0, 0], 0.95, 0, 360, 20, 0.45), 'accent', 3.5, true);
+  p.line(arc([0, 0], 0.75, 0, 360, 20, 0.33), 'accent', 2, true);
+};
+
+/** An eraser: a block. */
+export const eraser: Glyph = p => {
+  p.line([[-0.9, -0.2], [0.6, -0.5], [0.95, -0.25], [-0.55, 0.05]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.9, -0.2], [-0.9, 0.25], [-0.55, 0.5], [0.95, 0.2], [0.95, -0.25]], 'ink', 2.5);
+  p.line([[-0.55, 0.05], [-0.55, 0.5]], 'ink', 2.5);
+};
+
+/** A wooden top (lattu) on its point, with its string groove. */
+export const lattu: Glyph = p => {
+  p.line([[0, 1], [-0.7, 0.05], ...arc([0, -0.1], 0.72, 180, 360, 10).slice(1), [0, 1]], 'ink', 3, true, 'accent');
+  p.line([[-0.6, 0.15], [0.6, 0.15]], 'ink', 1.5);
+  p.line([[-0.45, 0.35], [0.45, 0.35]], 'ink', 1.5);
+  p.line([[0, -0.82], [0, -1]], 'ink', 3);
+};
+
+/**
+ * A card spinner seen from the side: a flat disc (or square) on a toothpick. `offset` moves the toothpick away from
+ * the centre; `square` draws a square card.
+ */
+export function spinner(d: Draw, c: Pt, w: number, o: { at?: number; offset?: number; square?: boolean; tilt?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const off = o.offset ?? 0;
+  const tilt = o.tilt ?? 0;
+  const h = w * 0.3;
+  if (o.square) d.poly([[c[0] - w / 2, c[1] + tilt], [c[0] - w / 4, c[1] - h], [c[0] + w / 2, c[1] - tilt], [c[0] + w / 4, c[1] + h]], { stroke: 2.5, fill: 'tint', fillOpacity: 0.8, at });
+  else d.poly(arc(c, w / 2, 0, 360, 20, h / 2).map(([x, y]): Pt => [x, y + ((x - c[0]) / (w / 2)) * tilt]), { stroke: 2.5, fill: 'tint', fillOpacity: 0.8, at });
+  const x = c[0] + off;
+  d.line([x, c[1] - w * 0.3], [x, c[1] + w * 0.4], { stroke: 2.5, role: 'accent', at: at + 0.2 });
+}
+
+/** A ceiling fan seen from below at a slant. */
+export const ceilingFan: Glyph = p => {
+  p.line([[0, -1], [0, -0.55]], 'ink', 3);
+  p.ring([0, -0.45], 0.12, 'ink', 3, true);
+  p.line([[-0.1, -0.45], [-0.95, -0.3], [-0.95, -0.42], [-0.1, -0.52]], 'ink', 2.5, true, 'tint');
+  p.line([[0.1, -0.45], [0.95, -0.3], [0.95, -0.42], [0.1, -0.52]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.03, -0.38], [-0.2, 0.1], [-0.05, 0.12], [0.05, -0.38]], 'ink', 2.5, true, 'tint');
+};
+
+/** A potter's wheel with a pot on it. */
+export const pottersWheel: Glyph = p => {
+  p.line(arc([0, 0.4], 0.95, 0, 360, 20, 0.22), 'ink', 3, true, 'tint');
+  p.line([[0, 0.6], [0, 1]], 'ink', 3);
+  p.line([[-0.35, 0.3], [-0.45, -0.1], [-0.25, -0.5], [0.25, -0.5], [0.45, -0.1], [0.35, 0.3]], 'accent', 3, true, 'accent');
+  p.line(arc([0, -0.5], 0.25, 180, 360, 6, 0.3), 'ink', 1.5);
+};
+
+/** A charkha: a big spoked wheel on a stand, turned by a handle. */
+export const charkha: Glyph = p => {
+  p.ring([-0.2, -0.1], 0.65, 'ink', 3);
+  [0, 45, 90, 135].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    p.line([[-0.2 - 0.65 * Math.cos(r), -0.1 - 0.65 * Math.sin(r)], [-0.2 + 0.65 * Math.cos(r), -0.1 + 0.65 * Math.sin(r)]], 'ink', 1.5);
+  });
+  p.line([[-0.2, -0.1], [-0.2, 0.9]], 'ink', 3);
+  p.line([[-1, 0.9], [1, 0.9]], 'ink', 3);
+  p.line([[0.2, -0.3], [0.45, -0.45]], 'ink', 2.5);
+  p.ring([0.85, 0.45], 0.12, 'ink', 2.5);
+  p.line([[-0.2, -0.75], [0.85, 0.33]], 'accent', 1.5);
+  p.line([[0.85, 0.57], [0.85, 0.9]], 'ink', 3);
+};
+
+/** A paper boat. `flipped` draws it tipped over on its side. */
+export function paperBoat(d: Draw, c: Pt, w: number, o: { at?: number; flipped?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  const s = w / 2;
+  const pts: Pt[] = [[-1, 0], [-0.6, 0.45], [0.6, 0.45], [1, 0], [0.35, 0], [0, -0.7], [-0.35, 0]];
+  const turn = o.flipped ? 1.9 : 0;
+  const map = ([x, y]: Pt): Pt => [c[0] + s * (x * Math.cos(turn) - y * Math.sin(turn)), c[1] + s * (x * Math.sin(turn) + y * Math.cos(turn))];
+  d.poly(pts.map(map), { stroke: 2.5, fill: 'tint', fillOpacity: 0.8, at });
+  d.line(map([-1, 0]), map([1, 0]), { stroke: 1.5, at: at + 0.1 });
+}
+
+/** A tub of water seen from the side; returns the water line y. */
+export function waterTub(d: Draw, x0: number, x1: number, top: number, bottom: number, o: { at?: number } = {}): number {
+  const at = o.at ?? d.t;
+  const water = top + (bottom - top) * 0.3;
+  d.rect([x0, water], [x1, bottom], { stroke: 0, role: 'primary', fill: 'primary', fillOpacity: 0.15, at });
+  d.path([[x0, top], [x0 + 6, bottom], [x1 - 6, bottom], [x1, top]], { stroke: 3, at });
+  d.line([x0 + 2, water], [x1 - 2, water], { stroke: 2, role: 'primary', at });
+  return water;
+}
+
+/** An iron nail. */
+export const nail: Glyph = p => {
+  p.line([[-0.35, -0.9], [0.35, -0.9]], 'ink', 4);
+  p.line([[0, -0.9], [0, 0.7], [0, 0.95]], 'ink', 3);
+  p.line([[-0.08, 0.7], [0, 0.98], [0.08, 0.7]], 'ink', 2);
+};
+
+/** Aluminium foil in three shapes: spread flat, pressed into a ball, or shaped like a cup. */
+export function foil(d: Draw, c: Pt, w: number, shape: 'flat' | 'ball' | 'cup', o: { at?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const s = w / 2;
+  if (shape === 'flat') d.poly([[c[0] - s, c[1]], [c[0] - s * 0.6, c[1] - s * 0.18], [c[0] + s, c[1] - s * 0.1], [c[0] + s * 0.7, c[1] + s * 0.1]], { stroke: 2.5, fill: 'tint', fillOpacity: 0.9, at });
+  else if (shape === 'ball') {
+    d.circle(c, s * 0.35, { stroke: 2.5, fill: 'tint', fillOpacity: 0.9, at });
+    d.path([[c[0] - s * 0.2, c[1] - s * 0.12], [c[0] - s * 0.02, c[1] + s * 0.02], [c[0] - s * 0.1, c[1] + s * 0.2]], { stroke: 1.5, at: at + 0.1 });
+    d.path([[c[0] + s * 0.05, c[1] - s * 0.22], [c[0] + s * 0.18, c[1] - s * 0.02]], { stroke: 1.5, at: at + 0.1 });
+  } else d.path([[c[0] - s * 0.7, c[1] - s * 0.35], [c[0] - s * 0.5, c[1] + s * 0.2], [c[0] + s * 0.5, c[1] + s * 0.2], [c[0] + s * 0.7, c[1] - s * 0.35]], { stroke: 2.5, at });
+}
+
+/** A boat made of ice-cream sticks laid side by side, with a stick mast and a paper sail. */
+export const stickBoat: Glyph = p => {
+  [-0.1, 0.05, 0.2].forEach(y => p.line([[-0.9, y], [0.9, y]], 'accent', 4));
+  p.line([[0, 0], [0, -0.9]], 'ink', 2.5);
+  p.line([[0.05, -0.85], [0.6, -0.25], [0.05, -0.25]], 'ink', 2, true, 'tint');
+};
+
+/** Half a coconut shell used as a boat, with a little sail. */
+export const coconutBoat: Glyph = p => {
+  p.line(arc([0, 0], 0.85, 0, 180, 10, 0.55), 'ink', 3, true, 'accent');
+  p.line([[0, 0], [0, -0.9]], 'ink', 2.5);
+  p.line([[0.05, -0.85], [0.55, -0.2], [0.05, -0.2]], 'ink', 2, true, 'tint');
+};
+
+/** A walnut-shell boat: a small ridged shell with a toothpick mast. */
+export const walnutBoat: Glyph = p => {
+  p.line(arc([0, 0], 0.7, 0, 180, 10, 0.6), 'ink', 3, true, 'tint');
+  p.line([[-0.4, 0.15], [-0.2, 0.3], [0, 0.18], [0.2, 0.32], [0.4, 0.15]], 'ink', 1.5);
+  p.line([[0, 0], [0, -0.8]], 'ink', 2);
+  p.line([[0.03, -0.75], [0.4, -0.3], [0.03, -0.3]], 'ink', 2, true, 'accent');
+};
