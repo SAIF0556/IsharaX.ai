@@ -341,3 +341,39 @@ export const melonSlice: Glyph = p => {
   p.line(arc([0, -0.3], 0.72, 0, 180, 16), 'primary', 2);
   ([[-0.4, 0], [0, 0.15], [0.4, 0], [-0.15, 0.05], [0.2, -0.1]] as Pt[]).forEach(c => p.ring(c, 0.05, 'ink', 2, true));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 6: बीरबल की खिचड़ी
+
+/** A small fire on the ground: three sticks and a flame (stands on y = 1). */
+export const smallFire: Glyph = p => {
+  p.line([[-0.7, 1], [0.5, 0.6]], 'ink', 3);
+  p.line([[-0.5, 0.6], [0.7, 1]], 'ink', 3);
+  p.line([[-0.35, 0.75], [-0.3, 0.1], [-0.1, 0.35], [0, -0.4], [0.12, 0.35], [0.3, 0.1], [0.35, 0.75]], 'accent', 3, true, 'accent');
+};
+
+/** A clay cooking pot (हाँडी) with a rim, hanging from a string at the top. */
+export const handi: Glyph = p => {
+  p.line([[0, -1], [0, -0.55]], 'ink', 2);
+  p.line([[-0.35, -0.55], [0.35, -0.55]], 'ink', 3);
+  p.line([[0.3, -0.5], ...arc([0, 0.15], 0.7, -55, 235, 20, 0.6), [-0.3, -0.5]], 'ink', 3, true, 'tint');
+};
+
+/** A cloth bag of gold coins (मोहरें), tied at the neck. */
+export const coinBag: Glyph = p => {
+  p.line([[-0.3, -0.5], [-0.75, 0.3], [-0.6, 0.85], [0.6, 0.85], [0.75, 0.3], [0.3, -0.5]], 'ink', 3, true, 'tint');
+  p.line([[-0.35, -0.55], [-0.2, -0.85], [0.2, -0.85], [0.35, -0.55]], 'ink', 3);
+  p.line([[-0.35, -0.5], [0.35, -0.5]], 'accent', 3);
+  p.ring([0, 0.3], 0.25, 'accent', 3, true);
+};
+
+/** A palace (राजमहल) with domes and a lit lamp in a window (stands on y = 1). */
+export const palace: Glyph = p => {
+  p.line([[-0.9, 1], [-0.9, -0.2], [0.9, -0.2], [0.9, 1]], 'ink', 3);
+  p.line(arc([0, -0.2], 0.4, 180, 360, 12, 0.45), 'ink', 3);
+  p.line([[0, -0.65], [0, -0.85]], 'ink', 2);
+  [-0.65, 0.65].forEach(x => p.line(arc([x, -0.2], 0.2, 180, 360, 8, 0.25), 'ink', 2.5));
+  p.line([[-0.2, 1], [-0.2, 0.45], [0.2, 0.45], [0.2, 1]], 'ink', 2.5);
+  p.line([[0.45, 0.05], [0.75, 0.05], [0.75, 0.35], [0.45, 0.35]], 'ink', 2, true, 'glow');
+  p.ring([0.6, 0.22], 0.06, 'accent', 2, true);
+};
