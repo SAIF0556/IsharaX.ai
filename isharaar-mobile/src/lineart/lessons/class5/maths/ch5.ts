@@ -63,7 +63,7 @@ export function fmt(en: string, hi: string, ...vals: ReadonlyArray<Bi | number>)
  * labels are bare numbers; each line's unit is written once at its left end. `factor` sits on an arrow from the
  * bottom line up to the top one.
  */
-function doubleLine(
+export function doubleLine(
   d: Draw,
   top: readonly string[],
   bottom: readonly string[],
@@ -95,7 +95,7 @@ function doubleLine(
 }
 
 /** A total split into two parts, and the parts rewritten below: 540 cm → 500 cm + 40 cm → 5 m 40 cm. */
-function splitTree(d: Draw, total: Bi, a: Bi, b: Bi, aNew: Bi, result: Bi, at: number): void {
+export function splitTree(d: Draw, total: Bi, a: Bi, b: Bi, aNew: Bi, result: Bi, at: number): void {
   box(d, 100, 24, 120, 34, total, { at, size: 16 });
   arrow(d, [140, 60], [92, 92], { at: at + 0.5 });
   arrow(d, [180, 60], [228, 92], { at: at + 0.5 });
@@ -595,9 +595,9 @@ const convert: Lesson = {
       d =>
         doubleLine(
           d,
-          KM_LINE.map(k => g(k)),
           KM_LINE.map(k => g(k * 1000)),
-          { at: 0.2, topUnit: UNIT.km, bottomUnit: UNIT.m, factor: '×1,000', hot: 3 },
+          KM_LINE.map(k => g(k)),
+          { at: 0.2, topUnit: UNIT.m, bottomUnit: UNIT.km, factor: '×1,000', hot: 3 },
         ),
       ['kilometre', 'metre', 'number line'],
       askAt(T('6 m 34 cm = ___ cm', '6 मी. 34 से.मी. = ___ से.मी.'), gs(6 * 100 + 34), [gs(6034), gs(6340)], 0, T('6 m = 600 cm, and 600 + 34 = 634 cm.', '6 मी. = 600 से.मी., और 600 + 34 = 634 से.मी.।')),
