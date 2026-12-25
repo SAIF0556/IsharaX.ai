@@ -969,3 +969,44 @@ export const labelledJar: Glyph = p => {
   p.line([[-0.55, -0.1], [0.55, -0.1], [0.55, 0.55], [-0.55, 0.55]], 'ink', 2, true);
   [0.08, 0.22, 0.38].forEach(y => p.line([[-0.4, y], [0.4, y]], 'grid', 1.5));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 6 (Happy and Healthy Living): faces, sleep, a skipping rope.
+
+/** A round face: 'happy' smiles, 'sad' frowns, 'sleepy' has closed eyes. The mouth shape carries the mood, not colour. */
+export function face(d: Draw, c: Pt, r: number, mood: 'happy' | 'sad' | 'sleepy', o: { at?: number } = {}): void {
+  const at = o.at ?? d.t;
+  d.circle(c, r, { stroke: 2.5, at });
+  const ey = c[1] - r * 0.25;
+  [-1, 1].forEach(s => {
+    const e: Pt = [c[0] + s * r * 0.35, ey];
+    if (mood === 'sleepy') d.line([e[0] - r * 0.15, e[1]], [e[0] + r * 0.15, e[1]], { stroke: 2, at: at + 0.1 });
+    else d.circle(e, Math.max(2, r * 0.09), { stroke: 2, fill: 'ink', at: at + 0.1 });
+  });
+  const mouth: Pt[] =
+    mood === 'happy'
+      ? arc([c[0], c[1] + r * 0.05], r * 0.5, 30, 150, 8)
+      : mood === 'sad'
+        ? arc([c[0], c[1] + r * 0.65], r * 0.45, 210, 330, 8)
+        : [[c[0] - r * 0.2, c[1] + r * 0.45], [c[0] + r * 0.2, c[1] + r * 0.45]];
+  d.path(mouth, { stroke: 2.5, at: at + 0.2 });
+}
+
+/** A bed seen from the side with a sleeping head on the pillow. */
+export const sleeper: Glyph = p => {
+  p.line([[-1, 0.6], [-1, -0.2], [-1, 0.25], [1, 0.25], [1, 0.6]], 'ink', 3);
+  p.line([[-0.95, 0.25], [-0.95, -0.05], [0.95, -0.05], [0.95, 0.25]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.9, -0.05], [-0.9, -0.22], [-0.55, -0.22], [-0.55, -0.05]], 'ink', 2, true);
+  p.ring([-0.55, -0.32], 0.18, 'ink', 2.5);
+  p.line([[-0.35, -0.05], [-0.35, -0.2], [0.9, -0.2], [0.9, -0.05]], 'primary', 2.5, true, 'primary');
+};
+
+/** A skipping rope swung over a jumper's head: an arc from hand to hand. */
+export function rope(d: Draw, a: Pt, b: Pt, depth: number, o: { at?: number } = {}): void {
+  const mid: Pt = [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - depth];
+  const pts: Pt[] = Array.from({ length: 11 }, (_, i) => {
+    const t = i / 10;
+    return [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * mid[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * mid[1] + t * t * b[1]];
+  });
+  d.path(pts, { stroke: 2, role: 'accent', at: o.at ?? d.t });
+}
