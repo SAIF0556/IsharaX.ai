@@ -451,6 +451,43 @@ const leaves: Glyph = p => {
   p.line([[0, 0.3], [0, 0.95]], 'ink', 2.5);
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 6: Braille.
+
+const hammer: Glyph = p => {
+  p.line([[-0.1, -0.3], [0.1, -0.3], [0.1, 0.95], [-0.1, 0.95]], 'ink', 3, true, 'accent');
+  p.line([[-0.6, -0.75], [0.6, -0.75], [0.6, -0.3], [-0.6, -0.3]], 'ink', 3, true, 'tint');
+};
+/** A blacksmith's anvil. Stands on y = 1. */
+const anvil: Glyph = p => {
+  p.line([[-0.95, -0.2], [0.6, -0.2], [0.95, -0.05], [0.4, 0.15], [0.25, 0.15], [0.3, 0.6], [0.55, 1], [-0.55, 1], [-0.3, 0.6], [-0.25, 0.15], [-0.7, 0.15]], 'ink', 3, true, 'tint');
+};
+const goggles: Glyph = p => {
+  p.line(oval([-0.45, 0], 0.35, 0.28), 'ink', 3, true, 'tint');
+  p.line(oval([0.45, 0], 0.35, 0.28), 'ink', 3, true, 'tint');
+  p.line([[-0.1, 0], [0.1, 0]], 'ink', 3);
+  p.line([[-0.8, 0], [-0.98, -0.1]], 'ink', 2.5);
+  p.line([[0.8, 0], [0.98, -0.1]], 'ink', 2.5);
+};
+/** A firecracker with a lit fuse. */
+const firecracker: Glyph = p => {
+  p.line([[-0.25, -0.3], [0.25, -0.3], [0.25, 0.95], [-0.25, 0.95]], 'accent', 3, true, 'accent');
+  p.line([[0, -0.3], [0.15, -0.55], [0.05, -0.7]], 'ink', 2);
+  [0, 60, 120, 180, 240, 300].forEach(deg => {
+    const a = (deg * Math.PI) / 180;
+    p.line([[0.05 + Math.cos(a) * 0.1, -0.8 + Math.sin(a) * 0.1], [0.05 + Math.cos(a) * 0.25, -0.8 + Math.sin(a) * 0.25]], 'accent', 2);
+  });
+};
+/** A squirrel sitting, with a big bushy tail. */
+const squirrel: Glyph = p => {
+  p.line(oval([0.15, 0.35], 0.25, 0.4), 'ink', 3, true);
+  p.ring([0.35, -0.2], 0.2, 'ink', 3);
+  p.line([[0.25, -0.38], [0.3, -0.52], [0.38, -0.38]], 'ink', 2.5, true);
+  p.ring([0.42, -0.22], 0.03, 'ink', 1.5, true);
+  p.line([[-0.05, 0.6], [-0.6, 0.6], [-0.85, 0.1], [-0.7, -0.5], [-0.35, -0.6], [-0.2, -0.2], [-0.45, 0.05], [-0.1, 0.3]], 'accent', 3, true, 'accent');
+  p.line([[0.2, 0.75], [0.4, 0.95]], 'ink', 3);
+};
+
 /** Glyphs of this unit by name. */
 export const G4 = {
   hospital,
@@ -510,8 +547,13 @@ export const G4 = {
   hillock,
   jalebis,
   leaves,
+  hammer,
+  anvil,
+  goggles,
+  firecracker,
+  squirrel,
 } satisfies Record<string, Glyph>;
 export type G4Name = keyof typeof G4;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf', 'goat', 'shop', 'chair', 'car', 'bus', 'bicycle', 'trafficLight', 'stag', 'deer', 'giraffe', 'hillock']);
+export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf', 'goat', 'shop', 'chair', 'car', 'bus', 'bicycle', 'trafficLight', 'stag', 'deer', 'giraffe', 'hillock', 'anvil']);
