@@ -298,3 +298,71 @@ export const roti: Glyph = p => {
   p.line(arc([0, 0], 1, 0, 360, 28), 'accent', 2.5, true, 'tint');
   [[-0.4, -0.3], [0.3, -0.45], [0.1, 0.1], [-0.25, 0.45], [0.5, 0.35]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.08, 'accent', 2, true));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 25: the biggest umbrella, opposites and two riddles.
+
+/** An open umbrella (छाता) from the side: a dome canopy with ribs and a scalloped rim, the handle hanging down to
+ * a hook at y = 1. The canopy rim is at y = -0.2; centred on the shaft. */
+export const umbrella: Glyph = p => {
+  const top: Pt[] = arc([0, -0.2], 1, 180, 360, 20, 0.7);
+  const rim: Pt[] = [];
+  for (let i = 0; i < 6; i++) {
+    const x0 = 1 - i / 3;
+    rim.push(...arc([x0 - 1 / 6, -0.2], 1 / 6, 0, 180, 6, 0.1));
+  }
+  p.line([...top, ...rim], 'accent', 3, true, 'tint');
+  [-0.5, 0, 0.5].forEach(x => p.line([[0, -0.9], [x, -0.2]], 'accent', 1.8));
+  p.line([[0, -1], [0, 0.85]], 'ink', 3);
+  p.line(arc([-0.12, 0.85], 0.12, 0, 180, 8), 'ink', 3);
+};
+
+/** A folded blanket (कंबल): a thick soft block with stripes; standing on y = 1. */
+export const blanket: Glyph = p => {
+  p.line([[-1, 0.2], [1, 0.2], [1, 1], [-1, 1]], 'ink', 2.5, true, 'tint');
+  p.line([[-1, 0.2], [-0.8, -0.1], [0.8, -0.1], [1, 0.2]], 'ink', 2.5);
+  [0.45, 0.75].forEach(y => p.line([[-1, y], [1, y]], 'primary', 2));
+};
+
+/** A parrot (तोता) sitting, facing right: round body, a hooked beak, a long tail; centred. */
+export const parrot: Glyph = p => {
+  p.line(arc([0, 0.1], 0.42, 0, 360, 20, 0.6), 'primary', 3, true, 'tint');
+  p.ring([0.3, -0.55], 0.28, 'primary', 3);
+  p.line([[0.55, -0.62], [0.78, -0.5], [0.6, -0.36]], 'accent', 3, true, 'accent');
+  p.ring([0.38, -0.6], 0.05, 'ink', 2, true);
+  p.line([[-0.25, 0.55], [-0.6, 1], [-0.45, 0.55]], 'primary', 3);
+  p.line([[-0.05, 0.7], [-0.05, 0.85]], 'ink', 2.5);
+  p.line([[0.15, 0.7], [0.15, 0.85]], 'ink', 2.5);
+};
+
+/** A green chilli (मिर्च): a long curved pod with a stem; centred. */
+export const chilli: Glyph = p => {
+  const top: Pt[] = [[0.7, -0.22], [0.3, -0.14], [-0.2, 0.02], [-0.6, 0.24], [-0.9, 0.5]];
+  const bottom: Pt[] = [[-0.62, 0.36], [-0.2, 0.2], [0.3, 0.1], [0.7, 0.06]];
+  p.line([...top, ...bottom], 'primary', 2.5, true, 'tint');
+  p.line([[0.7, -0.24], [0.7, 0.08]], 'ink', 2.5);
+  p.line([[0.72, -0.08], [0.86, -0.22], [0.9, -0.48]], 'ink', 2.5);
+};
+
+/** A round clock (घड़ी) with twelve marks and two hands at about ten past ten; centred. */
+export const clock: Glyph = p => {
+  p.ring([0, 0], 1, 'ink', 3);
+  for (let i = 0; i < 12; i++) {
+    const a = (i * Math.PI) / 6;
+    const r0 = i % 3 === 0 ? 0.72 : 0.82;
+    p.line([[r0 * Math.cos(a), r0 * Math.sin(a)], [0.92 * Math.cos(a), 0.92 * Math.sin(a)]], 'ink', 2);
+  }
+  p.line([[0, 0], [-0.4, -0.3]], 'ink', 3.5);
+  p.line([[0, 0], [0.55, -0.4]], 'accent', 2.5);
+  p.ring([0, 0], 0.07, 'ink', 2, true);
+};
+
+/** An open left palm (हथेली) facing up, fingers to the top; centred. */
+export const palm: Glyph = p => {
+  p.line([[-0.55, 0.9], [-0.6, 0.05], [0.55, 0.05], [0.5, 0.9]], 'ink', 2.5, true, 'tint');
+  [-0.45, -0.15, 0.15, 0.42].forEach((x, i) => {
+    const h = [0.55, 0.75, 0.7, 0.5][i] ?? 0.6;
+    p.line([[x - 0.12, 0.05], [x - 0.12, 0.05 - h], [x + 0.12, 0.05 - h], [x + 0.12, 0.05]], 'ink', 2.5);
+  });
+  p.line([[0.55, 0.5], [0.95, 0.15], [0.9, 0.0], [0.55, 0.25]], 'ink', 2.5);
+};
