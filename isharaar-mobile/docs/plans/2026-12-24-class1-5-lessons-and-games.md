@@ -541,13 +541,13 @@ filled in by the coordinator as chapters land.
 | 4 | maths | 5 | Sharing and Measuring | बाँटना और मापना | book/book | demm105.pdf / dhmm105.pdf | 7 games | 9 lessons |
 | 4 | maths | 6 | Measuring Length | लंबाई मापन | book/book | demm106.pdf / dhmm106.pdf | 7 games | 8 lessons |
 | 4 | maths | 7 | The Cleanest Village | स्वच्छतम गाँव | book/book | demm107.pdf / dhmm107.pdf | 7 games | 8 lessons |
-| 4 | maths | 8 | Weigh It, Pour It | तौलना और उड़ेलना | book/book | demm108.pdf / dhmm108.pdf | stub | stub |
-| 4 | maths | 9 | Equal Groups | समान समूह | book/book | demm109.pdf / dhmm109.pdf | stub | stub |
-| 4 | maths | 10 | Elephants, Tigers, and Leopards | हाथी, बाघ और तेंदुए | book/book | demm110.pdf / dhmm110.pdf | stub | stub |
-| 4 | maths | 11 | Fun with Symmetry | सममिति के साथ आनंद | book/book | demm111.pdf / dhmm111.pdf | stub | stub |
-| 4 | maths | 12 | Ticking Clocks and Turning Calendar | टिक-टिक करती घड़ियाँ और बदलते कैलेंडर (तिथिपत्र) | book/book | demm112.pdf / dhmm112.pdf | stub | stub |
-| 4 | maths | 13 | The Transport Museum | परिवहन संग्रहालय | book/book | demm113.pdf / dhmm113.pdf | stub | stub |
-| 4 | maths | 14 | Data Handling | आँकड़ों का प्रबंधन | book/book | demm114.pdf / dhmm114.pdf | stub | stub |
+| 4 | maths | 8 | Weigh It, Pour It | तौलना और उड़ेलना | book/book | demm108.pdf / dhmm108.pdf | 6 games | 14 lessons |
+| 4 | maths | 9 | Equal Groups | समान समूह | book/book | demm109.pdf / dhmm109.pdf | 6 games | 16 lessons |
+| 4 | maths | 10 | Elephants, Tigers, and Leopards | हाथी, बाघ और तेंदुए | book/book | demm110.pdf / dhmm110.pdf | 6 games | 12 lessons |
+| 4 | maths | 11 | Fun with Symmetry | सममिति के साथ आनंद | book/book | demm111.pdf / dhmm111.pdf | 7 games | 8 lessons |
+| 4 | maths | 12 | Ticking Clocks and Turning Calendar | टिक-टिक करती घड़ियाँ और बदलते कैलेंडर (तिथिपत्र) | book/book | demm112.pdf / dhmm112.pdf | 6 games | 11 lessons |
+| 4 | maths | 13 | The Transport Museum | परिवहन संग्रहालय | book/book | demm113.pdf / dhmm113.pdf | 7 games | 10 lessons |
+| 4 | maths | 14 | Data Handling | आँकड़ों का प्रबंधन | book/book | demm114.pdf / dhmm114.pdf | 7 games | 6 lessons |
 | 4 | evs | 1 | Living Together | मिलकर साथ रहना | book/book | deev101.pdf / dhev101.pdf | 6 games | 12 lessons |
 | 4 | evs | 2 | Exploring Our Neighbourhood | अपने परिवेश को जानना | book/book | deev102.pdf / dhev102.pdf | 6 games | 12 lessons |
 | 4 | evs | 3 | Nature Trail | प्रकृति की पाठशाला | book/book | deev103.pdf / dhev103.pdf | 6 games | 12 lessons |
@@ -895,6 +895,19 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Ch 10 draws East on the left. Chhath Puja, Karva Chauth and Pongal are left out because the book gives no Sun
     or Moon fact for them.
 
+- *Class 4 Maths (Maths Mela), ch 8–14.*
+  - Ch 14 numbers read from pictures only; re-count against the print: golas 8/5/7/10; Rohan's figures, boys
+    4/4/3/6 and girls 4/1/4/4; Bal Mela chaats 7/12/9 and sandwiches 12/16/18.
+  - Ch 14 asks "Which colour did girls eat the most?" (p. 207), but the picture shows a three-way tie (4 each). It
+    is taught as a tie, and only the boys' question is asked. The chess and cricket numbers are an example class,
+    labelled as such, because the book asks each class to collect its own.
+  - Ch 13's vehicle table (p. 202) has "15 sleeper coaches = 864", which cannot work (864 ÷ 15 is not whole); that
+    row is left out. The Punjab Mail age differs between books ("106 years" vs "100 से अधिक") and is not used.
+  - Book differences in earlier chapters: Chotu's year (2019 in English, 2024 in Hindi), the doctor's hours read
+    from a picture, and Raghu's 07:07 misprint. Each language keeps its own book's names (Bujji/भुवन,
+    Balu/बलदेव, Sansu/सिद्धार्थ). Hindi terms such as मिलान चिह्न, तिकोनी फ्रॉक and कुंजी are ours; all Hindi
+    needs an educator's review.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -983,3 +996,7 @@ Not needed for this branch; worth doing next, roughly in order.
     sundial and `moonShape` drawings are also good candidates for the shared kit.
 31. **Small kit fixes.** Document that `arc(...)`'s `ry` argument is an absolute radius, not a ratio (it caused a
     Class 4 EVS ch 7 bug), and let `named()` accept an empty label instead of failing the picture test.
+32. **Interactive maths games.** A live class survey (children tap an answer and the app builds the tally,
+    table and pictograph), a drag-the-part-products grid and a take-away division stepper (Class 4 ch 13),
+    tap-to-fold symmetry (ch 11) and a set-the-clock game (ch 12). A shared `table()` drawing helper in
+    `lineart/gen/` would also help several maths chapters.
