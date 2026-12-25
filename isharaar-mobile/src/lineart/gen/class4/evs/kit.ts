@@ -1355,3 +1355,92 @@ export const corn: Glyph = p => {
   p.line([[0, 0.9], [-0.45, 0.2], [-0.4, -0.5]], 'primary', 2.5);
   p.line([[0, 0.9], [0.45, 0.2], [0.4, -0.5]], 'primary', 2.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 10 (Our Sky): the Sun, shadows and the Moon.
+
+/** A torch pointing right, with a short beam. */
+export const torch: Glyph = p => {
+  p.line([[-0.95, -0.15], [0.2, -0.15], [0.45, -0.35], [0.45, 0.35], [0.2, 0.15], [-0.95, 0.15]], 'ink', 3, true, 'tint');
+  p.line([[-0.5, -0.15], [-0.5, 0.15]], 'ink', 2);
+  p.line([[0.5, -0.3], [0.95, -0.55]], 'accent', 2);
+  p.line([[0.5, 0], [0.95, 0]], 'accent', 2);
+  p.line([[0.5, 0.3], [0.95, 0.55]], 'accent', 2);
+};
+
+/** A sundial: a flat round plate with a triangular pointer. */
+export const sundial: Glyph = p => {
+  p.line(arc([0, 0.45], 0.95, 0, 360, 20, 0.35), 'ink', 3, true, 'tint');
+  p.line([[-0.5, 0.45], [0.5, 0.45], [-0.5, -0.45]], 'ink', 3, true, 'accent');
+  [200, 240, 300, 340].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    p.line([[0.75 * Math.cos(r), 0.45 + 0.27 * Math.sin(r)], [0.9 * Math.cos(r), 0.45 + 0.32 * Math.sin(r)]], 'ink', 1.5);
+  });
+};
+
+/** The Samrat Yantra: a giant triangular wall with steps, beside a curved scale. */
+export const samratYantra: Glyph = p => {
+  p.line([[-0.3, 0.9], [-0.3, -0.9], [0.3, 0.9]], 'ink', 3, true, 'accent');
+  for (let i = 1; i < 6; i++) p.line([[-0.3, -0.9 + i * 0.3], [-0.3 + i * 0.1, -0.9 + i * 0.3]], 'ink', 1.5);
+  p.line(arc([-0.3, 0.9], 0.65, 180, 270, 8), 'ink', 2.5);
+  p.line(arc([-0.3, 0.9], 0.65, 270, 360, 8), 'ink', 2.5);
+  p.line([[-1, 0.9], [1, 0.9]], 'ink', 2.5);
+};
+
+/** A Moon lander on four legs with an antenna. */
+export const lander: Glyph = p => {
+  p.line([[-0.45, -0.45], [0.45, -0.45], [0.45, 0.2], [-0.45, 0.2]], 'ink', 3, true, 'accent');
+  p.line([[-0.45, 0.1], [-0.8, 0.85], [-0.95, 0.85]], 'ink', 2.5);
+  p.line([[0.45, 0.1], [0.8, 0.85], [0.95, 0.85]], 'ink', 2.5);
+  p.line([[-0.2, 0.2], [-0.3, 0.85]], 'ink', 2.5);
+  p.line([[0.2, 0.2], [0.3, 0.85]], 'ink', 2.5);
+  p.line([[0.15, -0.45], [0.3, -0.9]], 'ink', 2);
+  p.ring([0.3, -0.92], 0.07, 'ink', 2);
+};
+
+/** A clay lamp (diya) with a flame. */
+export const diya: Glyph = p => {
+  p.line([[-0.95, 0.1], [0.95, 0.1], [0.6, 0.6], [-0.6, 0.6]], 'ink', 3, true, 'accent');
+  p.line([[0.0, 0.05], [-0.2, -0.3], [0.0, -0.85], [0.2, -0.3]], 'accent', 2.5, true, 'accent');
+};
+
+/** A small four-point twinkling star. */
+export function twinkle(d: Draw, c: Pt, r: number, o: { at?: number } = {}): void {
+  const at = o.at ?? d.t;
+  d.poly(
+    [
+      [c[0], c[1] - r],
+      [c[0] + r * 0.25, c[1] - r * 0.25],
+      [c[0] + r, c[1]],
+      [c[0] + r * 0.25, c[1] + r * 0.25],
+      [c[0], c[1] + r],
+      [c[0] - r * 0.25, c[1] + r * 0.25],
+      [c[0] - r, c[1]],
+      [c[0] - r * 0.25, c[1] - r * 0.25],
+    ],
+    { stroke: 1.5, role: 'accent', fill: 'accent', fillOpacity: 0.8, at },
+  );
+}
+
+/** One shape of the Moon: full circle, half (cut down the middle), a 'C', or not seen (dashed outline). */
+export function moonShape(d: Draw, c: Pt, r: number, shape: 'full' | 'half' | 'crescent' | 'none', o: { at?: number } = {}): void {
+  const at = o.at ?? d.t;
+  if (shape === 'full') {
+    d.circle(c, r, { stroke: 2.5, fill: 'tint', fillOpacity: 1, at });
+  } else if (shape === 'half') {
+    d.circle(c, r, { stroke: 1.5, role: 'grid', dash: true, at });
+    d.poly(arc(c, r, 90, 270, 12), { stroke: 2.5, fill: 'tint', fillOpacity: 1, at: at + 0.1 });
+  } else if (shape === 'crescent') {
+    d.circle(c, r, { stroke: 1.5, role: 'grid', dash: true, at });
+    d.poly([...arc(c, r, 60, 300, 14), ...arc([c[0] + r * 0.55, c[1]], r * 0.88, 280, 80, 14)], { stroke: 2.5, fill: 'tint', fillOpacity: 1, at: at + 0.1 });
+  } else {
+    d.circle(c, r, { stroke: 1.5, role: 'grid', dash: true, at });
+  }
+}
+
+/** A flat shadow lying on the ground from x, `len` long (negative points left). */
+export function shadowOnGround(d: Draw, x: number, len: number, o: { at?: number; y?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const y = o.y ?? 196;
+  d.poly([[x, y - 1], [x + len, y - 3], [x + len, y + 4], [x, y + 2]], { stroke: 1, fill: 'ink', fillOpacity: 0.45, at });
+}
