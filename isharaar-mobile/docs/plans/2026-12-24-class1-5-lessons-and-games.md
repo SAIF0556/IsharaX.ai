@@ -430,14 +430,14 @@ filled in by the coordinator as chapters land.
 | 2 | hindi | 16 | The Radish | मूली | ours/book | bhsr116.pdf | 6 games | 6 lessons |
 | 2 | hindi | 17 | The Rain and the Frog | बरसात और मेंढक | ours/book | bhsr117.pdf | 6 games | 8 lessons |
 | 2 | hindi | 18 | The Friendship of the Lion and the Mouse | शेर और चूहे की दोस्ती | ours/book | bhsr118.pdf | 6 games | 8 lessons |
-| 2 | hindi | 19 | Out | आउट | ours/book | bhsr119.pdf | stub | stub |
-| 2 | hindi | 20 | Hide and Seek | छुपन-छुपाई | ours/book | bhsr120.pdf | stub | stub |
-| 2 | hindi | 21 | The Elephant Was Riding a Bicycle | हाथी साइकिल चला रहा था | ours/book | bhsr121.pdf | stub | stub |
-| 2 | hindi | 22 | Four Directions | चार दिशाएँ | ours/book | bhsr122.pdf | stub | stub |
-| 2 | hindi | 23 | Uncle Moon | चंदा मामा | ours/book | bhsr123.pdf | stub | stub |
-| 2 | hindi | 24 | Uncle Moon Fell into the Pond | गिरे ताल में चंदा मामा | ours/book | bhsr124.pdf | stub | stub |
-| 2 | hindi | 25 | The Biggest Umbrella | सबसे बड़ा छाता | ours/book | bhsr125.pdf | stub | stub |
-| 2 | hindi | 26 | Clouds | बादल | ours/book | bhsr126.pdf | stub | stub |
+| 2 | hindi | 19 | Out | आउट | ours/book | bhsr119.pdf | 6 games | 6 lessons |
+| 2 | hindi | 20 | Hide and Seek | छुपन-छुपाई | ours/book | bhsr120.pdf | 6 games | 7 lessons |
+| 2 | hindi | 21 | The Elephant Was Riding a Bicycle | हाथी साइकिल चला रहा था | ours/book | bhsr121.pdf | 6 games | 6 lessons |
+| 2 | hindi | 22 | Four Directions | चार दिशाएँ | ours/book | bhsr122.pdf | 6 games | 6 lessons |
+| 2 | hindi | 23 | Uncle Moon | चंदा मामा | ours/book | bhsr123.pdf | 6 games | 6 lessons |
+| 2 | hindi | 24 | Uncle Moon Fell into the Pond | गिरे ताल में चंदा मामा | ours/book | bhsr124.pdf | 6 games | 6 lessons |
+| 2 | hindi | 25 | The Biggest Umbrella | सबसे बड़ा छाता | ours/book | bhsr125.pdf | 6 games | 8 lessons |
+| 2 | hindi | 26 | Clouds | बादल | ours/book | bhsr126.pdf | 6 games | 10 lessons |
 | 2 | english | 1 | My Bicycle | मेरी साइकिल | book/ours | bemr101.pdf | 7 games | 9 lessons |
 | 2 | english | 2 | Picture Reading | चित्र पठन | book/ours | bemr102.pdf | 7 games | 8 lessons |
 | 2 | english | 3 | It is Fun | यह मज़ेदार है | book/ours | bemr103.pdf | 7 games | 9 lessons |
@@ -928,6 +928,16 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Signs missing from the library include tiger, cousin, referee, Himalayas, Sherpa, and the joining words and,
     or, but, because; each chapter's list is in the author's notes.
 
+- *Class 2 Hindi (Sarangi), ch 19–26.*
+  - Ch 23: the first mixed-up word is त, रा, so its answer is रात (checked on the PDF). The story spells अँधेरा but
+    the word game prints अं; the lessons use अँधेरा throughout. गपशप is split as the book does (ग, प, शप), because a
+    split with two प tiles fails the shared game check.
+  - Ch 24 calls the moon's image in the water परछाईं, which also means shadow; प्रतिबिंब is the exact word. "The real
+    moon stays in the sky" is our own explanation of the poem's riddle.
+  - Sound tasks changed: ch 25's palm-tapping game is a touch game; ch 26's sound words (सर-सर, गड़गड़, छूम छननछन)
+    are drawn, not taught; ch 26's story section is titled "मज़े की कहानी" instead of "सुनें कहानी". Ch 26's umbrella
+    riddle names six colours; the lessons say "many colours".
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1026,3 +1036,7 @@ Not needed for this branch; worth doing next, roughly in order.
 34. **Lip-reading lesson pattern.** Class 4 English ch 10 teaches watching the lips for W and V in place of a
     read-aloud task. Make this a reusable pattern for Deaf learners, and keep working rules out in code with tests
     (past tense with -ed, a/an, unscrambled words) as language chapters do now.
+35. **Rain and moon visuals.** Add a shared rain-strokes helper and a filled cloud (Class 2 Hindi ch 23, 25 and
+    26 each carry a copy), photos or a short video of the moon's phases for ch 23, and kit poses for casting a net
+    and sitting on bicycle pedals. A phone version of the ch 25 palm game could give a vibration for each of 1 to 4
+    finger taps.
