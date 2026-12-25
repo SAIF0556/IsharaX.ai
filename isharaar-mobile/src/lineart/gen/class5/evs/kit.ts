@@ -464,3 +464,145 @@ export const bench: Glyph = p => {
   p.line([[-0.8, -0.4], [-0.8, 1]], 'ink', 3);
   p.line([[0.8, -0.4], [0.8, 1]], 'ink', 3);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 5 (Our Vibrant Country): the flag, the emblem, national symbols, headgear, drums, rockets.
+
+/** The Ashoka Chakra: a wheel with 24 spokes. */
+export const chakra: Glyph = p => {
+  p.ring([0, 0], 0.9, 'ink', 2.5);
+  p.ring([0, 0], 0.12, 'ink', 2, true);
+  for (let i = 0; i < 24; i++) {
+    const a = (i * 15 * Math.PI) / 180;
+    p.line([[0.12 * Math.cos(a), 0.12 * Math.sin(a)], [0.88 * Math.cos(a), 0.88 * Math.sin(a)]], 'ink', 1);
+  }
+};
+
+/**
+ * The National Flag from `a` (top left) to `b` (bottom right): three bands with the chakra in the middle band.
+ * The band colours are approximations in the kit's palette, so a lesson must also label the bands in words.
+ */
+export function tricolour(d: Draw, a: Pt, b: Pt, o: { at?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const h = (b[1] - a[1]) / 3;
+  d.rect(a, [b[0], a[1] + h], { role: 'accent', fill: 'accent', fillOpacity: 0.55, stroke: 2, at });
+  d.rect([a[0], a[1] + h], [b[0], a[1] + 2 * h], { stroke: 2, at });
+  d.rect([a[0], a[1] + 2 * h], b, { role: 'primary', fill: 'primary', fillOpacity: 0.6, stroke: 2, at });
+  glyph(d, chakra, { at: [(a[0] + b[0]) / 2, a[1] + 1.5 * h], size: h * 0.45, start: at + 0.2 });
+}
+
+/** A lion's face seen from the front: a spiky mane round a round face. */
+export const lionFace: Glyph = p => {
+  const mane: Pt[] = [];
+  for (let i = 0; i < 24; i++) {
+    const a = (i * 15 * Math.PI) / 180;
+    const r = i % 2 ? 0.95 : 0.75;
+    mane.push([r * Math.cos(a), r * Math.sin(a)]);
+  }
+  p.line(mane, 'accent', 2, true, 'tint');
+  p.ring([0, 0.05], 0.5, 'ink', 2.5);
+  p.ring([-0.18, -0.08], 0.05, 'ink', 2, true);
+  p.ring([0.18, -0.08], 0.05, 'ink', 2, true);
+  p.line([[-0.1, 0.12], [0.1, 0.12], [0, 0.24]], 'ink', 2, true, 'ink');
+  p.line([[-0.15, 0.36], [0, 0.3], [0.15, 0.36]], 'ink', 2);
+};
+
+/** A peacock standing, facing right, with its tail fanned out behind it. Feet on y = 1. */
+export const peacock: Glyph = p => {
+  for (let i = 0; i < 9; i++) {
+    const a = ((200 + i * 17.5) * Math.PI) / 180;
+    const tip: Pt = [-0.15 + 0.85 * Math.cos(a), 0.2 + 0.85 * Math.sin(a)];
+    p.line([[-0.15, 0.2], tip], 'primary', 1.5);
+    p.ring(tip, 0.1, 'primary', 2, true);
+  }
+  p.line(oval([0.05, 0.4], 0.32, 0.17), 'ink', 2.5, true, 'tint');
+  p.line([[0.3, 0.3], [0.42, -0.1], [0.44, -0.4]], 'ink', 3);
+  p.ring([0.45, -0.5], 0.08, 'ink', 2, true);
+  p.line([[0.52, -0.5], [0.66, -0.46]], 'accent', 2);
+  p.line([[0.4, -0.55], [0.38, -0.72]], 'ink', 1.5);
+  p.line([[0.46, -0.55], [0.5, -0.72]], 'ink', 1.5);
+  p.ring([0.38, -0.74], 0.04, 'ink', 1.5, true);
+  p.ring([0.5, -0.74], 0.04, 'ink', 1.5, true);
+  p.line([[0, 0.55], [0, 1]], 'ink', 2);
+  p.line([[0.15, 0.5], [0.15, 1]], 'ink', 2);
+};
+
+/** A dhol lying on its side: a barrel with a drum skin at each end and a strap. */
+export const dhol: Glyph = p => {
+  p.line([[-0.7, -0.45], [0.7, -0.45], [0.75, 0], [0.7, 0.45], [-0.7, 0.45], [-0.75, 0]], 'ink', 2.5, true, 'tint');
+  p.line(oval([-0.72, 0], 0.12, 0.45), 'ink', 2.5, true);
+  p.line(oval([0.72, 0], 0.12, 0.45), 'ink', 2.5, true);
+  p.line([[-0.6, -0.45], [-0.3, 0.45], [0, -0.45], [0.3, 0.45], [0.6, -0.45]], 'ink', 1.5);
+  p.line([[-0.5, -0.45], [0, -0.95], [0.5, -0.45]], 'accent', 2);
+};
+
+/** A mridangam: a long barrel drum, wider in the middle, with two skins. */
+export const mridangam: Glyph = p => {
+  p.line([[-0.8, -0.3], [-0.2, -0.45], [0.2, -0.45], [0.8, -0.35], [0.8, 0.35], [0.2, 0.45], [-0.2, 0.45], [-0.8, 0.3]], 'ink', 2.5, true, 'accent');
+  p.line(oval([-0.8, 0], 0.08, 0.3), 'ink', 2.5, true);
+  p.line(oval([0.8, 0], 0.1, 0.35), 'ink', 2.5, true);
+  [-0.6, -0.3, 0, 0.3, 0.6].forEach(x => p.line([[x, -0.4], [x, 0.4]], 'ink', 1));
+};
+
+/** A nagara: a big bowl-shaped drum with a flat skin on top and two sticks. */
+export const nagara: Glyph = p => {
+  p.line(oval([0, -0.2], 0.85, 0.2), 'ink', 2.5, true, 'tint');
+  p.line([[-0.85, -0.2], [-0.6, 0.5], [0, 0.75], [0.6, 0.5], [0.85, -0.2]], 'ink', 2.5);
+  p.line([[-0.2, -0.95], [0.2, -0.35]], 'accent', 2.5);
+  p.line([[0.55, -0.95], [0.35, -0.35]], 'accent', 2.5);
+};
+
+/** A khanjira: a small round frame drum with jingles in the rim. */
+export const khanjira: Glyph = p => {
+  p.ring([0, 0], 0.8, 'ink', 2.5);
+  p.ring([0, 0], 0.62, 'ink', 1.5);
+  p.ring([0.71, 0], 0.08, 'accent', 2, true);
+  p.ring([-0.71, 0], 0.08, 'accent', 2, true);
+  p.ring([0, 0.71], 0.08, 'accent', 2, true);
+};
+
+/** A head and shoulders with a kind of headgear on top: a pagri, a topi, a helmet or a hard hat. */
+export function headgear(kind: 'pagri' | 'topi' | 'helmet' | 'hardhat'): Glyph {
+  return p => {
+    p.ring([0, 0.25], 0.38, 'ink', 2.5);
+    p.line([[-0.75, 1], [-0.6, 0.75], [0.6, 0.75], [0.75, 1]], 'ink', 2.5);
+    if (kind === 'pagri') {
+      p.line([[-0.45, 0.1], [-0.5, -0.25], [-0.2, -0.5], [0.3, -0.5], [0.5, -0.25], [0.45, 0.1]], 'accent', 2.5, true, 'accent');
+      p.line([[-0.45, -0.05], [0.45, -0.3]], 'ink', 1.5);
+      p.line([[-0.45, -0.25], [0.35, -0.45]], 'ink', 1.5);
+      p.line([[0.45, 0], [0.7, 0.3], [0.62, 0.6]], 'accent', 3);
+    } else if (kind === 'topi') {
+      p.line([[-0.42, 0.05], [-0.42, -0.3], [0.42, -0.3], [0.42, 0.05]], 'ink', 2.5, true, 'tint');
+      p.line([[-0.42, -0.08], [0.42, -0.08], [0.42, 0.05], [-0.42, 0.05]], 'primary', 2.5, true, 'primary');
+    } else if (kind === 'helmet') {
+      p.line([...arc([0, 0.2], 0.5, 180, 360, 10), [0.5, 0.35], [-0.5, 0.35]], 'ink', 2.5, true, 'accent');
+      p.line([[-0.1, 0.12], [0.5, 0.12], [0.5, 0.3]], 'ink', 2);
+    } else {
+      p.line([...arc([0, 0.05], 0.42, 180, 360, 10)], 'accent', 2.5, true, 'accent');
+      p.line([[-0.6, 0.05], [0.6, 0.05]], 'ink', 3);
+    }
+  };
+}
+
+/** A rocket standing on its tail fins. Base on y = 1. */
+export const rocket: Glyph = p => {
+  p.line([[0, -1], [0.25, -0.6], [0.25, 0.6], [-0.25, 0.6], [-0.25, -0.6]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.25, 0.3], [-0.5, 0.75], [-0.25, 0.6]], 'ink', 2.5, true);
+  p.line([[0.25, 0.3], [0.5, 0.75], [0.25, 0.6]], 'ink', 2.5, true);
+  p.ring([0, -0.3], 0.1, 'ink', 2);
+  p.line([[-0.15, 0.6], [0, 1], [0.15, 0.6]], 'accent', 2.5, true, 'accent');
+};
+
+/** A fighter jet seen from above, nose pointing right. */
+export const jet: Glyph = p => {
+  p.line([[1, 0], [0.6, -0.1], [0.1, -0.15], [-0.2, -0.8], [-0.4, -0.8], [-0.3, -0.15], [-0.7, -0.12], [-0.9, -0.4], [-1, -0.4], [-0.95, 0], [-1, 0.4], [-0.9, 0.4], [-0.7, 0.12], [-0.3, 0.15], [-0.4, 0.8], [-0.2, 0.8], [0.1, 0.15], [0.6, 0.1]], 'ink', 2, true, 'tint');
+};
+
+/** Round spectacles (the Swachh Bharat symbol is drawn from Gandhi ji's spectacles). */
+export const spectacles: Glyph = p => {
+  p.ring([-0.45, 0], 0.38, 'ink', 2.5);
+  p.ring([0.45, 0], 0.38, 'ink', 2.5);
+  p.line([[-0.07, -0.05], [0.07, -0.05]], 'ink', 2.5);
+  p.line([[-0.83, -0.05], [-1, -0.2]], 'ink', 2);
+  p.line([[0.83, -0.05], [1, -0.2]], 'ink', 2);
+};
