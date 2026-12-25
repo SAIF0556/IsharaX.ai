@@ -878,3 +878,94 @@ export const birdDish: Glyph = p => {
   p.line(arc([-0.35, 0.2], 0.3, 200, 340, 6, 0.08), 'primary', 2);
   ([[0.3, 0.12], [0.45, 0.08], [0.6, 0.12]] as Pt[]).forEach(c => p.ring(c, 0.05, 'accent', 2, true));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 5 (Food for Health): plates, dishes, food groups, cooking.
+
+/** A round plate (thali) seen from above, with small bowls round the edge. */
+export const thali: Glyph = p => {
+  p.ring([0, 0], 0.95, 'ink', 3);
+  p.ring([0, 0], 0.82, 'grid', 1.5);
+  ([[-0.45, -0.4], [0.05, -0.55], [0.5, -0.35]] as Pt[]).forEach(c => p.ring(c, 0.2, 'ink', 2.5));
+  p.line(arc([0.25, 0.4], 0.3, 0, 360, 12, 0.2), 'accent', 2.5, true, 'accent');
+  p.ring([-0.45, 0.25], 0.18, 'ink', 2);
+};
+
+/** A flat round roti. */
+export const roti: Glyph = p => {
+  p.line(arc([0, 0], 0.9, 0, 360, 18, 0.45), 'ink', 3, true, 'accent');
+  ([[-0.35, -0.05], [0.2, 0.1], [0.45, -0.12]] as Pt[]).forEach(c => p.ring(c, 0.06, 'ink', 1.5, true));
+};
+
+/** A bowl of food seen from the side, with steam. */
+export const hotBowl: Glyph = p => {
+  p.line(arc([0, 0], 0.9, 0, 180, 10), 'ink', 3, true, 'tint');
+  p.line(arc([0, 0], 0.8, 180, 360, 8, 0.18), 'accent', 2.5);
+  [-0.3, 0.05, 0.4].forEach(x => p.line([[x, -0.25], [x - 0.1, -0.5], [x + 0.05, -0.75]], 'grid', 2));
+};
+
+/** A packet of chips. */
+export const chips: Glyph = p => {
+  p.line([[-0.6, -0.95], [0.6, -0.95], [0.5, -0.8], [0.62, 0.8], [0.5, 0.95], [-0.5, 0.95], [-0.62, 0.8], [-0.5, -0.8]], 'ink', 3, true, 'tint');
+  p.line(arc([0, 0], 0.3, 0, 360, 10, 0.22), 'accent', 2.5);
+  p.line([[-0.5, -0.65], [0.5, -0.65]], 'ink', 1.5);
+};
+
+/** A burger. */
+export const burger: Glyph = p => {
+  p.line([[-0.9, -0.1], ...arc([0, -0.1], 0.9, 180, 360, 10).slice(1)], 'ink', 3, true, 'accent');
+  p.line([[-0.95, 0.05], [0.95, 0.05]], 'primary', 3);
+  p.line([[-0.9, 0.2], [0.9, 0.2], [0.9, 0.35], [-0.9, 0.35]], 'ink', 2.5, true);
+  p.line([[-0.85, 0.5], [0.85, 0.5], [0.7, 0.75], [-0.7, 0.75]], 'ink', 3, true, 'accent');
+};
+
+/** A soft-drink can. */
+export const softDrink: Glyph = p => {
+  p.line([[-0.45, -0.85], [0.45, -0.85], [0.5, -0.7], [0.5, 0.75], [0.45, 0.9], [-0.45, 0.9], [-0.5, 0.75], [-0.5, -0.7]], 'ink', 3, true);
+  p.line([[-0.5, -0.2], [0.5, 0.1]], 'accent', 2);
+  p.line([[0.1, -0.85], [0.2, -1]], 'ink', 2);
+};
+
+/** A watermelon slice. */
+export const watermelon: Glyph = p => {
+  p.line(arc([0, -0.2], 1, 0, 180, 12), 'primary', 3, true, 'tint');
+  p.line(arc([0, -0.2], 0.8, 0, 180, 10), 'ink', 1.5);
+  ([[-0.4, 0.15], [0, 0.3], [0.4, 0.15], [-0.15, 0.0], [0.2, 0.05]] as Pt[]).forEach(c => p.ring(c, 0.05, 'ink', 2, true));
+};
+
+/** A cucumber. */
+export const cucumber: Glyph = p => {
+  p.line(arc([0, 0], 0.95, 0, 360, 18, 0.28), 'primary', 3, true);
+  ([[-0.5, -0.05], [-0.15, 0.08], [0.2, -0.06], [0.55, 0.06]] as Pt[]).forEach(c => p.ring(c, 0.04, 'primary', 2, true));
+};
+
+/** A deep frying pan (kadhai) with oil. */
+export const kadhai: Glyph = p => {
+  p.line(arc([0, -0.2], 0.9, 0, 180, 10, 0.75), 'ink', 3, true);
+  p.line([[-0.9, -0.2], [-1, -0.32]], 'ink', 3);
+  p.line([[0.9, -0.2], [1, -0.32]], 'ink', 3);
+  p.line(arc([0, -0.05], 0.7, 200, 340, 8, 0.1), 'accent', 2);
+};
+
+/** A steamer: a pot with a perforated plate and rising steam. */
+export const steamer: Glyph = p => {
+  p.line([[-0.75, -0.2], [-0.75, 0.9], [0.75, 0.9], [0.75, -0.2]], 'ink', 3, true, 'tint');
+  p.line([[-0.75, 0.25], [0.75, 0.25]], 'ink', 1.5);
+  [-0.45, -0.15, 0.15, 0.45].forEach(x => p.ring([x, 0.25], 0.04, 'ink', 1.5, true));
+  p.line([[-0.85, -0.2], [0.85, -0.2]], 'ink', 3);
+  [-0.35, 0, 0.35].forEach(x => p.line([[x, -0.3], [x - 0.12, -0.6], [x + 0.05, -0.95]], 'grid', 2));
+};
+
+/** A chef's hat. */
+export const chefHat: Glyph = p => {
+  p.line([[-0.5, 0.9], [-0.5, 0.2], ...arc([-0.45, -0.15], 0.4, 120, 300, 8).slice(2), ...arc([0, -0.45], 0.42, 180, 360, 8).slice(1), ...arc([0.45, -0.15], 0.4, 240, 420, 8).slice(1, -1), [0.5, 0.2], [0.5, 0.9]], 'ink', 3, true);
+  p.line([[-0.5, 0.45], [0.5, 0.45]], 'ink', 2);
+};
+
+/** A food label: a jar with a tag. */
+export const labelledJar: Glyph = p => {
+  p.line([[-0.6, -0.55], [-0.7, -0.35], [-0.7, 0.9], [0.7, 0.9], [0.7, -0.35], [0.6, -0.55]], 'ink', 3, true, 'tint');
+  p.line([[-0.6, -0.55], [-0.6, -0.85], [0.6, -0.85], [0.6, -0.55]], 'ink', 3, true, 'accent');
+  p.line([[-0.55, -0.1], [0.55, -0.1], [0.55, 0.55], [-0.55, 0.55]], 'ink', 2, true);
+  [0.08, 0.22, 0.38].forEach(y => p.line([[-0.4, y], [0.4, y]], 'grid', 1.5));
+};
