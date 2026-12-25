@@ -277,6 +277,73 @@ const letter: Glyph = p => {
 };
 
 /** Glyphs of this unit by name. */
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3 (The Rainbow): a ship, the friend-word things, kitchen spices and a bow.
+
+/** A big ship side-on: a long hull, a deck house, a funnel with smoke, and waves. */
+const ship: Glyph = p => {
+  p.line([[-1, 0.2], [1, 0.2], [0.75, 0.65], [-0.8, 0.65]], 'ink', 3, true, 'tint');
+  p.line([[-0.5, 0.2], [-0.5, -0.15], [0.35, -0.15], [0.35, 0.2]], 'ink', 3);
+  [-0.35, -0.1, 0.15].forEach(x => p.ring([x, 0.02], 0.07, 'ink', 2));
+  p.line([[0.05, -0.15], [0.05, -0.55], [0.3, -0.55], [0.3, -0.15]], 'ink', 3);
+  p.line([[0.18, -0.65], [0.3, -0.8], [0.5, -0.85], [0.65, -0.95]], 'grid', 2);
+  p.line([[-1, 0.85], [-0.6, 0.78], [-0.2, 0.85], [0.2, 0.78], [0.6, 0.85], [1, 0.78]], 'primary', 2);
+};
+/** A teacup on a saucer, with a handle. */
+const teacup: Glyph = p => {
+  p.line([[-0.6, -0.3], [0.5, -0.3], [0.35, 0.5], [-0.45, 0.5]], 'ink', 3, true, 'tint');
+  p.line([...arc([0.52, 0.02], 0.22, -70, 110, 8)], 'ink', 3);
+  p.line([[-0.9, 0.62], [0.8, 0.62]], 'ink', 3);
+  p.line([[-0.15, -0.45], [-0.05, -0.65], [-0.15, -0.85]], 'grid', 2);
+};
+/** A wristwatch: a round face with two hands and a strap above and below. */
+const watch: Glyph = p => {
+  p.line([[-0.25, -0.45], [-0.25, -1], [0.25, -1], [0.25, -0.45]], 'ink', 3);
+  p.line([[-0.25, 0.45], [-0.25, 1], [0.25, 1], [0.25, 0.45]], 'ink', 3);
+  p.ring([0, 0], 0.5, 'ink', 3, true);
+  p.line([[0, 0], [0, -0.32]], 'accent', 3);
+  p.line([[0, 0], [0.24, 0.1]], 'accent', 3);
+};
+/** An earthworm: a long wavy body with rings. */
+const worm: Glyph = p => {
+  const body: Pt[] = Array.from({ length: 13 }, (_, i) => [-0.95 + i * 0.16, 0.25 * Math.sin(i * 0.9)]);
+  p.line(body, 'ink', 7);
+  body.slice(2, 11).filter((_, i) => i % 2 === 0).forEach(([x, y]) => p.line([[x, y - 0.12], [x, y + 0.12]], 'grid', 2));
+  p.ring(body[12] ?? [0.97, 0], 0.03, 'ink', 2, true);
+};
+/** A toothbrush lying down: a long handle and a head of bristles. */
+const toothbrush: Glyph = p => {
+  p.line([[-1, 0.2], [0.4, 0.2], [0.95, 0.1], [0.95, 0.25], [0.4, 0.35], [-1, 0.35]], 'ink', 3, true, 'tint');
+  for (let i = 0; i < 6; i++) {
+    const x = 0.45 + i * 0.09;
+    p.line([[x, 0.15], [x, -0.2]], 'primary', 2.5);
+  }
+};
+/** A dry red chilli: a long curved pod with a stalk. */
+const chilli: Glyph = p => {
+  p.line([...arc([0.1, -0.9], 1.4, 95, 150, 10), ...arc([0.1, -0.9], 1.15, 150, 95, 10)], 'ink', 3, true, 'tint');
+  p.line([[0.02, 0.28], [0.12, 0.15], [0.3, 0.05]], 'primary', 3);
+};
+/** A garlic bulb: a round bulb with clove lines, a pointed top and roots. */
+const garlic: Glyph = p => {
+  p.line([[0, -0.85], [0.18, -0.45], ...arc([0, 0.15], 0.65, -60, 240, 18), [-0.18, -0.45]], 'ink', 3, true, 'tint');
+  p.line([[0, -0.4], [0, 0.75]], 'grid', 2);
+  p.line([[-0.3, -0.3], [-0.38, 0.7]], 'grid', 2);
+  p.line([[0.3, -0.3], [0.38, 0.7]], 'grid', 2);
+  [-0.2, 0, 0.2].forEach(x => p.line([[x, 0.8], [x * 1.5, 1]], 'ink', 2));
+};
+/** A bow for shooting arrows: a curved stick and a straight string. */
+const bow: Glyph = p => {
+  p.line([...arc([-0.6, 0], 1.1, -60, 60, 14)], 'ink', 4);
+  p.line([[-0.05, -0.95], [-0.05, 0.95]], 'grid', 2);
+};
+/** A tin of paint with a handle and a drip. */
+const paintTin: Glyph = p => {
+  p.line([[-0.6, -0.4], [0.6, -0.4], [0.6, 0.9], [-0.6, 0.9]], 'ink', 3, true, 'tint');
+  p.line([...arc([0, -0.4], 0.6, 180, 360, 10)], 'ink', 2.5);
+  p.line([[-0.6, -0.25], [-0.2, -0.25], [-0.2, 0.2], [-0.05, 0.25], [0.1, -0.25], [0.6, -0.25]], 'accent', 3);
+};
+
 export const G5 = {
   spectacles,
   newspaper,
@@ -313,6 +380,15 @@ export const G5 = {
   football,
   sunflower,
   letter,
+  ship,
+  teacup,
+  watch,
+  worm,
+  toothbrush,
+  chilli,
+  garlic,
+  bow,
+  paintTin,
 } satisfies Record<string, Glyph>;
 
 export type G5Name = keyof typeof G5;
