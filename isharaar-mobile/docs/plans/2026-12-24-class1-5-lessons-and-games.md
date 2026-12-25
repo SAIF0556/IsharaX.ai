@@ -571,18 +571,18 @@ filled in by the coordinator as chapters land.
 | 4 | hindi | 11 | The Magic of a Poem | कविता का कमाल | ours/book | dhve111.pdf | stub | stub |
 | 4 | hindi | 12 | Beaten at Chess | शतरंज में मात | ours/book | dhve112.pdf | stub | stub |
 | 4 | hindi | 13 | Our Aditya | हमारा आदित्य | ours/book | dhve113.pdf | stub | stub |
-| 4 | english | 1 | Together We Can | मिलकर हम कर सकते हैं | book/ours | desa101.pdf | stub | stub |
-| 4 | english | 2 | The Tinkling Bells | खनकती घंटियाँ | book/ours | desa102.pdf | stub | stub |
-| 4 | english | 3 | Be Smart, Be Safe | समझदार बनो, सुरक्षित रहो | book/ours | desa103.pdf | stub | stub |
-| 4 | english | 4 | One Thing at a Time | एक समय में एक काम | book/ours | desa104.pdf | stub | stub |
-| 4 | english | 5 | The Old Stag | बूढ़ा हिरन | book/ours | desa105.pdf | stub | stub |
-| 4 | english | 6 | Braille | ब्रेल | book/ours | desa106.pdf | stub | stub |
-| 4 | english | 7 | Fit Body, Fit Mind, Fit Nation | स्वस्थ तन, स्वस्थ मन, स्वस्थ राष्ट्र | book/ours | desa107.pdf | stub | stub |
-| 4 | english | 8 | The Lagori Champions | लगोरी के चैंपियन | book/ours | desa108.pdf | stub | stub |
-| 4 | english | 9 | Hekko | हेक्को | book/ours | desa109.pdf | stub | stub |
-| 4 | english | 10 | The Swing | झूला | book/ours | desa110.pdf | stub | stub |
-| 4 | english | 11 | A Journey to the Magical Mountains | जादुई पहाड़ों की यात्रा | book/ours | desa111.pdf | stub | stub |
-| 4 | english | 12 | Maheshwar | महेश्वर | book/ours | desa112.pdf | stub | stub |
+| 4 | english | 1 | Together We Can | मिलकर हम कर सकते हैं | book/ours | desa101.pdf | 7 games | 11 lessons |
+| 4 | english | 2 | The Tinkling Bells | खनकती घंटियाँ | book/ours | desa102.pdf | 8 games | 12 lessons |
+| 4 | english | 3 | Be Smart, Be Safe | समझदार बनो, सुरक्षित रहो | book/ours | desa103.pdf | 7 games | 12 lessons |
+| 4 | english | 4 | One Thing at a Time | एक समय में एक काम | book/ours | desa104.pdf | 7 games | 10 lessons |
+| 4 | english | 5 | The Old Stag | बूढ़ा हिरन | book/ours | desa105.pdf | 7 games | 10 lessons |
+| 4 | english | 6 | Braille | ब्रेल | book/ours | desa106.pdf | 7 games | 9 lessons |
+| 4 | english | 7 | Fit Body, Fit Mind, Fit Nation | स्वस्थ तन, स्वस्थ मन, स्वस्थ राष्ट्र | book/ours | desa107.pdf | 6 games | 9 lessons |
+| 4 | english | 8 | The Lagori Champions | लगोरी के चैंपियन | book/ours | desa108.pdf | 6 games | 9 lessons |
+| 4 | english | 9 | Hekko | हेक्को | book/ours | desa109.pdf | 6 games | 10 lessons |
+| 4 | english | 10 | The Swing | झूला | book/ours | desa110.pdf | 6 games | 8 lessons |
+| 4 | english | 11 | A Journey to the Magical Mountains | जादुई पहाड़ों की यात्रा | book/ours | desa111.pdf | 6 games | 9 lessons |
+| 4 | english | 12 | Maheshwar | महेश्वर | book/ours | desa112.pdf | 6 games | 9 lessons |
 | 4 | arts | 1 | Arrangements of Objects | वस्तुओं की व्यवस्था | book/book | debu101.pdf / dhbu101.pdf | stub | stub |
 | 4 | arts | 2 | Textures in Nature | प्रकृति में बनावटें | book/book | debu102.pdf / dhbu102.pdf | stub | stub |
 | 4 | arts | 3 | Aqua World | जलीय जीवन | book/book | debu103.pdf / dhbu103.pdf | stub | stub |
@@ -919,6 +919,15 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     story needs a teacher's reading. Ch 5 had a fix commit: the km/m double number line's "×1,000" arrow pointed
     the wrong way.
 
+- *Class 4 English (Santoor), ch 1–12.*
+  - Ch 8: the story says Deepa took the first shot, but exercise E says Nidhi; the lessons follow the story.
+  - Ch 12: the book lists sing and king among the silent-g words to check; the lessons treat their g as spoken.
+  - Facts from general knowledge, not the book, to be checked: Santosh Yadav climbed Everest in 1992 and 1993; the
+    Hornbill Festival is held each December; people swing at Teej (in Sawan) and at Onam; Deaf athletes have their
+    own games, the Deaflympics.
+  - Signs missing from the library include tiger, cousin, referee, Himalayas, Sherpa, and the joining words and,
+    or, but, because; each chapter's list is in the author's notes.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1014,3 +1023,6 @@ Not needed for this branch; worth doing next, roughly in order.
 33. **Fill-in-grid game kind.** Add a game kind for the book's 3x3 grids and number-line blanks; Class 5 Maths
     skipped these in ch 4, 5 and 8. Also add a dial-scale and measuring-jug drawing to the shared kit, size story
     bars to the amounts they show, and add pictures to the liquid-story rounds.
+34. **Lip-reading lesson pattern.** Class 4 English ch 10 teaches watching the lips for W and V in place of a
+    read-aloud task. Make this a reusable pattern for Deaf learners, and keep working rules out in code with tests
+    (past tense with -ed, a/an, unscrambled words) as language chapters do now.
