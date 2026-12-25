@@ -1,6 +1,7 @@
 /**
  * Drawings the shared kit lacks, for Class 4 Hindi (Veena) chapters 8 to 13: a Kerala snake boat, a coconut palm,
- * an umbrella, a flower rangoli (पूक्कलम), a tall lamp, a swing, a sheaf of paddy, a papad, a shirt, and a king.
+ * an umbrella, a flower rangoli (पूक्कलम), a tall lamp, a swing, a sheaf of paddy, a papad, a shirt (chapter 8);
+ * sweets, a sweet shop, vegetables, grapes and a frying pan (chapter 9); and a king.
  * Pure drawing, no randomness. Glyphs draw in a -1..1 box (y down) and are placed with `glyph(d, g, { at, size })`.
  */
 import type { Draw, Opts } from '@/lineart/draw';
@@ -99,6 +100,110 @@ export const papad: Glyph = p => {
 export const shirt: Glyph = p => {
   p.line([[-0.45, -0.85], [-0.95, -0.5], [-0.72, -0.18], [-0.48, -0.36], [-0.48, 0.92], [0.48, 0.92], [0.48, -0.36], [0.72, -0.18], [0.95, -0.5], [0.45, -0.85], [0.18, -0.85], [0, -0.6], [-0.18, -0.85]], 'ink', 3, true);
   p.line([[0, -0.6], [0, 0.2]], 'ink', 2);
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 9: the sweets' meeting.
+
+/** A jalebi: a spiral of loops. */
+export const jalebi: Glyph = p => {
+  p.line(Array.from({ length: 41 }, (_, i) => {
+    const a = (i / 40) * Math.PI * 5;
+    const r = 0.12 + (i / 40) * 0.78;
+    return [r * Math.cos(a), r * Math.sin(a) * 0.85] as Pt;
+  }), 'accent', 3.5);
+};
+
+/** A piece of barfi: a diamond slab with a layer line and a silver leaf mark. */
+export const barfi: Glyph = p => {
+  p.line([[0, -0.75], [0.95, 0], [0, 0.75], [-0.95, 0]], 'ink', 3, true);
+  p.line([[-0.45, -0.38], [0.5, 0.38]], 'ink', 1.5);
+  p.ring([0, 0], 0.08, 'accent', 2, true);
+};
+
+/** A rasgulla: a soft white ball in a bowl of syrup. */
+export const rasgulla: Glyph = p => {
+  p.line([[-0.95, -0.05], [0.95, -0.05], [0.6, 0.7], [-0.6, 0.7]], 'ink', 3, true);
+  p.ring([0, -0.35], 0.45, 'ink', 2.5);
+  p.line([[-0.8, 0.2], [-0.5, 0.15], [-0.2, 0.22], [0.2, 0.15], [0.5, 0.22], [0.8, 0.15]], 'primary', 2);
+};
+
+/** A peda: a flat round sweet pressed in the middle. */
+export const peda: Glyph = p => {
+  p.line(arc([0, 0], 0.85, 0, 360, 18, 0.55), 'ink', 3, true);
+  p.line(arc([0, -0.05], 0.3, 0, 360, 12, 0.18), 'accent', 2, true);
+};
+
+/** A gulab jamun: a dark ball, shaded. */
+export const gulabJamun: Glyph = p => {
+  p.ring([0, 0], 0.7, 'ink', 3, true);
+  p.ring([-0.25, -0.25], 0.12, 'tint', 2, true);
+};
+
+/** A gujhia: a half-moon sweet with a crimped edge. */
+export const gujhia: Glyph = p => {
+  p.line([...arc([0, 0.35], 0.9, 180, 360, 14, 0.85), [-0.9, 0.35]], 'ink', 3, true);
+  [-0.6, -0.3, 0, 0.3, 0.6].forEach(x => p.line([[x, 0.35], [x + 0.12, 0.2]], 'accent', 2));
+};
+
+/** A samosa: a fat triangle with a fold line. */
+export const samosa: Glyph = p => {
+  p.line([[0, -0.85], [0.9, 0.7], [-0.9, 0.7]], 'ink', 3, true);
+  p.line([[0, -0.85], [0.1, 0.7]], 'ink', 1.5);
+};
+
+/** A sweet shop seen from the front: a counter with trays and a sloping roof. */
+export const sweetShop: Glyph = p => {
+  p.line([[-1, -0.55], [0, -1], [1, -0.55]], 'ink', 3, true);
+  p.line([[-0.9, -0.55], [-0.9, 1], [0.9, 1], [0.9, -0.55]], 'ink', 3);
+  p.line([[-0.9, 0.2], [0.9, 0.2]], 'ink', 3);
+  [-0.55, 0, 0.55].forEach(x => p.line([[x - 0.22, 0.12], [x + 0.22, 0.12]], 'accent', 3));
+};
+
+/** A frying pan (कड़ाही) with two handles. */
+export const kadhai: Glyph = p => {
+  p.line([[-0.95, -0.2], ...arc([0, -0.2], 0.95, 0, 180, 14, 0.7).reverse().slice(1), [0.95, -0.2]], 'ink', 3, true);
+  p.line(arc([-1.05, -0.2], 0.15, 180, 360, 6), 'ink', 2.5);
+  p.line(arc([1.05, -0.2], 0.15, 180, 360, 6), 'ink', 2.5);
+};
+
+/** A bunch of grapes. */
+export const grapes: Glyph = p => {
+  p.line([[0, -0.95], [0, -0.65]], 'ink', 2.5);
+  ([[-0.3, -0.5], [0.3, -0.5], [0, -0.5], [-0.45, -0.1], [-0.15, -0.1], [0.15, -0.1], [0.45, -0.1], [-0.3, 0.3], [0, 0.3], [0.3, 0.3], [-0.15, 0.65], [0.15, 0.65]] as Pt[]).forEach(c => p.ring(c, 0.17, 'primary', 2));
+};
+
+/** A tomato: a round fruit with a star of leaves. */
+export const tomato: Glyph = p => {
+  p.line(arc([0, 0.1], 0.85, 0, 360, 18, 0.75), 'ink', 3, true);
+  p.line([[-0.35, -0.75], [0, -0.55], [0.35, -0.75]], 'primary', 2.5);
+  p.line([[0, -0.55], [0, -0.85]], 'primary', 2.5);
+};
+
+/** An onion: round with a pointed top and lines. */
+export const onion: Glyph = p => {
+  p.line([[0, -0.95], ...arc([0, 0.2], 0.75, -60, 240, 18), [0, -0.95]], 'ink', 3, true);
+  p.line([[0, -0.6], [0, 0.9]], 'ink', 1.5);
+  p.line([[-0.1, 1], [0, 0.95], [0.1, 1]], 'ink', 2);
+};
+
+/** A brinjal: a long fruit with a cap. */
+export const brinjal: Glyph = p => {
+  p.line(arc([0, 0.2], 0.42, 0, 360, 18, 0.78), 'ink', 3, true);
+  p.line([[-0.3, -0.5], [0, -0.66], [0.3, -0.5]], 'primary', 2.5);
+  p.line([[0, -0.66], [0, -0.95]], 'primary', 2.5);
+};
+
+/** A green chilli: a thin curved pod with a stalk. */
+export const greenChilli: Glyph = p => {
+  p.line([[-0.75, -0.5], [-0.3, 0.1], [0.3, 0.42], [0.95, 0.5], [0.3, 0.62], [-0.4, 0.32], [-0.85, -0.32]], 'primary', 2.5, true);
+  p.line([[-0.8, -0.42], [-0.95, -0.85]], 'primary', 2.5);
+};
+
+/** A bitter gourd (करेला): long and bumpy. */
+export const karela: Glyph = p => {
+  p.line([[0, -0.95], [0.3, -0.5], [0.35, 0], [0.25, 0.5], [0, 0.95], [-0.25, 0.5], [-0.35, 0], [-0.3, -0.5], [0, -0.95]], 'primary', 3, true);
+  [-0.5, -0.1, 0.3].forEach(y => p.line([[-0.2, y], [0.2, y + 0.1]], 'primary', 1.5));
 };
 
 // ---------------------------------------------------------------------------------------------------
