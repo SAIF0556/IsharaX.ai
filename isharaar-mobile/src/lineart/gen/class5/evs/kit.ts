@@ -745,3 +745,68 @@ export const stiltHouse: Glyph = p => {
   p.line([[-0.2, 0.1], [0.2, 0.1], [0.2, 0.5], [-0.2, 0.5]], 'ink', 2, true);
   [-0.55, -0.4, 0.4, 0.55].forEach(x => p.line([[x, -0.05], [x, 0.45]], 'grid', 1));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 7 (Energy — How Things Work): balloons, a rubber-band box, sockets, a pinwheel, a water wheel, a battery.
+
+/** A blown-up balloon with its neck at the bottom (y = 1). */
+export const balloon: Glyph = p => {
+  p.line(oval([0, -0.2], 0.6, 0.75), 'accent', 2.5, true, 'tint');
+  p.line([[-0.1, 0.55], [0, 0.7], [0.1, 0.55]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.25, -0.6], [-0.35, -0.35]], 'ink', 1.5);
+};
+
+/** A cardboard box with a round hole and rubber bands stretched across it (seen from above). */
+export const bandBox: Glyph = p => {
+  p.line([[-1, -0.6], [1, -0.6], [1, 0.6], [-1, 0.6]], 'ink', 2.5, true, 'tint');
+  p.ring([0, 0], 0.35, 'ink', 2.5);
+  p.line([[-0.75, -0.6], [-0.75, 0.6]], 'ink', 3);
+  ([-0.3, -0.1, 0.1, 0.3] as const).forEach((y, i) => p.line([[-0.95, y], [0.95, y]], 'accent', 1 + i * 0.6));
+};
+
+/** A wall socket with a plug half pushed in. */
+export const socket: Glyph = p => {
+  p.line([[-0.6, -0.8], [0.6, -0.8], [0.6, 0.4], [-0.6, 0.4]], 'ink', 2.5, true, 'tint');
+  ([[-0.2, -0.35], [0.2, -0.35], [0, 0.05]] as Pt[]).forEach(c => p.ring(c, 0.08, 'ink', 2, true));
+  p.line([[0.6, 0.6], [0.95, 0.6], [0.95, 0.95]], 'ink', 2.5);
+};
+
+/** An electric pole with wires, and a transformer box on it. Base on y = 1. */
+export const electricPole: Glyph = p => {
+  p.line([[0, -1], [0, 1]], 'ink', 3);
+  p.line([[-0.6, -0.8], [0.6, -0.8]], 'ink', 3);
+  p.line([[-1, -0.7], [-0.6, -0.8], [0.6, -0.8], [1, -0.7]], 'ink', 1.5);
+  p.line([[-0.35, -0.3], [0.35, -0.3], [0.35, 0.2], [-0.35, 0.2]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.1, -0.2], [0.1, -0.05], [-0.05, -0.05], [0.1, 0.12]], 'ink', 2);
+};
+
+/** A paper pinwheel on a stick: four curled blades round a pin. */
+export const pinwheel: Glyph = p => {
+  ([0, 90, 180, 270] as const).forEach(deg => {
+    const a = (deg * Math.PI) / 180;
+    const b = a + Math.PI / 2;
+    p.line([[0, -0.3], [0.6 * Math.cos(a), -0.3 + 0.6 * Math.sin(a)], [0.3 * Math.cos(b), -0.3 + 0.3 * Math.sin(b)]], 'accent', 2, true, 'tint');
+  });
+  p.ring([0, -0.3], 0.06, 'ink', 2, true);
+  p.line([[0, -0.3], [0, 1]], 'ink', 2.5);
+};
+
+/** A water wheel: a cup on an axle with five spoons sticking out like paddles. */
+export const waterWheel: Glyph = p => {
+  p.ring([0, 0], 0.35, 'ink', 2.5);
+  for (let i = 0; i < 5; i++) {
+    const a = ((i * 72 - 90) * Math.PI) / 180;
+    const tip: Pt = [0.85 * Math.cos(a), 0.85 * Math.sin(a)];
+    p.line([[0.35 * Math.cos(a), 0.35 * Math.sin(a)], tip], 'ink', 2);
+    p.line(oval(tip, 0.1, 0.1, 8), 'ink', 2, true, 'tint');
+  }
+  p.line([[-1, 0], [1, 0]], 'accent', 2);
+};
+
+/** A battery cell lying down: a body, a positive cap and a plus sign. */
+export const battery: Glyph = p => {
+  p.line([[-0.8, -0.35], [0.7, -0.35], [0.7, 0.35], [-0.8, 0.35]], 'ink', 2.5, true, 'tint');
+  p.line([[0.7, -0.15], [0.9, -0.15], [0.9, 0.15], [0.7, 0.15]], 'ink', 2.5, true, 'ink');
+  p.line([[0.3, 0], [0.5, 0]], 'ink', 2);
+  p.line([[0.4, -0.1], [0.4, 0.1]], 'ink', 2);
+};
