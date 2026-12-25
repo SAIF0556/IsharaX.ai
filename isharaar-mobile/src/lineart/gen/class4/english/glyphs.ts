@@ -488,6 +488,41 @@ const squirrel: Glyph = p => {
   p.line([[0.2, 0.75], [0.4, 0.95]], 'ink', 3);
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 7: Fit Body, Fit Mind, Fit Nation.
+
+const hockeyStick: Glyph = p => {
+  p.line([[-0.2, -0.95], [0.15, 0.6], [0.3, 0.85], [0.75, 0.85]], 'ink', 4);
+  p.ring([0.85, 0.82], 0.1, 'accent', 2.5, true);
+};
+/** A roller skate seen from the side. */
+const skate: Glyph = p => {
+  p.line([[-0.6, -0.6], [0, -0.6], [0.1, 0], [0.8, 0.1], [0.85, 0.35], [-0.6, 0.35]], 'ink', 3, true, 'tint');
+  p.line([[-0.45, -0.4], [-0.05, -0.4]], 'ink', 2);
+  wheels(p, [-0.4, 0.55], 0.18, 0.55);
+};
+const guitar: Glyph = p => {
+  p.line(oval([-0.3, 0.45], 0.42, 0.4), 'ink', 3, true, 'accent');
+  p.line(oval([0.05, 0.05], 0.3, 0.28), 'ink', 3, true, 'accent');
+  p.ring([-0.18, 0.3], 0.12, 'ink', 2.5, true);
+  p.line([[0.15, -0.05], [0.85, -0.85]], 'ink', 4);
+  p.line([[0.78, -0.95], [0.98, -0.75]], 'ink', 4);
+};
+/** A medal on a ribbon. */
+const medal: Glyph = p => {
+  p.line([[-0.45, -0.95], [-0.1, -0.1]], 'primary', 4);
+  p.line([[0.45, -0.95], [0.1, -0.1]], 'primary', 4);
+  p.ring([0, 0.35], 0.45, 'accent', 3, true);
+  p.ring([0, 0.35], 0.25, 'ink', 2);
+};
+/** A pair of music notes (shows music, not sound). */
+const musicNote: Glyph = p => {
+  p.line([[-0.45, 0.55], [-0.45, -0.7], [0.55, -0.9], [0.55, 0.35]], 'ink', 3);
+  p.line([[-0.45, -0.45], [0.55, -0.65]], 'ink', 3);
+  p.line(oval([-0.62, 0.6], 0.2, 0.15), 'ink', 2.5, true, 'ink');
+  p.line(oval([0.38, 0.4], 0.2, 0.15), 'ink', 2.5, true, 'ink');
+};
+
 /** Glyphs of this unit by name. */
 export const G4 = {
   hospital,
@@ -552,6 +587,11 @@ export const G4 = {
   goggles,
   firecracker,
   squirrel,
+  hockeyStick,
+  skate,
+  guitar,
+  medal,
+  musicNote,
 } satisfies Record<string, Glyph>;
 export type G4Name = keyof typeof G4;
 
