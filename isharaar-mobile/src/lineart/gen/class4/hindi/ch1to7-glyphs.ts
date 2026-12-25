@@ -277,3 +277,76 @@ export const field: Glyph = p => {
     p.line([[x, 0.7], [x + 0.15, 0.5]], 'primary', 2);
   });
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 2: बगीचे का घोंघा.
+
+/** A garden wall of bricks with a small round hole (छेद) at the bottom (stands). */
+export const wallWithHole: Glyph = p => {
+  p.line([[-1, 1], [-1, -0.6], [1, -0.6], [1, 1]], 'ink', 3);
+  [-0.2, 0.2, 0.6].forEach(y => p.line([[-1, y], [1, y]], 'grid', 1.5));
+  ([[-0.6, -0.6, -0.2], [0.2, -0.6, -0.2], [-0.2, -0.2, 0.2], [0.6, -0.2, 0.2], [-0.6, 0.2, 0.6], [0.2, 0.2, 0.6]] as Array<[number, number, number]>).forEach(([x, y0, y1]) =>
+    p.line([[x, y0], [x, y1]], 'grid', 1.5),
+  );
+  p.line(arc([0, 1], 0.28, 180, 360, 12, 0.3).concat([[0.28, 1]]), 'ink', 3, true, 'ink');
+};
+
+/** A big round stone (पत्थर) lying on the ground (stands). */
+export const stone: Glyph = p => {
+  p.line([[-0.95, 1], [-0.85, 0.3], [-0.4, -0.15], [0.2, -0.2], [0.75, 0.2], [0.95, 1]], 'ink', 3, true, 'tint');
+  p.line([[-0.3, 0.35], [0.05, 0.25]], 'grid', 2);
+  p.line([[0.3, 0.6], [0.55, 0.5]], 'grid', 2);
+};
+
+/** A tall date palm (खजूर का पेड़): a long thin trunk and a crown of long leaves at the very top (stands). */
+export const palmTree: Glyph = p => {
+  p.line([[-0.06, 1], [-0.02, -0.75], [0.04, -0.75], [0.08, 1]], 'ink', 3, true);
+  [-0.5, 0.2, 0.9].forEach(y => p.line([[-0.06, y], [0.08, y - 0.04]], 'ink', 1.5));
+  [160, 200, 240, 300, 340, 20].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    p.line([[0, -0.78], [0.35 * Math.cos(r), -0.78 + 0.18 * Math.sin(r) - 0.12], [0.7 * Math.cos(r), -0.78 + 0.3 * Math.sin(r) + 0.1]], 'primary', 3);
+  });
+};
+
+/** A banyan tree (बड़ का पेड़): a very wide crown on a thick trunk, with roots hanging down from its branches (stands). */
+export const banyan: Glyph = p => {
+  p.line([[-0.18, 1], [-0.14, 0.0], [0.14, 0.0], [0.18, 1]], 'ink', 3, true);
+  p.line([...arc([0, -0.15], 1, 180, 360, 22, 0.55), [1, -0.15], [-1, -0.15]], 'primary', 3, true);
+  p.line([[-0.14, 0.0], [-0.7, -0.15]], 'ink', 2.5);
+  p.line([[0.14, 0.0], [0.7, -0.15]], 'ink', 2.5);
+  [-0.85, -0.6, -0.4, 0.4, 0.6, 0.85].forEach((x, i) => p.line([[x, -0.15], [x, 0.55 + (i % 2) * 0.3]], 'ink', 1.5));
+};
+
+/** A dry leaf (सूखा पत्ता), curled at the edge. */
+export const dryLeaf: Glyph = p => {
+  p.line([[-0.9, 0.2], [-0.4, -0.45], [0.3, -0.5], [0.9, 0], [0.3, 0.45], [-0.4, 0.5]], 'accent', 3, true, 'tint');
+  p.line([[-1, 0.25], [0.9, 0]], 'accent', 2);
+  [-0.4, 0, 0.4].forEach(x => {
+    p.line([[x, 0.12 - x * 0.12], [x + 0.25, -0.3]], 'accent', 1.5);
+    p.line([[x, 0.12 - x * 0.12], [x + 0.25, 0.35]], 'accent', 1.5);
+  });
+};
+
+/** A squirrel (गिलहरी) sitting up, with a big bushy tail (faces right, stands). */
+export const squirrel: Glyph = p => {
+  p.line(arc([0.1, 0.45], 0.32, 0, 360, 14, 0.45), 'ink', 3, true, 'tint');
+  p.ring([0.35, -0.12], 0.2, 'ink', 3, true);
+  p.line([[0.3, -0.3], [0.32, -0.45], [0.42, -0.3]], 'ink', 2);
+  p.ring([0.42, -0.15], 0.04, 'tint', 2, true);
+  p.line([[-0.2, 0.75], [-0.6, 0.5], [-0.75, 0.0], [-0.55, -0.5], [-0.25, -0.6], [-0.3, -0.3], [-0.45, 0.05], [-0.3, 0.5], [-0.1, 0.65]], 'ink', 3, true, 'tint');
+  p.line([[0.05, 0.9], [0.0, 1]], 'ink', 2.5);
+  p.line([[0.25, 0.9], [0.3, 1]], 'ink', 2.5);
+};
+
+/** A small flower bed: low plants and two little flowers (ground at y = 1). */
+export const flowerBed: Glyph = p => {
+  p.line([[-1, 1], [1, 1]], 'ink', 2.5);
+  [-0.7, -0.25, 0.25, 0.7].forEach((x, i) => {
+    p.line([[x, 1], [x, 0.4]], 'primary', 2.5);
+    p.line([[x, 0.75], [x - 0.15, 0.55]], 'primary', 2);
+    p.line([[x, 0.7], [x + 0.15, 0.5]], 'primary', 2);
+    if (i % 2 === 0) {
+      p.ring([x, 0.3], 0.1, 'accent', 2.5, true);
+    }
+  });
+};
