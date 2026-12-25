@@ -368,6 +368,89 @@ const toothbrush: Glyph = p => {
   [0.5, 0.65, 0.8].forEach(x => p.line([[x, 0.1], [x, -0.15]], 'primary', 2.5));
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 5: The Old Stag.
+
+/** A stag (male deer): slim body, long legs, branched antlers. Stands on y = 1. */
+const stag: Glyph = p => {
+  p.line(oval([-0.1, 0.05], 0.5, 0.22), 'ink', 3, true);
+  p.line([[0.32, -0.08], [0.48, -0.45], [0.8, -0.38], [0.84, -0.22], [0.55, -0.18]], 'ink', 3, true);
+  p.line([[0.52, -0.46], [0.42, -0.8], [0.3, -0.95]], 'accent', 2.5);
+  p.line([[0.44, -0.74], [0.58, -0.92]], 'accent', 2.5);
+  p.line([[0.6, -0.45], [0.66, -0.78], [0.8, -0.95]], 'accent', 2.5);
+  p.line([[0.65, -0.68], [0.5, -0.82]], 'accent', 2);
+  p.ring([0.66, -0.32], 0.035, 'ink', 1.5, true);
+  p.line([[-0.58, -0.05], [-0.68, -0.2]], 'ink', 2.5);
+  [-0.42, -0.26, 0.12, 0.26].forEach(x => p.line([[x, 0.25], [x, 1]], 'ink', 3));
+};
+/** A deer without antlers (a doe or a young deer). Stands on y = 1. */
+const deer: Glyph = p => {
+  p.line(oval([-0.1, 0.05], 0.48, 0.21), 'ink', 3, true);
+  p.line([[0.3, -0.08], [0.46, -0.45], [0.78, -0.38], [0.82, -0.22], [0.53, -0.18]], 'ink', 3, true);
+  p.line([[0.5, -0.45], [0.46, -0.62], [0.58, -0.47]], 'ink', 2.5, true);
+  p.ring([0.64, -0.32], 0.035, 'ink', 1.5, true);
+  p.line([[-0.56, -0.05], [-0.66, -0.2]], 'ink', 2.5);
+  [-0.4, -0.25, 0.1, 0.24].forEach(x => p.line([[x, 0.24], [x, 1]], 'ink', 3));
+};
+/** A giraffe: long neck, small horns, patches. Stands on y = 1. */
+const giraffe: Glyph = p => {
+  p.line(oval([-0.25, 0.15], 0.42, 0.2), 'ink', 3, true);
+  p.line([[0.05, 0.05], [0.4, -0.75], [0.52, -0.7], [0.18, 0.12]], 'ink', 3, true);
+  p.line([[0.36, -0.78], [0.42, -0.92], [0.72, -0.82], [0.7, -0.72], [0.46, -0.68]], 'ink', 3, true);
+  p.line([[0.42, -0.9], [0.4, -1]], 'ink', 2);
+  p.line([[0.5, -0.88], [0.52, -0.98]], 'ink', 2);
+  [[-0.4, 0.12], [-0.15, 0.18], [0.24, -0.3], [0.34, -0.55]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.06, 'accent', 2, true));
+  [-0.55, -0.4, -0.05, 0.08].forEach(x => p.line([[x, 0.32], [x, 1]], 'ink', 3));
+};
+/** A monkey sitting: round head with ears, body, a long curled tail. */
+const monkey: Glyph = p => {
+  p.ring([0, -0.5], 0.3, 'ink', 3);
+  p.ring([-0.33, -0.5], 0.1, 'ink', 2.5);
+  p.ring([0.33, -0.5], 0.1, 'ink', 2.5);
+  p.line(oval([0, -0.45], 0.16, 0.12), 'ink', 2, true, 'tint');
+  p.line(oval([0, 0.25], 0.32, 0.42), 'ink', 3, true);
+  p.line([[-0.25, 0.1], [-0.5, 0.35], [-0.35, 0.55]], 'ink', 3);
+  p.line([[0.25, 0.1], [0.5, 0.35], [0.35, 0.55]], 'ink', 3);
+  p.line([[0.25, 0.55], [0.7, 0.75], [0.85, 0.4], [0.7, 0.25]], 'ink', 2.5);
+  p.line([[-0.25, 0.62], [-0.4, 0.95]], 'ink', 3);
+  p.line([[0.1, 0.65], [0.2, 0.95]], 'ink', 3);
+};
+const rabbit: Glyph = p => {
+  p.line(oval([-0.1, 0.45], 0.45, 0.35), 'ink', 3, true);
+  p.ring([0.38, 0.05], 0.22, 'ink', 3);
+  p.line(oval([0.28, -0.42], 0.07, 0.28), 'ink', 2.5, true);
+  p.line(oval([0.46, -0.4], 0.07, 0.28), 'ink', 2.5, true);
+  p.ring([0.45, 0.02], 0.035, 'ink', 1.5, true);
+  p.ring([-0.58, 0.4], 0.1, 'ink', 2.5);
+  p.line([[-0.3, 0.8], [0.1, 0.8]], 'ink', 3);
+};
+/** A small hill covered in grass. Stands on y = 1. */
+const hillock: Glyph = p => {
+  p.line([...arc([0, 1], 0.95, 180, 360, 16, 0.75), [0.95, 1]], 'primary', 3, true, 'primary');
+  [[-0.5, 0.55], [-0.15, 0.32], [0.25, 0.35], [0.6, 0.62]].forEach(([x, y]) => {
+    const cx = x ?? 0;
+    const cy = y ?? 0;
+    p.line([[cx - 0.08, cy], [cx - 0.12, cy - 0.12]], 'primary', 2);
+    p.line([[cx, cy], [cx, cy - 0.16]], 'primary', 2);
+    p.line([[cx + 0.08, cy], [cx + 0.12, cy - 0.12]], 'primary', 2);
+  });
+};
+/** A bowl of jalebis (coiled sweets). */
+const jalebis: Glyph = p => {
+  p.line([...arc([0, 0.1], 0.9, 0, 180, 14, 0.7), [-0.9, 0.1]], 'ink', 3, true);
+  [-0.5, 0, 0.5].forEach((x, i) => p.line(arc([x, -0.05 - (i % 2) * 0.1], 0.22, 0, 600, 20, 0.16).map(([a, b], k) => [x + (a - x) * (0.4 + k / 33), b] as Pt), 'accent', 3));
+};
+const leaves: Glyph = p => {
+  [-35, 0, 35].forEach(deg => {
+    const a = (deg * Math.PI) / 180;
+    const tip: Pt = [Math.sin(a) * 0.9, -Math.cos(a) * 0.9 + 0.3];
+    const mid: Pt = [tip[0] * 0.5, (tip[1] + 0.3) / 2];
+    p.line([[0, 0.3], [mid[0] - 0.22, mid[1]], tip, [mid[0] + 0.22, mid[1]]], 'primary', 2.5, true, 'primary');
+    p.line([[0, 0.3], tip], 'primary', 1.5);
+  });
+  p.line([[0, 0.3], [0, 0.95]], 'ink', 2.5);
+};
+
 /** Glyphs of this unit by name. */
 export const G4 = {
   hospital,
@@ -419,8 +502,16 @@ export const G4 = {
   coconutHalf,
   teeth,
   toothbrush,
+  stag,
+  deer,
+  giraffe,
+  monkey,
+  rabbit,
+  hillock,
+  jalebis,
+  leaves,
 } satisfies Record<string, Glyph>;
 export type G4Name = keyof typeof G4;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf', 'goat', 'shop', 'chair', 'car', 'bus', 'bicycle', 'trafficLight']);
+export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf', 'goat', 'shop', 'chair', 'car', 'bus', 'bicycle', 'trafficLight', 'stag', 'deer', 'giraffe', 'hillock']);
