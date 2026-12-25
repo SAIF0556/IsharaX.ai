@@ -181,7 +181,7 @@ const KIT_ANIMAL = new Set(['dog', 'cat', 'horse', 'lamb']);
 const GLYPH_ANIMAL = new Set(['ant', 'bird', 'fish', 'butterfly', 'snail', 'frog', 'elephant', 'hen', 'cow']);
 const STANDING_THING = new Set(['tree', 'house', 'school', 'table', 'bed', 'mat', 'hut', 'mountain', 'pole', 'goal', 'plant']);
 /** Words drawn as a kit animal under another name. */
-const ALIAS_ANIMAL: Record<string, AnimalKind> = { sheep: 'lamb', puppy: 'dog', ox: 'cow', sparrow: 'bird', crow: 'bird', eagle: 'bird' };
+const ALIAS_ANIMAL: Record<string, AnimalKind> = { sheep: 'lamb', puppy: 'dog', ox: 'cow', sparrow: 'bird', crow: 'bird', eagle: 'bird', parrot: 'bird', pigeon: 'bird', wolf: 'dog' };
 /** Words drawn as one of this unit's glyphs under another name. */
 const ALIAS_GLYPH: Record<string, G5Name> = { rabbit: 'hare' };
 /** Words drawn as a front-view person. */

@@ -344,6 +344,27 @@ const paintTin: Glyph = p => {
   p.line([[-0.6, -0.25], [-0.2, -0.25], [-0.2, 0.2], [-0.05, 0.25], [0.1, -0.25], [0.6, -0.25]], 'accent', 3);
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4 (The Wise Parrot): collective-noun things.
+
+/** A bee: a striped round body, two wings and a sting. */
+const bee: Glyph = p => {
+  p.line(oval([0, 0.15], 0.6, 0.4), 'ink', 3, true, 'tint');
+  [-0.2, 0.1, 0.4].forEach(x => p.line([[x, -0.22], [x, 0.52]], 'ink', 3));
+  p.line(oval([-0.15, -0.5], 0.28, 0.4), 'grid', 2.5, true);
+  p.line(oval([0.25, -0.5], 0.28, 0.4), 'grid', 2.5, true);
+  p.ring([-0.72, 0.1], 0.18, 'ink', 3, true);
+  p.line([[0.6, 0.15], [0.9, 0.2]], 'ink', 3);
+};
+/** A door key: a round bow with a hole, a long shaft and teeth. */
+const key: Glyph = p => {
+  p.ring([-0.6, 0], 0.35, 'ink', 3);
+  p.ring([-0.6, 0], 0.1, 'ink', 2);
+  p.line([[-0.25, 0], [0.95, 0]], 'ink', 3);
+  p.line([[0.55, 0], [0.55, 0.3], [0.7, 0.3], [0.7, 0]], 'ink', 3);
+  p.line([[0.82, 0], [0.82, 0.22]], 'ink', 3);
+};
+
 export const G5 = {
   spectacles,
   newspaper,
@@ -389,6 +410,8 @@ export const G5 = {
   garlic,
   bow,
   paintTin,
+  bee,
+  key,
 } satisfies Record<string, Glyph>;
 
 export type G5Name = keyof typeof G5;
