@@ -426,3 +426,41 @@ export const idlis: Glyph = p => {
   p.line([[-1, 0.5], [-0.85, 0.7], [0.85, 0.7], [1, 0.5]], 'ink', 2.5);
   [-0.5, 0.05, 0.6].forEach(x => p.line([...oval([x, 0.45], 0.32, 0.3, 12).filter(([, y]) => y <= 0.5)], 'ink', 2.5, true, 'tint'));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4 (Our School — A Happy Place): bins, traffic lights, fire safety.
+
+/** A dustbin with a lid and handle, base on y = 1. `fill` tints the body (always label the bin too). */
+export function dustbin(fill: 'primary' | 'accent' | 'tint' = 'tint'): Glyph {
+  return p => {
+    p.line([[-0.6, -0.55], [0.6, -0.55], [0.5, 1], [-0.5, 1]], 'ink', 2.5, true, fill);
+    p.line([[-0.75, -0.7], [0.75, -0.7], [0.75, -0.55], [-0.75, -0.55]], 'ink', 2.5, true);
+    p.line([[-0.2, -0.7], [-0.2, -0.85], [0.2, -0.85], [0.2, -0.7]], 'ink', 2);
+    [-0.25, 0, 0.25].forEach(x => p.line([[x, -0.3], [x * 0.9, 0.8]], 'ink', 1.5));
+  };
+}
+
+/** A traffic light on a pole: three lamps, top to bottom red, amber, green; `lit` fills one (0, 1 or 2). */
+export function trafficLight(lit: 0 | 1 | 2): Glyph {
+  return p => {
+    p.line([[-0.3, -1], [0.3, -1], [0.3, 0.1], [-0.3, 0.1]], 'ink', 2.5, true);
+    p.line([[0, 0.1], [0, 1]], 'ink', 3);
+    ([-0.8, -0.45, -0.1] as const).forEach((y, i) => p.ring([0, y], 0.13, i === lit ? (i === 2 ? 'primary' : 'accent') : 'ink', 2, i === lit));
+  };
+}
+
+/** A fire extinguisher: a tall cylinder with a nozzle and hose. Base on y = 1. */
+export const extinguisher: Glyph = p => {
+  p.line([[-0.35, -0.5], [0.35, -0.5], [0.35, 1], [-0.35, 1]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.15, -0.5], [-0.15, -0.75], [0.15, -0.75], [0.15, -0.5]], 'ink', 2.5);
+  p.line([[0, -0.75], [0, -0.9], [0.55, -0.9]], 'ink', 2.5);
+  p.line([[0.15, -0.65], [0.6, -0.4], [0.6, 0.3]], 'ink', 2);
+};
+
+/** A bench seen from the side: a seat, a back and two legs. Feet on y = 1. */
+export const bench: Glyph = p => {
+  p.line([[-1, 0.2], [1, 0.2]], 'ink', 3);
+  p.line([[-1, -0.4], [1, -0.4]], 'ink', 3);
+  p.line([[-0.8, -0.4], [-0.8, 1]], 'ink', 3);
+  p.line([[0.8, -0.4], [0.8, 1]], 'ink', 3);
+};
