@@ -377,3 +377,42 @@ export const palace: Glyph = p => {
   p.line([[0.45, 0.05], [0.75, 0.05], [0.75, 0.35], [0.45, 0.35]], 'ink', 2, true, 'glow');
   p.ring([0.6, 0.22], 0.06, 'accent', 2, true);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 7: मित्र को पत्र
+
+/** A closed envelope (लिफाफा) with a stamp in the corner. */
+export const envelope: Glyph = p => {
+  p.line([[-0.9, -0.55], [0.9, -0.55], [0.9, 0.55], [-0.9, 0.55]], 'ink', 3, true);
+  p.line([[-0.9, -0.55], [0, 0.1], [0.9, -0.55]], 'ink', 2.5);
+  p.line([[0.5, -0.45], [0.8, -0.45], [0.8, -0.15], [0.5, -0.15]], 'accent', 2, true, 'accent');
+};
+
+/** A rowing boat (नाव) with one oar, floating on y = 0.6. */
+export const boat: Glyph = p => {
+  p.line([[-0.9, 0.2], [0.9, 0.2], [0.6, 0.6], [-0.6, 0.6]], 'ink', 3, true, 'tint');
+  p.line([[0.2, -0.5], [0.6, 0.9]], 'accent', 3);
+};
+
+/** A cricket bat and ball. */
+export const batBall: Glyph = p => {
+  p.line([[-0.6, -0.9], [-0.45, -0.4]], 'ink', 4);
+  p.line([[-0.55, -0.4], [-0.3, -0.45], [0.05, 0.85], [-0.2, 0.9]], 'ink', 3, true, 'tint');
+  p.ring([0.55, 0.6], 0.2, 'accent', 3, true);
+};
+
+/** A pile of flat stones for पिट्ठू (seven stones), with a ball beside it. */
+export const pitthu: Glyph = p => {
+  [0.85, 0.6, 0.38, 0.18, 0, -0.16, -0.3].forEach((y, i) => {
+    const w = 0.6 - i * 0.06;
+    p.line([[-w, y], [w, y], [w - 0.05, y - 0.16], [-w + 0.05, y - 0.16]], 'ink', 2.5, true, 'tint');
+  });
+  p.ring([0.85, 0.8], 0.15, 'accent', 3, true);
+};
+
+/** A river island seen from above: an outline of land with water lines round it. */
+export const island: Glyph = p => {
+  p.line([[-0.8, 0], [-0.5, -0.35], [0, -0.4], [0.55, -0.25], [0.85, 0.05], [0.5, 0.3], [-0.1, 0.35], [-0.6, 0.25], [-0.8, 0]], 'ink', 3, true, 'tint');
+  p.line(wave([-1, -0.65], [1, -0.65], 0.05, 4, 28), 'primary', 1.5);
+  p.line(wave([-1, 0.65], [1, 0.65], 0.05, 4, 28), 'primary', 1.5);
+};
