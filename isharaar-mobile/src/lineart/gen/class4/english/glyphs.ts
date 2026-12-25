@@ -523,6 +523,40 @@ const musicNote: Glyph = p => {
   p.line(oval([0.38, 0.4], 0.2, 0.15), 'ink', 2.5, true, 'ink');
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 11: A Journey to the Magical Mountains.
+
+/** A yak: a big shaggy body with a fringe of long hair, a hump and curved horns. */
+const yak: Glyph = p => {
+  p.line(oval([-0.1, 0.05], 0.62, 0.36), 'ink', 3, true, 'tint');
+  p.line([[-0.6, 0.3], [-0.5, 0.5], [-0.35, 0.32], [-0.2, 0.52], [-0.05, 0.34], [0.1, 0.52], [0.25, 0.34], [0.4, 0.5]], 'ink', 2.5);
+  p.line([[0.4, -0.15], [0.62, -0.32], [0.88, -0.2], [0.9, 0.08], [0.6, 0.1]], 'ink', 3, true);
+  p.line([[0.62, -0.3], [0.52, -0.5], [0.62, -0.62]], 'ink', 2.5);
+  p.line([[0.82, -0.27], [0.9, -0.5], [0.8, -0.62]], 'ink', 2.5);
+  p.ring([0.76, -0.12], 0.04, 'ink', 1.5, true);
+  [-0.5, -0.3, 0.1, 0.3].forEach(x => p.line([[x, 0.48], [x, 1]], 'ink', 3.5));
+  p.line([[-0.72, 0.0], [-0.9, 0.3]], 'ink', 2.5);
+};
+/** A snowman: two snowballs, a hat, a carrot nose and stick arms. */
+const snowman: Glyph = p => {
+  p.ring([0, 0.5], 0.5, 'ink', 3);
+  p.ring([0, -0.3], 0.32, 'ink', 3);
+  p.line([[-0.3, -0.6], [0.3, -0.6]], 'ink', 3);
+  p.line([[-0.18, -0.6], [-0.18, -0.9], [0.18, -0.9], [0.18, -0.6]], 'ink', 3, true, 'ink');
+  p.line([[0.02, -0.28], [0.25, -0.22], [0.02, -0.18]], 'accent', 2.5, true, 'accent');
+  p.ring([-0.1, -0.38], 0.035, 'ink', 1.5, true);
+  p.ring([0.12, -0.38], 0.035, 'ink', 1.5, true);
+  p.line([[-0.45, 0.25], [-0.9, -0.05]], 'ink', 2.5);
+  p.line([[0.45, 0.25], [0.9, -0.05]], 'ink', 2.5);
+};
+/** A santoor: a trapezium box with strings, and two thin hammers. */
+const santoor: Glyph = p => {
+  p.line([[-0.9, 0.5], [0.9, 0.5], [0.6, -0.3], [-0.6, -0.3], [-0.9, 0.5]], 'ink', 3, true, 'tint');
+  [-0.15, 0.05, 0.25].forEach(y => p.line([[-0.75 + (0.5 - y) * 0.2, y], [0.75 - (0.5 - y) * 0.2, y]], 'ink', 1.5));
+  p.line([[-0.3, -0.75], [-0.1, -0.35]], 'accent', 2.5);
+  p.line([[0.3, -0.75], [0.1, -0.35]], 'accent', 2.5);
+};
+
 /** Glyphs of this unit by name. */
 export const G4 = {
   hospital,
@@ -592,8 +626,11 @@ export const G4 = {
   guitar,
   medal,
   musicNote,
+  yak,
+  snowman,
+  santoor,
 } satisfies Record<string, Glyph>;
 export type G4Name = keyof typeof G4;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf', 'goat', 'shop', 'chair', 'car', 'bus', 'bicycle', 'trafficLight', 'stag', 'deer', 'giraffe', 'hillock', 'anvil']);
+export const STANDING4 = new Set<G4Name>(['hospital', 'bank', 'postOffice', 'bookStore', 'park', 'ambulance', 'wolf', 'goat', 'shop', 'chair', 'car', 'bus', 'bicycle', 'trafficLight', 'stag', 'deer', 'giraffe', 'hillock', 'anvil', 'yak', 'snowman']);
