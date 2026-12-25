@@ -267,3 +267,34 @@ export const hail: Glyph = p => {
   p.line(arc([-0.35, -0.45], 0.35, 180, 360, 8).concat(arc([0.2, -0.5], 0.45, 200, 360, 8), [[0.65, -0.2], [-0.7, -0.2]]), 'ink', 3, true);
   [[-0.5, 0.2], [0, 0.35], [0.45, 0.15], [-0.25, 0.7], [0.25, 0.8]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.1, 'grid', 2.5, true));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 24: the pond, the net and the moon's roti.
+
+/** A round fishing net (जाल) spread out: a ring with a criss-cross mesh and weights on the edge; centred. */
+export const fishNet: Glyph = p => {
+  p.ring([0, 0], 1, 'ink', 2.5);
+  [-0.6, -0.2, 0.2, 0.6].forEach(k => {
+    const h = Math.sqrt(1 - k * k);
+    p.line([[k, -h], [k, h]], 'grid', 1.8);
+    p.line([[-h, k], [h, k]], 'grid', 1.8);
+  });
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    p.ring([Math.cos(a), Math.sin(a)], 0.07, 'ink', 2, true);
+  }
+};
+
+/** A net pulled up and hanging from its top (y = -1), a closed bag of mesh, empty; centred. */
+export const hangingNet: Glyph = p => {
+  const bag: Pt[] = [[0, -1], [0.5, -0.2], [0.6, 0.5], [0.3, 0.95], [-0.3, 0.95], [-0.6, 0.5], [-0.5, -0.2]];
+  p.line(bag, 'ink', 2.5, true);
+  [-0.3, 0, 0.3].forEach(x => p.line([[0, -1], [x * 1.6, 0.95]], 'grid', 1.8));
+  [0.1, 0.45, 0.8].forEach(y => p.line([[-0.55 + (y < 0.5 ? 0.05 : 0.15), y], [0.55 - (y < 0.5 ? 0.05 : 0.15), y]], 'grid', 1.8));
+};
+
+/** A round roti (रोटी) with a few brown spots; centred. */
+export const roti: Glyph = p => {
+  p.line(arc([0, 0], 1, 0, 360, 28), 'accent', 2.5, true, 'tint');
+  [[-0.4, -0.3], [0.3, -0.45], [0.1, 0.1], [-0.25, 0.45], [0.5, 0.35]].forEach(([x, y]) => p.ring([x ?? 0, y ?? 0], 0.08, 'accent', 2, true));
+};
