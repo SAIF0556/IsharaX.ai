@@ -354,3 +354,73 @@ export function road(d: Draw, y: number, o: Opts = {}): Draw {
   d.line([0, y + 22], [320, y + 22], { role: 'ink', stroke: 2.5, ...o });
   return d.line([8, y + 11], [312, y + 11], { role: 'grid', stroke: 2, dash: true, ...o });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 14: किसान की होशियारी. The crop glyphs put the ground at y = 0 of the box: the part we see is above,
+// the roots below. Place them with `at: [x, groundY]`.
+
+/** A bear (भालू): a big round body, a round head with small ears and a snout. Faces right (stands). */
+export const bear: Glyph = p => {
+  p.line([[-0.85, 0.5], ...arc([-0.15, 0.15], 0.72, 180, 360, 16, 0.5), [0.6, 0.15], [0.55, 0.5]], 'ink', 3.5, true, 'ink');
+  p.ring([0.62, -0.2], 0.3, 'ink', 3.5, true);
+  p.ring([0.45, -0.48], 0.1, 'ink', 3, true);
+  p.ring([0.75, -0.5], 0.1, 'ink', 3, true);
+  p.line([[0.85, -0.28], [1, -0.12], [0.86, -0.04]], 'ink', 3, true, 'ink');
+  p.ring([0.7, -0.26], 0.05, 'grid', 2, true);
+  [-0.7, -0.45, 0.2, 0.42].forEach(x => p.line([[x, 0.45], [x, 1]], 'ink', 6));
+};
+
+/** A potato plant (आलू): leaves above the ground, round potatoes under it. */
+export const potatoPlant: Glyph = p => {
+  p.line([[0, 0], [0, -0.55]], 'primary', 3);
+  ([[-0.35, -0.4], [0.35, -0.5], [-0.25, -0.8], [0.25, -0.85]] as Pt[]).forEach(c => p.line(arc(c, 0.22, 0, 360, 10, 0.13), 'primary', 2.5, true, 'primary'));
+  p.line([[0, 0], [-0.1, 0.4], [-0.35, 0.55]], 'ink', 2);
+  p.line([[0, 0], [0.1, 0.45], [0.4, 0.6]], 'ink', 2);
+  ([[-0.45, 0.62], [0.5, 0.7], [0, 0.78]] as Pt[]).forEach(c => p.line(arc(c, 0.2, 0, 360, 10, 0.15), 'accent', 3, true, 'tint'));
+};
+
+/** A wheat plant (गेहूँ): tall stalks with grain heads on top, thin roots under the ground. */
+export const wheatPlant: Glyph = p => {
+  [-0.3, 0, 0.3].forEach((x, i) => {
+    const top = -0.6 - (i % 2) * 0.15;
+    p.line([[x * 0.5, 0], [x, top]], 'primary', 2.5);
+    p.line(arc([x, top - 0.18], 0.08, 0, 360, 10, 0.2), 'accent', 2.5, true, 'accent');
+  });
+  [-0.3, -0.1, 0.1, 0.3].forEach(x => p.line([[0, 0], [x, 0.55]], 'ink', 1.5));
+};
+
+/** A sugarcane plant (गन्ना): leaves on top, a jointed cane in the middle, roots under the ground. */
+export const canePlant: Glyph = p => {
+  p.line([[-0.08, 0], [-0.08, -0.7], [0.08, -0.7], [0.08, 0]], 'accent', 3, true);
+  [-0.18, -0.36, -0.54].forEach(y => p.line([[-0.08, y], [0.08, y]], 'accent', 2));
+  p.line([[0, -0.7], [-0.45, -0.95]], 'primary', 3);
+  p.line([[0, -0.7], [0.45, -0.98]], 'primary', 3);
+  p.line([[0, -0.7], [0.05, -1]], 'primary', 3);
+  [-0.3, -0.1, 0.1, 0.3].forEach(x => p.line([[0, 0], [x, 0.5]], 'ink', 1.5));
+};
+
+/** A green chilli. */
+export const chilli: Glyph = p => {
+  p.line([[-0.8, -0.3], [-0.2, -0.05], [0.4, 0.15], [0.85, 0.55], [0.3, 0.35], [-0.3, 0.15], [-0.8, -0.15]], 'primary', 3, true, 'primary');
+  p.line([[-0.8, -0.22], [-0.95, -0.5]], 'primary', 2.5);
+};
+
+/** A pea pod (फली) with peas showing. */
+export const peaPod: Glyph = p => {
+  p.line([[-0.9, 0], ...arc([0, -0.05], 0.9, 180, 360, 12, 0.35), [0.9, 0], ...arc([0, 0], 0.9, 0, 180, 12, 0.3)], 'primary', 3, true);
+  [-0.5, -0.17, 0.17, 0.5].forEach(x => p.ring([x, 0], 0.14, 'primary', 2, true));
+};
+
+/** A brinjal (बैंगन) with its cap. */
+export const brinjal: Glyph = p => {
+  p.line(arc([0.1, 0.2], 0.55, 0, 360, 18, 0.7), 'ink', 3, true, 'grid');
+  p.line([[-0.25, -0.35], [0.1, -0.55], [0.45, -0.35]], 'primary', 3);
+  p.line([[0.1, -0.55], [0.1, -0.85]], 'primary', 3);
+};
+
+/** A tomato (टमाटर) with a small green top. */
+export const tomato: Glyph = p => {
+  p.line(arc([0, 0.1], 0.75, 0, 360, 20, 0.62), 'accent', 3, true, 'tint');
+  p.line([[-0.25, -0.5], [0, -0.42], [0.25, -0.5]], 'primary', 3);
+  p.line([[0, -0.45], [0, -0.75]], 'primary', 3);
+};
