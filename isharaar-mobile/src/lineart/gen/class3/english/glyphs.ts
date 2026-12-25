@@ -461,9 +461,58 @@ const laddoo: Glyph = p => {
   ([[-0.4, -0.3], [0.3, -0.4], [0.1, 0.1], [-0.3, 0.4], [0.45, 0.35], [-0.55, 0.05]] as const).forEach(c => p.ring([c[0], c[1]], 0.06, 'accent', 1.5, true));
 };
 
+/** A whole watermelon with stripes. */
+const watermelon: Glyph = p => {
+  p.line(oval([0, 0.1], 0.95, 0.7), 'ink', 3, true, 'tint');
+  [-0.5, 0, 0.5].forEach(x => p.line([[x, -0.55], [x * 1.15, 0.1], [x, 0.75]], 'primary', 2));
+};
+
+/** A papaya, long and round, cut open to show its seeds. */
+const papaya: Glyph = p => {
+  p.line(oval([0, 0], 0.55, 0.95), 'ink', 3, true, 'tint');
+  p.line(oval([0, 0.1], 0.25, 0.5, 10), 'accent', 2, true);
+  ([[0, -0.15], [0.08, 0.1], [-0.08, 0.25], [0, 0.4]] as const).forEach(c => p.ring([c[0], c[1]], 0.05, 'ink', 1.5, true));
+};
+
+/** Half a lemon, showing its segments. */
+const lemon: Glyph = p => {
+  p.ring([0, 0], 0.8, 'ink', 3);
+  p.ring([0, 0], 0.62, 'accent', 2);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * 2 * Math.PI;
+    p.line([[0, 0], [0.62 * Math.cos(a), 0.62 * Math.sin(a)]], 'accent', 1.5);
+  }
+};
+
+/** A folded handkerchief with a border. */
+const hanky: Glyph = p => {
+  p.line([[-0.8, -0.8], [0.8, -0.8], [0.8, 0.8], [-0.8, 0.8]], 'ink', 3, true, 'tint');
+  p.line([[-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6]], 'accent', 1.5, true);
+};
+
+/** A rabbit sitting, with long ears and a puff of tail (feet at y = 1). */
+const rabbit: Glyph = p => {
+  p.line(oval([-0.1, 0.45], 0.55, 0.45), 'ink', 3, true, 'tint');
+  p.ring([0.5, -0.05], 0.25, 'ink', 3);
+  p.line(oval([0.42, -0.6], 0.07, 0.3, 10), 'ink', 2.5, true);
+  p.line(oval([0.6, -0.58], 0.07, 0.3, 10), 'ink', 2.5, true);
+  p.ring([0.58, -0.08], 0.035, 'ink', 1.5, true);
+  p.ring([-0.68, 0.4], 0.12, 'ink', 2.5);
+  p.line([[0.2, 0.85], [0.45, 1]], 'ink', 3);
+};
+
+/** A tortoise: a domed shell, a head and short legs (feet at y = 1). */
+const tortoise: Glyph = p => {
+  p.line([...arc([0, 0.65], 0.75, 180, 360, 12, 0.75), [0.75, 0.65]], 'ink', 3, true, 'tint');
+  p.line([[-0.35, 0.1], [-0.2, 0.4], [0.2, 0.4], [0.35, 0.1]], 'accent', 2);
+  p.line([[0.72, 0.55], [0.95, 0.4], [1, 0.55], [0.8, 0.7]], 'ink', 2.5, true);
+  [-0.5, 0.45].forEach(x => p.line([[x, 0.7], [x, 1]], 'ink', 3));
+  p.line([[-0.75, 0.65], [-0.92, 0.75]], 'ink', 2);
+};
+
 /** Glyphs of this unit by name. */
-export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll, lioness, peacock, peahen, feather, eraser, wheat, roti, plum, blanket, laddoo } satisfies Record<string, Glyph>;
+export const G3 = { duck, duckling: duck, chick, crayon, grapes, crab, crow, dress, prize, cherry, newspaper, earthworm, blueberry, basketball, rainbow, icecream, orange, crayonPack, bat, sack, present, chair, needle, thread, lock, key, idli, sambar, rope, floatLeaf, net, monkey, lion, eagle, umbrella, egg, top, paperBag, aeroplane, phone, boardGame, train, doll, lioness, peacock, peahen, feather, eraser, wheat, roti, plum, blanket, laddoo, watermelon, papaya, lemon, hanky, rabbit, tortoise } satisfies Record<string, Glyph>;
 export type G3Name = keyof typeof G3;
 
 /** Glyphs whose feet (or bottom) sit on `at`. */
-export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair', 'monkey', 'lion', 'lioness', 'peacock', 'peahen', 'wheat']);
+export const STANDING3 = new Set<G3Name>(['duck', 'duckling', 'chick', 'crow', 'chair', 'monkey', 'lion', 'lioness', 'peacock', 'peahen', 'wheat', 'rabbit', 'tortoise']);
