@@ -477,3 +477,127 @@ export function columnSum(d: Draw, x: number, y: number, nums: readonly number[]
   });
   return answer;
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Clocks and calendars (ch12). Times are minutes after midnight, so sums of minutes are plain additions.
+
+/** Minutes after midnight. */
+export const toMin = (h: number, m = 0): number => h * 60 + m;
+const two = (n: number): string => String(n).padStart(2, '0');
+/** 12-hour time as the books write it: "8:05 AM" / "पूर्वाह्न 8:05". 12:00 AM is midnight, 12:00 PM is noon. */
+export function ampm(t: number): Bi {
+  const h = Math.floor(t / 60) % 24;
+  const m = t % 60;
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return bi(`${h12}:${two(m)} ${h < 12 ? 'AM' : 'PM'}`, `${h < 12 ? 'पूर्वाह्न' : 'अपराह्न'} ${h12}:${two(m)}`);
+}
+/** The 12-hour clock reading with no AM / PM: "8:05". */
+export const dial = (t: number): string => {
+  const h = Math.floor(t / 60) % 12;
+  return `${h === 0 ? 12 : h}:${two(t % 60)}`;
+};
+/** 24-hour digital time as the book's table writes it: "00:00", "7:15", "13:00", "23:45". */
+export function digital(t: number): string {
+  const h = Math.floor(t / 60) % 24;
+  return `${h === 0 ? '00' : String(h)}:${two(t % 60)}`;
+}
+/** Minutes written in both languages. */
+export const mins = (n: number): Bi => bi(`${n} minutes`, `${n} मिनट`);
+
+/** A point on a clock dial `r` from `c`, at `minute` (0..60) round from 12. */
+const onDial = (c: Pt, r: number, minute: number): Pt => [c[0] + r * Math.sin((minute / 30) * Math.PI), c[1] - r * Math.cos((minute / 30) * Math.PI)];
+
+/**
+ * A clock face showing time `t` (minutes after midnight): 12 numbers, a long thin minute hand and a short thick hour
+ * hand. `shade` fills the dial from one minute mark to another (for "15 minutes later"); `ticks` adds minute marks.
+ */
+export function clock(d: Draw, c: Pt, r: number, t: number, o: { at?: number; numbers?: boolean; shade?: [number, number]; ticks?: boolean; size?: number } = {}): void {
+  const at = o.at ?? d.t;
+  d.circle(c, r, { role: 'ink', stroke: 2.5, fill: 'tint', fillOpacity: 0.6, at, dur: 0.3 });
+  if (o.shade) {
+    const [a, b] = o.shade;
+    const n = Math.max(2, Math.ceil(Math.abs(b - a) / 2));
+    const pts: Pt[] = [c, ...Array.from({ length: n + 1 }, (_, k) => onDial(c, r - 1.5, a + ((b - a) * k) / n))];
+    d.poly(pts, { role: 'primary', stroke: 1, fill: 'primary', fillOpacity: 0.3, at: at + 0.2, dur: 0.3 });
+  }
+  if (o.ticks) for (let k = 0; k < 60; k++) if (k % 5 !== 0) d.line(onDial(c, r * 0.92, k), onDial(c, r, k), { role: 'grid', stroke: 1, at, dur: 0.1 });
+  if (o.numbers ?? true) {
+    const size = o.size ?? Math.max(12, Math.min(14, r * 0.26));
+    for (let k = 1; k <= 12; k++) {
+      const p = onDial(c, r * 0.76, k * 5);
+      d.text([p[0], p[1] + size * 0.36], String(k), { size, at: at + 0.1, dur: 0.2 });
+    }
+  } else {
+    for (let k = 0; k < 12; k++) d.line(onDial(c, r * 0.82, k * 5), onDial(c, r, k * 5), { role: 'ink', stroke: k % 3 === 0 ? 2.5 : 1.5, at, dur: 0.1 });
+  }
+  const m = t % 60;
+  const h = (Math.floor(t / 60) % 12) + m / 60;
+  d.line(c, onDial(c, r * 0.66, m), { role: 'ink', stroke: 2.5, at: at + 0.4, dur: 0.3 });
+  d.line(c, onDial(c, r * 0.42, h * 5), { role: 'accent', stroke: 5, at: at + 0.6, dur: 0.3 });
+  d.circle(c, 3, { role: 'ink', fill: 'ink', fillOpacity: 1, stroke: 1, at: at + 0.4, dur: 0.1 });
+}
+
+/** A digital clock: a rounded box with the time in large figures. */
+export function digitalClock(d: Draw, c: Pt, text: string, o: { at?: number; w?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const w = o.w ?? 84;
+  d.rect([c[0] - w / 2, c[1] - 18], [c[0] + w / 2, c[1] + 18], { role: 'ink', stroke: 3, fill: 'tint', fillOpacity: 1, at, dur: 0.3 });
+  d.text([c[0], c[1] + 8], text, { size: 22, role: 'primary', at: at + 0.2, dur: 0.2 });
+}
+
+export const WEEKDAYS: readonly Bi[] = [bi('Sunday', 'रविवार'), bi('Monday', 'सोमवार'), bi('Tuesday', 'मंगलवार'), bi('Wednesday', 'बुधवार'), bi('Thursday', 'गुरुवार'), bi('Friday', 'शुक्रवार'), bi('Saturday', 'शनिवार')];
+const WEEK_SHORT: readonly Bi[] = [bi('Sun', 'रवि'), bi('Mon', 'सोम'), bi('Tue', 'मंगल'), bi('Wed', 'बुध'), bi('Thu', 'गुरु'), bi('Fri', 'शुक्र'), bi('Sat', 'शनि')];
+export const MONTHS: readonly Bi[] = [
+  bi('January', 'जनवरी'),
+  bi('February', 'फरवरी'),
+  bi('March', 'मार्च'),
+  bi('April', 'अप्रैल'),
+  bi('May', 'मई'),
+  bi('June', 'जून'),
+  bi('July', 'जुलाई'),
+  bi('August', 'अगस्त'),
+  bi('September', 'सितंबर'),
+  bi('October', 'अक्टूबर'),
+  bi('November', 'नवंबर'),
+  bi('December', 'दिसंबर'),
+];
+export const isLeap = (y: number): boolean => y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0);
+export const daysIn = (y: number, month: number): number => [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1] ?? 0;
+/** Day of the week, 0 = Sunday (the Gregorian calendar, worked out by Zeller's rule, no clock needed). */
+export function weekday(y: number, month: number, day: number): number {
+  const mm = month < 3 ? month + 12 : month;
+  const yy = month < 3 ? y - 1 : y;
+  const k = yy % 100;
+  const j = Math.floor(yy / 100);
+  const h = (day + Math.floor((13 * (mm + 1)) / 5) + k + Math.floor(k / 4) + Math.floor(j / 4) + 5 * j) % 7;
+  return (h + 6) % 7;
+}
+
+/** A month page: weekday heads and dates in 7 columns from (x, y). Dates in `hot` are ringed. Returns each date's centre. */
+export function calendar(d: Draw, x: number, y: number, year: number, month: number, o: { at?: number; cw?: number; rh?: number; hot?: readonly number[]; title?: boolean; size?: number } = {}): Map<number, Pt> {
+  const at = o.at ?? d.t;
+  const cw = o.cw ?? 40;
+  const rh = o.rh ?? 22;
+  const size = o.size ?? 13;
+  const out = new Map<number, Pt>();
+  let top = y;
+  if (o.title ?? true) {
+    const name = MONTHS[month - 1] ?? bi('', '');
+    d.text([x + (cw * 7) / 2, y + 14], bi(`${name.en} ${year}`, `${name.hi} ${year}`), { size: 15, role: 'primary', at, dur: 0.2 });
+    top += 22;
+  }
+  d.rect([x, top], [x + cw * 7, top + rh], { role: 'grid', stroke: 1, fill: 'tint', fillOpacity: 1, at, dur: 0.2 });
+  WEEK_SHORT.forEach((w, i) => d.text([x + cw * i + cw / 2, top + rh / 2 + 4.5], w, { size: 12, role: 'primary', at: at + 0.1, dur: 0.1 }));
+  const first = weekday(year, month, 1);
+  const n = daysIn(year, month);
+  for (let day = 1; day <= n; day++) {
+    const cell = first + day - 1;
+    const c: Pt = [x + cw * (cell % 7) + cw / 2, top + rh * (1 + Math.floor(cell / 7)) + rh / 2];
+    out.set(day, c);
+    d.text([c[0], c[1] + size * 0.36], String(day), { size, at: at + 0.2 + day * 0.02, dur: 0.1 });
+    if (o.hot?.includes(day)) d.circle(c, Math.min(cw, rh) / 2 + 1, { role: 'accent', stroke: 2.5, at: at + 0.9, dur: 0.2 });
+  }
+  const rows = Math.ceil((first + n) / 7);
+  d.rect([x, top], [x + cw * 7, top + rh * (rows + 1)], { role: 'ink', stroke: 1.5, at, dur: 0.2 });
+  return out;
+}
