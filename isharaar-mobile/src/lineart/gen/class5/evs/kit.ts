@@ -810,3 +810,135 @@ export const battery: Glyph = p => {
   p.line([[0.3, 0], [0.5, 0]], 'ink', 2);
   p.line([[0.4, -0.1], [0.4, 0.1]], 'ink', 2);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 8 (Clothes — How Things are Made): weaving, spinning, silk, stitching and nests.
+
+/**
+ * A woven mat seen from above: `n` up-down strips and `n` across strips going over and under in turn.
+ * Up-down strips are plain (tint); across strips are filled (accent) so the two sets differ by shape and fill.
+ */
+export function weave(d: Draw, x: number, y: number, size: number, n: number, o: Opts = {}): void {
+  const s = size / n;
+  const at = o.at ?? d.t;
+  for (let i = 0; i < n; i++) d.rect([x + i * s + 2, y], [x + (i + 1) * s - 2, y + size], { stroke: 1.5, fill: 'tint', fillOpacity: 0.6, ...o, at });
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      if ((i + j) % 2 === 0) {
+        d.rect([x + i * s, y + j * s + 2], [x + (i + 1) * s, y + (j + 1) * s - 2], { role: 'accent', stroke: 1.5, fill: 'accent', fillOpacity: 0.45, ...o, at: at + 0.3 + j * 0.15 });
+      }
+    }
+  }
+}
+
+/** A baya weaver's nest: a long woven pouch hanging from a twig, with an entrance tube at the bottom. */
+export const bayaNest: Glyph = p => {
+  p.line([[-1, -1], [1, -0.9]], 'ink', 2.5);
+  p.line([[0, -0.95], [-0.1, -0.7]], 'ink', 2);
+  p.line([[-0.1, -0.7], [-0.45, -0.3], [-0.45, 0.25], [-0.15, 0.45], [0.2, 0.45], [0.45, 0.2], [0.4, -0.3], [-0.1, -0.7]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.15, 0.45], [-0.1, 1], [0.12, 1], [0.2, 0.45]], 'ink', 2);
+  ([-0.3, -0.05, 0.2] as const).forEach(y => p.line([[-0.4, y], [0.4, y + 0.05]], 'grid', 1.5));
+  ([-0.2, 0.1] as const).forEach(x => p.line([[x, -0.55], [x, 0.4]], 'grid', 1.5));
+};
+
+/** A spider web: spokes and rings, with a small spider. */
+export const web: Glyph = p => {
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    p.line([[0, 0], [Math.cos(a), Math.sin(a)]], 'ink', 1.2);
+  }
+  ([0.3, 0.55, 0.8] as const).forEach(r => p.line(oval([0, 0], r, r, 8), 'ink', 1.2, true));
+  p.ring([0.3, -0.3], 0.08, 'ink', 2, true);
+};
+
+/** A hand loom: a frame with up-down threads, a cross bar and a shuttle. */
+export const loom: Glyph = p => {
+  p.line([[-1, -0.9], [1, -0.9], [1, 0.9], [-1, 0.9]], 'ink', 3, true);
+  for (let i = 0; i < 9; i++) p.line([[-0.8 + i * 0.2, -0.9], [-0.8 + i * 0.2, 0.9]], 'grid', 1.2);
+  p.line([[-1, 0.1], [1, 0.1]], 'ink', 3);
+  p.line([[-0.8, 0.5], [0.8, 0.5]], 'accent', 2.5);
+  p.line([[-0.8, 0.6], [0.8, 0.6]], 'accent', 2.5);
+  p.line(oval([0.3, 0.3], 0.25, 0.08), 'ink', 2, true, 'tint');
+};
+
+/** A charkha (spinning wheel): a big wheel on a stand, a cord to a small spindle on the right. */
+export const charkha: Glyph = p => {
+  p.ring([-0.35, -0.1], 0.6, 'ink', 2.5);
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3;
+    p.line([[-0.35, -0.1], [-0.35 + 0.6 * Math.cos(a), -0.1 + 0.6 * Math.sin(a)]], 'ink', 1.5);
+  }
+  p.line([[-0.35, -0.1], [-0.6, 0.9]], 'ink', 2.5);
+  p.line([[-0.35, -0.1], [-0.1, 0.9]], 'ink', 2.5);
+  p.line([[-1, 0.9], [1, 0.9]], 'ink', 3);
+  p.line([[-0.35, -0.7], [0.75, 0.25]], 'grid', 1.2);
+  p.line([[-0.35, 0.5], [0.75, 0.35]], 'grid', 1.2);
+  p.line([[0.55, 0.3], [1, 0.3]], 'ink', 2.5);
+  p.line([[0.75, 0.3], [0.75, 0.9]], 'ink', 2.5);
+};
+
+/** A cotton boll: fluffy white lobes on a brown cup. */
+export const cottonBoll: Glyph = p => {
+  ([[-0.35, -0.2], [0.35, -0.2], [0, -0.5], [0, 0.05]] as Pt[]).forEach(c => p.line(oval(c, 0.38, 0.32, 12), 'ink', 2, true, 'tint'));
+  p.line([[-0.5, 0.25], [-0.3, 0.55], [0.3, 0.55], [0.5, 0.25]], 'accent', 2.5);
+  p.line([[0, 0.55], [0, 1]], 'accent', 2.5);
+};
+
+/** A sewing needle with thread through its eye. */
+export const needle: Glyph = p => {
+  p.line([[-0.9, 0.9], [0.8, -0.8]], 'ink', 2.5);
+  p.line(oval([0.7, -0.7], 0.08, 0.05, 8), 'ink', 1.5, true);
+  p.line([[0.7, -0.7], [0.95, -0.95], [0.6, -1], [0.2, -0.6], [0, -0.1]], 'accent', 1.5);
+};
+
+/** A silk cocoon: an oval with silky lines. */
+export const cocoon: Glyph = p => {
+  p.line(oval([0, 0], 0.5, 0.85), 'ink', 2.5, true, 'tint');
+  ([-0.5, -0.2, 0.1, 0.4] as const).forEach(y => p.line([[-0.42, y], [0.42, y + 0.15]], 'grid', 1.2));
+};
+
+/** A silkworm caterpillar: a row of body rings, a head and tiny legs. */
+export const caterpillar: Glyph = p => {
+  for (let i = 0; i < 6; i++) p.ring([-0.75 + i * 0.28, 0], 0.18, 'ink', 2, false);
+  p.ring([0.9, -0.12], 0.14, 'ink', 2, true);
+  for (let i = 0; i < 6; i++) p.line([[-0.75 + i * 0.28, 0.18], [-0.75 + i * 0.28, 0.32]], 'ink', 1.5);
+};
+
+/** A silk moth: plump body and four pale wings, seen from above. */
+export const silkMoth: Glyph = p => {
+  p.line(oval([0, 0.05], 0.12, 0.55), 'ink', 2.5, true, 'ink');
+  p.line([[0, -0.3], [-0.9, -0.7], [-0.8, 0.05], [0, 0]], 'ink', 2, true, 'tint');
+  p.line([[0, -0.3], [0.9, -0.7], [0.8, 0.05], [0, 0]], 'ink', 2, true, 'tint');
+  p.line([[0, 0.05], [-0.6, 0.55], [-0.15, 0.5]], 'ink', 2, true, 'tint');
+  p.line([[0, 0.05], [0.6, 0.55], [0.15, 0.5]], 'ink', 2, true, 'tint');
+  p.line([[-0.05, -0.5], [-0.25, -0.85]], 'ink', 1.5);
+  p.line([[0.05, -0.5], [0.25, -0.85]], 'ink', 1.5);
+};
+
+/** A big leaf with its edges stitched into a sleeve (the tailorbird's nest). */
+export const leafSleeve: Glyph = p => {
+  p.line([[0, -1], [-0.6, -0.4], [-0.55, 0.5], [0, 1], [0.55, 0.5], [0.6, -0.4]], 'primary', 2.5, true, 'tint');
+  p.line([[0, -1], [0, 1]], 'primary', 1.5);
+  for (let i = 0; i < 5; i++) {
+    const y = -0.4 + i * 0.22;
+    p.line([[-0.5, y], [0.5, y + 0.08]], 'ink', 1.5);
+  }
+};
+
+/** A shirt seen from the front. */
+export const shirt: Glyph = p => {
+  p.line([[-0.35, -0.9], [-0.95, -0.55], [-0.75, -0.15], [-0.55, -0.3], [-0.55, 0.9], [0.55, 0.9], [0.55, -0.3], [0.75, -0.15], [0.95, -0.55], [0.35, -0.9], [0, -0.65]], 'ink', 2.5, true, 'tint');
+  p.line([[0, -0.65], [0, 0.9]], 'ink', 1.5);
+  ([-0.3, 0, 0.3, 0.6] as const).forEach(y => p.ring([0.08, y], 0.04, 'ink', 1.5, true));
+};
+
+/** A patchwork quilt: a grid of small pieces, every other one filled, with running-stitch edges. */
+export const quilt: Glyph = p => {
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const x = -0.9 + c * 0.45;
+      const y = -0.9 + r * 0.45;
+      p.line([[x, y], [x + 0.45, y], [x + 0.45, y + 0.45], [x, y + 0.45]], (r + c) % 2 === 0 ? 'accent' : 'ink', 1.5, true, (r + c) % 2 === 0 ? 'tint' : undefined);
+    }
+  }
+};
