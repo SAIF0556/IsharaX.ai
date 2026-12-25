@@ -347,3 +347,60 @@ export const almond: Glyph = p => {
 export const stone: Glyph = p => {
   p.line([[-0.9, 0.3], [-0.6, -0.4], [0, -0.6], [0.7, -0.35], [0.95, 0.25], [0.5, 0.6], [-0.4, 0.6]], 'ink', 3, true, 'grid');
 };
+
+/** A mouse (चूहा), facing right: a round body, big round ear, pointed nose, long tail; standing on y = 1. */
+export const mouse: Glyph = p => {
+  p.line(arc([-0.05, 0.55], 0.5, 0, 360, 16, 0.42), 'ink', 3, true);
+  p.line([[0.4, 0.4], [0.85, 0.75], [0.4, 0.85]], 'ink', 3);
+  p.ring([0.25, 0.15], 0.17, 'ink', 2.5);
+  eye(p, [0.55, 0.6], 0.04);
+  p.line([[-0.55, 0.7], [-0.8, 0.95], [-1, 0.85]], 'ink', 2);
+  p.line([[-0.15, 0.95], [-0.15, 1]], 'ink', 2.5);
+  p.line([[0.2, 0.95], [0.2, 1]], 'ink', 2.5);
+};
+
+/** A rabbit (खरगोश), facing right: round body, round head, two long ears, puff tail; standing on y = 1. */
+export const rabbit: Glyph = p => {
+  p.line(arc([-0.15, 0.55], 0.5, 0, 360, 16, 0.42), 'ink', 3, true);
+  p.ring([0.45, 0.15], 0.25, 'ink', 3);
+  eye(p, [0.52, 0.12], 0.04);
+  p.line([[0.35, -0.08], [0.25, -0.85], [0.42, -0.1]], 'ink', 2.5, true);
+  p.line([[0.5, -0.08], [0.62, -0.85], [0.6, -0.08]], 'ink', 2.5, true);
+  p.ring([-0.68, 0.5], 0.1, 'ink', 2.5, true);
+  p.line([[0.05, 0.95], [0.3, 1]], 'ink', 2.5);
+};
+
+/** A bear (भालू), facing right on all fours: a big body, round head, small ears; standing on y = 1. */
+export const bear: Glyph = p => {
+  p.line(arc([-0.15, 0.2], 0.7, 0, 360, 18, 0.45), 'ink', 3.5, true, 'grid');
+  p.ring([0.65, -0.05], 0.3, 'ink', 3);
+  p.ring([0.55, -0.35], 0.09, 'ink', 2.5);
+  p.ring([0.8, -0.32], 0.09, 'ink', 2.5);
+  eye(p, [0.72, -0.08], 0.04);
+  p.ring([0.92, 0.02], 0.05, 'ink', 2, true);
+  [-0.6, -0.35, 0.15, 0.35].forEach(x => p.line([[x, 0.55], [x, 1]], 'ink', 4));
+};
+
+/** A hunter's net (जाल): a square mesh that sags at the bottom; centred. */
+export const net: Glyph = p => {
+  for (let i = 0; i <= 5; i++) {
+    const t = -1 + (i * 2) / 5;
+    p.line([[t, -1], [t * 0.9, 1 - Math.abs(t) * 0.2]], 'grid', 2);
+    p.line([[-1 + Math.abs(t + 1) * 0.02, t], [1, t]], 'grid', 2);
+  }
+  p.line([[-1, -1], [1, -1]], 'ink', 3);
+};
+
+/** A trident (त्रिशूल): a staff with three points; centred. */
+export const trident: Glyph = p => {
+  p.line([[0, 1], [0, -1]], 'ink', 3);
+  p.line([[-0.45, -0.75], [-0.4, -0.35], [0.4, -0.35], [0.45, -0.75]], 'ink', 3);
+  [[-0.45, -0.75], [0, -1], [0.45, -0.75]].forEach(([x, y]) => p.line([[x ?? 0, (y ?? 0) + 0.12], [x ?? 0, y ?? 0]], 'accent', 3));
+};
+
+/** A letter in an envelope (पत्र); centred. */
+export const envelope: Glyph = p => {
+  p.line([[-1, -0.6], [1, -0.6], [1, 0.6], [-1, 0.6]], 'ink', 3, true, 'tint');
+  p.line([[-1, -0.6], [0, 0.1], [1, -0.6]], 'ink', 2.5);
+  p.line([[0.6, -0.45], [0.85, -0.45], [0.85, -0.2], [0.6, -0.2]], 'accent', 2, true);
+};
