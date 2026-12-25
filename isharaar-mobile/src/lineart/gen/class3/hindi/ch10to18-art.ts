@@ -548,3 +548,149 @@ export function moonPhase(d: Draw, c: Pt, r: number, k: 0 | 1 | 2 | 3 | 4, o: Op
   d.circle(c, r, { role: 'grid', stroke: 1.5, dash: true, ...o });
   return d.poly([...outer, ...inner], { role: 'accent', stroke: 2.5, fill: 'accent', ...o });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 17: बोलने वाली माँद.
+
+/** The same glyph turned to face the other way (mirrored left to right). */
+export const mirror = (g: Glyph): Glyph => p =>
+  g({
+    line: (pts, ...rest) => p.line(pts.map(([x, y]): Pt => [-x, y]), ...rest),
+    ring: (c, ...rest) => p.ring([-c[0], c[1]], ...rest),
+    text: (c, ...rest) => p.text([-c[0], c[1]], ...rest),
+  });
+
+/** A lion seen from the side, facing right, with a gold mane and a tufted tail (stands). `roar` opens its mouth. */
+export const lionSide = (roar = false): Glyph => p => {
+  p.line([[-0.8, -0.12], [0.3, -0.2], [0.42, 0.05], [0.35, 0.38], [-0.8, 0.38], [-0.9, 0.12]], 'ink', 3, true, 'tint');
+  [-0.68, -0.48, 0.12, 0.3].forEach(x => p.line([[x, 0.35], [x, 1]], 'ink', 4));
+  p.line([[-0.88, 0.05], [-0.98, 0.3], [-0.95, -0.3]], 'ink', 2.5);
+  p.ring([-0.95, -0.36], 0.08, 'accent', 2, true);
+  p.ring([0.56, -0.3], 0.44, 'accent', 3, true);
+  p.line(arc([0.62, -0.28], 0.25, 0, 360, 14), 'ink', 3, true, 'tint');
+  p.ring([0.68, -0.36], 0.04, 'ink', 2, true);
+  p.ring([0.84, -0.27], 0.05, 'ink', 2, true);
+  if (roar) {
+    p.line([[0.66, -0.12], [0.98, -0.22], [0.98, 0.02]], 'ink', 2.5, true, 'ink');
+  } else {
+    p.line([[0.72, -0.14], [0.84, -0.12]], 'ink', 2);
+  }
+};
+
+/** A jackal (सियार) seen from the side, facing right: thin legs, big pointed ears, a long snout and a bushy tail (stands). */
+export const jackal: Glyph = p => {
+  p.line([[-0.6, -0.05], [0.3, -0.12], [0.42, 0.08], [0.3, 0.3], [-0.6, 0.3]], 'ink', 3, true, 'grid');
+  p.line([[0.3, -0.06], [0.44, -0.42], [0.52, -0.72], [0.62, -0.46], [0.72, -0.66], [0.76, -0.4], [1, -0.26], [0.76, -0.12], [0.42, 0.1]], 'ink', 3, true, 'grid');
+  p.ring([0.68, -0.32], 0.04, 'ink', 2, true);
+  p.ring([0.98, -0.26], 0.03, 'ink', 2, true);
+  [-0.5, -0.36, 0.18, 0.3].forEach(x => p.line([[x, 0.28], [x, 1]], 'ink', 2.5));
+  p.line([[-0.6, 0], [-0.88, 0.12], [-1, 0.55], [-0.84, 0.52], [-0.6, 0.22]], 'ink', 3, true, 'grid');
+};
+
+/** A mouse (चूहा), facing right, with a long thin tail. */
+export const mouse: Glyph = p => {
+  p.line(arc([-0.1, 0.25], 0.55, 0, 360, 16, 0.33), 'ink', 3, true, 'grid');
+  p.line([[0.35, 0.05], [0.9, 0.3], [0.38, 0.5]], 'ink', 3, true, 'grid');
+  p.ring([0.28, -0.12], 0.17, 'ink', 2.5);
+  p.ring([0.6, 0.2], 0.04, 'ink', 2, true);
+  p.line([[-0.65, 0.3], [-0.85, 0.05], [-1, 0.25], [-0.95, 0.6]], 'ink', 2);
+};
+
+/** A den (माँद): a rocky hill with a grey, arched mouth at the bottom (stands). The mouth is 0.84 wide, 0.6 tall. */
+export const den: Glyph = p => {
+  p.line([[-1, 1], [-0.85, 0.1], [-0.55, -0.5], [-0.1, -0.82], [0.45, -0.66], [0.85, -0.1], [1, 1]], 'ink', 3, true, 'tint');
+  p.line([[-0.42, 1], ...arc([0, 1], 0.42, 180, 360, 12, 0.6), [0.42, 1]], 'ink', 3, true, 'grid');
+  p.line([[-0.6, -0.2], [-0.4, -0.3]], 'ink', 2);
+  p.line([[0.35, -0.35], [0.55, -0.2]], 'ink', 2);
+};
+
+/** A waterfall (झरना): water pouring over the edge of a rocky cliff into a pool (stands). */
+export const waterfall: Glyph = p => {
+  p.line([[-1, 1], [-1, -0.9], [-0.25, -0.9], [-0.15, -0.5], [-0.3, -0.1], [-0.15, 0.4], [-0.25, 1]], 'ink', 3, true, 'tint');
+  p.line([[-0.25, -0.9], [0.05, -0.85], [0.3, -0.6], [0.45, 0.72], [-0.05, 0.72], [-0.1, -0.6]], 'primary', 2.5, true, 'primary');
+  [0.02, 0.15, 0.28].forEach(x => p.line([[x - 0.12, -0.5], [x + 0.05, 0.6]], 'primary', 1.5));
+  p.line([[-0.2, 0.8], [0.1, 0.72], [0.4, 0.8], [0.7, 0.72], [1, 0.8]], 'primary', 2.5);
+  p.line([[-0.1, 0.95], [0.3, 0.88], [0.7, 0.95]], 'primary', 2);
+  ([[-0.2, 0.62, -1], [0.55, 0.6, 1]] as Array<[number, number, number]>).forEach(([x, y, k]) => p.line([[x, y], [x + k * 0.12, y - 0.15]], 'primary', 2));
+};
+
+/** A fishing net (जाल) hanging from a pole: a diamond mesh. */
+export const net: Glyph = p => {
+  p.line([[-0.9, -0.85], [0.9, -0.85]], 'ink', 3.5);
+  const rows = 5;
+  for (let i = 0; i <= rows; i++) {
+    const t = i / rows;
+    p.line([[-0.8 + t * 1.6, -0.85], [-0.8 + t * 1.6 - 0.5 * (1 - Math.abs(t - 0.5)), 0.9]], 'ink', 1.8);
+    p.line([[-0.8 + t * 1.6, -0.85], [-0.8 + t * 1.6 + 0.5 * (1 - Math.abs(t - 0.5)), 0.9]], 'ink', 1.8);
+  }
+  p.line([[-1, 0.9], [1, 0.9]], 'ink', 2.5);
+};
+
+/** A door (दरवाज़ा) with two panels and a knob (stands). */
+export const door: Glyph = p => {
+  p.line([[-0.6, 1], [-0.6, -1], [0.6, -1], [0.6, 1]], 'ink', 3.5, true, 'tint');
+  p.line([[-0.4, -0.8], [0.4, -0.8], [0.4, -0.1], [-0.4, -0.1]], 'ink', 2, true);
+  p.line([[-0.4, 0.1], [0.4, 0.1], [0.4, 0.8], [-0.4, 0.8]], 'ink', 2, true);
+  p.ring([0.45, 0.02], 0.07, 'accent', 2, true);
+};
+
+/** An open umbrella (छाता). */
+export const umbrella: Glyph = p => {
+  p.line([[-1, 0], ...arc([0, 0], 1, 180, 360, 16, 0.8), [1, 0], [0.66, -0.12], [0.33, 0], [0, -0.12], [-0.33, 0], [-0.66, -0.12]], 'primary', 3, true, 'primary');
+  p.line([[0, -0.8], [0, 0.85], [-0.12, 1], [-0.28, 0.9]], 'ink', 3);
+};
+
+/** Wind (हवा): three lines with curled ends. */
+export const breeze: Glyph = p => {
+  [-0.5, 0, 0.5].forEach((y, i) => {
+    const x1 = 0.5 - i * 0.2;
+    p.line([[-1, y], [x1, y], ...arc([x1, y - 0.18], 0.18, 90, -180, 8)], 'grid', 3);
+  });
+};
+
+/** A paw print centred on `c`, `s` units for the pad, toes pointing at angle `a` (radians; 0 is to the right). */
+export function pawPrint(d: Draw, c: Pt, s: number, a: number, o: Opts = {}): Draw {
+  const rot = ([x, y]: Pt): Pt => [c[0] + s * (x * Math.cos(a) - y * Math.sin(a)), c[1] + s * (x * Math.sin(a) + y * Math.cos(a))];
+  d.circle(c, s * 0.7, { role: 'ink', stroke: 1.5, fill: 'ink', ...o });
+  ([[1.0, -0.8], [1.3, -0.28], [1.3, 0.28], [1.0, 0.8]] as Pt[]).forEach(t => d.circle(rot(t), s * 0.33, { role: 'ink', stroke: 1.5, fill: 'ink', ...o }));
+  return d;
+}
+
+/** A cow's or a horse's hoof print centred on `c`: two halves side by side, `s` units tall. */
+export function hoofPrint(d: Draw, c: Pt, s: number, o: Opts = {}): Draw {
+  [-1, 1].forEach(k => {
+    const x = c[0] + k * s * 0.08;
+    d.poly(k > 0 ? arc([x, c[1]], s * 0.32, -90, 90, 8, s * 0.5) : arc([x, c[1]], s * 0.32, 90, 270, 8, s * 0.5), { role: 'ink', stroke: 1.5, fill: 'ink', ...o });
+  });
+  return d;
+}
+
+/** A bird's foot print centred on `c`: three thin toes forward (up) and one back. */
+export function birdPrint(d: Draw, c: Pt, s: number, o: Opts = {}): Draw {
+  [[-0.6, -1], [0, -1.15], [0.6, -1]].forEach(([x, y]) => d.line(c, [c[0] + s * (x ?? 0), c[1] + s * (y ?? 0)], { role: 'ink', stroke: 2.5, ...o }));
+  return d.line(c, [c[0], c[1] + s * 0.6], { role: 'ink', stroke: 2.5, ...o });
+}
+
+/** A trail of `n` paw prints from `from` to `to`, left and right in turn, appearing one after another. */
+export function pawTrail(d: Draw, from: Pt, to: Pt, n: number, s: number, o: Opts = {}): Draw {
+  const a = Math.atan2(to[1] - from[1], to[0] - from[0]);
+  const start = o.at ?? d.t;
+  for (let i = 0; i < n; i++) {
+    const t = n === 1 ? 0 : i / (n - 1);
+    const side = (i % 2 === 0 ? 1 : -1) * s * 1.2;
+    const c: Pt = [from[0] + (to[0] - from[0]) * t - Math.sin(a) * side, from[1] + (to[1] - from[1]) * t + Math.cos(a) * side];
+    pawPrint(d, c, s, a, { ...o, at: start + i * 0.2 });
+  }
+  return d;
+}
+
+/** Shown sound: `n` arcs on each side of `c`, growing outwards one after another (a roar, a call, an echo). */
+export function waves(d: Draw, c: Pt, n: number, gap: number, o: Opts = {}): Draw {
+  const start = o.at ?? d.t;
+  for (let i = 1; i <= n; i++) {
+    const r = gap * i;
+    d.path(arc(c, r, -45, 45, 8), { role: 'accent', stroke: 3, ...o, at: start + (i - 1) * 0.25 });
+    d.path(arc(c, r, 135, 225, 8), { role: 'accent', stroke: 3, ...o, at: start + (i - 1) * 0.25 });
+  }
+  return d;
+}
