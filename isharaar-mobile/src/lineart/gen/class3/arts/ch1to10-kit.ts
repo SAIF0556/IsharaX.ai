@@ -399,3 +399,113 @@ export const mortar: Glyph = p => {
   p.line([[-0.85, -0.1], [0.85, -0.1]], 'ink', 3);
   p.line([[0.05, 0.2], [0.75, -0.95]], 'ink', 5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// People (chapter 4): faces that differ, a dress with pattern bands, a hand.
+
+export interface FaceLook {
+  hair?: 'short' | 'long' | 'curly' | 'none';
+  nose?: 'small' | 'long';
+  eyes?: 'round' | 'narrow';
+  glasses?: boolean;
+  wide?: number;
+}
+
+/** A front-view face of radius `r` with eyes, eyebrows, nose, mouth, ears and hair; `look` makes faces differ. */
+export function face(d: Draw, c: Pt, r: number, look: FaceLook = {}, o: { at?: number; every?: number; parts?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const e = o.every ?? 0.25;
+  const parts = o.parts ?? 6;
+  const w = look.wide ?? 0.85;
+  const [x, y] = c;
+  d.poly(ellipse(c, r * w, r, 26), { stroke: 3, at });
+  if (parts >= 2) {
+    const ey = y - r * 0.15;
+    [-1, 1].forEach(s => {
+      if (look.eyes === 'narrow') d.line([x + s * r * 0.45 - 6, ey], [x + s * r * 0.45 + 6, ey], { stroke: 3, at: at + e });
+      else d.circle([x + s * r * 0.35, ey], r * 0.09, { stroke: 2, fill: 'ink', fillOpacity: 0.9, at: at + e });
+      d.line([x + s * r * 0.18, ey - r * 0.2], [x + s * r * 0.5, ey - r * 0.22], { stroke: 2, at: at + e });
+      if (look.glasses) d.circle([x + s * r * 0.35, ey], r * 0.2, { stroke: 2, role: 'primary', at: at + e });
+    });
+    if (look.glasses) d.line([x - r * 0.15, ey], [x + r * 0.15, ey], { stroke: 2, role: 'primary', at: at + e });
+  }
+  if (parts >= 3) {
+    d.poly(ellipse([x - r * w - 3, y], 4, r * 0.18, 10), { stroke: 2.5, at: at + 2 * e });
+    d.poly(ellipse([x + r * w + 3, y], 4, r * 0.18, 10), { stroke: 2.5, at: at + 2 * e });
+  }
+  if (parts >= 4) {
+    const nl = look.nose === 'long' ? 0.3 : 0.15;
+    d.path([[x, y - r * 0.05], [x - r * 0.08, y + r * nl], [x + r * 0.06, y + r * nl]], { stroke: 2, at: at + 3 * e });
+  }
+  if (parts >= 5) d.path(arc([x, y + r * 0.28], r * 0.3, 25, 155, 8, r * 0.2), { stroke: 2.5, at: at + 4 * e });
+  if (parts >= 6 && look.hair !== 'none') {
+    if (look.hair === 'curly') {
+      for (let i = 0; i < 7; i++) {
+        const a = Math.PI + (Math.PI * i) / 6;
+        d.circle([x + r * w * 0.95 * Math.cos(a), y - r * 0.35 + r * 0.75 * Math.sin(a)], r * 0.2, { stroke: 2.5, at: at + 5 * e + i * 0.05 });
+      }
+    } else {
+      d.path(arc([x, y - r * 0.25], r * w * 1.02, 185, 355, 14, r * 0.82), { stroke: 4, at: at + 5 * e });
+      if (look.hair === 'long') {
+        d.path([[x - r * w, y - r * 0.4], [x - r * w * 1.1, y + r * 0.6], [x - r * w * 0.9, y + r * 1.1]], { stroke: 4, at: at + 5 * e });
+        d.path([[x + r * w, y - r * 0.4], [x + r * w * 1.1, y + r * 0.6], [x + r * w * 0.9, y + r * 1.1]], { stroke: 4, at: at + 5 * e });
+      }
+    }
+  }
+}
+
+export type BandPattern = 'dots' | 'zigzag' | 'wavy' | 'triangles' | 'circles';
+
+/** One band of a repeating pattern from x0 to x1 around y (dots, zigzag, wavy line, triangles or circles). */
+export function patternBand(d: Draw, kind: BandPattern, x0: number, x1: number, y: number, h: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const base: Opts = { role: 'primary', stroke: 2, ...o, at };
+  if (kind === 'zigzag' || kind === 'wavy') {
+    drawLine(d, kind, { x: x0, y: y - h / 2, w: x1 - x0, h }, base);
+    return;
+  }
+  const n = Math.max(2, Math.floor((x1 - x0) / (h * 1.4)));
+  for (let i = 0; i < n; i++) {
+    const cx = x0 + ((x1 - x0) * (i + 0.5)) / n;
+    const t = at + i * 0.06;
+    if (kind === 'dots') d.circle([cx, y], h * 0.18, { ...base, fill: base.role, fillOpacity: 1, at: t, dur: 0.15 });
+    if (kind === 'circles') d.circle([cx, y], h * 0.38, { ...base, at: t, dur: 0.2 });
+    if (kind === 'triangles') d.poly([[cx - h * 0.45, y + h * 0.4], [cx + h * 0.45, y + h * 0.4], [cx, y - h * 0.4]], { ...base, at: t, dur: 0.2 });
+  }
+}
+
+/** A frock (dress) outline centred on x, from the shoulders at y0 to the hem at y1, with pattern bands. */
+export function frock(d: Draw, x: number, y0: number, y1: number, w: number, bands: readonly BandPattern[] = [], o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const waist = y0 + (y1 - y0) * 0.38;
+  const pts: Pt[] = [
+    [x - w * 0.3, y0], [x - w * 0.55, y0 + 10], [x - w * 0.42, y0 + 24], [x - w * 0.3, y0 + 18], [x - w * 0.28, waist],
+    [x - w, y1], [x + w, y1],
+    [x + w * 0.28, waist], [x + w * 0.3, y0 + 18], [x + w * 0.42, y0 + 24], [x + w * 0.55, y0 + 10], [x + w * 0.3, y0],
+  ];
+  d.poly(pts, { stroke: 3, dur: 0.8, ...o, at });
+  d.path(arc([x, y0], w * 0.3, 0, 180, 8, 8), { stroke: 2.5, at: at + 0.4 });
+  d.line([x - w * 0.28, waist], [x + w * 0.28, waist], { stroke: 2, at: at + 0.5 });
+  bands.forEach((b, i) => {
+    const y = waist + ((y1 - waist) * (i + 1)) / (bands.length + 1);
+    const half = w * 0.28 + ((w - w * 0.28) * (y - waist)) / (y1 - waist);
+    patternBand(d, b, x - half * 0.8, x + half * 0.8, y, 12, { at: at + 1 + i * 0.6 });
+  });
+}
+
+/** An open hand (palm and five fingers), wrist at `wrist`, `k` the size (1 = a child's hand about 90 units tall). */
+export function hand(d: Draw, wrist: Pt, k: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = wrist;
+  d.line([x - 22 * k, y], [x - 26 * k, y - 38 * k], { stroke: 3, ...o, at });
+  d.line([x + 22 * k, y], [x + 26 * k, y - 39 * k], { stroke: 3, ...o, at });
+  const fingers: Array<[number, number, number]> = [
+    [-20, -38, 32], [-7, -40, 40], [7, -40, 42], [20, -39, 36],
+  ];
+  fingers.forEach(([fx, fy, len], i) => {
+    const bx = x + fx * k;
+    const by = y + fy * k;
+    d.path([[bx - 6 * k, by], [bx - 6 * k, by - len * k], ...arc([bx, by - len * k], 6 * k, 180, 360, 6), [bx + 6 * k, by]], { stroke: 3, ...o, at: at + 0.2 + i * 0.1 });
+  });
+  d.path([[x - 24 * k, y - 18 * k], [x - 44 * k, y - 34 * k], ...arc([x - 40 * k, y - 40 * k], 6 * k, 140, 320, 6), [x - 26 * k, y - 32 * k]], { stroke: 3, ...o, at: at + 0.7 });
+}
