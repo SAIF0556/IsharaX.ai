@@ -1,0 +1,382 @@
+/**
+ * Drawing and writing helpers for Class 3 Arts (Bansuri – I), chapters 11 to 20: dance (11 to 14) and theatre
+ * (15 to 20). Pure geometry on a `Draw`: no randomness, no React, no network. Only these chapters use this file.
+ *
+ * The learners are Deaf or hard of hearing, so a beat is always something to see (a dot, a block, a raised hand,
+ * a foot or a clap drawn on a beat line) or to feel (a drum on the floor), never a sound.
+ */
+import type { Draw, Opts } from '@/lineart/draw';
+import { front, type FrontPose, type PersonLook } from '@/lineart/gen/figures';
+import type { Check } from '@/lineart/lessons/types';
+import type { Bi, Pt } from '@/lineart/scene';
+
+/** `cap('Look', 'देखो')`. */
+export const cap = (en: string, hi: string): Bi => ({ en, hi });
+
+/** The same text in both languages (names, numbers, syllables written the same way). */
+export const same = (s: string): Bi => ({ en: s, hi: s });
+
+/** A label (size 14 unless given), centred on `p` horizontally; `p` is near the text's baseline. */
+export function label(d: Draw, p: Pt, text: string | Bi, o: Opts = {}): void {
+  d.text(p, text, { size: 14, ...o });
+}
+
+/** A quick check with the right answer placed at `slot` among the wrong ones (so answers do not always come first). */
+export function ask(question: Bi, right: Bi, wrong: readonly Bi[], why: Bi, slot = 0): Check {
+  const pos = Math.max(0, Math.min(slot, wrong.length));
+  const options = [...wrong.slice(0, pos), right, ...wrong.slice(pos)];
+  return { question, options, answer: options.indexOf(right), why };
+}
+
+/** A straight arrow from `a` to `b` with a small open head. */
+export function arrow(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const dur = o.dur ?? 0.4;
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const h = 8;
+  const l: Pt = [b[0] - h * Math.cos(ang - 0.45), b[1] - h * Math.sin(ang - 0.45)];
+  const r: Pt = [b[0] - h * Math.cos(ang + 0.45), b[1] - h * Math.sin(ang + 0.45)];
+  d.line(a, b, { stroke: 2.5, ...o, at, dur });
+  d.path([l, b, r], { stroke: 2.5, ...o, at: at + dur, dur: 0.2 });
+}
+
+/** A numbered circle (a step of a sequence). */
+export function badge(d: Draw, at: Pt, n: number | string, o: Opts = {}): void {
+  d.circle(at, 11, { stroke: 2.5, dur: 0.3, ...o });
+  d.text([at[0], at[1] + 5], String(n), { size: 14, dur: 0.2, ...o });
+}
+
+/** A tick (a "yes" mark that is a shape, not only a colour). */
+export function tick(d: Draw, c: Pt, o: Opts = {}): void {
+  d.path([[c[0] - 7, c[1]], [c[0] - 2, c[1] + 6], [c[0] + 8, c[1] - 7]], { role: 'primary', stroke: 3.5, ...o });
+}
+
+/** A cross (a "no" mark). */
+export function cross(d: Draw, c: Pt, o: Opts = {}): void {
+  d.line([c[0] - 6, c[1] - 6], [c[0] + 6, c[1] + 6], { role: 'accent', stroke: 3.5, ...o });
+  d.line([c[0] + 6, c[1] - 6], [c[0] - 6, c[1] + 6], { role: 'accent', stroke: 3.5, ...o });
+}
+
+/** A big "?" in a ring (something to guess). */
+export function guessMark(d: Draw, c: Pt, o: Opts & { r?: number } = {}): void {
+  const r = o.r ?? 15;
+  d.circle(c, r, { role: 'accent', stroke: 2.5, at: o.at, hideAt: o.hideAt });
+  d.text([c[0], c[1] + r * 0.45], '?', { size: Math.max(14, r * 1.3), role: 'accent', at: (o.at ?? d.t) + 0.2, hideAt: o.hideAt });
+}
+
+/** Short wavy lines around `c`: something shaking that you can feel (a drum beat in the floor). */
+export function shake(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  [-1, 1].forEach((side, i) => {
+    [0, 1].forEach(k => {
+      const x = c[0] + side * (r + 6 + k * 8);
+      d.path([[x, c[1] - 9], [x + side * 3, c[1] - 3], [x, c[1] + 3], [x + side * 3, c[1] + 9]], { role: 'accent', stroke: 2, ...o, at: at + i * 0.1 + k * 0.2, dur: 0.2 });
+    });
+  });
+}
+
+/** Front-view dance poses for `front(d, { pose })` (angles from straight down, positive opens outward). */
+export const DANCE_POSE = {
+  joy: { arms: [[130, -30], [130, -30]], legs: [[6, 0], [6, 0]] },
+  sway: { arms: [[150, -20], [70, 20]], legs: [[4, 0], [16, -12]], tilt: 8 },
+  swayBack: { arms: [[70, 20], [150, -20]], legs: [[16, -12], [4, 0]], tilt: -8 },
+  kick: { arms: [[100, 0], [100, 0]], legs: [[2, 0], [42, -30]] },
+  hipHand: { arms: [[50, -120], [140, -40]], legs: [[8, 0], [8, 0]] },
+  reach: { arms: [[175, 0], [60, 10]], legs: [[4, 0], [10, 0]] },
+} satisfies Record<string, FrontPose>;
+
+// ---------------------------------------------------------------------------------------------------
+// Feet, hands and beats.
+
+/** A footprint seen from above, toes up, about 2.2 × `s` tall, with "L" or "R" (left or right foot) inside. */
+export function footprint(d: Draw, at: Pt, side: 'L' | 'R', s = 10, o: Opts = {}): void {
+  const [x, y] = at;
+  const f = side === 'L' ? -1 : 1;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  // Sole: wider at the ball, narrow at the heel, the big toe side on the inside.
+  const sole: Pt[] = [
+    [x - 0.55 * s * f, y - 0.6 * s],
+    [x - 0.2 * s * f, y - 0.95 * s],
+    [x + 0.45 * s * f, y - 0.8 * s],
+    [x + 0.6 * s * f, y - 0.1 * s],
+    [x + 0.4 * s * f, y + 0.7 * s],
+    [x + 0.05 * s * f, y + 1.1 * s],
+    [x - 0.35 * s * f, y + 0.9 * s],
+    [x - 0.5 * s * f, y + 0.1 * s],
+  ];
+  d.poly(sole, op);
+  [-0.4, -0.05, 0.25, 0.5].forEach((dx, i) => d.circle([x + dx * s * f, y - (1.25 - i * 0.07) * s], (i === 0 ? 0.22 : 0.15) * s, { ...op, stroke: 2 }));
+  d.text([x, y + 0.45 * s], side, { size: Math.max(12, s * 1.1), ...o, at: (o.at ?? d.t) + 0.1, dur: 0.2 });
+}
+
+/** Two palms meeting (a clap), centred on `at`, `s` = half the height, with small marks that show the hit. */
+export function clapHands(d: Draw, at: Pt, s = 12, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  [-1, 1].forEach(f => {
+    d.path([[x + f * 1.5, y + s], [x + f * 1.5, y - s * 0.9], [x + f * s * 0.35, y - s], [x + f * s * 0.6, y - s * 0.3], [x + f * s * 0.55, y + s * 0.4], [x + f * s * 0.2, y + s]], op);
+  });
+  const t = (o.at ?? d.t) + 0.25;
+  [-1, 1].forEach(f => {
+    d.line([x + f * s * 0.5, y - s * 1.25], [x + f * s * 0.85, y - s * 1.6], { ...op, stroke: 2, at: t, dur: 0.15 });
+    d.line([x + f * s * 0.8, y - s * 0.75], [x + f * s * 1.2, y - s * 0.85], { ...op, stroke: 2, at: t, dur: 0.15 });
+  });
+}
+
+/** What happens on one beat: tap the left or right foot, clap, or show a raised hand (a beat to see). */
+export type BeatCell = 'L' | 'R' | 'clap' | 'hand' | 'dot';
+
+export const BEAT_WORD: Record<BeatCell, Bi> = {
+  L: cap('TAP', 'थाप'),
+  R: cap('TAP', 'थाप'),
+  clap: cap('CLAP', 'ताली'),
+  hand: cap('HAND UP', 'हाथ ऊपर'),
+  dot: cap('BEAT', 'ताल'),
+};
+
+/** A small raised open hand (a beat you can see). */
+export function raisedHand(d: Draw, at: Pt, s = 11, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  d.path([[x - s * 0.45, y + s], [x - s * 0.5, y], [x + s * 0.5, y], [x + s * 0.45, y + s]], op);
+  [-0.4, -0.13, 0.13, 0.4].forEach(f => d.line([x + f * s, y], [x + f * s * 1.2, y - s * 0.95], op));
+  d.line([x - s * 0.5, y + s * 0.3], [x - s * 0.95, y - s * 0.2], op);
+}
+
+export interface BeatLineOpts {
+  /** Seconds between beats (default 0.5). */
+  every?: number;
+  /** Write the action word (TAP, CLAP) under each icon (default true). */
+  words?: boolean;
+  /** Draw the arrow that goes back to beat 1 (repeat). */
+  repeat?: boolean;
+  /** Size of the icons (default 11). */
+  s?: number;
+  at?: number;
+}
+
+/**
+ * A row of beats: a line with one numbered dot per beat, and above each dot what to do on it (a footprint with
+ * L or R, a clap, a raised hand). The dots light up one after another, left to right. Returns the dot positions.
+ */
+export function beatLine(d: Draw, cells: readonly BeatCell[], x0: number, x1: number, y: number, o: BeatLineOpts = {}): Pt[] {
+  const start = o.at ?? d.t;
+  const every = o.every ?? 0.5;
+  const s = o.s ?? 11;
+  const n = cells.length;
+  const pts: Pt[] = cells.map((_, i) => [n === 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * i) / (n - 1), y]);
+  d.line([x0 - 10, y], [x1 + 10, y], { role: 'grid', stroke: 2, at: start, dur: 0.3 });
+  cells.forEach((cell, i) => {
+    const x = pts[i]?.[0] ?? x0;
+    const t = start + 0.3 + i * every;
+    const iconY = y - s * 2.6 - (o.words === false ? 0 : 12);
+    if (cell === 'L' || cell === 'R') footprint(d, [x, iconY], cell, s * 0.85, { at: t });
+    else if (cell === 'clap') clapHands(d, [x, iconY], s, { at: t });
+    else if (cell === 'hand') raisedHand(d, [x, iconY - 2], s, { at: t });
+    if (o.words !== false && cell !== 'dot') d.text([x, y - 12], BEAT_WORD[cell], { size: 12, at: t + 0.1 });
+    d.circle([x, y], 6, { fill: 'ink', fillOpacity: 1, at: t, dur: 0.2 });
+    d.text([x, y + 22], String(i + 1), { size: 14, at: t });
+  });
+  if (o.repeat) {
+    const t = start + 0.3 + n * every;
+    d.path([[x1, y + 30], [x1 - 20, y + 36], [x0 + 20, y + 36], [x0, y + 30]], { role: 'accent', stroke: 2, at: t, dur: 0.4 });
+    d.path([[x0 + 7, y + 26], [x0, y + 30], [x0 + 8, y + 35]], { role: 'accent', stroke: 2, at: t + 0.4, dur: 0.15 });
+  }
+  d.t = Math.max(d.t, start + 0.3 + n * every + (o.repeat ? 0.6 : 0));
+  return pts;
+}
+
+/** Four blocks in a row, one per beat, with a syllable (bol) written in each; they light up one after another. */
+export function bolBlocks(d: Draw, bols: readonly Bi[], x0: number, y: number, w: number, o: { every?: number; at?: number } = {}): void {
+  const start = o.at ?? d.t;
+  const every = o.every ?? 0.5;
+  bols.forEach((b, i) => {
+    const x = x0 + i * (w + 8);
+    const t = start + i * every;
+    d.rect([x, y], [x + w, y + 34], { stroke: 2.5, at: t, dur: 0.2 });
+    d.rect([x + 3, y + 3], [x + w - 3, y + 31], { noStroke: true, fill: 'accent', fillOpacity: 0.3, at: t + 0.15, dur: 0.1, hideAt: t + every });
+    d.text([x + w / 2, y + 23], b, { size: 15, at: t });
+    d.text([x + w / 2, y + 54], String(i + 1), { size: 13, at: t });
+  });
+  d.t = Math.max(d.t, start + bols.length * every);
+}
+
+/**
+ * A foot and ankle seen from the side (toes to the right) with its sole on y, length `len`; returns the toe, flat
+ * and heel points. `tilt` lifts the heel (positive, turning about the toe) or the toes (negative, about the heel).
+ */
+export function footSide(d: Draw, at: Pt, len: number, o: Opts = {}, tilt = 0): { toe: Pt; flat: Pt; heel: Pt } {
+  const [x, y] = at;
+  const op: Opts = { stroke: 3, dur: 0.4, ...o };
+  const pivot: Pt = tilt >= 0 ? [x + len * 0.5, y] : [x - len * 0.45, y];
+  const a = (tilt * Math.PI) / 180;
+  const R = ([px, py]: Pt): Pt => [pivot[0] + (px - pivot[0]) * Math.cos(a) - (py - pivot[1]) * Math.sin(a), pivot[1] + (px - pivot[0]) * Math.sin(a) + (py - pivot[1]) * Math.cos(a)];
+  const outline: Pt[] = [[x - len * 0.42, y - len * 0.5], [x - len * 0.4, y - len * 0.25], [x - len * 0.5, y - len * 0.12], [x - len * 0.45, y], [x + len * 0.5, y], [x + len * 0.55, y - len * 0.1], [x + len * 0.3, y - len * 0.2], [x - len * 0.15, y - len * 0.38], [x - len * 0.17, y - len * 0.5]];
+  d.path(outline.map(R), op);
+  return { toe: R([x + len * 0.45, y]), flat: R([x + len * 0.02, y]), heel: R([x - len * 0.42, y]) };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Hand shapes (hasta mudras) drawn in our own line style: a palm and its fingers as strokes, wrist at the bottom.
+
+export type HandShape = 'flower' | 'snake' | 'bird' | 'fish' | 'parrot' | 'deer';
+
+/** One hand: a palm outline from the wrist at (x, y + s) up to the knuckles at y, tilted by `turn` degrees. */
+function palm(d: Draw, x: number, y: number, s: number, turn: number, op: Opts): (p: Pt) => Pt {
+  const a = (turn * Math.PI) / 180;
+  const P = ([px, py]: Pt): Pt => [x + px * Math.cos(a) - py * Math.sin(a), y + px * Math.sin(a) + py * Math.cos(a)];
+  d.path([P([-0.32 * s, 0.95 * s]), P([-0.42 * s, 0.15 * s]), P([-0.36 * s, 0]), P([0.36 * s, 0]), P([0.42 * s, 0.15 * s]), P([0.32 * s, 0.95 * s])], op);
+  d.line(P([-0.36 * s, 1.0 * s]), P([0.36 * s, 1.0 * s]), { ...op, stroke: 2 });
+  return P;
+}
+
+/** Fingers as strokes from the knuckles, `angles` in degrees from straight up (positive to the right). */
+function fingers(d: Draw, P: (p: Pt) => Pt, s: number, angles: readonly number[], lens: readonly number[], op: Opts): void {
+  const n = angles.length;
+  angles.forEach((deg, i) => {
+    const bx = n === 1 ? 0 : -0.3 * s + (0.6 * s * i) / (n - 1);
+    const a = (deg * Math.PI) / 180;
+    const len = (lens[i] ?? 0.9) * s;
+    d.line(P([bx, 0]), P([bx + Math.sin(a) * len, -Math.cos(a) * len]), { ...op, stroke: 3.5 });
+  });
+}
+
+/** A thumb from the side of the palm, `deg` from straight up (negative points left). */
+function thumb(d: Draw, P: (p: Pt) => Pt, s: number, deg: number, len: number, op: Opts): void {
+  const a = (deg * Math.PI) / 180;
+  const base: Pt = [-0.4 * s, 0.4 * s];
+  d.line(P(base), P([base[0] + Math.sin(a) * len * s, base[1] - Math.cos(a) * len * s]), { ...op, stroke: 3.5 });
+}
+
+/**
+ * A hand shape centred on `at`; `s` is about half its height. Flower: fingers open like petals. Snake: fingers
+ * together, bent forward like a hood. Bird: two hands crossed at the wrists, fingers open like wings. Fish: one
+ * flat hand on the other, thumbs out like fins. Parrot: the first finger bent like a beak. Deer (an animal): two
+ * fingers up like ears, the middle fingers folded.
+ */
+export function handShape(d: Draw, kind: HandShape, at: Pt, s = 34, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.5, ...o };
+  if (kind === 'flower') {
+    const P = palm(d, x, y + s * 0.1, s * 0.9, 0, op);
+    fingers(d, P, s * 0.9, [-38, -13, 13, 38], [0.85, 0.95, 0.95, 0.8], op);
+    thumb(d, P, s * 0.9, -75, 0.6, op);
+  } else if (kind === 'snake') {
+    // Seen from the side: the back of the hand rises from the wrist and the joined fingers bend forward like a hood.
+    d.path([[x - s * 0.3, y + s], [x - s * 0.32, y - s * 0.35], [x - s * 0.15, y - s * 0.75], [x + s * 0.2, y - s * 0.85], [x + s * 0.5, y - s * 0.65], [x + s * 0.55, y - s * 0.45]], { ...op, stroke: 3 });
+    d.path([[x + s * 0.25, y + s], [x + s * 0.28, y - s * 0.15], [x + s * 0.42, y - s * 0.35], [x + s * 0.55, y - s * 0.45]], { ...op, stroke: 3 });
+    d.path([[x + s * 0.27, y + s * 0.15], [x + s * 0.48, y - s * 0.05], [x + s * 0.4, y + s * 0.1]], { ...op, stroke: 2.5 });
+    d.line([x - s * 0.3, y + s], [x + s * 0.25, y + s], { ...op, stroke: 2 });
+  } else if (kind === 'bird') {
+    [-1, 1].forEach(side => {
+      const P = palm(d, x + side * s * 0.12, y + s * 0.35, s * 0.7, side * 50, op);
+      fingers(d, P, s * 0.7, [-20, -7, 7, 20], [1, 1.1, 1.1, 1], op);
+    });
+  } else if (kind === 'fish') {
+    [0, 1].forEach(k => {
+      const yy = y - s * 0.12 + k * s * 0.26;
+      d.path([[x - s * 0.9, yy - s * 0.1], [x + s * 0.55, yy - s * 0.1], [x + s * 0.95, yy], [x + s * 0.55, yy + s * 0.1], [x - s * 0.9, yy + s * 0.1]], { ...op, stroke: 3 });
+      d.line([x - s * 0.2, yy + (k ? 0.1 : -0.1) * s], [x - s * 0.45, yy + (k ? 0.5 : -0.5) * s], { ...op, stroke: 3.5 });
+    });
+  } else if (kind === 'parrot') {
+    // A loose fist; the first finger curls over like a hooked beak and the thumb comes up under it.
+    const P = palm(d, x - s * 0.1, y + s * 0.2, s * 0.9, 0, op);
+    d.path([P([-0.3 * s, 0]), P([-0.25 * s, -0.55 * s]), P([0.05 * s, -0.8 * s]), P([0.4 * s, -0.7 * s]), P([0.5 * s, -0.45 * s]), P([0.38 * s, -0.3 * s])], { ...op, stroke: 3.5 });
+    thumb(d, P, s * 0.9, 60, 0.75, op);
+    [-0.05, 0.15, 0.32].forEach(f => d.path([P([f * s, 0]), P([f * s, -0.2 * s]), P([(f + 0.08) * s, -0.12 * s])], { ...op, stroke: 2.5 }));
+  } else {
+    // Two fingers stand up like ears; the two middle fingers fold down and the thumb holds them.
+    const P = palm(d, x, y + s * 0.2, s * 0.9, 0, op);
+    d.line(P([-0.3 * s, 0]), P([-0.42 * s, -0.95 * s]), { ...op, stroke: 3.5 });
+    d.line(P([0.3 * s, 0]), P([0.42 * s, -0.85 * s]), { ...op, stroke: 3.5 });
+    [-0.1, 0.1].forEach(f => d.path([P([f * s, 0]), P([f * s, -0.22 * s]), P([(f + 0.06) * s, -0.1 * s])], { ...op, stroke: 3 }));
+    thumb(d, P, s * 0.9, 50, 0.55, op);
+  }
+}
+
+/** A cobra with its hood open, sitting on its coils, base at `at`, about 2 × `s` tall. */
+export function cobra(d: Draw, at: Pt, s = 30, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.5, ...o };
+  d.path([[x - s * 0.4, y - s * 1.3], [x - s * 0.62, y - s * 1.7], [x - s * 0.3, y - s * 2.05], [x + s * 0.3, y - s * 2.05], [x + s * 0.62, y - s * 1.7], [x + s * 0.4, y - s * 1.3], [x + s * 0.12, y - s * 1.1], [x - s * 0.12, y - s * 1.1], [x - s * 0.4, y - s * 1.3]], op);
+  [-1, 1].forEach(f => d.circle([x + f * s * 0.12, y - s * 1.75], 2, { ...op, fill: 'ink', fillOpacity: 1 }));
+  d.path([[x - s * 0.12, y - s * 1.1], [x - s * 0.15, y - s * 0.5], [x - s * 0.6, y - s * 0.2], [x - s * 0.4, y], [x + s * 0.5, y], [x + s * 0.7, y - s * 0.2], [x + s * 0.12, y - s * 0.4], [x + s * 0.12, y - s * 1.1]], op);
+}
+
+/** A parrot's head (a round head, an eye and a hooked beak), facing right, centred on `at`. */
+export function parrotHead(d: Draw, at: Pt, r = 22, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.5, ...o };
+  d.circle(at, r, op);
+  d.circle([x + r * 0.3, y - r * 0.25], 3, { ...op, fill: 'ink', fillOpacity: 1 });
+  d.path([[x + r * 0.7, y - r * 0.7], [x + r * 1.3, y - r * 0.55], [x + r * 1.6, y - r * 0.1], [x + r * 1.45, y + r * 0.6], [x + r * 1.2, y + r * 0.2], [x + r * 0.95, y + r * 0.3]], { ...op, stroke: 3 });
+  d.path([[x - r * 0.4, y + r * 0.9], [x - r * 0.5, y + r * 1.6], [x + r * 0.5, y + r * 1.6], [x + r * 0.5, y + r * 0.9]], op);
+}
+
+/** Names of the hand shapes, as the two books print them. */
+export const HAND_NAME: Record<HandShape, Bi> = {
+  flower: cap('Flower', 'पुष्प'),
+  snake: cap('Snake', 'सर्प'),
+  bird: cap('Flying bird', 'उड़ता पक्षी'),
+  fish: cap('Fish', 'मछली'),
+  parrot: cap('Parrot', 'तोता'),
+  deer: cap('Animal', 'पशु'),
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Everyday things the people in these chapters hold or use.
+
+/** A broom: a stick from `top` down to `foot` (on the floor) with a fan of straws at the bottom. */
+export function broom(d: Draw, top: Pt, foot: Pt, o: Opts = {}): void {
+  const op: Opts = { stroke: 2.5, dur: 0.4, ...o };
+  const len = Math.hypot(foot[0] - top[0], foot[1] - top[1]) || 1;
+  const k = Math.min(0.3, 26 / len);
+  const neck: Pt = [foot[0] - (foot[0] - top[0]) * k, foot[1] - (foot[1] - top[1]) * k];
+  d.line(top, neck, op);
+  d.poly([[neck[0] - 3, neck[1]], [neck[0] + 3, neck[1]], [foot[0] + 12, foot[1]], [foot[0] - 12, foot[1]]], op);
+  [-6, 0, 6].forEach(dx => d.line([neck[0] + dx * 0.3, neck[1] + 4], [foot[0] + dx, foot[1]], { ...op, stroke: 1.5 }));
+}
+
+/** A bucket with a handle, its bottom centre at `at`. */
+export function bucketAt(d: Draw, at: Pt, s = 14, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.4, ...o };
+  d.poly([[x - s, y - s * 1.6], [x + s, y - s * 1.6], [x + s * 0.75, y], [x - s * 0.75, y]], op);
+  d.path([[x - s, y - s * 1.6], [x - s * 0.6, y - s * 2.4], [x + s * 0.6, y - s * 2.4], [x + s, y - s * 1.6]], { ...op, stroke: 2 });
+}
+
+/**
+ * A footprint from above where only part of the foot touches the floor: the outline is dashed and the touching
+ * part (the toes and ball, the heel, or the whole sole) is shaded.
+ */
+export function footPart(d: Draw, at: Pt, side: 'L' | 'R', part: 'toe' | 'heel' | 'flat', s = 20, o: Opts = {}): void {
+  const [x, y] = at;
+  const t = o.at ?? d.t;
+  footprint(d, at, side, s, { ...o, dash: part !== 'flat', at: t, ...(part === 'flat' ? { fill: 'accent', fillOpacity: 0.35 } : null) });
+  const shade: Opts = { noStroke: true, fill: 'accent', fillOpacity: 0.45, at: t + 0.3, dur: 0.3 };
+  if (part === 'toe') d.circle([x, y - 0.55 * s], 0.42 * s, shade);
+  if (part === 'heel') d.circle([x, y + 0.7 * s], 0.35 * s, shade);
+}
+
+/** A front-view flip-book: the same child in several poses, each shown `every` seconds (the last one stays). */
+export function frontMoves(d: Draw, o: { at: Pt; poses: readonly FrontPose[]; every?: number; look?: PersonLook; height?: number; start?: number }): void {
+  const start = o.start ?? d.t;
+  const every = o.every ?? 0.6;
+  o.poses.forEach((pose, i) => {
+    const last = i === o.poses.length - 1;
+    front(d, { at: o.at, pose, look: o.look, height: o.height, start: start + i * every, dur: i === 0 ? 0.4 : 0.01, hideAt: last ? undefined : start + (i + 1) * every });
+  });
+  d.t = Math.max(d.t, start + o.poses.length * every);
+}
+
+/** A child seen from above at `c`, facing the direction `a` (radians): a head, the shoulders behind it, a nose. */
+export function childFromAbove(d: Draw, c: Pt, a: number, o: Opts = {}): void {
+  const [x, y] = c;
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  const back: Pt = [x - ux * 7, y - uy * 7];
+  d.path([[back[0] - uy * 15 + ux * 3, back[1] + ux * 15 + uy * 3], [back[0] - uy * 8, back[1] + ux * 8], [back[0] + uy * 8, back[1] - ux * 8], [back[0] + uy * 15 + ux * 3, back[1] - ux * 15 + uy * 3]], { ...op, stroke: 3 });
+  d.circle(c, 8, op);
+  d.line([x + ux * 8, y + uy * 8], [x + ux * 12, y + uy * 12], op);
+}
