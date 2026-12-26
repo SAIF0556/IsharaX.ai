@@ -509,3 +509,95 @@ export function hand(d: Draw, wrist: Pt, k: number, o: Opts = {}): void {
   });
   d.path([[x - 24 * k, y - 18 * k], [x - 44 * k, y - 34 * k], ...arc([x - 40 * k, y - 40 * k], 6 * k, 140, 320, 6), [x - 26 * k, y - 32 * k]], { stroke: 3, ...o, at: at + 0.7 });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Festivals (chapter 5): dot grids for rangoli, a toran over a door, a paper lantern, a clay lamp, a bracelet.
+
+/** The centres of an `n` x `n` grid of dots, `gap` apart, centred on c (row by row, top-left first). */
+export function gridPoints(c: Pt, n: number, gap: number): Pt[] {
+  const pts: Pt[] = [];
+  const o = ((n - 1) * gap) / 2;
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) pts.push([c[0] - o + k * gap, c[1] - o + r * gap]);
+  return pts;
+}
+
+/** Draws the dots of a grid (filled, so they read as dots, not rings). */
+export function dotGrid(d: Draw, pts: readonly Pt[], o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  pts.forEach((p, i) => d.circle(p, 3, { fill: 'ink', fillOpacity: 1, stroke: 1, dur: 0.1, ...o, at: at + i * 0.03 }));
+}
+
+/** Joins grid dots by index with straight lines, one stroke per pair (a rangoli by joining the dots). */
+export function joinDots(d: Draw, pts: readonly Pt[], pairs: ReadonlyArray<readonly [number, number]>, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  pairs.forEach(([a, b], i) => {
+    const p = pts[a];
+    const q = pts[b];
+    if (p && q) d.line(p, q, { role: 'primary', stroke: 3, dur: 0.25, ...o, at: at + i * 0.2 });
+  });
+}
+
+/** A doorway with its frame, from x0 to x1, top at y0, standing on y1. */
+export function doorway(d: Draw, x0: number, x1: number, y0: number, y1: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.path([[x0, y1], [x0, y0], [x1, y0], [x1, y1]], { stroke: 3, ...o, at });
+  d.path([[x0 + 10, y1], [x0 + 10, y0 + 10], [x1 - 10, y0 + 10], [x1 - 10, y1]], { stroke: 2, role: 'grid', ...o, at: at + 0.3 });
+}
+
+/** A toran: a thread from a to b with flowers and leaves hanging in a repeating pattern (flower, leaf, flower ...). */
+export function toran(d: Draw, a: Pt, b: Pt, n: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.line(a, b, { stroke: 2, ...o, at });
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n;
+    const p: Pt = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    if (i % 2 === 0) flower(d, [p[0], p[1] + 10], 9, 5, { at: at + 0.3 + i * 0.15 });
+    else leaf(d, [p[0], p[1] + 14], 5, 11, { at: at + 0.3 + i * 0.15, veins: false, role: 'primary' });
+  }
+}
+
+/** A paper lantern (a rolled cylinder) centred on x, top y0, bottom y1, width w, with jali holes, a handle and tassels. */
+export function lantern(d: Draw, x: number, y0: number, y1: number, w: number, o: Opts & { holes?: boolean; tassels?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  const ry = w * 0.18;
+  d.poly(ellipse([x, y0], w / 2, ry, 20), { stroke: 2.5, at });
+  d.line([x - w / 2, y0], [x - w / 2, y1], { stroke: 2.5, at: at + 0.2 });
+  d.line([x + w / 2, y0], [x + w / 2, y1], { stroke: 2.5, at: at + 0.2 });
+  d.path(arc([x, y1], w / 2, 0, 180, 12, ry), { stroke: 2.5, at: at + 0.4 });
+  if (o.holes !== false) {
+    [-0.25, 0, 0.25].forEach((k, i) => {
+      d.poly(leafPoints([x + k * w, (y0 + y1) / 2], w * 0.06, (y1 - y0) * 0.22, 0), { stroke: 2, role: 'accent', at: at + 0.6 + i * 0.1 });
+    });
+  }
+  d.path(arc([x, y0], w * 0.35, 180, 360, 10, w * 0.4), { stroke: 2, at: at + 0.9 });
+  if (o.tassels !== false) {
+    [-0.35, -0.12, 0.12, 0.35].forEach((k, i) => d.line([x + k * w, y1 + ry * 0.8], [x + k * w, y1 + ry * 0.8 + 26], { stroke: 2, role: 'primary', at: at + 1.1 + i * 0.08 }));
+  }
+}
+
+/** A clay lamp (deepak) seen from the side, base centre at foot, with an optional flame and painted dots. */
+export function deepak(d: Draw, foot: Pt, w: number, o: Opts & { flame?: boolean; dots?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = foot;
+  const h = w * 0.42;
+  const body: Pt[] = [...arc([x, y - h], w / 2, 180, 0, 14, h), [x + w / 2 + w * 0.18, y - h - w * 0.06]];
+  d.path(body, { stroke: 3, ...o, at });
+  d.line([x - w / 2, y - h], [x + w / 2 + w * 0.18, y - h - w * 0.06], { stroke: 2.5, ...o, at: at + 0.3 });
+  if (o.dots) [-0.25, 0, 0.25].forEach((k, i) => d.circle([x + k * w, y - h * 0.45], w * 0.04, { fill: 'accent', fillOpacity: 1, role: 'accent', at: at + 0.5 + i * 0.1 }));
+  if (o.flame) {
+    const fx = x + w / 2 + w * 0.1;
+    const fy = y - h - w * 0.06;
+    d.poly([[fx, fy - w * 0.4], [fx + w * 0.1, fy - w * 0.12], [fx, fy], [fx - w * 0.1, fy - w * 0.12]], { stroke: 2, role: 'accent', fill: 'accent', fillOpacity: 0.5, at: at + 0.8 });
+  }
+}
+
+/** A paper bracelet (a band seen at a slant): two ellipses joined at the sides, with an optional pattern band. */
+export function bracelet(d: Draw, c: Pt, rx: number, band: number, pattern?: BandPattern, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const ry = rx * 0.35;
+  d.poly(ellipse([c[0], c[1] - band / 2], rx, ry, 24), { stroke: 2.5, ...o, at });
+  d.line([c[0] - rx, c[1] - band / 2], [c[0] - rx, c[1] + band / 2], { stroke: 2.5, ...o, at: at + 0.2 });
+  d.line([c[0] + rx, c[1] - band / 2], [c[0] + rx, c[1] + band / 2], { stroke: 2.5, ...o, at: at + 0.2 });
+  d.path(arc([c[0], c[1] + band / 2], rx, 0, 180, 14, ry), { stroke: 2.5, ...o, at: at + 0.3 });
+  if (pattern) patternBand(d, pattern, c[0] - rx * 0.75, c[0] + rx * 0.75, c[1] + ry * 0.9, band * 0.45, { at: at + 0.6 });
+}
