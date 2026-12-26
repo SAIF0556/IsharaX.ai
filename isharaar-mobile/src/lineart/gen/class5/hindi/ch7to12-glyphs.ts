@@ -512,3 +512,69 @@ export const tap: Glyph = p => {
   p.line([[0.4, -0.32], [0.7, -0.32]], 'ink', 3);
   p.line([[0.55, 0.15], ...arc([0.55, 0.32], 0.1, -30, 210, 8)], 'primary', 2.5, true);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 10: तीन मछलियाँ.
+
+/** How one fish looks, so fish can be told apart (and so two can be drawn exactly alike for a spot-the-pair). */
+export interface FishLook {
+  /** Upright stripes across the body. */
+  stripes?: number;
+  /** Three small spots on the body. */
+  spots?: boolean;
+  /** A fin on the back. */
+  fin?: boolean;
+  /** A forked (V) tail instead of a plain fan. */
+  forked?: boolean;
+  /** Eyes shut tight (an X), as when playing dead. */
+  shut?: boolean;
+  role?: 'ink' | 'accent' | 'primary';
+}
+
+/** A fish facing right, in the -1..1 box, drawn to a `FishLook`. */
+export function fishGlyph(o: FishLook = {}): Glyph {
+  return p => {
+    const role = o.role ?? 'ink';
+    p.line([...arc([0, 0.4], 0.7, 215, 325, 10), ...arc([0, -0.4], 0.7, 35, 145, 10)], role, 3, true, 'tint');
+    p.line(o.forked ? [[-0.55, 0], [-0.95, -0.38], [-0.78, 0], [-0.95, 0.38]] : [[-0.55, 0], [-0.95, -0.32], [-0.95, 0.32]], role, 3, true, 'tint');
+    if (o.fin) {
+      p.line([[-0.2, -0.27], [0, -0.52], [0.18, -0.27]], role, 2.5);
+    }
+    for (let i = 0; i < (o.stripes ?? 0); i++) {
+      const x = -0.3 + i * 0.22;
+      const edge = 0.4 - Math.sqrt(0.49 - x * x);
+      p.line([[x, edge + 0.04], [x, -edge - 0.04]], 'grid', 2);
+    }
+    if (o.spots) {
+      ([[-0.22, 0.06], [0.02, -0.1], [0.08, 0.12]] as Pt[]).forEach(c => p.ring(c, 0.05, role, 2, true));
+    }
+    if (o.shut) {
+      p.line([[0.3, -0.12], [0.4, -0.02]], 'ink', 2);
+      p.line([[0.3, -0.02], [0.4, -0.12]], 'ink', 2);
+    } else {
+      p.ring([0.35, -0.07], 0.045, 'ink', 2, true);
+    }
+    p.line([[0.57, 0.02], [0.47, 0.07]], 'ink', 2);
+  };
+}
+
+/** A fishing net (जाल): a rope along the top and a mesh hanging below. */
+export const net: Glyph = p => {
+  p.line([[-0.9, -0.7], [-0.6, 0.8], [0.6, 0.8], [0.9, -0.7]], 'ink', 2, true, 'tint');
+  [-0.45, -0.15, 0.15, 0.45].forEach(x => p.line([[x * 1.5, -0.7], [x, 0.8]], 'ink', 1.5));
+  [-0.3, 0.1, 0.45].forEach(y => {
+    const w = 0.9 - ((y + 0.7) / 1.5) * 0.3;
+    p.line([[-w, y], [w, y]], 'ink', 1.5);
+  });
+  p.line([[-1, -0.7], [1, -0.7]], 'accent', 4);
+};
+
+/** A fox (लोमड़ी): pointed ears, a long snout and a bushy tail (stands, faces right). */
+export const fox: Glyph = p => {
+  p.line(ellipse([-0.1, 0.25], 0.5, 0.22), 'accent', 3, true, 'tint');
+  p.line([[0.3, 0.12], [0.45, -0.25], [0.55, -0.45], [0.62, -0.25], [0.95, -0.1], [0.62, 0.02], [0.4, 0.2]], 'accent', 3, true, 'tint');
+  p.line([[0.45, -0.25], [0.42, -0.5], [0.52, -0.38]], 'accent', 2.5);
+  p.ring([0.6, -0.17], 0.03, 'ink', 2, true);
+  p.line([[-0.58, 0.2], [-0.85, 0.05], [-1, 0.25], [-0.85, 0.45], [-0.58, 0.32]], 'accent', 3, true, 'tint');
+  [-0.4, -0.25, 0.1, 0.25].forEach(x => p.line([[x, 0.42], [x, 1]], 'accent', 3));
+};
