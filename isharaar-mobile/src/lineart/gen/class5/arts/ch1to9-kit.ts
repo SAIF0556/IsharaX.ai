@@ -510,3 +510,129 @@ export function clock(d: Draw, c: Pt, r: number, h: number, m = 0, o: Opts = {})
   d.line(c, [c[0] + r * 0.5 * Math.sin(ha), c[1] - r * 0.5 * Math.cos(ha)], { stroke: 3, dur: 0.2, ...o, at: at + 0.3 });
   d.line(c, [c[0] + r * 0.78 * Math.sin(ma), c[1] - r * 0.78 * Math.cos(ma)], { stroke: 2, dur: 0.2, ...o, at: at + 0.4 });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 2: climbers, mehndi, the colour wheel.
+
+/** The primary colours in the book's order, and what two of them make (a secondary colour). */
+export const PRIMARY: readonly ColourName[] = ['red', 'blue', 'yellow'];
+export const SECONDARY_OF = {
+  orange: ['red', 'yellow'],
+  green: ['yellow', 'blue'],
+  purple: ['red', 'blue'],
+} as const satisfies Record<string, readonly [ColourName, ColourName]>;
+export type SecondaryName = keyof typeof SECONDARY_OF;
+
+/** The six colours round the wheel: each secondary sits between the two primaries that make it. */
+export const WHEEL6: readonly ColourName[] = ['red', 'orange', 'yellow', 'green', 'blue', 'purple'];
+
+/** The hatch directions that show a colour: one for a primary, the two crossed parents for a secondary. */
+export function hatchAngles(c: ColourName): number[] {
+  if (c === 'orange' || c === 'green' || c === 'purple') return SECONDARY_OF[c].map(p => COLOURS[p].angle);
+  return [COLOURS[c].angle];
+}
+
+/**
+ * A colour wheel of `colours` (3 or 6 wedges, the first at the top), each wedge hatched in its colour's pattern
+ * and named outside the circle. `names: false` leaves the names off.
+ */
+export function colourWheel(d: Draw, c: Pt, r: number, colours: readonly ColourName[], o: Opts & { names?: boolean; every?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const n = colours.length;
+  const span = 360 / n;
+  const every = o.every ?? 0.5;
+  d.circle(c, r, { stroke: 2.5, dur: 0.4, ...o, at });
+  colours.forEach((col, i) => {
+    const a0 = -90 - span / 2 + i * span;
+    const t = at + 0.3 + i * every;
+    const rad = (a0 * Math.PI) / 180;
+    d.line(c, [c[0] + r * Math.cos(rad), c[1] + r * Math.sin(rad)], { stroke: 2, dur: 0.2, ...o, at });
+    hatchAngles(col).forEach(ang => hatchWedge(d, c, r, a0, a0 + span, ang, 7, { at: t }));
+    if (o.names !== false) {
+      const mid = ((a0 + span / 2) * Math.PI) / 180;
+      const p: Pt = [c[0] + (r + 24) * Math.cos(mid), c[1] + (r + 20) * Math.sin(mid) + 5];
+      d.text(p, COLOURS[col].name, { size: 13, dur: 0.3, ...o, at: t + 0.2 });
+    }
+  });
+}
+
+/** A climber: a stem that twists round a straight pole from `foot` up to height `h`, with leaves and curly tendrils. */
+export function climber(d: Draw, foot: Pt, h: number, o: Opts & { pole?: boolean; turns?: number; bend?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = foot;
+  const bend = o.bend ?? 0;
+  if (o.pole !== false) d.line([x, y], [x, y - h], { role: 'grid', stroke: 4, dur: 0.4, ...o, at });
+  const turns = o.turns ?? 3;
+  const pts: Pt[] = Array.from({ length: 49 }, (_, i) => {
+    const t = i / 48;
+    return [x + 9 * Math.sin(t * Math.PI * 2 * turns) + bend * t * t, y - h * t] as Pt;
+  });
+  d.path(pts, { role: 'primary', stroke: 2.5, dur: 1.2, ...o, at: at + 0.3 });
+  for (let k = 1; k <= turns * 2; k++) {
+    const t = k / (turns * 2 + 1);
+    const p = pts[Math.round(t * 48)] ?? foot;
+    const side = k % 2 ? 1 : -1;
+    const lc: Pt = [p[0] + side * 13, p[1] - 4];
+    d.poly(ellipse(lc, 8, 4.5, 12), { role: 'primary', stroke: 1.8, dur: 0.2, ...o, at: at + 0.6 + k * 0.12 });
+    const curl = Array.from({ length: 9 }, (_, j) => {
+      const a = j * 0.8;
+      const rr = 6 - j * 0.6;
+      return [p[0] - side * (6 + rr * Math.cos(a)), p[1] + 6 - rr * Math.sin(a)] as Pt;
+    });
+    d.path(curl, { role: 'primary', stroke: 1.5, dur: 0.2, ...o, at: at + 0.7 + k * 0.12 });
+  }
+}
+
+/** A window frame with two panes, from `a` (top left) to `b`. */
+export function windowFrame(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.rect(a, b, { stroke: 4, dur: 0.4, ...o, at });
+  d.line([(a[0] + b[0]) / 2, a[1]], [(a[0] + b[0]) / 2, b[1]], { stroke: 3, dur: 0.3, ...o, at: at + 0.2 });
+  d.line([a[0] - 6, b[1]], [b[0] + 6, b[1]], { stroke: 4, dur: 0.3, ...o, at: at + 0.3 });
+}
+
+/** Slanting rain lines over a box. */
+export function rainLines(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  let k = 0;
+  for (let y = a[1] + 6; y < b[1] - 12; y += 22) {
+    for (let x = a[0] + ((y / 22) % 2 ? 6 : 16); x < b[0] - 8; x += 22) {
+      d.line([x + 4, y], [x - 2, y + 12], { role: 'primary', stroke: 1.8, dur: 0.15, ...o, at: at + k * 0.02 });
+      k++;
+    }
+  }
+}
+
+/** An open hand, palm towards us, fingers up; `c` is the middle of the palm, `s` its half-width. */
+export function hand(d: Draw, c: Pt, s: number, o: Opts = {}): void {
+  const [x, y] = c;
+  const at = o.at ?? d.t;
+  const fingers: Array<[number, number, number]> = [
+    [-0.75, 1.55, -10],
+    [-0.25, 1.95, -3],
+    [0.25, 2.05, 3],
+    [0.75, 1.7, 10],
+  ];
+  const pts: Pt[] = [[x - s, y + 1.4 * s], [x - s, y - 0.4 * s]];
+  fingers.forEach(([fx, len, tilt]) => {
+    const bx = x + fx * s;
+    const a = (tilt * Math.PI) / 180;
+    const top: Pt = [bx + Math.sin(a) * len * s, y - 0.4 * s - Math.cos(a) * len * s];
+    pts.push([bx - 0.22 * s, y - 0.45 * s], [top[0] - 0.22 * s, top[1] + 0.1 * s], ...arc(top, 0.22 * s, 180, 360, 4), [bx + 0.22 * s, y - 0.45 * s]);
+  });
+  pts.push([x + s, y - 0.2 * s], [x + 1.5 * s, y - 0.9 * s], [x + 1.8 * s, y - 0.6 * s], [x + s, y + 0.6 * s], [x + s, y + 1.4 * s]);
+  d.path(pts, { stroke: 2.5, dur: 0.8, ...o, at });
+}
+
+/** A mehndi cone: a thin paper cone, tip down at `tip`. */
+export const mehndiCone: Glyph = p => {
+  p.line([[-0.35, -1], [0.35, -1], [0, 1]], 'ink', 3, true, 'tint');
+  p.line([[-0.25, -0.6], [0.25, -0.6]], 'ink', 1.5);
+};
+
+/** A mortar and pestle (for grinding leaves into a paste). */
+export const mortar: Glyph = p => {
+  p.line(arc([0, -0.1], 0.8, 180, 0, 12, 0.85), 'ink', 3, true);
+  p.line([[-0.85, -0.1], [0.85, -0.1]], 'ink', 3);
+  p.line([[0.05, 0.2], [0.75, -0.95]], 'ink', 5);
+};
