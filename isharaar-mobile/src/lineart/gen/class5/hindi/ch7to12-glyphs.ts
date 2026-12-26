@@ -227,3 +227,174 @@ export const kadhai: Glyph = p => {
   p.line(arc([0.88, -0.2], 0.12, -90, 90, 6), 'ink', 2.5);
   p.line([[-0.4, 0.95], [-0.25, 0.55], [-0.1, 0.8], [0, 0.45], [0.12, 0.8], [0.25, 0.55], [0.4, 0.95]], 'accent', 2.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 8: काजीरंगा राष्ट्रीय उद्यान की यात्रा.
+
+/** The one-horned rhino (एक सींग वाला गैंडा): a heavy body with folds of thick skin, one horn on the nose (stands, faces right). */
+export const rhino: Glyph = p => {
+  p.line([[-0.9, 0.55], [-0.95, 0.05], [-0.7, -0.35], [0.05, -0.45], [0.5, -0.3], [0.62, -0.05], [0.95, 0.15], [0.98, 0.35], [0.7, 0.42], [0.5, 0.5], [0.45, 0.6], [-0.9, 0.6]], 'ink', 3, true, 'tint');
+  p.line([[0.86, 0.12], [0.92, -0.18], [0.78, 0.08]], 'ink', 3, true, 'ink');
+  p.line([[0.5, -0.3], [0.45, -0.5], [0.58, -0.36]], 'ink', 2.5);
+  p.ring([0.66, 0.05], 0.035, 'ink', 2, true);
+  [-0.45, 0.05, 0.4].forEach(x => p.line([[x, -0.4], [x - 0.08, 0.05], [x, 0.55]], 'grid', 2));
+  [-0.75, -0.45, 0.1, 0.35].forEach(x => p.line([[x, 0.6], [x, 1]], 'ink', 5));
+  p.line([[-0.93, 0], [-1, 0.25]], 'ink', 2);
+};
+
+/** A deer (हिरण) with branching antlers (stands, faces right). */
+export const deer: Glyph = p => {
+  p.line([[-0.6, 0.15], [-0.55, -0.1], [0.3, -0.12], [0.4, 0.15], [-0.6, 0.2]], 'ink', 3, true, 'tint');
+  p.line([[0.3, -0.1], [0.5, -0.5], [0.72, -0.45], [0.75, -0.35], [0.5, -0.3]], 'ink', 3, true, 'tint');
+  p.line([[0.55, -0.5], [0.45, -0.85], [0.35, -0.95]], 'accent', 2.5);
+  p.line([[0.47, -0.78], [0.62, -0.95]], 'accent', 2.5);
+  p.line([[0.6, -0.48], [0.7, -0.78], [0.82, -0.88]], 'accent', 2.5);
+  [-0.5, -0.35, 0.2, 0.32].forEach(x => p.line([[x, 0.15], [x + 0.02, 1]], 'ink', 2.5));
+  p.line([[-0.6, -0.05], [-0.72, -0.15]], 'ink', 2);
+};
+
+/** A wild buffalo (जंगली भैंस): a heavy body and wide curved horns. Based on the Class 3 Veena buffalo (stands). */
+export const buffalo: Glyph = p => {
+  p.line([[-0.85, -0.3], [0.55, -0.3], [0.6, 0.35], [-0.85, 0.35]], 'ink', 3, true);
+  [-0.7, -0.45, 0.25, 0.45].forEach(x => p.line([[x, 0.35], [x, 1]], 'ink', 3));
+  p.line([[0.55, -0.25], [0.95, -0.1], [0.95, 0.2], [0.6, 0.15]], 'ink', 3, true);
+  p.line(arc([0.75, -0.3], 0.3, 180, 360, 10), 'ink', 2.5);
+  p.line([[-0.85, -0.2], [-1, 0.3]], 'ink', 2);
+};
+
+/** A wild boar (जंगली सूअर): a bristly back, a long snout and a small tusk (stands, faces right). */
+export const boar: Glyph = p => {
+  p.line([[-0.85, 0.5], [-0.9, 0.1], [-0.6, -0.3], [-0.3, -0.38], [-0.1, -0.3], [0.2, -0.35], [0.5, -0.2], [0.75, 0.05], [0.98, 0.15], [0.98, 0.3], [0.6, 0.35], [0.4, 0.5]], 'ink', 3, true, 'tint');
+  p.line([[0.8, 0.3], [0.88, 0.12]], 'ink', 2.5);
+  p.ring([0.6, 0.05], 0.035, 'ink', 2, true);
+  p.line([[0.45, -0.2], [0.42, -0.42], [0.55, -0.25]], 'ink', 2.5);
+  [-0.7, -0.45, 0.15, 0.35].forEach(x => p.line([[x, 0.45], [x, 1]], 'ink', 3.5));
+  p.line(wave([-0.6, -0.33], [0.2, -0.38], 0.04, 4, 16), 'ink', 1.5);
+};
+
+/** A tiger (बाघ): a long cat body with stripes and a curling tail (stands, faces right). */
+export const tiger: Glyph = p => {
+  p.line([[-0.75, 0.3], [-0.7, -0.15], [0.35, -0.2], [0.5, 0.25], [-0.75, 0.32]], 'accent', 3, true, 'tint');
+  p.ring([0.65, -0.25], 0.25, 'accent', 3);
+  p.line([[0.5, -0.45], [0.52, -0.58], [0.62, -0.48]], 'accent', 2.5);
+  p.line([[0.72, -0.48], [0.82, -0.58], [0.84, -0.44]], 'accent', 2.5);
+  p.ring([0.72, -0.28], 0.03, 'ink', 2, true);
+  [-0.45, -0.2, 0.05, 0.3].forEach(x => p.line([[x, -0.17], [x + 0.06, 0.05]], 'ink', 2.5));
+  [-0.6, -0.4, 0.25, 0.42].forEach(x => p.line([[x, 0.3], [x, 1]], 'accent', 3));
+  p.line([[-0.73, -0.05], [-0.95, -0.2], [-0.95, -0.5]], 'accent', 2.5);
+};
+
+/** A pelican (पेलिकन, a water bird): a big body and a long bill with a pouch below it (stands, faces right). */
+export const pelican: Glyph = p => {
+  p.line(ellipse([-0.2, 0.25], 0.55, 0.35), 'ink', 3, true, 'tint');
+  p.line([[0.2, 0.05], [0.3, -0.45]], 'ink', 3);
+  p.ring([0.35, -0.55], 0.14, 'ink', 3);
+  p.line([[0.48, -0.55], [1, -0.4], [0.5, -0.45]], 'accent', 2.5);
+  p.line([[0.5, -0.45], [0.75, -0.2], [0.98, -0.38]], 'accent', 2.5, false);
+  p.ring([0.38, -0.58], 0.025, 'ink', 2, true);
+  p.line([[-0.2, 0.6], [-0.2, 1]], 'ink', 2.5);
+  p.line([[0, 0.58], [0, 1]], 'ink', 2.5);
+};
+
+/** A tall wading bird: very long legs and neck, a long thin bill. `mark` adds a red cap as on the सारस crane. */
+function tallBird(mark: boolean): Glyph {
+  return p => {
+    p.line(ellipse([-0.15, -0.05], 0.4, 0.2, -10), 'ink', 3, true, 'tint');
+    p.line([[0.2, -0.12], [0.3, -0.75]], 'ink', 2.5);
+    p.ring([0.33, -0.82], 0.09, 'ink', 2.5, false);
+    p.line([[0.42, -0.82], [0.85, -0.74]], 'ink', 2.5);
+    if (mark) {
+      p.ring([0.33, -0.86], 0.06, 'accent', 2, true);
+    }
+    p.line([[-0.2, 0.14], [-0.25, 1]], 'ink', 2);
+    p.line([[-0.05, 0.14], [0.05, 1]], 'ink', 2);
+    p.line([[-0.5, -0.05], [-0.8, 0.1]], 'ink', 2);
+  };
+}
+/** A सारस (sarus crane), with its red cap (stands, faces right). */
+export const sarus: Glyph = tallBird(true);
+/** A बगुला (egret or heron), all white (stands, faces right). */
+export const egret: Glyph = tallBird(false);
+
+/** An otter (ऊदबिलाव) swimming: a long body with a round head and a thick tail, over water lines. */
+export const otter: Glyph = p => {
+  p.line([[-0.9, 0.2], [-0.5, 0.0], [0.3, -0.05], [0.55, 0.05], [0.3, 0.25], [-0.5, 0.25]], 'ink', 3, true, 'tint');
+  p.ring([0.65, -0.1], 0.18, 'ink', 3);
+  p.ring([0.72, -0.14], 0.03, 'ink', 2, true);
+  p.line([[0.8, -0.05], [0.95, -0.02]], 'ink', 1.5);
+  p.line(wave([-1, 0.32], [1, 0.32], 0.05, 4, 30), 'primary', 2.5);
+  p.line(wave([-1, 0.55], [1, 0.55], 0.05, 4, 30), 'primary', 2);
+};
+
+/** A jeep (जीप): an open car with a windscreen and two big wheels (stands, faces right). */
+export const jeep: Glyph = p => {
+  p.line([[-0.95, 0.6], [-0.95, 0.05], [0.25, 0.05], [0.45, -0.35], [0.5, 0.05], [0.95, 0.15], [0.95, 0.6]], 'ink', 3, true, 'tint');
+  p.line([[-0.95, -0.35], [-0.95, 0.05]], 'ink', 2.5);
+  p.line([[-0.95, -0.35], [0.1, -0.35], [0.1, 0.05]], 'ink', 2.5);
+  p.ring([-0.55, 0.7], 0.28, 'ink', 3);
+  p.ring([0.55, 0.7], 0.28, 'ink', 3);
+  p.ring([-0.55, 0.7], 0.08, 'ink', 2, true);
+  p.ring([0.55, 0.7], 0.08, 'ink', 2, true);
+};
+
+/** A beehive (मधुमक्खियों का छत्ता) hanging from a branch, with a few bees. */
+export const beehive: Glyph = p => {
+  p.line([[-0.9, -0.85], [0.9, -0.85]], 'ink', 3);
+  p.line(ellipse([0, 0.05], 0.5, 0.8), 'accent', 3, true, 'tint');
+  [-0.35, -0.05, 0.25, 0.55].forEach(y => p.line([[-Math.sqrt(Math.max(0, 1 - ((y - 0.05) / 0.8) ** 2)) * 0.5, y], [Math.sqrt(Math.max(0, 1 - ((y - 0.05) / 0.8) ** 2)) * 0.5, y]], 'accent', 2));
+  p.ring([0, 0.6], 0.08, 'ink', 2, true);
+  ([[0.7, -0.3], [0.8, 0.3], [-0.75, 0.1]] as Pt[]).forEach(([x, y]) => {
+    p.ring([x, y], 0.07, 'ink', 2, true);
+    p.line([[x - 0.06, y - 0.06], [x - 0.12, y - 0.16]], 'ink', 1.5);
+    p.line([[x + 0.06, y - 0.06], [x + 0.12, y - 0.16]], 'ink', 1.5);
+  });
+};
+
+/** A bunch of keys (चाबियों का गुच्छा) on a ring. */
+export const keyBunch: Glyph = p => {
+  p.ring([0, -0.6], 0.25, 'ink', 3);
+  [-30, 0, 30].forEach(deg => {
+    const a = (deg * Math.PI) / 180;
+    const head: Pt = [Math.sin(a) * 0.25, -0.38];
+    const end: Pt = [Math.sin(a) * 0.95, 0.75];
+    p.ring([head[0] + Math.sin(a) * 0.15, head[1] + 0.15], 0.13, 'accent', 2.5);
+    p.line([[head[0] + Math.sin(a) * 0.25, head[1] + 0.28], end], 'accent', 3);
+    p.line([end, [end[0] + 0.12, end[1] - 0.05]], 'accent', 2.5);
+    p.line([[end[0] - Math.sin(a) * 0.15, end[1] - 0.15], [end[0] - Math.sin(a) * 0.15 + 0.12, end[1] - 0.2]], 'accent', 2.5);
+  });
+};
+
+/** A bundle of logs (लकड़ियों का गट्ठर), tied with a rope (stands). */
+export const logBundle: Glyph = p => {
+  ([[-0.5, 0.8], [0, 0.8], [0.5, 0.8], [-0.25, 0.4], [0.25, 0.4], [0, 0]] as Pt[]).forEach(c => {
+    p.ring(c, 0.22, 'ink', 3, false);
+    p.ring(c, 0.08, 'grid', 1.5);
+  });
+  p.line([[-0.75, 0.55], [-0.2, -0.2], [0.2, -0.2], [0.75, 0.55]], 'accent', 2.5);
+};
+
+/** A bunch of grapes (अंगूर का गुच्छा). */
+export const grapes: Glyph = p => {
+  p.line([[0, -0.95], [0.05, -0.65]], 'ink', 2.5);
+  p.line([[0.05, -0.85], [0.45, -0.95], [0.6, -0.75], [0.25, -0.72]], 'primary', 2, true, 'primary');
+  ([[-0.35, -0.45], [0, -0.45], [0.35, -0.45], [-0.18, -0.12], [0.18, -0.12], [-0.35, 0.2], [0, 0.2], [0.35, 0.2], [-0.18, 0.52], [0.18, 0.52], [0, 0.82]] as Pt[]).forEach(c => p.ring(c, 0.17, 'primary', 2.5, false));
+};
+
+/** A फुमदी: a floating mat of thick grass on a lake, with a fisherman's hut on it. */
+export const phumdi: Glyph = p => {
+  p.line(wave([-1, 0.55], [1, 0.55], 0.05, 5, 36), 'primary', 2.5);
+  p.line(wave([-1, 0.85], [1, 0.85], 0.05, 5, 36), 'primary', 2);
+  p.line([[-0.8, 0.45], [-0.6, 0.25], [0.6, 0.25], [0.8, 0.45], [-0.8, 0.45]], 'primary', 3, true, 'tint');
+  for (let i = 0; i < 8; i++) {
+    const x = -0.6 + i * 0.17;
+    p.line([[x, 0.27], [x - 0.04, 0.12]], 'primary', 1.5);
+  }
+  p.line([[-0.15, 0.25], [-0.15, -0.15], [0.35, -0.15], [0.35, 0.25]], 'ink', 2.5);
+  p.line([[-0.28, -0.12], [0.1, -0.5], [0.48, -0.12]], 'accent', 2.5, true, 'tint');
+};
+
+/** Green hills (पहाड़ियाँ) with rows of bushes, as at a tea or coffee garden (stands). */
+export const hills: Glyph = p => {
+  p.line([[-1, 1], ...arc([-0.4, 1], 0.7, 180, 360, 12, 0.9), ...arc([0.45, 1], 0.6, 180, 360, 12, 1.1), [1, 1]], 'primary', 3);
+  ([[-0.6, 0.6], [-0.3, 0.5], [-0.05, 0.75], [0.3, 0.4], [0.6, 0.55], [0.45, 0.8]] as Pt[]).forEach(c => p.ring(c, 0.08, 'primary', 2, true));
+};
