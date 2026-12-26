@@ -636,3 +636,100 @@ export const mortar: Glyph = p => {
   p.line([[-0.85, -0.1], [0.85, -0.1]], 'ink', 3);
   p.line([[0.05, 0.2], [0.75, -0.95]], 'ink', 5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3: shadows, shadow puppets, emojis, storyboards.
+
+/** A shadow: a closed outline filled dark, drawn from unit-box points `pts` placed at `c` with half-size `s`. */
+export function shadowShape(d: Draw, pts: readonly Pt[], c: Pt, s: number, o: Opts & { flip?: boolean } = {}): void {
+  const k = o.flip ? -1 : 1;
+  d.poly(
+    pts.map(([x, y]) => [c[0] + k * x * s, c[1] + y * s] as Pt),
+    { stroke: 1.5, fill: 'ink', fillOpacity: 0.7, dur: 0.5, ...o, at: o.at ?? d.t },
+  );
+}
+
+/** Hand shadow of a flying bird: two hands crossed at the thumbs, fingers spread as wings. */
+export const BIRD_SHADOW: readonly Pt[] = [
+  [0, -0.38], [0.12, -0.26], [0.15, -0.1], [0.4, -0.3], [0.55, -0.55], [0.62, -0.38], [0.75, -0.62], [0.8, -0.44], [0.95, -0.6],
+  [0.9, -0.34], [1, -0.38], [0.85, -0.08], [0.4, 0.1], [0.15, 0.15], [0.1, 0.5], [0, 0.4], [-0.1, 0.5], [-0.15, 0.15], [-0.4, 0.1],
+  [-0.85, -0.08], [-1, -0.38], [-0.9, -0.34], [-0.95, -0.6], [-0.8, -0.44], [-0.75, -0.62], [-0.62, -0.38], [-0.55, -0.55],
+  [-0.4, -0.3], [-0.15, -0.1], [-0.12, -0.26],
+];
+
+/** Hand shadow of a dog's head, facing right, with its mouth open. */
+export const DOG_SHADOW: readonly Pt[] = [
+  [-0.8, 0.7], [-0.8, -0.1], [-0.6, -0.5], [-0.45, -0.95], [-0.25, -0.5], [0.1, -0.45], [0.6, -0.3], [0.95, -0.15], [0.9, 0],
+  [0.4, 0.06], [0.85, 0.22], [0.7, 0.36], [0, 0.3], [-0.2, 0.7],
+];
+
+/** Hand shadow of a rabbit's head, facing right, with two long ears. */
+export const RABBIT_SHADOW: readonly Pt[] = [
+  [-0.6, 0.7], [-0.7, 0.2], [-0.5, -0.1], [-0.6, -0.9], [-0.45, -0.95], [-0.3, -0.2], [-0.25, -0.95], [-0.1, -0.9], [-0.05, -0.15],
+  [0.4, -0.05], [0.72, 0.15], [0.6, 0.3], [0.2, 0.4], [0, 0.7],
+];
+
+/** A torch lying on its side at `c`, shining to the right, with its beam as thin lines to `x1`. */
+export function torch(d: Draw, c: Pt, x1: number, o: Opts & { beam?: number } = {}): void {
+  const [x, y] = c;
+  const at = o.at ?? d.t;
+  const b = o.beam ?? 60;
+  d.poly([[x - 26, y - 7], [x + 4, y - 7], [x + 14, y - 13], [x + 14, y + 13], [x + 4, y + 7], [x - 26, y + 7]], { stroke: 2.5, dur: 0.4, ...o, at });
+  [-1, 0, 1].forEach((k, i) => d.line([x + 18, y + k * 8], [x1, y + k * b], { role: 'accent', stroke: 1.5, dash: true, dur: 0.4, ...o, at: at + 0.3 + i * 0.1 }));
+}
+
+/** A street light: a pole from the ground `g` up to `h`, a lamp at the top, and light rays below it. */
+export function streetLight(d: Draw, x: number, g: number, h: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.line([x, g], [x, g - h], { stroke: 3, dur: 0.4, ...o, at });
+  d.path([[x, g - h], [x + 22, g - h - 6], [x + 30, g - h]], { stroke: 3, dur: 0.3, ...o, at: at + 0.2 });
+  d.poly([[x + 22, g - h], [x + 38, g - h], [x + 34, g - h + 8], [x + 26, g - h + 8]], { stroke: 2, fill: 'accent', fillOpacity: 0.4, dur: 0.2, ...o, at: at + 0.3 });
+  [-18, 0, 18].forEach((dx, i) => d.line([x + 30 + dx * 0.3, g - h + 14], [x + 30 + dx, g - h + 34], { role: 'accent', stroke: 1.5, dur: 0.2, ...o, at: at + 0.4 + i * 0.05 }));
+}
+
+/** A shadow lying on the ground from the feet at `x` to `x + len` (negative to the left). */
+export function groundShadowOf(d: Draw, x: number, g: number, len: number, o: Opts = {}): void {
+  const mid: Pt = [x + len / 2, g + 3];
+  d.poly(ellipse(mid, Math.abs(len) / 2, 4, 20), { stroke: 1, fill: 'ink', fillOpacity: 0.6, dur: 0.4, ...o, at: o.at ?? d.t });
+}
+
+/**
+ * A shadow puppet seen on the screen: a side-facing figure with patterned clothes, pinned joints (small rings)
+ * at the shoulder, elbow and knee, and two thin sticks held from below. Feet at `foot`, height `h`.
+ */
+export function shadowPuppet(d: Draw, foot: Pt, h: number, o: Opts & { joints?: boolean } = {}): void {
+  const [x, y] = foot;
+  const at = o.at ?? d.t;
+  const k = h / 120;
+  const P = (dx: number, dy: number): Pt => [x + dx * k, y - dy * k];
+  d.circle(P(0, 108), 10 * k, { stroke: 2.5, dur: 0.3, ...o, at });
+  d.path([P(-4, 118), P(0, 124), P(5, 118)], { stroke: 2, dur: 0.2, ...o, at: at + 0.1 });
+  const body: Pt[] = [P(-10, 96), P(10, 96), P(16, 52), P(-16, 52)];
+  d.poly(body, { stroke: 2.5, dur: 0.3, ...o, at: at + 0.2 });
+  [62, 72, 82].forEach((yy, i) => d.line(P(-13, yy), P(13, yy), { role: 'primary', stroke: 1.5, dur: 0.1, ...o, at: at + 0.3 + i * 0.05 }));
+  const skirt: Pt[] = [P(-16, 52), P(16, 52), P(24, 4), P(-24, 4)];
+  d.poly(skirt, { stroke: 2.5, dur: 0.3, ...o, at: at + 0.4 });
+  [[-10, 44], [4, 34], [-8, 22], [8, 14]].forEach(([a, b], i) => d.circle(P(a ?? 0, b ?? 0), 3.5 * k, { role: 'accent', stroke: 1.5, dur: 0.1, ...o, at: at + 0.5 + i * 0.05 }));
+  const sh = P(10, 92);
+  const el = P(30, 70);
+  const wr = P(46, 88);
+  d.path([sh, el], { stroke: 4, dur: 0.2, ...o, at: at + 0.6 });
+  d.path([el, wr], { stroke: 4, dur: 0.2, ...o, at: at + 0.7 });
+  if (o.joints !== false) [sh, el].forEach((p, i) => d.circle(p, 3.5 * k, { role: 'accent', stroke: 2, dur: 0.1, ...o, at: at + 0.8 + i * 0.1 }));
+  d.line(wr, [wr[0] + 4, y + 30 * k], { role: 'grid', stroke: 2, dur: 0.3, ...o, at: at + 1 });
+  d.line(P(0, 70), [x + 2, y + 30 * k], { role: 'grid', stroke: 2, dur: 0.3, ...o, at: at + 1.1 });
+}
+
+/** A face that mixes two feelings: angry brows over a laughing mouth, or a tear on a smiling face. */
+export function mixedFace(d: Draw, c: Pt, r: number, kind: 'angryLaugh' | 'crySmile', o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const k = r / 20;
+  const [x, y] = c;
+  face(d, c, r, kind === 'angryLaugh' ? 'laugh' : 'smile', { ...o, at });
+  if (kind === 'angryLaugh') {
+    d.line([x - 11 * k, y - 12 * k], [x - 3 * k, y - 8 * k], { stroke: 3, dur: 0.2, ...o, at: at + 0.4 });
+    d.line([x + 11 * k, y - 12 * k], [x + 3 * k, y - 8 * k], { stroke: 3, dur: 0.2, ...o, at: at + 0.4 });
+  } else {
+    d.poly([[x - 7 * k, y - 1 * k], [x - 9 * k, y + 5 * k], [x - 7 * k, y + 7 * k], [x - 5 * k, y + 5 * k]], { role: 'primary', stroke: 2, fill: 'primary', dur: 0.2, ...o, at: at + 0.4 });
+  }
+}
