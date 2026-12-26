@@ -227,3 +227,124 @@ export const sugarcane: Glyph = p => {
   p.line([[0, -0.55], [0.45, -0.95]], 'primary', 2.5);
   p.line([[0, -0.55], [0.08, -1]], 'primary', 2.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3: चाँद का कुरता.
+
+/** A loose, long kurta (झिंगोला) with wide sleeves, front view. */
+export const kurta: Glyph = p => {
+  p.line([[-0.25, -0.9], [-0.95, -0.55], [-0.75, -0.15], [-0.45, -0.3], [-0.5, 0.95], [0.5, 0.95], [0.45, -0.3], [0.75, -0.15], [0.95, -0.55], [0.25, -0.9]], 'ink', 3, true, 'tint');
+  p.line([[-0.25, -0.9], [0, -0.6], [0.25, -0.9]], 'ink', 2.5);
+  p.line([[0, -0.6], [0, -0.1]], 'grid', 2);
+  [-0.45, -0.25].forEach(y => p.ring([0.08, y], 0.04, 'ink', 2, true));
+};
+
+/** A woollen sweater with ribbed cuffs and hem. */
+export const sweater: Glyph = p => {
+  p.line([[-0.3, -0.85], [-0.9, -0.5], [-0.95, 0.6], [-0.65, 0.6], [-0.6, -0.15], [-0.6, 0.85], [0.6, 0.85], [0.6, -0.15], [0.65, 0.6], [0.95, 0.6], [0.9, -0.5], [0.3, -0.85]], 'primary', 3, true, 'tint');
+  p.line(arc([0, -0.85], 0.3, 0, 180, 8, 0.2), 'primary', 2.5);
+  [0.68, 0.76].forEach(y => p.line([[-0.6, y], [0.6, y]], 'primary', 1.5));
+  for (let i = 0; i < 5; i += 1) {
+    p.line([[-0.4 + i * 0.2, -0.3], [-0.3 + i * 0.2, -0.15], [-0.4 + i * 0.2, 0]], 'primary', 1.5);
+  }
+};
+
+/** A woollen cap with a bobble. */
+export const woolCap: Glyph = p => {
+  p.line([[-0.8, 0.5], ...arc([0, 0.5], 0.8, 180, 360, 14, 0.9), [0.8, 0.5]], 'accent', 3, true, 'tint');
+  p.line([[-0.85, 0.5], [0.85, 0.5], [0.85, 0.8], [-0.85, 0.8]], 'accent', 3, true);
+  p.ring([0, -0.55], 0.15, 'accent', 3, true);
+};
+
+/** A long scarf (मफ़लर) hanging down, with a fringe. */
+export const scarf: Glyph = p => {
+  p.line([[-0.7, -0.7], [0.7, -0.7], [0.7, -0.4], [-0.7, -0.4]], 'primary', 3, true, 'tint');
+  p.line([[0.2, -0.4], [0.2, 0.75], [0.55, 0.75], [0.55, -0.4]], 'primary', 3, true, 'tint');
+  [0.25, 0.35, 0.45].forEach(x => p.line([[x + 0.02, 0.75], [x + 0.02, 0.95]], 'primary', 2));
+};
+
+/** The outline of an open hand, in the glyph box; shared by `hand` and `gloves`. */
+const HAND_PTS: Pt[] = [
+  [-0.45, 0.95], [-0.5, 0.15], [-0.85, -0.15], [-0.75, -0.3], [-0.45, -0.1],
+  [-0.45, -0.75], [-0.3, -0.75], [-0.28, -0.25], [-0.2, -0.95], [-0.05, -0.95], [-0.02, -0.25],
+  [0.08, -0.85], [0.23, -0.85], [0.22, -0.2], [0.35, -0.65], [0.5, -0.6], [0.42, 0.15], [0.4, 0.95],
+];
+
+/** A pair of woollen gloves (दस्ताने). */
+export const gloves: Glyph = p => {
+  [-1, 1].forEach(side => {
+    const cx = side * 0.46;
+    const pts = HAND_PTS.map(([x, y]) => [cx - side * (x + 0.18) * 0.5, -0.15 + y * 0.6] as Pt);
+    p.line(pts, 'accent', 3, true, 'tint');
+    const [l, r] = [cx - side * 0.32, cx + side * 0.17];
+    p.line([[l, 0.42], [l, 0.8], [r, 0.8], [r, 0.42]], 'accent', 3, true, 'tint');
+    p.line([[l, 0.6], [r, 0.6]], 'accent', 2);
+  });
+};
+
+/** A pair of socks (मोज़े). */
+export const socks: Glyph = p => {
+  [-0.45, 0.4].forEach(cx => {
+    p.line([[cx - 0.2, -0.85], [cx + 0.2, -0.85], [cx + 0.2, 0.35], [cx + 0.45, 0.6], [cx + 0.35, 0.9], [cx - 0.05, 0.9], [cx - 0.2, 0.6]], 'ink', 3, true, 'tint');
+    p.line([[cx - 0.2, -0.6], [cx + 0.2, -0.6]], 'ink', 2);
+  });
+};
+
+/** An open umbrella (छाता). */
+export const umbrella: Glyph = p => {
+  p.line([...arc([0, -0.1], 0.95, 180, 360, 16, 0.75), [0.95, -0.1], [0.63, 0.05], [0.32, -0.1], [0, 0.05], [-0.32, -0.1], [-0.63, 0.05], [-0.95, -0.1]], 'ink', 3, true, 'tint');
+  p.line([[0, -0.85], [0, 0.8]], 'ink', 3);
+  p.line(arc([0.15, 0.8], 0.15, 0, 180, 6), 'ink', 3);
+};
+
+/** A tailor’s measuring tape, partly rolled, with marks. */
+export const tape: Glyph = p => {
+  p.ring([-0.6, 0], 0.35, 'accent', 3);
+  p.ring([-0.6, 0], 0.12, 'accent', 2);
+  p.line([[-0.6, 0.35], [0.95, 0.35], [0.95, 0.05], [-0.25, 0.05]], 'accent', 3);
+  for (let i = 0; i < 7; i += 1) {
+    p.line([[-0.15 + i * 0.17, 0.35], [-0.15 + i * 0.17, i % 2 ? 0.25 : 0.18]], 'ink', 1.5);
+  }
+};
+
+/** A lotus flower (कमल) on the water. */
+export const lotus: Glyph = p => {
+  p.line([[-0.1, 0.4], [-0.35, -0.3], [0, -0.9], [0.35, -0.3], [0.1, 0.4]], 'accent', 3, true, 'tint');
+  p.line([[-0.1, 0.4], [-0.75, -0.2], [-0.5, 0.4]], 'accent', 3, true, 'tint');
+  p.line([[0.1, 0.4], [0.75, -0.2], [0.5, 0.4]], 'accent', 3, true, 'tint');
+  p.line([[-0.95, 0.55], [0.95, 0.55]], 'primary', 3);
+  p.line(arc([0.55, 0.55], 0.3, 180, 360, 8, 0.1), 'primary', 2.5);
+};
+
+/** An open hand, palm facing us, with five fingers (हाथ का पंजा). */
+export const hand: Glyph = p => {
+  p.line(HAND_PTS, 'ink', 3, true, 'tint');
+};
+
+/**
+ * The moon in one phase: `f` runs 0 (new moon, all dark) to 0.5 (full) and on to 1 (new again).
+ * The dark part is shaded grey; the lit part is outlined in gold. Points are computed from `f`, so a row of
+ * phases is drawn from a list of numbers.
+ */
+export function moonPhase(d: Draw, at: Pt, r: number, f: number, o: Opts = {}): Draw {
+  const [cx, cy] = at;
+  d.circle(at, r, { role: 'ink', fill: 'ink', fillOpacity: 0.22, stroke: 2, ...o });
+  const lit = (1 - Math.cos(2 * Math.PI * f)) / 2;
+  if (lit < 0.01) {
+    return d;
+  }
+  const waxing = f <= 0.5;
+  const side = waxing ? 1 : -1;
+  const k = Math.cos(2 * Math.PI * (waxing ? f : 1 - f));
+  const n = 16;
+  const limb = Array.from({ length: n + 1 }, (_, i) => {
+    const t = -Math.PI / 2 + (i * Math.PI) / n;
+    return [cx + side * r * Math.cos(t), cy + r * Math.sin(t)] as Pt;
+  });
+  const edge = Array.from({ length: n + 1 }, (_, i) => {
+    const t = Math.PI / 2 - (i * Math.PI) / n;
+    return [cx + side * r * k * Math.cos(t), cy + r * Math.sin(t)] as Pt;
+  });
+  d.poly([...limb, ...edge], { role: 'accent', fill: 'glow', fillOpacity: 0.45, stroke: 2.5, ...o });
+  return d;
+}
