@@ -490,3 +490,182 @@ export function partsTree(d: Draw, foot: Pt, h: number, o: Opts = {}): Record<'r
   d.path([P(9, 40), P(18, 44), P(9, 48)], { stroke: 2, ...o, at: at + 1.4 });
   return { roots: P(-30, -12), trunk: P(10, 30), branch: P(-48, 102), leaves: P(-58, 116), flower: P(28, 136), fruit: P(24, 100), thorn: P(18, 44) };
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 3 (Aqua World): water lines, sea animals with jobs, kolam dots, a hanging mobile.
+
+/** A wavy line from `a` to `b`: `n` humps of height `h` (a wave on the sea, a ripple seen from the side). */
+export function waveLine(a: Pt, b: Pt, n: number, h: number): Pt[] {
+  const steps = n * 10;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = i / steps;
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - h * Math.sin(t * n * Math.PI * 2)] as Pt;
+  });
+}
+
+/** The tops of the `n` humps of `waveLine(a, b, n, h)`. */
+export function waveCrests(a: Pt, b: Pt, n: number, h: number): Pt[] {
+  return Array.from({ length: n }, (_, k) => {
+    const t = (k + 0.25) / n;
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - h] as Pt;
+  });
+}
+
+/** A crab from above: round body, eyes on stalks, two claws and three legs a side. */
+export const crab: Glyph = p => {
+  p.line(arc([0, 0.25], 0.55, 0, 360, 20, 0.36), 'ink', 3, true, 'tint');
+  ([-1, 1] as const).forEach(s => {
+    p.line([[s * 0.18, -0.05], [s * 0.24, -0.38]], 'ink', 2);
+    p.ring([s * 0.24, -0.44], 0.07, 'ink', 2, true);
+    p.line([[s * 0.48, 0.05], [s * 0.78, -0.3]], 'ink', 3);
+    p.line([[s * 0.98, -0.55], [s * 0.78, -0.3], [s * 0.6, -0.62]], 'ink', 3);
+    [0.25, 0.4, 0.55].forEach((y, i) => p.line([[s * 0.5, y], [s * (0.82 + i * 0.05), y + 0.22 + i * 0.08]], 'ink', 2));
+  });
+};
+
+/** A tortoise from the side, facing right: a domed shell with plates, a head, two legs; feet on y = 1. */
+export const tortoise: Glyph = p => {
+  p.line([...arc([0, 0.6], 0.72, 180, 360, 18, 0.62), [-0.72, 0.6]], 'ink', 3, true);
+  p.line([[-0.32, 0.6], [-0.2, 0.2], [0.2, 0.2], [0.32, 0.6]], 'ink', 2);
+  p.line([[-0.2, 0.2], [-0.42, 0.06]], 'ink', 2);
+  p.line([[0.2, 0.2], [0.42, 0.06]], 'ink', 2);
+  p.line([[-0.05, 0.2], [-0.05, -0.02]], 'ink', 2);
+  p.line([[0.62, 0.42], [0.8, 0.3]], 'ink', 3);
+  p.ring([0.86, 0.3], 0.15, 'ink', 3);
+  p.ring([0.9, 0.25], 0.03, 'ink', 2, true);
+  p.line([[-0.42, 0.6], [-0.46, 1]], 'ink', 4);
+  p.line([[0.4, 0.6], [0.44, 1]], 'ink', 4);
+  p.line([[-0.72, 0.6], [-0.92, 0.7]], 'ink', 2.5);
+};
+
+/** An octopus from the front: a round head with eyes and six curling arms. */
+export const octopus: Glyph = p => {
+  p.line([...arc([0, -0.3], 0.5, 180, 360, 14, 0.55), [0.5, 0.15], [-0.5, 0.15]], 'ink', 3, true, 'tint');
+  p.ring([-0.18, -0.28], 0.07, 'ink', 2, true);
+  p.ring([0.18, -0.28], 0.07, 'ink', 2, true);
+  p.line([[-0.1, -0.05], [0, 0.02], [0.1, -0.05]], 'ink', 2);
+  [-0.42, -0.25, -0.08, 0.08, 0.25, 0.42].forEach((x0, i) => {
+    const side = x0 < 0 ? -1 : 1;
+    const pts = Array.from({ length: 9 }, (_, k) => {
+      const t = k / 8;
+      return [x0 + side * t * 0.45 + 0.08 * Math.sin(t * 7 + i), 0.15 + t * 0.85] as Pt;
+    });
+    p.line(pts, 'ink', 2.5);
+  });
+};
+
+/** A shark from the side, facing right: pointed body, a tall fin on top and a forked tail. */
+export const shark: Glyph = p => {
+  p.line([[-0.75, 0.02], [-0.3, -0.28], [0.5, -0.24], [0.95, 0.05], [0.5, 0.3], [-0.3, 0.24]], 'ink', 3, true);
+  p.line([[-0.08, -0.27], [0.05, -0.72], [0.26, -0.25]], 'ink', 3);
+  p.line([[-0.75, 0.02], [-1, -0.42], [-0.88, 0.02], [-1, 0.38]], 'ink', 3, true);
+  p.line([[0.05, 0.27], [-0.05, 0.5], [0.2, 0.28]], 'ink', 2.5);
+  p.ring([0.62, -0.06], 0.05, 'ink', 2, true);
+  [0.3, 0.36, 0.42].forEach(x => p.line([[x, -0.08], [x - 0.04, 0.1]], 'ink', 1.5));
+  p.line([[0.66, 0.14], [0.86, 0.1]], 'ink', 2);
+};
+
+/** A crocodile from the side, facing right: long body, bumpy back, toothy jaw, short legs; feet on y = 1. */
+export const crocodile: Glyph = p => {
+  p.line([[-1, 0.62], [-0.55, 0.4], [0.35, 0.4], [1, 0.56], [1, 0.68], [0.35, 0.78], [-0.55, 0.78]], 'ink', 3, true);
+  p.line(Array.from({ length: 9 }, (_, i) => [-0.55 + i * 0.1, i % 2 === 0 ? 0.4 : 0.32] as Pt), 'ink', 2);
+  p.ring([0.45, 0.36], 0.07, 'ink', 2);
+  p.ring([0.46, 0.36], 0.025, 'ink', 2, true);
+  p.line(Array.from({ length: 7 }, (_, i) => [0.5 + i * 0.075, i % 2 === 0 ? 0.62 : 0.56] as Pt), 'ink', 1.5);
+  p.line([[-0.35, 0.78], [-0.42, 1]], 'ink', 4);
+  p.line([[0.2, 0.78], [0.26, 1]], 'ink', 4);
+};
+
+/** A chef's tall puffy hat. */
+export const chefHat: Glyph = p => {
+  p.line([[-0.5, 0.35], [0.5, 0.35], [0.5, 0.8], [-0.5, 0.8]], 'ink', 3, true);
+  p.line([...arc([-0.3, 0.05], 0.35, 100, 300, 10), ...arc([0, -0.2], 0.38, 200, 340, 10), ...arc([0.3, 0.05], 0.35, 240, 440, 10)], 'ink', 3);
+};
+
+/** A stethoscope: two ear pieces, a tube and a round chest piece. */
+export const stethoscope: Glyph = p => {
+  p.line([[-0.4, -0.9], [-0.4, -0.3], [0, 0.1], [0.4, -0.3], [0.4, -0.9]], 'ink', 2.5);
+  p.line([[0, 0.1], [0, 0.45], [0.3, 0.6]], 'ink', 2.5);
+  p.ring([0.45, 0.65], 0.18, 'ink', 3, true);
+};
+
+/** A neck tie. */
+export const tie: Glyph = p => {
+  p.line([[-0.25, -1], [0.25, -1], [0.12, -0.7], [-0.12, -0.7]], 'ink', 2.5, true);
+  p.line([[-0.12, -0.7], [-0.3, 0.7], [0, 1], [0.3, 0.7], [0.12, -0.7]], 'ink', 2.5, true, 'tint');
+};
+
+/** A steering wheel (for a bus driver). */
+export const wheel: Glyph = p => {
+  p.ring([0, 0], 0.9, 'ink', 3.5);
+  p.ring([0, 0], 0.18, 'ink', 2.5, true);
+  p.line([[-0.88, 0], [-0.18, 0]], 'ink', 3);
+  p.line([[0.18, 0], [0.88, 0]], 'ink', 3);
+  p.line([[0, 0.18], [0, 0.88]], 'ink', 3);
+};
+
+/** A folded paper fish (origami): a diamond body and a triangle tail with fold lines. */
+export const paperFish: Glyph = p => {
+  p.line([[-0.3, 0], [0.25, -0.5], [0.9, 0], [0.25, 0.5]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.3, 0], [-0.9, -0.45], [-0.9, 0.45]], 'ink', 2.5, true);
+  p.line([[0.25, -0.5], [0.25, 0.5]], 'grid', 1.5);
+  p.ring([0.55, -0.08], 0.06, 'ink', 2, true);
+};
+
+/** A folded paper turtle (origami): a hexagon shell with four small feet and a head. */
+export const paperTurtle: Glyph = p => {
+  const hex = Array.from({ length: 6 }, (_, i) => [0.55 * Math.cos((i * Math.PI) / 3), 0.5 * Math.sin((i * Math.PI) / 3)] as Pt);
+  p.line(hex, 'ink', 2.5, true, 'tint');
+  p.line([[-0.28, -0.43], [0.28, 0.43]], 'grid', 1.5);
+  p.line([[0.28, -0.43], [-0.28, 0.43]], 'grid', 1.5);
+  p.line([[0.55, 0], [0.8, -0.12], [0.95, 0], [0.8, 0.12]], 'ink', 2.5, true);
+  ([[-0.35, -0.45], [0.3, -0.45], [-0.35, 0.45], [0.3, 0.45]] as const).forEach(([x, y]) => p.line([[x, y], [x + (x < 0 ? -0.2 : 0.2), y * 1.5]], 'ink', 3));
+};
+
+/** A grid of kolam dots: `cols` by `rows`, `gap` apart, centred on `c`; returns the dot centres row by row. */
+export function kolamDots(d: Draw, c: Pt, cols: number, rows: number, gap: number, o: Opts = {}): Pt[] {
+  const at = o.at ?? d.t;
+  const pts: Pt[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let i = 0; i < cols; i++) {
+      pts.push([c[0] + (i - (cols - 1) / 2) * gap, c[1] + (r - (rows - 1) / 2) * gap]);
+    }
+  }
+  pts.forEach((p, i) => d.circle(p, 2.5, { fill: 'ink', stroke: 1, ...o, at: at + i * 0.04, dur: 0.1 }));
+  return pts;
+}
+
+/** A fish kolam round a 3 by 3 dot grid at `c` (gap `g`): a loop for the body, a loop for the tail, an eye. */
+export function fishKolam(d: Draw, c: Pt, g: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = c;
+  const body = ellipse([x + g * 0.2, y], g * 2.1, g * 1.6, 32);
+  d.poly(body, { stroke: 2.5, dur: 0.8, ...o, at });
+  d.poly([[x - g * 1.9, y], [x - g * 3, y - g], [x - g * 3, y + g]], { stroke: 2.5, dur: 0.5, ...o, at: at + 0.8 });
+  d.path([[x - g * 0.5, y - g * 1.3], [x - g * 0.5, y + g * 1.3]], { stroke: 2, dur: 0.3, ...o, at: at + 1.3 });
+  d.path([[x + g * 0.5, y - g * 1.3], [x + g * 0.5, y + g * 1.3]], { stroke: 2, dur: 0.3, ...o, at: at + 1.5 });
+  d.circle([x + g * 1.5, y - g * 0.5], g * 0.2, { stroke: 2, ...o, at: at + 2 });
+}
+
+/**
+ * A snake kolam round a column of four dots at `c` (gap `g`): two lines weave round the dots in opposite ways, so
+ * they cross between the dots and ring each one. `stage` 1 shows one line, 2 both, 3 adds the head and tail.
+ */
+export function snakeKolam(d: Draw, c: Pt, g: number, stage: 1 | 2 | 3, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = c;
+  const top = y - 1.5 * g;
+  [0, 1, 2, 3].forEach(i => d.circle([x, top + i * g], 2.5, { fill: 'ink', stroke: 1, at: at + i * 0.04, dur: 0.1 }));
+  const weave = (side: 1 | -1): Pt[] =>
+    Array.from({ length: 41 }, (_, i) => {
+      const yy = top - 0.5 * g + (i / 40) * 4 * g;
+      return [x + side * 0.8 * g * Math.cos((Math.PI * (yy - top)) / g), yy] as Pt;
+    });
+  d.path(weave(1), { stroke: 2.5, dur: 0.8, ...o, at: at + 0.3 });
+  if (stage < 2) return;
+  d.path(weave(-1), { stroke: 2.5, dur: 0.8, ...o, at: at + 1.1 });
+  if (stage < 3) return;
+  d.circle([x, top - 0.5 * g - 0.5 * g], 0.5 * g, { stroke: 2.5, ...o, at: at + 1.9 });
+  d.circle([x + 0.18 * g, top - 1.1 * g], 0.08 * g, { fill: 'ink', stroke: 1, at: at + 2.1 });
+  d.path([[x, top + 3.5 * g], [x + 0.3 * g, top + 4.1 * g]], { stroke: 2.5, ...o, at: at + 2.2, dur: 0.2 });
+}
