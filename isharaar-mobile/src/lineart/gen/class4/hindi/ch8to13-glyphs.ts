@@ -3,7 +3,8 @@
  * an umbrella, a flower rangoli (पूक्कलम), a tall lamp, a swing, a sheaf of paddy, a papad, a shirt (chapter 8);
  * sweets, a sweet shop, vegetables, grapes and a frying pan (chapter 9); a camera, a photo, an easel, a drone, a video
  * camera, a selfie stick, an incense stick, a squirrel, a tamarind pod and an eye (chapter 10); a gold coin, a palace, a
- * buffalo, a snake, a treasure chest, a loudspeaker and a lizard (chapter 11); and a king.
+ * buffalo, a snake, a treasure chest, a loudspeaker and a lizard (chapter 11); chess pieces, a razor, a spinning top
+ * and five stones (chapter 12); and a king.
  * Pure drawing, no randomness. Glyphs draw in a -1..1 box (y down) and are placed with `glyph(d, g, { at, size })`.
  */
 import type { Draw, Opts } from '@/lineart/draw';
@@ -367,6 +368,79 @@ export const lizard: Glyph = p => {
   ([[0.3, -0.1, -1], [0.3, 0.1, 1], [-0.15, -0.08, -1], [-0.15, 0.08, 1]] as Array<[number, number, number]>).forEach(([x, y, k]) =>
     p.line([[x, y], [x + 0.12, y + k * 0.3], [x + 0.25, y + k * 0.32]], 'ink', 2),
   );
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 12: checkmate in chess.
+
+/** The base every chess piece stands on. */
+const pieceBase = (p: Parameters<Glyph>[0]): void => {
+  p.line([[-0.6, 1], [0.6, 1], [0.5, 0.78], [-0.5, 0.78]], 'ink', 3, true);
+};
+
+/** Chess king (राजा): a tall body with a cross on top. */
+export const chessKing: Glyph = p => {
+  pieceBase(p);
+  p.line([[-0.35, 0.78], [-0.25, -0.35], [0.25, -0.35], [0.35, 0.78]], 'ink', 3);
+  p.line([[-0.35, -0.35], [0.35, -0.35]], 'ink', 3);
+  p.line([[0, -0.4], [0, -0.95]], 'accent', 3);
+  p.line([[-0.18, -0.75], [0.18, -0.75]], 'accent', 3);
+};
+
+/** Chess minister (मंत्री): a tall body with a pointed crown. */
+export const chessMinister: Glyph = p => {
+  pieceBase(p);
+  p.line([[-0.35, 0.78], [-0.25, -0.35], [0.25, -0.35], [0.35, 0.78]], 'ink', 3);
+  p.line([[-0.32, -0.35], [-0.38, -0.75], [-0.15, -0.5], [0, -0.85], [0.15, -0.5], [0.38, -0.75], [0.32, -0.35]], 'accent', 2.5);
+};
+
+/** Chess horse (घोड़ा): a horse's head and neck. */
+export const chessHorse: Glyph = p => {
+  pieceBase(p);
+  p.line([[-0.4, 0.78], [-0.35, 0.1], [-0.45, -0.3], [-0.1, -0.85], [0.15, -0.75], [0.5, -0.25], [0.4, -0.05], [0.05, -0.2], [0.35, 0.78]], 'ink', 3, true);
+  p.ring([0.02, -0.5], 0.06, 'ink', 2, true);
+};
+
+/** Chess elephant (हाथी, the castle): a tower with battlements. */
+export const chessElephant: Glyph = p => {
+  pieceBase(p);
+  p.line([[-0.35, 0.78], [-0.35, -0.45], [0.35, -0.45], [0.35, 0.78]], 'ink', 3);
+  p.line([[-0.45, -0.45], [-0.45, -0.8], [-0.25, -0.8], [-0.25, -0.62], [-0.08, -0.62], [-0.08, -0.8], [0.08, -0.8], [0.08, -0.62], [0.25, -0.62], [0.25, -0.8], [0.45, -0.8], [0.45, -0.45]], 'ink', 2.5);
+};
+
+/** Chess camel (ऊँट, the bishop): a rounded cap with a slit. */
+export const chessCamel: Glyph = p => {
+  pieceBase(p);
+  p.line([[-0.3, 0.78], [-0.2, 0], [0.2, 0], [0.3, 0.78]], 'ink', 3);
+  p.line([[-0.2, 0], ...arc([0, -0.35], 0.3, 160, 380, 12, 0.45), [0.2, 0]], 'ink', 3);
+  p.line([[0.05, -0.55], [-0.12, -0.25]], 'accent', 2.5);
+  p.ring([0, -0.9], 0.07, 'ink', 2, true);
+};
+
+/** Chess pawn (प्यादा): a small ball on a short body. */
+export const chessPawn: Glyph = p => {
+  pieceBase(p);
+  p.line([[-0.3, 0.78], [-0.15, 0.05], [0.15, 0.05], [0.3, 0.78]], 'ink', 3);
+  p.ring([0, -0.2], 0.26, 'ink', 3);
+};
+
+/** A barber's razor (उस्तरा), half open. */
+export const razor: Glyph = p => {
+  p.line([[-0.9, 0.35], [0.05, 0.05], [0.1, 0.25], [-0.85, 0.55]], 'ink', 3, true);
+  p.line([[0.05, 0.05], [0.85, -0.6], [0.95, -0.4], [0.1, 0.25]], 'accent', 2.5, true);
+  p.ring([0.07, 0.15], 0.05, 'ink', 2, true);
+};
+
+/** A spinning top (लट्टू) with its string. */
+export const spinningTop: Glyph = p => {
+  p.line([[0, 1], [-0.55, 0.05], ...arc([0, 0], 0.55, 180, 360, 10, 0.35), [0.55, 0.05]], 'accent', 3, true);
+  p.line([[0, -0.35], [0, -0.7]], 'ink', 3);
+  p.line([[0, -0.6], [0.4, -0.75], [0.6, -0.55], [0.9, -0.7]], 'ink', 1.5);
+};
+
+/** Five small stones for गुट्टे. */
+export const stones: Glyph = p => {
+  ([[-0.6, 0.3], [-0.2, 0.45], [0.25, 0.3], [0.6, 0.45], [0, -0.4]] as Pt[]).forEach(c => p.ring(c, 0.18, 'ink', 2.5, true));
 };
 
 // ---------------------------------------------------------------------------------------------------
