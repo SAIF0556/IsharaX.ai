@@ -581,3 +581,103 @@ export const peg: Glyph = p => {
   p.line([[-0.15, 1], [-0.15, -0.3], [0, -0.45], [0.15, -0.3], [0.15, 1]], 'ink', 3, true, 'tint');
   p.line([[0.15, 0.1], [0.5, 0.3], [0.9, 0.2]], 'accent', 2.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 6: चतुर चित्रकार (the painter and the lion) and the folk tale of the two frogs.
+
+/** Mirror points left-right when `flip` is set, so one drawing can face either way. */
+const mirrorIf = (flip: boolean) => (pts: Pt[]): Pt[] => (flip ? pts.map(([x, y]) => [-x, y] as Pt) : pts);
+
+/** A zigzag ring (a lion's mane) around `c`. */
+function mane(c: Pt, outer: number, inner: number, n = 20): Pt[] {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const a = (i / n) * 2 * Math.PI;
+    const r = i % 2 === 0 ? outer : inner;
+    return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)] as Pt;
+  });
+}
+
+/**
+ * A lion (शेर), facing right unless `flip`. `sit` draws him squatting on his haunches, `shut` closes his eyes.
+ * `at` is his middle; his paws reach y = 0.85 of the box.
+ */
+export function lion(o: { sit?: boolean; shut?: boolean; flip?: boolean } = {}): Glyph {
+  const m = mirrorIf(!!o.flip);
+  const s = o.flip ? -1 : 1;
+  return p => {
+    const head: Pt = o.sit ? [0.18 * s, -0.42] : [0.52 * s, -0.18];
+    if (o.sit) {
+      p.line(arc([-0.05 * s, 0.32], 0.3, 0, 360, 16, 0.5), 'ink', 3, true, 'tint');
+      p.line(arc([-0.22 * s, 0.6], 0.24, 0, 360, 12, 0.24), 'ink', 2.5, true, 'tint');
+      [0.1, 0.24].forEach(x => p.line(m([[x, 0.3], [x, 0.85], [x + 0.1, 0.85]]), 'ink', 3.5));
+      p.line(m([[-0.42, 0.82], [-0.75, 0.86], [-0.9, 0.7]]), 'ink', 2.5);
+      p.ring(m([[-0.92, 0.66]])[0] ?? [0, 0], 0.06, 'accent', 2, true);
+    } else {
+      p.line(arc([-0.15 * s, 0.12], 0.55, 0, 360, 16, 0.25), 'ink', 3, true, 'tint');
+      [-0.55, -0.35, 0.1, 0.3].forEach(x => p.line(m([[x, 0.3], [x, 0.85]]), 'ink', 4));
+      p.line(m([[-0.7, 0.12], [-0.88, -0.05], [-0.9, -0.3]]), 'ink', 2.5);
+      p.ring(m([[-0.9, -0.35]])[0] ?? [0, 0], 0.06, 'accent', 2, true);
+    }
+    p.line(mane(head, 0.36, 0.27), 'accent', 2.5, true, 'tint');
+    p.line(arc(head, 0.2, 0, 360, 14), 'ink', 2.5, true, 'tint');
+    const [hx, hy] = head;
+    if (o.shut) p.line([[hx + 0.03 * s, hy - 0.04], [hx + 0.13 * s, hy - 0.04]], 'ink', 2);
+    else p.ring([hx + 0.08 * s, hy - 0.05], 0.035, 'ink', 2, true);
+    p.line([[hx + 0.2 * s, hy + 0.05], [hx + 0.08 * s, hy + 0.11]], 'ink', 2);
+  };
+}
+
+/** A painter's easel with a canvas: blank, with hills and a sun, or with a lion's face. `at` is its foot. */
+export function easel(pic: 'none' | 'hills' | 'lion' = 'none'): Glyph {
+  return p => {
+    p.line([[-0.5, 1], [0, -0.9]], 'ink', 2.5);
+    p.line([[0.5, 1], [0, -0.9]], 'ink', 2.5);
+    p.line([[0, -0.9], [0.1, 1]], 'ink', 2);
+    p.line([[-0.6, -0.75], [0.6, -0.75], [0.6, 0.25], [-0.6, 0.25]], 'ink', 2.5, true, 'tint');
+    p.line([[-0.68, 0.3], [0.68, 0.3]], 'ink', 3);
+    if (pic === 'hills') {
+      p.line([[-0.5, 0.15], [-0.22, -0.32], [0.02, 0.02], [0.24, -0.42], [0.5, 0.15]], 'primary', 2);
+      p.ring([0.36, -0.55], 0.08, 'accent', 2);
+    } else if (pic === 'lion') {
+      p.line(mane([0, -0.25], 0.32, 0.24), 'accent', 2);
+      p.ring([0, -0.25], 0.17, 'ink', 2);
+    }
+  };
+}
+
+/** A frog standing up on its hind legs, one arm stretched forward; faces right unless `flip`. */
+export function uprightFrog(flip = false): Glyph {
+  const m = mirrorIf(flip);
+  const s = flip ? -1 : 1;
+  return p => {
+    p.line(arc([-0.1 * s, 0.2], 0.3, 0, 360, 14, 0.46), 'primary', 3, true, 'tint');
+    p.line(arc([0.05 * s, -0.42], 0.26, 0, 360, 12, 0.2), 'primary', 3, true, 'tint');
+    p.ring([0.1 * s, -0.6], 0.09, 'ink', 2);
+    p.ring([0.12 * s, -0.6], 0.03, 'ink', 2, true);
+    p.line(m([[0.14, -0.36], [0.28, -0.38]]), 'ink', 2);
+    p.line(m([[0.1, -0.05], [0.5, -0.2], [0.85, -0.25]]), 'ink', 2.5);
+    p.line(m([[-0.2, 0.6], [-0.5, 0.75], [-0.2, 0.9], [0.1, 0.95]]), 'ink', 3);
+  };
+}
+
+/** A city skyline: blocks of buildings with windows and one temple roof. `at` is its foot. */
+export const city: Glyph = p => {
+  const blocks: Array<[number, number, number]> = [
+    [-0.9, -0.55, -0.2],
+    [-0.5, -0.1, -0.6],
+    [-0.05, 0.3, 0],
+    [0.35, 0.85, -0.45],
+  ];
+  blocks.forEach(([x0, x1, top]) => {
+    p.line([[x0, 1], [x0, top], [x1, top], [x1, 1]], 'ink', 2.5, true, 'tint');
+    for (let y = top + 0.15; y < 0.85; y += 0.3) p.line([[x0 + 0.1, y], [x0 + 0.2, y]], 'ink', 2);
+  });
+  p.line([[-0.6, -0.6], [-0.3, -0.85], [0, -0.6]], 'accent', 3);
+  p.line([[-0.5, -0.75], [-0.3, -0.95], [-0.1, -0.75]], 'accent', 2.5);
+};
+
+/** A mango with its stalk. */
+export const mango: Glyph = p => {
+  p.line([[0, -0.75], [0.5, -0.45], [0.6, 0.2], [0.2, 0.8], [-0.3, 0.6], [-0.5, 0], [-0.3, -0.55]], 'primary', 3, true, 'tint');
+  p.line([[0, -0.75], [0.1, -1]], 'ink', 2.5);
+};
