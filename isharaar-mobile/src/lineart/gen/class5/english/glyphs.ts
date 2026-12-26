@@ -467,6 +467,96 @@ const mug: Glyph = p => {
   p.line([...arc([0.4, 0.1], 0.32, -90, 90, 10)], 'ink', 3);
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 9 (Vocation): the poem's things and the tools of many jobs.
+
+/** A gong: a round metal disc hanging from a frame, with a small hammer. */
+const gong: Glyph = p => {
+  p.line([[-0.8, 0.95], [-0.8, -0.85], [0.8, -0.85], [0.8, 0.95]], 'ink', 3);
+  p.line([[-0.2, -0.85], [-0.2, -0.55]], 'grid', 2);
+  p.line([[0.2, -0.85], [0.2, -0.55]], 'grid', 2);
+  p.ring([0, 0.05], 0.55, 'ink', 3);
+  p.ring([0, 0.05], 0.2, 'accent', 2);
+  p.line([[0.55, 0.85], [0.9, 0.5]], 'accent', 3);
+};
+/** A spade: a flat blade on a long handle with a grip. */
+const spade: Glyph = p => {
+  p.line([[-0.3, 0.45], [0.3, 0.45], [0.3, 0.85], [0, 1], [-0.3, 0.85]], 'ink', 3, true, 'tint');
+  p.line([[0, 0.45], [0, -0.85]], 'accent', 4);
+  p.line([[-0.25, -0.85], [0.25, -0.85]], 'accent', 4);
+};
+/** A lantern: a glass case with a flame, a base and a carrying ring. */
+const lantern: Glyph = p => {
+  p.ring([0, -0.85], 0.15, 'ink', 2.5);
+  p.line([[-0.35, -0.6], [0.35, -0.6], [0.45, -0.45], [-0.45, -0.45]], 'ink', 3, true);
+  p.line([[-0.35, -0.45], [-0.35, 0.6], [0.35, 0.6], [0.35, -0.45]], 'ink', 2.5, true, 'tint');
+  p.line([[0, 0.3], [-0.12, 0.05], [0, -0.25], [0.12, 0.05], [0, 0.3]], 'accent', 2.5, true);
+  p.line([[-0.5, 0.6], [0.5, 0.6], [0.5, 0.8], [-0.5, 0.8]], 'ink', 3, true);
+};
+/** A street lamp: a tall pole with a lamp at the top. */
+const streetLamp: Glyph = p => {
+  p.line([[0, 1], [0, -0.7], [0.35, -0.85]], 'ink', 3.5);
+  p.line([[0.2, -0.85], [0.55, -0.85], [0.45, -0.7], [0.3, -0.7]], 'ink', 3, true, 'tint');
+  p.ring([0.38, -0.62], 0.08, 'accent', 2, true);
+  p.line([[-0.25, 1], [0.25, 1]], 'ink', 4);
+};
+/** A hammer: a heavy head on a handle. */
+const hammer: Glyph = p => {
+  p.line([[-0.55, -0.75], [0.45, -0.75], [0.55, -0.45], [-0.55, -0.45]], 'ink', 3, true, 'tint');
+  p.line([[0, -0.45], [0, 1]], 'accent', 5);
+};
+/** A saw: a flat blade with teeth and a handle. */
+const saw: Glyph = p => {
+  const teeth: Pt[] = Array.from({ length: 11 }, (_, i): Pt => [-0.95 + i * 0.13, i % 2 === 0 ? 0.3 : 0.42]);
+  p.line([[-0.95, -0.1], [0.4, -0.25], ...teeth.reverse()], 'ink', 2.5, true, 'tint');
+  p.line([[0.4, -0.35], [0.95, -0.35], [0.95, 0.35], [0.4, 0.35]], 'accent', 3, true);
+};
+/** A screwdriver: a thick handle and a thin metal shaft. */
+const screwdriver: Glyph = p => {
+  p.line([[-0.95, -0.15], [-0.25, -0.15], [-0.25, 0.15], [-0.95, 0.15]], 'accent', 3, true, 'tint');
+  p.line([[-0.25, 0], [0.85, 0]], 'ink', 3);
+  p.line([[0.85, -0.06], [0.95, 0], [0.85, 0.06]], 'ink', 2.5);
+};
+/** A sickle: a curved blade on a short handle. */
+const sickle: Glyph = p => {
+  p.line(arc([0.05, -0.15], 0.6, 200, 380, 12), 'ink', 4);
+  p.line([[-0.53, -0.33], [-0.75, 0.95]], 'accent', 5);
+};
+/** A stethoscope: two ear pieces, a tube and a round chest piece. */
+const stethoscope: Glyph = p => {
+  p.line([[-0.45, -0.9], [-0.35, -0.3], [0, 0.1]], 'ink', 3);
+  p.line([[0.45, -0.9], [0.35, -0.3], [0, 0.1]], 'ink', 3);
+  p.line([[0, 0.1], [0.05, 0.5], [0.4, 0.65]], 'ink', 3);
+  p.ring([0.55, 0.7], 0.2, 'ink', 3, true);
+};
+/** A telescope on a stand, pointing up at the sky. */
+const telescope: Glyph = p => {
+  p.line([[-0.8, 0.05], [0.7, -0.6], [0.8, -0.4], [-0.7, 0.25]], 'ink', 3, true, 'tint');
+  p.line([[0, -0.1], [-0.45, 1]], 'ink', 3);
+  p.line([[0, -0.1], [0.4, 1]], 'ink', 3);
+  p.line([[0, -0.1], [0, 1]], 'ink', 3);
+};
+/** A camera: a box with a big round lens and a button. */
+const camera: Glyph = p => {
+  p.line([[-0.85, -0.45], [0.85, -0.45], [0.85, 0.6], [-0.85, 0.6]], 'ink', 3, true, 'tint');
+  p.line([[-0.35, -0.45], [-0.25, -0.7], [0.25, -0.7], [0.35, -0.45]], 'ink', 3);
+  p.ring([0, 0.08], 0.35, 'ink', 3);
+  p.ring([0, 0.08], 0.15, 'ink', 2);
+  p.ring([0.6, -0.25], 0.07, 'accent', 2, true);
+};
+/** A compass for drawing circles: two legs, one with a point and one with a pencil. */
+const compass: Glyph = p => {
+  p.ring([0, -0.8], 0.12, 'ink', 2.5);
+  p.line([[0, -0.68], [-0.5, 0.95]], 'ink', 3);
+  p.line([[0, -0.68], [0.5, 0.8]], 'ink', 3);
+  p.line([[0.45, 0.65], [0.58, 0.95]], 'accent', 4);
+};
+/** Two round bangles, one in front of the other. */
+const bangles: Glyph = p => {
+  p.line(oval([-0.2, 0], 0.6, 0.6), 'primary', 4, true);
+  p.line(oval([0.25, 0.1], 0.6, 0.6), 'accent', 4, true);
+};
+
 export const G5 = {
   spectacles,
   newspaper,
@@ -526,6 +616,19 @@ export const G5 = {
   aeroplane,
   tap,
   mug,
+  gong,
+  spade,
+  lantern,
+  streetLamp,
+  hammer,
+  saw,
+  screwdriver,
+  sickle,
+  stethoscope,
+  telescope,
+  camera,
+  compass,
+  bangles,
 } satisfies Record<string, Glyph>;
 
 export type G5Name = keyof typeof G5;
