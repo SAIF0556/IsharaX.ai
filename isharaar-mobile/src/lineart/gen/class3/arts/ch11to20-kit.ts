@@ -380,3 +380,76 @@ export function childFromAbove(d: Draw, c: Pt, a: number, o: Opts = {}): void {
   d.circle(c, 8, op);
   d.line([x + ux * 8, y + uy * 8], [x + ux * 12, y + uy * 12], op);
 }
+
+/** Points on a big face, for labels: where each tiny body part of the face is. */
+export interface FaceParts {
+  eyebrow: Pt;
+  eye: Pt;
+  nose: Pt;
+  cheek: Pt;
+  lips: Pt;
+  teeth: Pt;
+  tongue: Pt;
+  chin: Pt;
+  jaw: Pt;
+}
+
+/**
+ * A big face seen from the front, centred on `c` with radius `r`: eyebrows, eyes with eyeballs, a nose, cheeks, an
+ * open mouth with lips, teeth and tongue, a chin and the jaw line. Returns where each part is (for labels).
+ */
+export function bigFace(d: Draw, c: Pt, r: number, o: Opts = {}): FaceParts {
+  const [x, y] = c;
+  const t = o.at ?? d.t;
+  const op: Opts = { stroke: 2.5, dur: 0.4, ...o, at: t };
+  d.path([[x - r * 0.92, y - r * 0.3], [x - r * 0.9, y - r * 0.85], [x - r * 0.5, y - r * 1.1], [x + r * 0.5, y - r * 1.1], [x + r * 0.9, y - r * 0.85], [x + r * 0.92, y - r * 0.3], [x + r * 0.8, y + r * 0.45], [x + r * 0.35, y + r * 0.95], [x, y + r * 1.02], [x - r * 0.35, y + r * 0.95], [x - r * 0.8, y + r * 0.45], [x - r * 0.92, y - r * 0.3]], { ...op, stroke: 3 });
+  [-1, 1].forEach(f => {
+    d.path([[x + f * r * 0.62, y - r * 0.42], [x + f * r * 0.4, y - r * 0.55], [x + f * r * 0.15, y - r * 0.47]], { ...op, stroke: 3.5, at: t + 0.3 });
+    d.path([[x + f * r * 0.6, y - r * 0.22], [x + f * r * 0.4, y - r * 0.34], [x + f * r * 0.2, y - r * 0.22], [x + f * r * 0.4, y - r * 0.1], [x + f * r * 0.6, y - r * 0.22]], { ...op, at: t + 0.5 });
+    d.circle([x + f * r * 0.4, y - r * 0.22], r * 0.07, { ...op, fill: 'ink', fillOpacity: 1, at: t + 0.6 });
+    d.path([[x + f * r * 0.72, y + r * 0.1], [x + f * r * 0.62, y + r * 0.2], [x + f * r * 0.5, y + r * 0.12]], { ...op, stroke: 1.5, at: t + 0.7 });
+  });
+  d.path([[x - r * 0.05, y - r * 0.15], [x - r * 0.12, y + r * 0.2], [x + r * 0.1, y + r * 0.22]], { ...op, at: t + 0.8 });
+  // An open mouth: upper and lower lip, a row of teeth, the tongue.
+  d.path([[x - r * 0.38, y + r * 0.45], [x - r * 0.15, y + r * 0.38], [x + r * 0.15, y + r * 0.38], [x + r * 0.38, y + r * 0.45], [x + r * 0.15, y + r * 0.72], [x - r * 0.15, y + r * 0.72], [x - r * 0.38, y + r * 0.45]], { ...op, stroke: 3, at: t + 1.0 });
+  d.line([x - r * 0.3, y + r * 0.47], [x + r * 0.3, y + r * 0.47], { ...op, stroke: 1.5, at: t + 1.1 });
+  [-0.15, 0, 0.15].forEach(f => d.line([x + f * r, y + r * 0.4], [x + f * r, y + r * 0.47], { ...op, stroke: 1.5, at: t + 1.1 }));
+  d.path([[x - r * 0.14, y + r * 0.68], [x - r * 0.1, y + r * 0.58], [x + r * 0.1, y + r * 0.58], [x + r * 0.14, y + r * 0.68]], { ...op, stroke: 2, at: t + 1.2 });
+  d.path([[x - r * 0.12, y + r * 0.9], [x, y + r * 0.86], [x + r * 0.12, y + r * 0.9]], { ...op, stroke: 1.5, at: t + 1.3 });
+  return {
+    eyebrow: [x + r * 0.4, y - r * 0.55],
+    eye: [x - r * 0.4, y - r * 0.22],
+    nose: [x - r * 0.1, y + r * 0.12],
+    cheek: [x + r * 0.62, y + r * 0.16],
+    lips: [x + r * 0.3, y + r * 0.5],
+    teeth: [x, y + r * 0.44],
+    tongue: [x, y + r * 0.63],
+    chin: [x, y + r * 0.98],
+    jaw: [x - r * 0.62, y + r * 0.66],
+  };
+}
+
+/** A string of small flags hung across the top of a picture (a festival). */
+export function bunting(d: Draw, x0: number, x1: number, y: number, n = 7, o: Opts = {}): void {
+  const t = o.at ?? d.t;
+  d.path([[x0, y], [(x0 + x1) / 2, y + 10], [x1, y]], { role: 'grid', stroke: 1.5, at: t, dur: 0.3 });
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n;
+    const x = x0 + (x1 - x0) * u;
+    const yy = y + 10 * (1 - Math.abs(2 * u - 1)) + 1;
+    d.poly([[x - 7, yy], [x + 7, yy], [x, yy + 14]], { stroke: 1.5, fill: i % 2 ? 'primary' : 'accent', fillOpacity: 0.35, at: t + 0.1 + i * 0.08, dur: 0.15 });
+  }
+}
+
+/** A round arrow (going round, like pedals) centred on `c`. */
+export function roundArrow(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const t = o.at ?? d.t;
+  const pts: Pt[] = [];
+  for (let i = 0; i <= 12; i++) {
+    const a = (-Math.PI / 2) + (i / 12) * Math.PI * 1.6;
+    pts.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]);
+  }
+  d.path(pts, { role: 'accent', stroke: 2.5, ...o, at: t, dur: 0.4 });
+  const end = pts[pts.length - 1] ?? c;
+  d.path([[end[0] - 6, end[1] - 6], end, [end[0] + 7, end[1] - 3]], { role: 'accent', stroke: 2.5, ...o, at: t + 0.4, dur: 0.15 });
+}
