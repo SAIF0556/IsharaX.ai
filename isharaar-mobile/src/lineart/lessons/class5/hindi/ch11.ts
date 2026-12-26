@@ -277,7 +277,7 @@ const paintings: Lesson = {
         nisha(d, 266, { pose: 'armsUp', facing: 'left', start: 1 });
         bubble(d, [268, 40], 70, 34, hi('वाह!'), [262, 92], { at: 1.3 });
       },
-      ['tree', 'animal', 'bird', 'surprise'],
+      ['tree', 'animals', 'birds', 'surprise'],
       {
         question: b('What did Nisha say when she saw the paintings?', 'चित्र देखते ही निशा ने क्या कहा?'),
         options: [hi('वाह!'), hi('छी!'), hi('बस!')],
