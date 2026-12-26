@@ -641,16 +641,16 @@ filled in by the coordinator as chapters land.
 | 5 | hindi | 10 | The Three Fish | तीन मछलियाँ | ours/book | ehve110.pdf | stub | stub |
 | 5 | hindi | 11 | Our Temples of Art | हमारे ये कलामंदिर | ours/book | ehve111.pdf | stub | stub |
 | 5 | hindi | 12 | The Story of the Ganga | गंगा की कहानी | ours/book | ehve112.pdf | stub | stub |
-| 5 | english | 1 | Papa’s Spectacles | पापा का चश्मा | book/ours | eesa101.pdf | stub | stub |
-| 5 | english | 2 | Gone with the Scooter | स्कूटर के साथ गायब | book/ours | eesa102.pdf | stub | stub |
-| 5 | english | 3 | The Rainbow | इंद्रधनुष | book/ours | eesa103.pdf | stub | stub |
-| 5 | english | 4 | The Wise Parrot | बुद्धिमान तोता | book/ours | eesa104.pdf | stub | stub |
-| 5 | english | 5 | The Frog | मेंढक | book/ours | eesa105.pdf | stub | stub |
-| 5 | english | 6 | What a Tank! | क्या टंकी है! | book/ours | eesa106.pdf | stub | stub |
-| 5 | english | 7 | Gilli Danda | गिल्ली डंडा | book/ours | eesa107.pdf | stub | stub |
-| 5 | english | 8 | The Decision of the Panchayat | पंचायत का फ़ैसला | book/ours | eesa108.pdf | stub | stub |
-| 5 | english | 9 | Vocation | व्यवसाय | book/ours | eesa109.pdf | stub | stub |
-| 5 | english | 10 | Glass Bangles | काँच की चूड़ियाँ | book/ours | eesa110.pdf | stub | stub |
+| 5 | english | 1 | Papa’s Spectacles | पापा का चश्मा | book/ours | eesa101.pdf | 9 games | 13 lessons |
+| 5 | english | 2 | Gone with the Scooter | स्कूटर के साथ गायब | book/ours | eesa102.pdf | 7 games | 14 lessons |
+| 5 | english | 3 | The Rainbow | इंद्रधनुष | book/ours | eesa103.pdf | 7 games | 13 lessons |
+| 5 | english | 4 | The Wise Parrot | बुद्धिमान तोता | book/ours | eesa104.pdf | 7 games | 13 lessons |
+| 5 | english | 5 | The Frog | मेंढक | book/ours | eesa105.pdf | 7 games | 11 lessons |
+| 5 | english | 6 | What a Tank! | क्या टंकी है! | book/ours | eesa106.pdf | 7 games | 11 lessons |
+| 5 | english | 7 | Gilli Danda | गिल्ली डंडा | book/ours | eesa107.pdf | 6 games | 12 lessons |
+| 5 | english | 8 | The Decision of the Panchayat | पंचायत का फ़ैसला | book/ours | eesa108.pdf | 7 games | 11 lessons |
+| 5 | english | 9 | Vocation | व्यवसाय | book/ours | eesa109.pdf | 7 games | 11 lessons |
+| 5 | english | 10 | Glass Bangles | काँच की चूड़ियाँ | book/ours | eesa110.pdf | 6 games | 11 lessons |
 | 5 | arts | 1 | Objects on the Move | गतिशील वस्तुएँ | book/book | eebu101.pdf / ehbu101.pdf | stub | stub |
 | 5 | arts | 2 | Peeping Out of the Window | झरोखे से | book/book | eebu102.pdf / ehbu102.pdf | stub | stub |
 | 5 | arts | 3 | Picturing Stories | कथाओं का चित्रांकन | book/book | eebu103.pdf / ehbu103.pdf | stub | stub |
@@ -989,6 +989,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Skipped on purpose: open discussion, writing, drawing and library tasks, and ch 13's closing poem
     "हम सब सुमन एक उपवन के".
 
+- *Class 5 English (Santoor), ch 1–10.*
+  - Facts from common knowledge, not the book: the craft locations (ch 10), Visvesvaraya building dams, Salim Ali as
+    "Birdman of India", "froglet" as a life-cycle stage, and the sea-animal facts (ch 5).
+  - Sound tasks changed: tongue twisters became "same first letter" lines, listen-and-repeat became spelling
+    patterns (-tion/-sion/-shion), and listening passages became reading lessons. Ch 6's words that sound alike
+    were skipped.
+  - Ch 9's poem's "red eye" became "one glowing eye", so colour is never the only signal. The rupee sign is written
+    "Rs" in case the font lacks it.
+  - Left out: personal and open-ended prompts, drawing and colouring, tasks that need the book's own pictures
+    (spot the differences, picture stories), self-assessment 2 and "books I read".
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1023,7 +1034,7 @@ Not needed for this branch; worth doing next, roughly in order.
 11. **Signs Library gaps met by authors.** Missing signs: frock, pants, t-shirt, mud, puddle, saffron and crow.
     Plurals are also missing (clouds, flowers, stars). Each could be a sign chip. Class 4 Hindi 1–7 adds pigeon, palace, stamp, ghee,
     adviser, wise, lie and comic; Class 4 Hindi 8–13 adds space, near, opposite, and the numbers five, seven and
-    eleven.
+    eleven; Class 5 English adds bird, crow, house, money, buy, tired and the small words at, by, with, for and to.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1108,3 +1119,6 @@ Not needed for this branch; worth doing next, roughly in order.
 40. **Earth, spacecraft and king glyphs.** Add shared earth and spacecraft glyphs (Class 4 Hindi ch 13 drew its
     own). Let the `king` helper take the `armsUp` pose, and keep the king's crown in the sit and bend poses, where
     it disappears today.
+41. **Elder figure, more glyphs and a `d.dot` note.** The shared figure kit has only boy, girl, adult and woman, so
+    Class 5 English ch 8's elderly teacher is a plain adult; add an elder look. Add shared bird, well and pot glyphs.
+    Note in the drawing guide that `d.dot` takes a path, not a single point.
