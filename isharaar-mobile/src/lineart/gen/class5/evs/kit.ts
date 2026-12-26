@@ -942,3 +942,52 @@ export const quilt: Glyph = p => {
     }
   }
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 10 (Earth — Our Shared Home): a space station, sugarcane, a marigold, a postage stamp.
+
+/** A space station: a central body with two long solar-panel wings. */
+export const spaceStation: Glyph = p => {
+  p.line([[-0.2, -0.15], [0.2, -0.15], [0.2, 0.15], [-0.2, 0.15]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.2, 0], [-0.45, 0]], 'ink', 2);
+  p.line([[0.2, 0], [0.45, 0]], 'ink', 2);
+  ([-1, 0.45] as const).forEach(x => {
+    p.line([[x, -0.35], [x + 0.55, -0.35], [x + 0.55, 0.35], [x, 0.35]], 'ink', 2, true, 'tint');
+    p.line([[x + 0.275, -0.35], [x + 0.275, 0.35]], 'ink', 1.2);
+    p.line([[x, 0], [x + 0.55, 0]], 'ink', 1.2);
+  });
+};
+
+/** Sugarcane: three tall jointed stalks with a few leaves at the top. Base on y = 1. */
+export const sugarcane: Glyph = p => {
+  ([-0.35, 0, 0.35] as const).forEach(x => {
+    p.line([[x, 1], [x, -0.6]], 'primary', 3);
+    ([0.6, 0.2, -0.2] as const).forEach(y => p.line([[x - 0.08, y], [x + 0.08, y]], 'ink', 2));
+    p.line([[x, -0.6], [x - 0.3, -1]], 'primary', 2);
+    p.line([[x, -0.6], [x + 0.3, -0.95]], 'primary', 2);
+  });
+};
+
+/** A marigold: a frilly ring of petals around a dense centre, on a short stem. */
+export const marigold: Glyph = p => {
+  const petals: Pt[] = Array.from({ length: 25 }, (_, i) => {
+    const a = (i / 24) * 2 * Math.PI;
+    const r = i % 2 === 0 ? 0.6 : 0.45;
+    return [r * Math.cos(a), -0.2 + r * Math.sin(a)] as Pt;
+  });
+  p.line(petals, 'accent', 2, true, 'tint');
+  p.line(oval([0, -0.2], 0.3, 0.3, 12), 'accent', 2, true, 'accent');
+  p.line([[0, 0.4], [0, 1]], 'primary', 2.5);
+  p.line([[0, 0.7], [0.3, 0.55]], 'primary', 2);
+};
+
+/** A postage stamp outline with a zig-zag (perforated) edge; draw a picture inside it. */
+export function stamp(d: Draw, x: number, y: number, w: number, h: number, o: Opts = {}): void {
+  const n = 8;
+  const pts: Pt[] = [];
+  for (let i = 0; i <= n; i++) pts.push([x + (w * i) / n, y + (i % 2 === 0 ? 0 : 3)]);
+  for (let i = 0; i <= n; i++) pts.push([x + w - (i % 2 === 0 ? 0 : 3), y + (h * i) / n]);
+  for (let i = 0; i <= n; i++) pts.push([x + w - (w * i) / n, y + h - (i % 2 === 0 ? 0 : 3)]);
+  for (let i = 0; i <= n; i++) pts.push([x + (i % 2 === 0 ? 0 : 3), y + h - (h * i) / n]);
+  d.poly(pts, { stroke: 1.5, fill: 'tint', fillOpacity: 0.3, ...o });
+}
