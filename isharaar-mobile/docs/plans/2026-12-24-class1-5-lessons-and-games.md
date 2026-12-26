@@ -619,16 +619,16 @@ filled in by the coordinator as chapters land.
 | 5 | maths | 13 | Animal Jumps | जानवरों की छलाँग | book/book | eemm113.pdf / ehmm113.pdf | stub | stub |
 | 5 | maths | 14 | Maps and Locations | मानचित्र और अवस्थितियाँ | book/book | eemm114.pdf / ehmm114.pdf | stub | stub |
 | 5 | maths | 15 | Data Through Pictures | चित्रों के माध्यम से आँकड़े | book/book | eemm115.pdf / ehmm115.pdf | stub | stub |
-| 5 | evs | 1 | Water — The Essence of Life | जल — जीवन का आधार | book/book | eeev101.pdf / ehev101.pdf | stub | stub |
-| 5 | evs | 2 | Journey of a River | एक नदी की यात्रा | book/book | eeev102.pdf / ehev102.pdf | stub | stub |
-| 5 | evs | 3 | The Mystery of Food | भोजन का रहस्य | book/book | eeev103.pdf / ehev103.pdf | stub | stub |
-| 5 | evs | 4 | Our School — A Happy Place | हमारा विद्यालय — एक आनंदमय स्थान | book/book | eeev104.pdf / ehev104.pdf | stub | stub |
-| 5 | evs | 5 | Our Vibrant Country | हमारा जीवंत देश | book/book | eeev105.pdf / ehev105.pdf | stub | stub |
-| 5 | evs | 6 | Some Unique Places | कुछ अनूठे स्थान | book/book | eeev106.pdf / ehev106.pdf | stub | stub |
-| 5 | evs | 7 | Energy — How Things Work | ऊर्जा — वस्तुएँ कैसे कार्य करती हैं? | book/book | eeev107.pdf / ehev107.pdf | stub | stub |
-| 5 | evs | 8 | Clothes — How Things are Made | वस्त्र — वस्तुएँ कैसे निर्मित होती हैं? | book/book | eeev108.pdf / ehev108.pdf | stub | stub |
-| 5 | evs | 9 | Rhythms of Nature | प्रकृति की लय | book/book | eeev109.pdf / ehev109.pdf | stub | stub |
-| 5 | evs | 10 | Earth — Our Shared Home | पृथ्वी — हम सबका घर | book/book | eeev110.pdf / ehev110.pdf | stub | stub |
+| 5 | evs | 1 | Water — The Essence of Life | जल — जीवन का आधार | book/book | eeev101.pdf / ehev101.pdf | 6 games | 15 lessons |
+| 5 | evs | 2 | Journey of a River | एक नदी की यात्रा | book/book | eeev102.pdf / ehev102.pdf | 6 games | 14 lessons |
+| 5 | evs | 3 | The Mystery of Food | भोजन का रहस्य | book/book | eeev103.pdf / ehev103.pdf | 6 games | 15 lessons |
+| 5 | evs | 4 | Our School — A Happy Place | हमारा विद्यालय — एक आनंदमय स्थान | book/book | eeev104.pdf / ehev104.pdf | 6 games | 13 lessons |
+| 5 | evs | 5 | Our Vibrant Country | हमारा जीवंत देश | book/book | eeev105.pdf / ehev105.pdf | 6 games | 14 lessons |
+| 5 | evs | 6 | Some Unique Places | कुछ अनूठे स्थान | book/book | eeev106.pdf / ehev106.pdf | 6 games | 13 lessons |
+| 5 | evs | 7 | Energy — How Things Work | ऊर्जा — वस्तुएँ कैसे कार्य करती हैं? | book/book | eeev107.pdf / ehev107.pdf | 6 games | 13 lessons |
+| 5 | evs | 8 | Clothes — How Things are Made | वस्त्र — वस्तुएँ कैसे निर्मित होती हैं? | book/book | eeev108.pdf / ehev108.pdf | 6 games | 13 lessons |
+| 5 | evs | 9 | Rhythms of Nature | प्रकृति की लय | book/book | eeev109.pdf / ehev109.pdf | 6 games | 13 lessons |
+| 5 | evs | 10 | Earth — Our Shared Home | पृथ्वी — हम सबका घर | book/book | eeev110.pdf / ehev110.pdf | 6 games | 12 lessons |
 | 5 | hindi | 1 | The Sunbeam | किरन | ours/book | ehve101.pdf | stub | stub |
 | 5 | hindi | 2 | The Seat of Justice | न्याय की कुर्सी | ours/book | ehve102.pdf | stub | stub |
 | 5 | hindi | 3 | The Moon’s Kurta | चाँद का कुरता | ours/book | ehve103.pdf | stub | stub |
@@ -938,6 +938,15 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     are drawn, not taught; ch 26's story section is titled "मज़े की कहानी" instead of "सुनें कहानी". Ch 26's umbrella
     riddle names six colours; the lessons say "many colours".
 
+- *Class 5 EVS (Our Wondrous World), ch 1–10.*
+  - The Godavari's length differs between editions: the English book says 1,465 km, the Hindi book 1456 km. The
+    lessons use 1,465 km in both languages; check which is right.
+  - Facts taken only from the book's pictures: some rivers and seas (ch 1) and some state names (ch 6).
+  - Answers that are the author's judgement, not printed in the book: the ghee question (ch 3), the months of each
+    season (ch 9), and "all the oceans join up" (ch 10).
+  - All Hindi is a draft for a Hindi-literate Deaf educator to review. Plain words are used where the book is
+    formal, such as मीठा/खारा पानी for fresh and salt water. Check the breed spellings कांकरेज and ओंगोल.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1040,3 +1049,6 @@ Not needed for this branch; worth doing next, roughly in order.
     26 each carry a copy), photos or a short video of the moon's phases for ch 23, and kit poses for casting a net
     and sitting on bicycle pedals. A phone version of the ch 25 palm game could give a vibration for each of 1 to 4
     finger taps.
+36. **Journey and globe glyphs.** Move Class 5 EVS ch 10's dashed "journey" arc (place A to place B) and its
+    `planet()` globe with simple land shapes into the shared kit, and add a world map outline so travel lessons can
+    draw real routes.
