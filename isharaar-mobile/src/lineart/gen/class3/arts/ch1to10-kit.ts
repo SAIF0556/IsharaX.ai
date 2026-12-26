@@ -750,3 +750,35 @@ export function heart(d: Draw, c: Pt, r: number, o: Opts = {}): void {
   }
   d.poly(pts, { stroke: 3, ...o, at: o.at ?? d.t });
 }
+
+/** A bumblebee: striped round body, two wings, a sting. */
+export const bee: Glyph = p => {
+  p.line(ellipse([0, 0.2], 0.62, 0.42, 20), 'ink', 2.5, true);
+  [-0.25, 0.05, 0.35].forEach(x => p.line([[x, -0.18], [x, 0.58]], 'ink', 3));
+  p.line(ellipse([-0.25, -0.5], 0.28, 0.22, 12), 'ink', 2, true);
+  p.line(ellipse([0.2, -0.55], 0.3, 0.24, 12), 'ink', 2, true);
+  p.line([[0.62, 0.2], [0.85, 0.3]], 'ink', 2.5);
+  p.ring([-0.68, 0.05], 0.14, 'ink', 2.5);
+};
+
+/** A rat or mouse: oval body, round ear, pointed nose, long curling tail. */
+export const mouse: Glyph = p => {
+  p.line([[0.75, 0.35], [0.2, -0.1], [-0.35, -0.05], [-0.6, 0.35], [0.75, 0.35]], 'ink', 2.5, true);
+  p.ring([0.25, -0.2], 0.14, 'ink', 2.5);
+  p.ring([0.55, 0.12], 0.04, 'ink', 2, true);
+  p.line([[-0.6, 0.3], [-0.85, 0.1], [-0.9, -0.2], [-0.7, -0.35]], 'ink', 2);
+};
+
+/** A bullock cart seen from the side: a flat cart with a big spoked wheel and a pole to the bullock. */
+export function cart(d: Draw, foot: Pt, w: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = foot;
+  const r = w * 0.28;
+  d.circle([x, y - r], r, { stroke: 3, ...o, at });
+  for (let i = 0; i < 4; i++) {
+    const a = (Math.PI * i) / 4;
+    d.line([x - Math.cos(a) * r, y - r - Math.sin(a) * r], [x + Math.cos(a) * r, y - r + Math.sin(a) * r], { stroke: 1.5, at: at + 0.2 });
+  }
+  d.rect([x - w * 0.45, y - r * 2 - 14], [x + w * 0.45, y - r * 2 + 2], { stroke: 2.5, ...o, at: at + 0.4 });
+  d.line([x + w * 0.45, y - r * 2 - 4], [x + w * 0.85, y - r * 2 + 6], { stroke: 3, ...o, at: at + 0.6 });
+}
