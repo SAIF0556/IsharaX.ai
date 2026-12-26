@@ -365,6 +365,69 @@ const key: Glyph = p => {
   p.line([[0.82, 0], [0.82, 0.22]], 'ink', 3);
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 5 (The Frog): a snake and water animals.
+
+/** A snake lying in waves, with a head, an eye and a forked tongue. */
+const snake: Glyph = p => {
+  const body: Pt[] = Array.from({ length: 15 }, (_, i) => [-1 + i * 0.12, 0.3 + 0.28 * Math.sin(i * 0.8)]);
+  p.line(body, 'ink', 6);
+  const head = body[14] ?? [0.68, 0.5];
+  p.line(oval([head[0] + 0.1, head[1] - 0.05], 0.16, 0.11), 'ink', 3, true, 'tint');
+  p.ring([head[0] + 0.12, head[1] - 0.08], 0.03, 'ink', 2, true);
+  p.line([[head[0] + 0.26, head[1] - 0.03], [head[0] + 0.4, head[1] - 0.03], [head[0] + 0.48, head[1] - 0.1]], 'accent', 2);
+  p.line([[head[0] + 0.4, head[1] - 0.03], [head[0] + 0.48, head[1] + 0.04]], 'accent', 2);
+};
+/** A river dolphin: a long body, a long thin snout, a fin and a tail. */
+const dolphin: Glyph = p => {
+  p.line([[-0.85, 0.05], [-0.4, -0.25], [0.3, -0.25], [0.6, -0.1], [1, -0.05], [0.6, 0.05], [0.3, 0.2], [-0.4, 0.2]], 'ink', 3, true, 'tint');
+  p.line([[-0.05, -0.25], [0.1, -0.5], [0.2, -0.25]], 'ink', 3);
+  p.line([[-0.85, 0.05], [-1, -0.25], [-0.9, 0.05], [-1, 0.3], [-0.85, 0.05]], 'ink', 3);
+  p.ring([0.45, -0.1], 0.03, 'ink', 2, true);
+};
+/** An octopus: a round head and eight wavy arms. */
+const octopus: Glyph = p => {
+  p.line(oval([0, -0.45], 0.45, 0.42), 'ink', 3, true, 'tint');
+  [-0.15, 0.15].forEach(x => p.ring([x, -0.4], 0.06, 'ink', 2, true));
+  for (let i = 0; i < 8; i++) {
+    const x0 = -0.4 + (i * 0.8) / 7;
+    p.line([[x0, -0.1], [x0 * 1.5 + 0.06, 0.3], [x0 * 2, 0.6], [x0 * 2.2 + 0.08, 0.9]], 'ink', 2.5);
+  }
+};
+/** A starfish with five arms. */
+const starfish: Glyph = p => {
+  const pts: Pt[] = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const r = i % 2 === 0 ? 0.95 : 0.38;
+    return [r * Math.cos(a), r * Math.sin(a) + 0.05];
+  });
+  p.line(pts, 'accent', 3, true, 'tint');
+  ([[0, -0.4], [0.35, -0.05], [-0.35, -0.05], [0.2, 0.4], [-0.2, 0.4]] as Pt[]).forEach(c => p.ring(c, 0.04, 'accent', 2, true));
+};
+/** A jellyfish: a dome and long trailing tentacles. */
+const jellyfish: Glyph = p => {
+  p.line([...arc([0, -0.2], 0.65, 180, 360, 14, 0.55), [-0.65, -0.2]], 'ink', 3, true, 'tint');
+  [-0.45, -0.15, 0.15, 0.45].forEach((x, i) => p.line([[x, -0.2], [x + 0.08, 0.15], [x - 0.06, 0.5], [x + 0.06, 0.9 - (i % 2) * 0.15]], 'grid', 2.5));
+};
+/** A puffer fish blown up into a spiky ball. */
+const puffer: Glyph = p => {
+  p.line(oval([0, 0], 0.62, 0.62), 'ink', 3, true, 'tint');
+  for (let i = 0; i < 14; i++) {
+    const a = (i * Math.PI * 2) / 14;
+    p.line([[0.62 * Math.cos(a), 0.62 * Math.sin(a)], [0.85 * Math.cos(a), 0.85 * Math.sin(a)]], 'ink', 2.5);
+  }
+  p.ring([0.3, -0.15], 0.07, 'ink', 2, true);
+  p.line([[0.5, 0.12], [0.6, 0.12]], 'ink', 2.5);
+};
+/** A seahorse standing up: a horse-like head, a curved body and a curled tail. */
+const seahorse: Glyph = p => {
+  p.line([[0.35, -0.75], [0.05, -0.85], [-0.1, -0.6], [0.05, -0.35], [-0.15, -0.05], [-0.05, 0.3], [0.2, 0.45], [0.25, 0.7], [0.05, 0.85], [-0.1, 0.7], [0.05, 0.6]], 'ink', 3.5);
+  p.line([[0.05, -0.85], [0.1, -0.95]], 'ink', 3);
+  p.line([[0.35, -0.75], [0.7, -0.68]], 'ink', 3);
+  p.ring([0.12, -0.7], 0.04, 'ink', 2, true);
+  p.line([[0.05, -0.3], [0.3, -0.2], [0.05, -0.05]], 'grid', 2);
+};
+
 export const G5 = {
   spectacles,
   newspaper,
@@ -412,6 +475,13 @@ export const G5 = {
   paintTin,
   bee,
   key,
+  snake,
+  dolphin,
+  octopus,
+  starfish,
+  jellyfish,
+  puffer,
+  seahorse,
 } satisfies Record<string, Glyph>;
 
 export type G5Name = keyof typeof G5;
