@@ -565,12 +565,12 @@ filled in by the coordinator as chapters land.
 | 4 | hindi | 5 | The Sky Fell | आसमान गिरा | ours/book | dhve105.pdf | 7 games | 12 lessons |
 | 4 | hindi | 6 | A Letter from Jaipur | जयपुर से पत्र | ours/book | dhve106.pdf | 7 games | 14 lessons |
 | 4 | hindi | 7 | Fake Diamonds | नकली हीरे | ours/book | dhve107.pdf | 7 games | 12 lessons |
-| 4 | hindi | 8 | Colours of Onam | ओणम के रंग | ours/book | dhve108.pdf | stub | stub |
-| 4 | hindi | 9 | The Sweets’ Conference | मिठाइयों का सम्मेलन | ours/book | dhve109.pdf | stub | stub |
-| 4 | hindi | 10 | The Camera | कैमरा | ours/book | dhve110.pdf | stub | stub |
-| 4 | hindi | 11 | The Magic of a Poem | कविता का कमाल | ours/book | dhve111.pdf | stub | stub |
-| 4 | hindi | 12 | Beaten at Chess | शतरंज में मात | ours/book | dhve112.pdf | stub | stub |
-| 4 | hindi | 13 | Our Aditya | हमारा आदित्य | ours/book | dhve113.pdf | stub | stub |
+| 4 | hindi | 8 | Colours of Onam | ओणम के रंग | ours/book | dhve108.pdf | 7 games | 16 lessons |
+| 4 | hindi | 9 | The Sweets’ Conference | मिठाइयों का सम्मेलन | ours/book | dhve109.pdf | 7 games | 15 lessons |
+| 4 | hindi | 10 | The Camera | कैमरा | ours/book | dhve110.pdf | 7 games | 16 lessons |
+| 4 | hindi | 11 | The Magic of a Poem | कविता का कमाल | ours/book | dhve111.pdf | 7 games | 16 lessons |
+| 4 | hindi | 12 | Beaten at Chess | शतरंज में मात | ours/book | dhve112.pdf | 7 games | 16 lessons |
+| 4 | hindi | 13 | Our Aditya | हमारा आदित्य | ours/book | dhve113.pdf | 7 games | 17 lessons |
 | 4 | english | 1 | Together We Can | मिलकर हम कर सकते हैं | book/ours | desa101.pdf | 7 games | 11 lessons |
 | 4 | english | 2 | The Tinkling Bells | खनकती घंटियाँ | book/ours | desa102.pdf | 8 games | 12 lessons |
 | 4 | english | 3 | Be Smart, Be Safe | समझदार बनो, सुरक्षित रहो | book/ours | desa103.pdf | 7 games | 12 lessons |
@@ -979,6 +979,16 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Poems are retold briefly, never reproduced. The book's grids and pictures are replaced by our own; free-writing
     tasks are left out.
 
+- *Class 4 Hindi (Veena), ch 8–13.*
+  - Ch 13's rainbow arcs cannot show real colours (item 9), so the colour names sit beside the arcs. The author
+    assumed the ch 13 discussion picture is a rainbow without checking the PDF image.
+  - Ch 13's Lagrange-point drawing is not to scale, and its caption says so (the real L1 is about 1% of the
+    sun–earth distance).
+  - Ch 12's "who said it" lines are shortened quotes, to pass the copy check and the 40-character card limit. Its
+    chess pawn moves only one step forward; the two-step first move and captures are left out.
+  - Skipped on purpose: open discussion, writing, drawing and library tasks, and ch 13's closing poem
+    "हम सब सुमन एक उपवन के".
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1012,7 +1022,8 @@ Not needed for this branch; worth doing next, roughly in order.
     later books reuse them.
 11. **Signs Library gaps met by authors.** Missing signs: frock, pants, t-shirt, mud, puddle, saffron and crow.
     Plurals are also missing (clouds, flowers, stars). Each could be a sign chip. Class 4 Hindi 1–7 adds pigeon, palace, stamp, ghee,
-    adviser, wise, lie and comic.
+    adviser, wise, lie and comic; Class 4 Hindi 8–13 adds space, near, opposite, and the numbers five, seven and
+    eleven.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1094,3 +1105,6 @@ Not needed for this branch; worth doing next, roughly in order.
     pictures (Class 5 Maths ch 14 and 15, and the facts-from-pictures doubts above) against the printed books. Also
     move Class 5 Maths' compass, pictograph and tally helpers into the shared kit (see item 25), and make the games
     preview show rounds that have no picture.
+40. **Earth, spacecraft and king glyphs.** Add shared earth and spacecraft glyphs (Class 4 Hindi ch 13 drew its
+    own). Let the `king` helper take the `armsUp` pose, and keep the king's crown in the sit and bend poses, where
+    it disappears today.
