@@ -16,7 +16,7 @@ import { radius, space } from '@/design/tokens';
 import { chapterProgress, useLessonsDone } from '@/features/concepts/progress';
 import { useContentLanguage } from '@/features/study/useContentLanguage';
 import { useTranslation } from '@/i18n';
-import { CHAPTERS, chapterByNumber, chapterLessonsIn } from '@/lineart/lessons';
+import { CHAPTERS, chapterLessonsIn, classChapter, classOfChapter } from '@/lineart/lessons';
 import { chapterGames } from '@/chapterGames';
 
 const NODE = 56;
@@ -29,8 +29,9 @@ export function ConceptListScreen({ navigation, route }: ScreenProps<'ConceptLis
   const language = useContentLanguage();
   const { done } = useLessonsDone();
   const subject = route?.params?.subject ?? 'maths';
-  const chapter = chapterByNumber(route?.params?.chapter ?? 6, subject) ?? (CHAPTERS[5] as (typeof CHAPTERS)[number]);
-  const games = chapterGames(6, chapter.subject, chapter.number);
+  const chapter = classChapter(route?.params?.klass ?? 6, subject, route?.params?.chapter ?? 6) ?? (CHAPTERS[5] as (typeof CHAPTERS)[number]);
+  const klass = classOfChapter(chapter);
+  const games = chapterGames(klass, chapter.subject, chapter.number);
   const progress = chapterProgress(chapter, done);
   const finished = new Set(done);
   const open = (lessonId: string) => navigation.navigate('ConceptLesson', { lessonId });
@@ -82,7 +83,7 @@ export function ConceptListScreen({ navigation, route }: ScreenProps<'ConceptLis
             testID="concept-chapter-games"
             accessibilityRole="button"
             accessibilityLabel={`${t('chapterGames.title')}, ${t('chapterGames.linkBody')}`}
-            onPress={() => navigation.navigate('ChapterGameList', { klass: 6, subject: chapter.subject, chapter: chapter.number })}
+            onPress={() => navigation.navigate('ChapterGameList', { klass, subject: chapter.subject, chapter: chapter.number })}
             style={({ pressed }) => [styles.gamesLink, { backgroundColor: colors.surface, borderColor: colors.border }, chunky(colors.border, pressed)]}>
             <Icon name="games" color={colors.primary} size={32} />
             <View style={styles.text}>

@@ -163,7 +163,7 @@ describe('ChapterGameListScreen', () => {
     await render(<ChapterGameListScreen {...props<ComponentProps<typeof ChapterGameListScreen>>({ klass: 6, subject: 'maths', chapter: 6 }, navigation)} />);
     await act(async () => {});
     await press('games-open-lessons');
-    expect(navigation.navigate).toHaveBeenCalledWith('ConceptList', { chapter: 6, subject: 'maths' });
+    expect(navigation.navigate).toHaveBeenCalledWith('ConceptList', { klass: 6, chapter: 6, subject: 'maths' });
   });
 });
 

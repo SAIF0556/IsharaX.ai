@@ -1,13 +1,13 @@
 /**
  * A preview of picture lessons, for the people writing them (not a real test; skipped unless asked):
  *
- *   [PREVIEW_SUBJECT=science] PREVIEW_CHAPTER=7 [PREVIEW_LESSON=ch7-half] [PREVIEW_LANG=hi] [PREVIEW_AT=final|mid]
+ *   [PREVIEW_CLASS=3] [PREVIEW_SUBJECT=science] PREVIEW_CHAPTER=7 [PREVIEW_LESSON=ch7-half] [PREVIEW_LANG=hi] [PREVIEW_AT=final|mid]
  *     npx jest __tests__/lineart/preview.test.ts
  *
  * Draws the last frame of every step of the chapter's lessons (or of the lessons whose id starts with
  * PREVIEW_LESSON) into an HTML sheet and photographs it with headless Chrome. Prints the PNG path(s):
  * open them with the Read tool and look for overlapping labels, text off the page, and unclear drawings.
- * PREVIEW_SUBJECT defaults to maths. PREVIEW_GAMES=1 draws the chapter's quiz pictures (chapter games)
+ * PREVIEW_CLASS defaults to 6 and PREVIEW_SUBJECT to maths. PREVIEW_GAMES=1 draws the chapter's quiz pictures (chapter games)
  * instead of its lessons. PREVIEW_FIGURES=1 (no chapter needed) draws the gallery of people, poses,
  * animals and things in lineart/gen/figures.ts.
  */
@@ -21,11 +21,12 @@ import { frameAt, toSvg } from '@/lineart/frame';
 import { chapterGames } from '@/chapterGames';
 import { Draw } from '@/lineart/draw';
 import { ANIMAL_NAMES, FRONT_POSES, SIDE_POSES, THING_NAMES, animal, front, ground, person, thing, type ThingName } from '@/lineart/gen/figures';
-import { chapterByNumber } from '@/lineart/lessons';
+import { classChapter } from '@/lineart/lessons';
 import { isSubject, type Subject } from '@/lineart/lessons/subjects';
 import type { Lang, Scene } from '@/lineart/scene';
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const klass = Number(process.env.PREVIEW_CLASS ?? 6);
 const chapterNumber = Number(process.env.PREVIEW_CHAPTER ?? 0);
 const subject: Subject = isSubject(process.env.PREVIEW_SUBJECT) ? process.env.PREVIEW_SUBJECT : 'maths';
 const games = process.env.PREVIEW_GAMES === '1';
@@ -63,15 +64,15 @@ function figureGallery(): Array<{ id: string; caption: string; scene: Scene }> {
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 run('writes a preview sheet', () => {
-  const chapter = figures ? undefined : chapterByNumber(chapterNumber, subject);
+  const chapter = figures ? undefined : classChapter(klass, subject, chapterNumber);
   if (!chapter && !figures) {
-    throw new Error(`No ${subject} chapter ${chapterNumber}`);
+    throw new Error(`No class ${klass} ${subject} chapter ${chapterNumber}`);
   }
   const lang = (process.env.PREVIEW_LANG ?? 'en') as Lang;
   const prefix = process.env.PREVIEW_LESSON ?? '';
   const at = process.env.PREVIEW_AT ?? 'final';
   const palette = rolePalette(calmPalette, false);
-  const name = figures ? 'figures' : `${subject}-ch${chapterNumber}${games ? '-games' : ''}`;
+  const name = figures ? 'figures' : `${klass === 6 ? '' : `c${klass}-`}${subject}-ch${chapterNumber}${games ? '-games' : ''}`;
   const out = process.env.PREVIEW_OUT ?? join(tmpdir(), `lineart-preview-${name}`);
   mkdirSync(out, { recursive: true });
 
@@ -89,7 +90,7 @@ run('writes a preview sheet', () => {
     figureGallery().forEach(f => card(f.id, f.scene, f.caption));
   }
   if (games) {
-    for (const game of chapterGames(6, subject, chapterNumber)?.games ?? []) {
+    for (const game of chapterGames(klass, subject, chapterNumber)?.games ?? []) {
       if (game.kind !== 'quiz' || !game.id.startsWith(prefix)) {
         continue;
       }
