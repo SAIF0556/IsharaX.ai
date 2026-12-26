@@ -163,15 +163,17 @@ export interface RowOpts {
   size?: number;
   /** Write the beat number under each block (default true). */
   nums?: boolean;
-  /** A mark written above a block (key: 1-based block), e.g. 'X' for a clap, '0' for a wave. */
+  /** A mark written above a block (key: the block's number), e.g. 'X' for a clap, '0' for a wave. */
   marks?: Readonly<Record<number, string>>;
   /** Blocks drawn thick and shaded (0-based). */
   shade?: readonly number[];
   /** Light each block up briefly in turn (a beat you can see). Default true. */
   flash?: boolean;
+  /** The number of the first block (for a second row of the same cycle). Default 1. */
+  from?: number;
 }
 
-/** A row of blocks, one per beat or note, with a word in each; returns the centre of block i. */
+/** A row of blocks, one per beat or note, with a word in each (an empty word leaves the block blank); returns the centre of block i. */
 export function beatRow(d: Draw, words: readonly (string | Bi)[], o: RowOpts): { centre: (i: number) => Pt } {
   const x0 = o.x0 ?? 28;
   const x1 = o.x1 ?? 292;
@@ -189,10 +191,11 @@ export function beatRow(d: Draw, words: readonly (string | Bi)[], o: RowOpts): {
     if (o.flash !== false) {
       d.rect([x + 3, o.y + 3], [x + w - 3, o.y + h - 3], { noStroke: true, fill: 'accent', fillOpacity: 0.35, at: at + 0.1, dur: 0.1, hideAt: at + every });
     }
-    d.text([x + w / 2, o.y + h / 2 + 5], word, { size: o.size ?? 14, at, dur: 0.2 });
-    const mark = o.marks?.[i + 1];
+    if ((typeof word === 'string' ? word : word.en) !== '') d.text([x + w / 2, o.y + h / 2 + 5], word, { size: o.size ?? 14, at, dur: 0.2 });
+    const num = (o.from ?? 1) + i;
+    const mark = o.marks?.[num];
     if (mark) d.text([x + w / 2, o.y - 8], mark, { size: 16, role: 'accent', at, dur: 0.2 });
-    if (o.nums !== false) d.text([x + w / 2, o.y + h + 16], String(i + 1), { size: 12, at, dur: 0.2 });
+    if (o.nums !== false) d.text([x + w / 2, o.y + h + 16], String(num), { size: 12, at, dur: 0.2 });
   });
   d.t = Math.max(d.t, start + n * every);
   return { centre: i => [x0 + i * (w + gap) + w / 2, o.y + h / 2] };
