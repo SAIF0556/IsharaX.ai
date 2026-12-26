@@ -601,3 +601,96 @@ export function bracelet(d: Draw, c: Pt, rx: number, band: number, pattern?: Ban
   d.path(arc([c[0], c[1] + band / 2], rx, 0, 180, 14, ry), { stroke: 2.5, ...o, at: at + 0.3 });
   if (pattern) patternBand(d, pattern, c[0] - rx * 0.75, c[0] + rx * 0.75, c[1] + ry * 0.9, band * 0.45, { at: at + 0.6 });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Music (chapters 6 to 10). Sound is never assumed: a sound is drawn as the thing that moves (shaking lines beside
+// it), a beat as a dot or block, a strong beat as a bigger dot, and a note's height as a step up or down.
+// The Class 6 music kit (src/lineart/gen/arts/ch6to10-music.ts) is stable and imported read-only for matraRow,
+// swarStairs, chips and its instrument glyphs.
+
+/** Shaking marks on both sides of c (curved lines): "this thing is moving fast; you can feel it". */
+export function vibes(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  [1, 1.35].forEach((k, i) => {
+    d.path(arc(c, r * k, -35, 35, 6), { role: 'accent', stroke: 2, dur: 0.2, ...o, at: at + i * 0.15 });
+    d.path(arc(c, r * k, 145, 215, 6), { role: 'accent', stroke: 2, dur: 0.2, ...o, at: at + i * 0.15 });
+  });
+}
+
+/** The national flag on a pole standing at foot: three bands named in words (top, middle, bottom) and the wheel. */
+export function flag(d: Draw, foot: Pt, h: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = foot;
+  const w = h * 0.55;
+  const fh = w * (2 / 3);
+  const top = y - h;
+  d.line([x, y], [x, top - 4], { stroke: 3, ...o, at });
+  d.rect([x, top], [x + w, top + fh], { stroke: 2.5, ...o, at: at + 0.3 });
+  d.line([x, top + fh / 3], [x + w, top + fh / 3], { stroke: 2, ...o, at: at + 0.5 });
+  d.line([x, top + (2 * fh) / 3], [x + w, top + (2 * fh) / 3], { stroke: 2, ...o, at: at + 0.5 });
+  hatchRect(d, [x, top], [x + w, top + fh / 3], 45, 5, { at: at + 0.6 });
+  hatchRect(d, [x, top + (2 * fh) / 3], [x + w, top + fh], 90, 5, { at: at + 0.7 });
+  const cc: Pt = [x + w / 2, top + fh / 2];
+  d.circle(cc, fh / 7, { stroke: 1.5, role: 'primary', at: at + 0.9 });
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI * i) / 6;
+    d.line([cc[0] - Math.cos(a) * (fh / 7), cc[1] - Math.sin(a) * (fh / 7)], [cc[0] + Math.cos(a) * (fh / 7), cc[1] + Math.sin(a) * (fh / 7)], { stroke: 1, role: 'primary', at: at + 1 });
+  }
+}
+
+/** A clock dial showing a time span: the hand sweeps from 12 o'clock round to `seconds` (out of 60). */
+export function timerDial(d: Draw, c: Pt, r: number, seconds: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.circle(c, r, { stroke: 3, ...o, at });
+  for (let i = 0; i < 12; i++) {
+    const a = (Math.PI * 2 * i) / 12;
+    d.line([c[0] + Math.sin(a) * r * 0.85, c[1] - Math.cos(a) * r * 0.85], [c[0] + Math.sin(a) * r, c[1] - Math.cos(a) * r], { stroke: 2, at: at + 0.2 });
+  }
+  const end = -90 + (360 * seconds) / 60;
+  d.poly([c, ...arc(c, r * 0.8, -90, end, 24)], { role: 'accent', stroke: 1.5, fill: 'accent', fillOpacity: 0.3, at: at + 0.5, dur: 1.2 });
+  const a = (end * Math.PI) / 180;
+  d.line(c, [c[0] + Math.cos(a) * r * 0.8, c[1] + Math.sin(a) * r * 0.8], { stroke: 3, at: at + 1.7 });
+}
+
+/** A row of beat dots from x0 to x1 at y; `strong` beats (1-based) are drawn bigger. Returns the dot centres. */
+export function beatDots(d: Draw, n: number, x0: number, x1: number, y: number, o: Opts & { strong?: readonly number[]; gaps?: readonly number[]; every?: number } = {}): Pt[] {
+  const at = o.at ?? d.t;
+  const every = o.every ?? 0.3;
+  const pts: Pt[] = [];
+  const step = n > 1 ? (x1 - x0) / (n - 1) : 0;
+  for (let i = 0; i < n; i++) {
+    const p: Pt = [x0 + (o.gaps ? (o.gaps[i] ?? i) : i) * step, y];
+    pts.push(p);
+    const big = o.strong?.includes(i + 1);
+    d.circle(p, big ? 10 : 6, { fill: big ? 'primary' : 'ink', fillOpacity: 1, role: big ? 'primary' : 'ink', stroke: 1, dur: 0.15, at: at + i * every });
+  }
+  return pts;
+}
+
+/** Damru: two drum heads joined at the waist, with two beads on strings that hit the heads when it is twisted. */
+export const damru: Glyph = p => {
+  p.line([[-0.5, -0.9], [0.5, -0.9], [0.08, 0], [0.5, 0.9], [-0.5, 0.9], [-0.08, 0]], 'ink', 2.5, true);
+  p.line([[-0.5, -0.9], [0.5, -0.9]], 'ink', 3);
+  p.line([[-0.5, 0.9], [0.5, 0.9]], 'ink', 3);
+  p.line([[-0.1, 0], [-0.75, -0.2]], 'ink', 1.5);
+  p.line([[0.1, 0], [0.75, 0.2]], 'ink', 1.5);
+  p.ring([-0.8, -0.22], 0.09, 'accent', 2, true);
+  p.ring([0.8, 0.22], 0.09, 'accent', 2, true);
+};
+
+/** Pakhavaj: a long barrel drum lying down, played with the hands on both heads. */
+export const pakhavaj: Glyph = p => {
+  p.line([[-0.85, -0.35], [-0.5, -0.55], [0.5, -0.55], [0.9, -0.4], [0.9, 0.4], [0.5, 0.55], [-0.5, 0.55], [-0.85, 0.35]], 'ink', 2.5, true);
+  p.line([[-0.85, -0.35], [-0.85, 0.35]], 'ink', 3);
+  p.line([[0.9, -0.4], [0.9, 0.4]], 'ink', 3);
+  [-0.5, -0.2, 0.1, 0.4].forEach(x => p.line([[x, -0.55], [x + 0.15, 0.55]], 'primary', 1.2));
+};
+
+/** Manjeera: two small round cymbals joined by a string, struck together. */
+export const manjeera: Glyph = p => {
+  p.ring([-0.5, 0.35], 0.4, 'ink', 2.5);
+  p.ring([-0.5, 0.35], 0.1, 'ink', 2, true);
+  p.ring([0.5, 0.35], 0.4, 'ink', 2.5);
+  p.ring([0.5, 0.35], 0.1, 'ink', 2, true);
+  p.line([[-0.5, 0.25], [-0.3, -0.6], [0, -0.85], [0.3, -0.6], [0.5, 0.25]], 'primary', 1.5);
+};
