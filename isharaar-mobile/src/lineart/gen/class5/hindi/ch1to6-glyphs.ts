@@ -498,3 +498,86 @@ export const pateela: Glyph = p => {
   p.line([[-0.9, -0.3], [-0.8, 0.7], [0.8, 0.7], [0.9, -0.3]], 'ink', 3, true, 'tint');
   p.line([[-1, -0.3], [1, -0.3]], 'ink', 3.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 5: सुंदरिया.
+
+/** An empty fodder trough on short legs. `at` is its foot. */
+export const trough: Glyph = p => {
+  p.line([[-0.95, 0.2], [-0.75, 0.75], [0.75, 0.75], [0.95, 0.2]], 'ink', 3, true, 'tint');
+  p.line([[-0.6, 0.75], [-0.6, 1]], 'ink', 3);
+  p.line([[0.6, 0.75], [0.6, 1]], 'ink', 3);
+};
+
+/** A small stack of rupee notes with the ₹ sign. */
+export const rupeeNotes: Glyph = p => {
+  [0.2, 0, -0.2].forEach((dy, i) => p.line([[-0.85 + i * 0.08, -0.45 + dy], [0.85 + i * 0.08, -0.45 + dy], [0.85 + i * 0.08, 0.45 + dy], [-0.85 + i * 0.08, 0.45 + dy]], 'primary', 2.5, true, 'tint'));
+  p.ring([0.16, -0.2], 0.28, 'primary', 2);
+  p.text([0.16, -0.2], '₹', 14, 'primary');
+};
+
+/** A motorbike seen from the side. */
+export const motorbike: Glyph = p => {
+  p.ring([-0.6, 0.45], 0.32, 'ink', 3);
+  p.ring([0.6, 0.45], 0.32, 'ink', 3);
+  p.line([[-0.6, 0.45], [-0.2, 0], [0.35, 0], [0.6, 0.45]], 'ink', 3);
+  p.line([[-0.45, -0.05], [0.25, -0.05], [0.15, -0.25], [-0.35, -0.25]], 'accent', 3, true, 'tint');
+  p.line([[0.35, 0], [0.5, -0.45], [0.7, -0.5]], 'ink', 3);
+};
+
+/** A helmet with a visor. */
+export const helmet: Glyph = p => {
+  p.line([...arc([0, 0.2], 0.8, 180, 360, 14, 0.85), [0.8, 0.45], [-0.8, 0.45]], 'accent', 3, true, 'tint');
+  p.line([[0.05, -0.05], [0.8, -0.05], [0.8, 0.2], [0.05, 0.2]], 'ink', 2.5, true);
+};
+
+/**
+ * A traffic light: three lamps one above the other. `lit` is 0 (top, stop), 1 (middle, wait) or 2 (bottom, go);
+ * the lit lamp is filled, so the picture never depends on seeing a colour.
+ */
+export function trafficLight(lit: 0 | 1 | 2): Glyph {
+  return p => {
+    p.line([[-0.35, -0.95], [0.35, -0.95], [0.35, 0.55], [-0.35, 0.55]], 'ink', 3, true, 'tint');
+    p.line([[0, 0.55], [0, 1]], 'ink', 3);
+    [-0.65, -0.2, 0.25].forEach((y, i) => p.ring([0, y], 0.18, i === lit ? 'accent' : 'grid', 2.5, i === lit));
+  };
+}
+
+/** A round stop sign with रुको written on it. */
+export const stopSign: Glyph = p => {
+  p.line(arc([0, -0.3], 0.6, 0, 360, 8), 'accent', 3.5, true, 'tint');
+  p.text([0, -0.3], 'रुको', 14, 'ink');
+  p.line([[0, 0.3], [0, 1]], 'ink', 3);
+};
+
+/** A triangle sign for a crossing, with a zebra pattern inside. */
+export const crossingSign: Glyph = p => {
+  p.line([[0, -0.95], [0.7, 0.25], [-0.7, 0.25]], 'accent', 3.5, true, 'tint');
+  [-0.25, 0, 0.25].forEach(x => p.line([[x - 0.06, 0.12], [x + 0.06, -0.2]], 'ink', 3));
+  p.line([[0, 0.25], [0, 1]], 'ink', 3);
+};
+
+/** A wooden rowing boat. */
+export const boat: Glyph = p => {
+  p.line([[-0.95, -0.1], [0.95, -0.1], [0.65, 0.4], [-0.65, 0.4]], 'accent', 3, true, 'tint');
+  [-0.4, 0, 0.4].forEach(x => p.line([[x, -0.1], [x, 0.4]], 'accent', 1.5));
+  p.line([[0.2, -0.1], [0.55, -0.7]], 'ink', 3);
+};
+
+/** A tortoise with a domed shell. */
+export const tortoise: Glyph = p => {
+  p.line([...arc([0, 0.3], 0.7, 180, 360, 14, 0.6), [0.7, 0.3], [-0.7, 0.3]], 'primary', 3, true, 'tint');
+  p.line([[-0.35, -0.1], [-0.15, 0.3]], 'primary', 1.5);
+  p.line([[0.35, -0.1], [0.15, 0.3]], 'primary', 1.5);
+  p.line([[-0.35, -0.1], [0.35, -0.1]], 'primary', 1.5);
+  p.line([[0.7, 0.25], [0.95, 0.05], [1, 0.25], [0.75, 0.35]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.5, 0.3], [-0.55, 0.5]], 'ink', 3);
+  p.line([[0.45, 0.3], [0.5, 0.5]], 'ink', 3);
+  p.line([[-0.7, 0.3], [-0.9, 0.4]], 'ink', 2.5);
+};
+
+/** A wooden peg (खूँटा) in the ground with a rope tied to it. `at` is its foot. */
+export const peg: Glyph = p => {
+  p.line([[-0.15, 1], [-0.15, -0.3], [0, -0.45], [0.15, -0.3], [0.15, 1]], 'ink', 3, true, 'tint');
+  p.line([[0.15, 0.1], [0.5, 0.3], [0.9, 0.2]], 'accent', 2.5);
+};
