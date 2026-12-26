@@ -694,3 +694,48 @@ export function waves(d: Draw, c: Pt, n: number, gap: number, o: Opts = {}): Dra
   }
   return d;
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 18: हम अनेक किंतु एक.
+
+/** A garland (माला): one thread hanging in a curve, with flowers of different kinds along it. */
+export const garland: Glyph = p => {
+  const pts = arc([0, -0.75], 0.9, 180, 0, 12, 1.5);
+  p.line(pts, 'ink', 2);
+  pts.filter((_, i) => i % 2 === 1).forEach(([x, y], i) => {
+    if (i % 3 === 0) {
+      p.ring([x, y], 0.12, 'accent', 2, true);
+    } else if (i % 3 === 1) {
+      [0, 72, 144, 216, 288].forEach(a => p.ring([x + 0.1 * Math.cos((a * Math.PI) / 180), y + 0.1 * Math.sin((a * Math.PI) / 180)], 0.06, 'primary', 1.5, true));
+    } else {
+      p.line(arc([x, y], 0.13, 0, 360, 8), 'ink', 2, true, 'tint');
+    }
+  });
+};
+
+/** An open hand, palm towards us, fingers up: a hand making a sign. */
+export const hand: Glyph = p => {
+  p.line([[-0.45, 0.9], [-0.5, 0.05], [0.4, 0.05], [0.45, 0.9]], 'ink', 3, true, 'tint');
+  [-0.36, -0.12, 0.12, 0.34].forEach((x, i) => p.line([[x, 0.05], [x + (x < 0 ? -0.06 : 0.06), i === 0 || i === 3 ? -0.6 : -0.9]], 'ink', 3.5));
+  p.line([[-0.5, 0.5], [-0.8, 0.1], [-0.95, -0.15]], 'ink', 3.5);
+};
+
+/** Idli (इडली) on a plate: three white rounds, with a bowl of sambhar beside. */
+export const idli: Glyph = p => {
+  p.line(arc([0, 0.45], 1, 0, 360, 20, 0.3), 'ink', 2.5, true);
+  ([[-0.5, 0.3], [0, 0.35], [-0.25, 0.1]] as Pt[]).forEach(c => p.line(arc(c, 0.28, 0, 360, 12, 0.15), 'ink', 2.5, true, 'tint'));
+  p.line([[0.35, 0.05], ...arc([0.62, 0.05], 0.27, 180, 0, 8, 0.3), [0.89, 0.05]], 'ink', 2.5, true, 'accent');
+};
+
+/** Two dandiya sticks crossed, for the garba-dandiya dance. */
+export const dandiya: Glyph = p => {
+  p.line([[-0.8, 0.9], [0.8, -0.9]], 'accent', 6);
+  p.line([[0.8, 0.9], [-0.8, -0.9]], 'primary', 6);
+  ([[-0.4, 0.45], [0.4, -0.45], [0.4, 0.45], [-0.4, -0.45]] as Pt[]).forEach(c => p.ring(c, 0.07, 'ink', 2, true));
+};
+
+/** Dhokla (ढोकला): soft square cakes on a plate. */
+export const dhokla: Glyph = p => {
+  p.line(arc([0, 0.5], 1, 0, 360, 20, 0.3), 'ink', 2.5, true);
+  ([[-0.55, 0.35], [0, 0.35], [0.55, 0.35], [-0.28, -0.1], [0.28, -0.1]] as Pt[]).forEach(([x, y]) => p.line([[x - 0.24, y - 0.2], [x + 0.24, y - 0.2], [x + 0.24, y + 0.2], [x - 0.24, y + 0.2]], 'ink', 2.5, true, 'accent'));
+};
