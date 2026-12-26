@@ -1,0 +1,310 @@
+/**
+ * Drawing helpers for Class 3 Arts (Bansuri – I), chapters 1 to 10: visual art (1 to 5) and music (6 to 10).
+ * Pure geometry on a `Draw`, in the kit's plain line-art style; no randomness, no React, no shared kit file changed.
+ * Glyphs draw in the -1..1 unit box (y down); pass them to `glyph(d, g, { at, size })` from figures.ts.
+ *
+ * Colour is never the only signal: a colour name is always written as a word and tied to an object (red like a
+ * tomato), and a colour area is shown by a hatch pattern (lines in one direction per colour), so where two
+ * colours overlap the picture shows a new, crossed pattern.
+ */
+import type { Draw, Opts } from '@/lineart/draw';
+import { arc, type Glyph } from '@/lineart/gen/figures';
+import type { Check } from '@/lineart/lessons/types';
+import type { Bi, Pt } from '@/lineart/scene';
+
+/** `cap('Look', 'देखो')`: a short bilingual text. */
+export const cap = (en: string, hi: string): Bi => ({ en, hi });
+/** Text that reads the same in both languages (numbers, bols written in Roman letters). */
+export const same = (t: string): Bi => ({ en: t, hi: t });
+
+/** A label (size 14 unless given) centred on `p`; `p` is near the text's baseline. */
+export function label(d: Draw, p: Pt, text: string | Bi, o: Opts = {}): void {
+  d.text(p, text, { size: 14, ...o });
+}
+
+/** A quick check whose right answer sits at `slot` among the wrong ones (so answers do not always come first). */
+export function ask(question: Bi, right: Bi, wrong: readonly Bi[], why: Bi, slot = 0): Check {
+  const pos = Math.max(0, Math.min(slot, wrong.length));
+  const options = [...wrong.slice(0, pos), right, ...wrong.slice(pos)];
+  return { question, options, answer: options.indexOf(right), why };
+}
+
+/** An arrow from `a` to `b` with a small head. */
+export function arrow(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const n = Math.hypot(dx, dy) || 1;
+  const ux = dx / n;
+  const uy = dy / n;
+  const at = o.at ?? d.t;
+  d.line(a, b, { stroke: 2.5, ...o, at });
+  d.path(
+    [
+      [b[0] - ux * 9 - uy * 6, b[1] - uy * 9 + ux * 6],
+      b,
+      [b[0] - ux * 9 + uy * 6, b[1] - uy * 9 - ux * 6],
+    ],
+    { stroke: 2.5, ...o, at: at + 0.3, dur: 0.2 },
+  );
+}
+
+/** A tick (a "yes" mark that is a shape, not only a colour). */
+export function tick(d: Draw, c: Pt, o: Opts = {}): void {
+  d.path([[c[0] - 8, c[1]], [c[0] - 2, c[1] + 7], [c[0] + 9, c[1] - 8]], { role: 'primary', stroke: 3.5, ...o });
+}
+
+/** A cross (a "no" mark). */
+export function cross(d: Draw, c: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.line([c[0] - 7, c[1] - 7], [c[0] + 7, c[1] + 7], { role: 'accent', stroke: 3.5, ...o, at });
+  d.line([c[0] + 7, c[1] - 7], [c[0] - 7, c[1] + 7], { role: 'accent', stroke: 3.5, ...o, at });
+}
+
+/** Points on an ellipse (closed when drawn with `poly`). */
+export function ellipse(c: Pt, rx: number, ry: number, n = 28): Pt[] {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    return [c[0] + rx * Math.cos(a), c[1] + ry * Math.sin(a)] as Pt;
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Lines (chapter 1, "Play with Lines").
+
+/** The eight kinds of line the book asks for, in its order. */
+export const LINE_KINDS = ['wavy', 'zigzag', 'dotted', 'dashed', 'standing', 'sleeping', 'sloping', 'swirling'] as const;
+export type LineKind = (typeof LINE_KINDS)[number];
+
+/** Each line kind's name, as the English and Hindi books print it. */
+export const LINE_NAMES: Record<LineKind, Bi> = {
+  wavy: cap('Wavy line', 'लहरदार रेखा'),
+  zigzag: cap('Zigzag line', 'टेढ़ी-मेढ़ी रेखा'),
+  dotted: cap('Dotted line', 'बिंदुदार रेखा'),
+  dashed: cap('Dashed line', 'टूटी रेखा'),
+  standing: cap('Standing line', 'खड़ी रेखा'),
+  sleeping: cap('Sleeping line', 'पड़ी रेखा'),
+  sloping: cap('Sloping line', 'तिरछी रेखा'),
+  swirling: cap('Swirling line', 'घुमावदार रेखा'),
+};
+
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Draws one kind of line inside a box. Wavy, zigzag, dotted, dashed and sleeping lines run across the middle;
+ * a standing line runs down the middle; a sloping line goes corner to corner; a swirling line spirals out.
+ */
+export function drawLine(d: Draw, kind: LineKind, b: Box, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const st = o.stroke ?? 3;
+  const base: Opts = { role: 'ink', ...o, stroke: st, at, dur: o.dur ?? 0.8 };
+  const midY = b.y + b.h / 2;
+  const midX = b.x + b.w / 2;
+  if (kind === 'wavy') {
+    const pts: Pt[] = Array.from({ length: 41 }, (_, i) => [b.x + (b.w * i) / 40, midY + (b.h / 2) * 0.8 * Math.sin((i / 40) * Math.PI * 4)] as Pt);
+    d.path(pts, base);
+  } else if (kind === 'zigzag') {
+    const n = 8;
+    const pts: Pt[] = Array.from({ length: n + 1 }, (_, i) => [b.x + (b.w * i) / n, i % 2 === 0 ? b.y + b.h * 0.1 : b.y + b.h * 0.9] as Pt);
+    d.path(pts, base);
+  } else if (kind === 'dotted') {
+    const n = 11;
+    for (let i = 0; i < n; i++) {
+      d.circle([b.x + (b.w * i) / (n - 1), midY], st * 0.9, { ...base, fill: base.role, fillOpacity: 1, at: at + i * 0.05, dur: 0.15 });
+    }
+  } else if (kind === 'dashed') {
+    const n = 7;
+    const seg = b.w / (n * 2 - 1);
+    for (let i = 0; i < n; i++) {
+      const x = b.x + i * seg * 2;
+      d.line([x, midY], [x + seg, midY], { ...base, at: at + i * 0.08, dur: 0.15 });
+    }
+  } else if (kind === 'standing') {
+    d.line([midX, b.y], [midX, b.y + b.h], base);
+  } else if (kind === 'sleeping') {
+    d.line([b.x, midY], [b.x + b.w, midY], base);
+  } else if (kind === 'sloping') {
+    d.line([b.x + b.w * 0.15, b.y + b.h], [b.x + b.w * 0.85, b.y], base);
+  } else {
+    const r = Math.min(b.w, b.h) / 2;
+    const pts: Pt[] = Array.from({ length: 61 }, (_, i) => {
+      const t = i / 60;
+      const a = t * Math.PI * 5;
+      return [midX + r * t * Math.cos(a), midY + r * t * Math.sin(a)] as Pt;
+    });
+    d.path(pts, base);
+  }
+}
+
+/** A wandering scribble (a line that goes where it likes), drawn slowly. */
+export function scribble(d: Draw, c: Pt, w: number, h: number, o: Opts = {}): void {
+  const pts: Pt[] = Array.from({ length: 121 }, (_, i) => {
+    const t = (i / 120) * Math.PI * 2;
+    return [c[0] + (w / 2) * (0.65 * Math.sin(3 * t) + 0.35 * Math.sin(8 * t + 1)), c[1] + (h / 2) * (0.6 * Math.cos(2 * t) + 0.4 * Math.sin(7 * t))] as Pt;
+  });
+  d.path(pts, { stroke: 2.5, dur: 1.4, ...o });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Colour as patterns (chapter 1 overlap, and anywhere a colour must be shown).
+
+/** The book's three starting colours, each tied to a thing a child knows and to a hatch direction (degrees). */
+export const COLOURS = {
+  red: { name: cap('Red', 'लाल'), like: cap('like a tomato', 'टमाटर जैसा'), angle: 0 },
+  yellow: { name: cap('Yellow', 'पीला'), like: cap('like a banana', 'केले जैसा'), angle: 90 },
+  blue: { name: cap('Blue', 'नीला'), like: cap('like the sky', 'आसमान जैसा'), angle: 45 },
+} as const;
+export type ColourName = keyof typeof COLOURS;
+
+/** What two of the starting colours make where they overlap, each tied to a thing. */
+export const MIXES = [
+  { a: 'red', b: 'yellow', makes: cap('Orange', 'नारंगी'), like: cap('like an orange', 'संतरे जैसा') },
+  { a: 'yellow', b: 'blue', makes: cap('Green', 'हरा'), like: cap('like a leaf', 'पत्ते जैसा') },
+  { a: 'red', b: 'blue', makes: cap('Purple', 'बैंगनी'), like: cap('like a brinjal', 'बैंगन जैसा') },
+] as const satisfies ReadonlyArray<{ a: ColourName; b: ColourName; makes: Bi; like: Bi }>;
+
+/** Parallel lines across a circle, `gap` apart, at `angle` degrees: a circle coloured in as a pattern. */
+export function hatchCircle(d: Draw, c: Pt, r: number, angle: number, gap: number, o: Opts = {}): void {
+  const a = (angle * Math.PI) / 180;
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  const at = o.at ?? d.t;
+  let k = 0;
+  for (let off = -r + gap / 2; off < r; off += gap) {
+    const half = Math.sqrt(Math.max(0, r * r - off * off));
+    const cx = c[0] - uy * off;
+    const cy = c[1] + ux * off;
+    d.line([cx - ux * half, cy - uy * half], [cx + ux * half, cy + uy * half], { role: 'ink', stroke: 1, dur: 0.2, ...o, at: at + k * 0.03 });
+    k++;
+  }
+}
+
+/** Parallel lines across a rectangle at 0 (across), 90 (up and down) or 45 degrees (slanting). */
+export function hatchRect(d: Draw, a: Pt, b: Pt, angle: 0 | 45 | 90, gap: number, o: Opts = {}): void {
+  const [x0, y0] = a;
+  const [x1, y1] = b;
+  const at = o.at ?? d.t;
+  const base: Opts = { role: 'ink', stroke: 1, dur: 0.2, ...o };
+  if (angle === 0) {
+    for (let y = y0 + gap / 2, k = 0; y < y1; y += gap, k++) d.line([x0, y], [x1, y], { ...base, at: at + k * 0.03 });
+  } else if (angle === 90) {
+    for (let x = x0 + gap / 2, k = 0; x < x1; x += gap, k++) d.line([x, y0], [x, y1], { ...base, at: at + k * 0.03 });
+  } else {
+    const w = x1 - x0;
+    const h = y1 - y0;
+    for (let s = gap, k = 0; s < w + h; s += gap, k++) {
+      const p: Pt = [x0 + Math.max(0, s - h), y0 + Math.min(s, h)];
+      const q: Pt = [x0 + Math.min(s, w), y0 + Math.max(0, s - w)];
+      d.line(p, q, { ...base, at: at + k * 0.03 });
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Glyphs for chapter 1 (objects, the trace-cut-overlap objects, colours tied to things, bottles, clay).
+
+/** A hammer (an object used for working). */
+export const hammer: Glyph = p => {
+  p.line([[-0.15, -0.3], [0.65, 0.95]], 'ink', 4);
+  p.line([[-0.75, -0.55], [0.15, -1], [0.4, -0.55], [-0.5, -0.1]], 'ink', 3, true, 'tint');
+};
+
+/** An envelope (one of the book's three objects to trace). */
+export const envelope: Glyph = p => {
+  p.line([[-1, -0.6], [1, -0.6], [1, 0.6], [-1, 0.6]], 'ink', 3, true);
+  p.line([[-1, -0.6], [0, 0.1], [1, -0.6]], 'ink', 2.5);
+};
+
+/** A spinning top (lattoo), a wooden toy. */
+export const spinningTop: Glyph = p => {
+  p.line([[-0.75, -0.35], [0.75, -0.35], [0.1, 0.85], [-0.1, 0.85]], 'ink', 3, true, 'tint');
+  p.line([[-0.75, -0.35], ...arc([0, -0.35], 0.75, 180, 360, 10, 0.35), [0.75, -0.35]], 'ink', 3);
+  p.line([[0, -0.7], [0, -1]], 'ink', 3);
+  p.line([[-0.55, -0.1], [0.55, -0.1]], 'accent', 2);
+  p.line([[0, 0.85], [0, 1]], 'ink', 2);
+};
+
+/** A tomato (red). */
+export const tomato: Glyph = p => {
+  p.line(arc([0, 0.15], 0.8, 0, 360, 18, 0.7), 'ink', 3, true, 'tint');
+  p.line([[-0.35, -0.6], [0, -0.42], [0.35, -0.6]], 'primary', 2.5);
+  p.line([[0, -0.5], [0, -0.85]], 'primary', 2.5);
+};
+
+/** An orange (the fruit). */
+export const orangeFruit: Glyph = p => {
+  p.ring([0, 0.15], 0.78, 'ink', 3, false);
+  p.ring([0, -0.55], 0.05, 'ink', 2, true);
+  p.line([[0.05, -0.6], [0.45, -0.95], [0.65, -0.7], [0.05, -0.6]], 'primary', 2, true, 'primary');
+};
+
+/** A brinjal (purple): a long, leaning oval with a green cap. */
+export const brinjal: Glyph = p => {
+  const a = (-35 * Math.PI) / 180;
+  const body: Pt[] = Array.from({ length: 24 }, (_, i) => {
+    const t = (i / 24) * Math.PI * 2;
+    const x = 0.42 * Math.cos(t);
+    const y = 0.8 * Math.sin(t);
+    return [0.05 + x * Math.cos(a) - y * Math.sin(a), 0.15 + x * Math.sin(a) + y * Math.cos(a)] as Pt;
+  });
+  p.line(body, 'ink', 3, true);
+  p.line([[-0.05, -0.75], [0.3, -0.55], [0.5, -0.4]], 'primary', 3);
+  p.line([[0.4, -0.6], [0.65, -0.95]], 'primary', 3);
+};
+
+/** A bottle cap seen from the side, with a happy face (the cap who lost its bottle). */
+export const bottleCap: Glyph = p => {
+  p.line([[-0.8, -0.5], [0.8, -0.5], [0.8, 0.6], [-0.8, 0.6]], 'ink', 3, true);
+  for (let i = 0; i < 7; i++) p.line([[-0.6 + i * 0.2, -0.5], [-0.6 + i * 0.2, -0.25]], 'grid', 1.5);
+  p.ring([-0.3, 0.05], 0.07, 'ink', 2, true);
+  p.ring([0.3, 0.05], 0.07, 'ink', 2, true);
+  p.line(arc([0, 0.15], 0.25, 20, 160, 6), 'ink', 2);
+};
+
+/** A bottle outline from a list of half-widths down its height (neck first), standing on `foot`. */
+export function bottleShape(d: Draw, foot: Pt, h: number, halfWidths: readonly number[], o: Opts = {}): { top: Pt } {
+  const n = halfWidths.length - 1;
+  const left: Pt[] = halfWidths.map((w, i) => [foot[0] - w, foot[1] - h + (h * i) / n] as Pt);
+  const right: Pt[] = halfWidths.map((w, i) => [foot[0] + w, foot[1] - h + (h * i) / n] as Pt);
+  d.poly([...left, ...right.reverse()], { stroke: 3, dur: 0.7, ...o });
+  return { top: [foot[0], foot[1] - h] };
+}
+
+/** A small cap sitting on a bottle top. */
+export function capOn(d: Draw, top: Pt, w: number, o: Opts = {}): void {
+  d.rect([top[0] - w, top[1] - 10], [top[0] + w, top[1]], { role: 'accent', stroke: 2.5, fill: 'accent', fillOpacity: 0.3, dur: 0.3, ...o });
+}
+
+/** A pot (matka) with a round body, a short neck and a lip: half-width `w`, standing on `foot`. */
+export function pot(d: Draw, foot: Pt, w: number, h: number, o: Opts = {}): { mouth: Pt; mid: Pt } {
+  const [x, y] = foot;
+  const body = arc([x, y - h * 0.42], w, 235, -55, 22, h * 0.42);
+  const neck = w * 0.45;
+  const pts: Pt[] = [[x - neck, y - h * 0.88], ...body, [x + neck, y - h * 0.88]];
+  d.path(pts, { stroke: 3, dur: 0.8, ...o });
+  d.poly(ellipse([x, y - h * 0.9], neck * 1.25, Math.max(3, h * 0.05), 16), { stroke: 2.5, dur: 0.3, ...o, at: (o.at ?? d.t) + 0.6 });
+  return { mouth: [x, y - h * 0.9], mid: [x, y - h * 0.42] };
+}
+
+/** A potter's wheel: a flat round top on a short stand, seen from the side; `c` is the middle of the top. */
+export function potterWheel(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  d.poly(ellipse(c, r, r * 0.22, 24), { stroke: 3, dur: 0.5, ...o });
+  d.line([c[0], c[1] + r * 0.22], [c[0], c[1] + r * 0.7], { stroke: 4, dur: 0.3, ...o });
+  d.poly(ellipse([c[0], c[1] + r * 0.75], r * 0.55, r * 0.12, 16), { stroke: 2.5, dur: 0.3, ...o });
+}
+
+/** Curved "turning" marks beside a round thing (a wheel that spins). */
+export function spinMarks(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.path(arc(c, r, 200, 250, 6, r * 0.35), { role: 'primary', stroke: 2, ...o, at });
+  d.path(arc(c, r, -70, -20, 6, r * 0.35), { role: 'primary', stroke: 2, ...o, at: at + 0.2 });
+}
+
+/** A stick (the clay tool that adds dots and lines), from `a` to `b`. */
+export function stickTool(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  d.line(a, b, { role: 'accent', stroke: 4, dur: 0.3, ...o });
+}
