@@ -308,3 +308,94 @@ export function spinMarks(d: Draw, c: Pt, r: number, o: Opts = {}): void {
 export function stickTool(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
   d.line(a, b, { role: 'accent', stroke: 4, dur: 0.3, ...o });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Plants (chapter 2): leaves, flowers, a jali (carved grill), a mortar and pestle.
+
+/** Points round a leaf: pointed at both ends, `w` the half-width, `h` the half-length, turned by `tilt` degrees. */
+export function leafPoints(c: Pt, w: number, h: number, tilt = 0, round = 0.8): Pt[] {
+  const a = (tilt * Math.PI) / 180;
+  const pts: Pt[] = [];
+  const side = (sgn: number) => {
+    for (let i = 0; i <= 10; i++) {
+      const t = sgn > 0 ? i / 10 : 1 - i / 10;
+      const y = -h + 2 * h * t;
+      const half = w * Math.pow(Math.sin(Math.PI * t), round);
+      pts.push([sgn * half, y]);
+    }
+  };
+  side(1);
+  side(-1);
+  return pts.map(([x, y]) => [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)] as Pt);
+}
+
+/** A leaf with its middle vein and side veins (the lines a child finds on a real leaf). */
+export function leaf(d: Draw, c: Pt, w: number, h: number, o: Opts & { tilt?: number; veins?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  const tilt = o.tilt ?? 0;
+  const a = (tilt * Math.PI) / 180;
+  const rot = (x: number, y: number): Pt => [c[0] + x * Math.cos(a) - y * Math.sin(a), c[1] + x * Math.sin(a) + y * Math.cos(a)];
+  d.poly(leafPoints(c, w, h, tilt), { stroke: 2.5, dur: 0.6, ...o, at });
+  if (o.veins === false) return;
+  d.line(rot(0, -h), rot(0, h * 1.25), { stroke: 1.5, role: o.role ?? 'ink', at: at + 0.5, dur: 0.3 });
+  [-0.45, -0.1, 0.25].forEach((t, i) => {
+    const y = h * t;
+    const half = w * 0.7 * Math.sin(Math.PI * (t + 1) / 2);
+    d.line(rot(0, y + h * 0.18), rot(-half, y - h * 0.05), { stroke: 1.2, role: o.role ?? 'ink', at: at + 0.6 + i * 0.1, dur: 0.2 });
+    d.line(rot(0, y + h * 0.18), rot(half, y - h * 0.05), { stroke: 1.2, role: o.role ?? 'ink', at: at + 0.6 + i * 0.1, dur: 0.2 });
+  });
+}
+
+/** A flower: `n` oval petals round a centre of radius `r * 0.3`. */
+export function flower(d: Draw, c: Pt, r: number, n = 6, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  for (let i = 0; i < n; i++) {
+    const tilt = (360 / n) * i;
+    const a = (tilt * Math.PI) / 180;
+    const pc: Pt = [c[0] + Math.sin(a) * r * 0.62, c[1] - Math.cos(a) * r * 0.62];
+    d.poly(leafPoints(pc, r * 0.28, r * 0.42, tilt, 0.6), { stroke: 2, dur: 0.3, ...o, at: at + i * 0.08 });
+  }
+  d.circle(c, r * 0.24, { role: 'accent', stroke: 2, fill: 'accent', fillOpacity: 0.5, dur: 0.3, ...o, at: at + n * 0.08 });
+}
+
+/** A round-topped (arched) window outline from x0 to x1, bottom at y1, arch starting at yArch. */
+export function archPoints(x0: number, x1: number, yArch: number, y1: number): Pt[] {
+  const r = (x1 - x0) / 2;
+  return [[x0, y1], [x0, yArch], ...arc([x0 + r, yArch], r, 180, 360, 16), [x1, yArch], [x1, y1]];
+}
+
+/** Is `p` inside an arched window? */
+function insideArch(p: Pt, x0: number, x1: number, yArch: number, y1: number, pad: number): boolean {
+  const r = (x1 - x0) / 2;
+  const cx = x0 + r;
+  if (p[0] < x0 + pad || p[0] > x1 - pad || p[1] > y1 - pad) return false;
+  if (p[1] >= yArch) return true;
+  return Math.hypot(p[0] - cx, p[1] - yArch) <= r - pad;
+}
+
+/** A jali: an arched window filled with a carved geometric pattern (rows of small diamonds or circles). */
+export function jaliWindow(d: Draw, x0: number, x1: number, yArch: number, y1: number, o: Opts & { motif?: 'diamond' | 'circle'; gap?: number } = {}): void {
+  const at = o.at ?? d.t;
+  d.poly(archPoints(x0, x1, yArch, y1), { stroke: 3, dur: 0.6, ...o, at });
+  const gap = o.gap ?? 16;
+  const top = yArch - (x1 - x0) / 2;
+  let k = 0;
+  for (let y = top + gap * 0.8; y < y1; y += gap) {
+    const row = Math.round((y - top) / gap);
+    for (let x = x0 + gap / 2 + (row % 2 ? gap / 2 : 0); x < x1; x += gap) {
+      if (!insideArch([x, y], x0, x1, yArch, y1, gap * 0.45)) continue;
+      const s = gap * 0.32;
+      const opts: Opts = { stroke: 1.5, role: o.role ?? 'ink', at: at + 0.5 + k * 0.01, dur: 0.2 };
+      if (o.motif === 'circle') d.circle([x, y], s, opts);
+      else d.poly([[x, y - s], [x + s, y], [x, y + s], [x - s, y]], opts);
+      k++;
+    }
+  }
+}
+
+/** A mortar and pestle (for crushing leaves, flowers and fruit into colour). */
+export const mortar: Glyph = p => {
+  p.line(arc([0, -0.1], 0.8, 180, 0, 12, 0.85), 'ink', 3, true);
+  p.line([[-0.85, -0.1], [0.85, -0.1]], 'ink', 3);
+  p.line([[0.05, 0.2], [0.75, -0.95]], 'ink', 5);
+};
