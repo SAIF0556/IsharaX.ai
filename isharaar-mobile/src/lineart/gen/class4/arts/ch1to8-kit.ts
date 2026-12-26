@@ -370,3 +370,123 @@ export const toothbrush: Glyph = p => {
     p.line([[x, y], [x - 0.12, y - 0.16]], 'ink', 2);
   });
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 2 (Textures in Nature): textures, trees, leaves, frottage, collage and leaf printing.
+
+/** The four textures the book names, felt by touch. */
+export type TextureKind = 'rough' | 'smooth' | 'bumpy' | 'soft';
+
+/**
+ * A square swatch that shows a texture as lines: rough is short broken jagged marks, smooth is an empty face with a
+ * shine, bumpy is rows of little circles, soft is curly fluff.
+ */
+export function textureSwatch(d: Draw, kind: TextureKind, c: Pt, s: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = c;
+  const h = s / 2;
+  d.rect([x - h, y - h], [x + h, y + h], { stroke: 2.5, dur: 0.3, ...o, at });
+  const t0 = at + 0.3;
+  if (kind === 'rough') {
+    for (let r = 0; r < 5; r++) {
+      const yy = y - h + (s * (r + 0.5)) / 5;
+      const pts: Pt[] = Array.from({ length: 9 }, (_, i) => [x - h + 4 + (i * (s - 8)) / 8, yy + ((i + r) % 3 === 0 ? -3 : (i + r) % 3 === 1 ? 3 : 0)] as Pt);
+      d.path(pts, { stroke: 1.8, dur: 0.2, ...o, at: t0 + r * 0.08 });
+    }
+  } else if (kind === 'smooth') {
+    d.path(arc([x + h * 0.2, y + h * 0.2], h * 0.55, 200, 260, 6), { stroke: 2, role: 'grid', dur: 0.2, ...o, at: t0 });
+    d.path(arc([x + h * 0.2, y + h * 0.2], h * 0.35, 205, 250, 5), { stroke: 2, role: 'grid', dur: 0.2, ...o, at: t0 + 0.1 });
+  } else if (kind === 'bumpy') {
+    let k = 0;
+    for (let r = 0; r < 4; r++) {
+      for (let i = 0; i < 4; i++) {
+        d.circle([x - h + (s * (i + 0.5 + (r % 2) * 0.25)) / 4.3, y - h + (s * (r + 0.5)) / 4], s / 14, { stroke: 1.5, dur: 0.1, ...o, at: t0 + k * 0.02 });
+        k++;
+      }
+    }
+  } else {
+    for (let r = 0; r < 3; r++) {
+      for (let i = 0; i < 3; i++) {
+        const cc: Pt = [x - h + (s * (i + 0.5)) / 3, y - h + (s * (r + 0.5)) / 3];
+        d.path(arc(cc, s / 9, 0, 300, 8), { stroke: 1.5, dur: 0.15, ...o, at: t0 + (r * 3 + i) * 0.03 });
+      }
+    }
+  }
+}
+
+/** Points round a leaf: pointed at both ends, `w` the half-width, `h` the half-length, turned by `tilt` degrees. */
+export function leafPoints(c: Pt, w: number, h: number, tilt = 0, round = 0.8): Pt[] {
+  const a = (tilt * Math.PI) / 180;
+  const pts: Pt[] = [];
+  const side = (sgn: number): void => {
+    for (let i = 0; i <= 10; i++) {
+      const t = sgn > 0 ? i / 10 : 1 - i / 10;
+      const yy = -h + 2 * h * t;
+      const half = w * Math.pow(Math.sin(Math.PI * t), round);
+      pts.push([sgn * half, yy]);
+    }
+  };
+  side(1);
+  side(-1);
+  return pts.map(([px, py]) => [c[0] + px * Math.cos(a) - py * Math.sin(a), c[1] + px * Math.sin(a) + py * Math.cos(a)] as Pt);
+}
+
+/** A leaf with its middle vein and side veins. */
+export function leafShape(d: Draw, c: Pt, w: number, h: number, o: Opts & { tilt?: number; veins?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  const tilt = o.tilt ?? 0;
+  const a = (tilt * Math.PI) / 180;
+  const rot = (px: number, py: number): Pt => [c[0] + px * Math.cos(a) - py * Math.sin(a), c[1] + px * Math.sin(a) + py * Math.cos(a)];
+  const role = o.role ?? 'ink';
+  d.poly(leafPoints(c, w, h, tilt), { stroke: 2.5, dur: 0.5, ...o, at });
+  if (o.veins === false) return;
+  d.line(rot(0, -h), rot(0, h * 1.25), { stroke: 1.5, role, at: at + 0.4, dur: 0.3, dash: o.dash, hideAt: o.hideAt, move: o.move });
+  [-0.45, -0.1, 0.25].forEach((t, i) => {
+    const yy = h * t;
+    const half = w * 0.7 * Math.sin((Math.PI * (t + 1)) / 2);
+    const vo: Opts = { stroke: 1.2, role, at: at + 0.5 + i * 0.1, dur: 0.2, dash: o.dash, hideAt: o.hideAt, move: o.move };
+    d.line(rot(0, yy + h * 0.18), rot(-half, yy - h * 0.05), vo);
+    d.line(rot(0, yy + h * 0.18), rot(half, yy - h * 0.05), vo);
+  });
+}
+
+/** A crayon: a wrapped stick with a pointed tip (tip at the top). */
+export const crayon: Glyph = p => {
+  p.line([[-0.25, -0.45], [0, -1], [0.25, -0.45]], 'ink', 2.5, true, 'accent');
+  p.line([[-0.25, -0.45], [0.25, -0.45], [0.25, 1], [-0.25, 1]], 'ink', 2.5, true);
+  p.line([[-0.25, -0.1], [0.25, -0.1]], 'ink', 1.5);
+  p.line([[-0.25, 0.7], [0.25, 0.7]], 'ink', 1.5);
+};
+
+/** A sponge: a soft block full of holes. */
+export const sponge: Glyph = p => {
+  p.line([[-0.9, -0.5], [0.9, -0.5], [0.9, 0.5], [-0.9, 0.5]], 'ink', 3, true, 'tint');
+  ([[-0.5, -0.15], [0, 0.15], [0.5, -0.2], [-0.2, -0.3], [0.35, 0.25], [-0.6, 0.25]] as const).forEach(c => p.ring(c, 0.07, 'ink', 1.5));
+};
+
+/** A tree drawn so each part shows: roots, trunk, branches, leaves, a flower, fruits and a thorn. */
+export function partsTree(d: Draw, foot: Pt, h: number, o: Opts = {}): Record<'roots' | 'trunk' | 'branch' | 'leaves' | 'flower' | 'fruit' | 'thorn', Pt> {
+  const at = o.at ?? d.t;
+  const [x, y] = foot;
+  const k = h / 160;
+  const P = (dx: number, dy: number): Pt => [x + dx * k, y - dy * k];
+  d.poly([P(-12, 0), P(-9, 70), P(9, 70), P(12, 0)], { stroke: 3, ...o, at });
+  d.path([P(-9, 66), P(-40, 100), P(-60, 106)], { stroke: 3, ...o, at: at + 0.3 });
+  d.path([P(9, 66), P(42, 96), P(62, 100)], { stroke: 3, ...o, at: at + 0.35 });
+  d.path([P(0, 70), P(0, 112)], { stroke: 3, ...o, at: at + 0.4 });
+  d.path([P(-12, 0), P(-30, -12), P(-44, -14)], { stroke: 2, ...o, at: at + 0.5 });
+  d.path([P(12, 0), P(28, -10), P(40, -16)], { stroke: 2, ...o, at: at + 0.55 });
+  d.path([P(0, 0), P(4, -16)], { stroke: 2, ...o, at: at + 0.6 });
+  d.poly(ellipse(P(0, 118), 74 * k, 40 * k, 24), { stroke: 2.5, role: 'primary', ...o, at: at + 0.8 });
+  leafShape(d, P(-58, 116), 7 * k, 12 * k, { tilt: -40, veins: false, role: 'primary', at: at + 1 });
+  leafShape(d, P(56, 120), 7 * k, 12 * k, { tilt: 40, veins: false, role: 'primary', at: at + 1 });
+  d.circle(P(-30, 106), 6 * k, { stroke: 2, role: 'accent', fill: 'accent', fillOpacity: 0.35, ...o, at: at + 1.2 });
+  d.circle(P(24, 100), 6 * k, { stroke: 2, role: 'accent', fill: 'accent', fillOpacity: 0.35, ...o, at: at + 1.25 });
+  [0, 72, 144, 216, 288].forEach((deg, i) => {
+    const r = (deg * Math.PI) / 180;
+    const c = P(28, 136);
+    d.circle([c[0] + Math.sin(r) * 5 * k, c[1] - Math.cos(r) * 5 * k], 3.5 * k, { stroke: 1.5, ...o, at: at + 1.3 + i * 0.03 });
+  });
+  d.path([P(9, 40), P(18, 44), P(9, 48)], { stroke: 2, ...o, at: at + 1.4 });
+  return { roots: P(-30, -12), trunk: P(10, 30), branch: P(-48, 102), leaves: P(-58, 116), flower: P(28, 136), fruit: P(24, 100), thorn: P(18, 44) };
+}
