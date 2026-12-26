@@ -256,8 +256,9 @@ export function face(d: Draw, c: Pt, r: number, mood: Mood, o: Opts = {}): void 
     // Brows: angry slope down to the middle, sad and afraid slope up to the middle, wonder high and round.
     const bx = x + s * ex;
     const by = ey - r * 0.28;
-    if (mood === 'angry') d.line([bx - s * r * 0.2, by - r * 0.1], [bx + s * r * 0.18, by + r * 0.06], { ...op, stroke: 3 });
-    if (mood === 'sad' || mood === 'afraid') d.line([bx - s * r * 0.2, by + r * 0.06], [bx + s * r * 0.18, by - r * 0.08], { ...op, stroke: 2.5 });
+    // (bx - s * …) is the inner end of the brow, nearer the nose.
+    if (mood === 'angry') d.line([bx - s * r * 0.2, by + r * 0.06], [bx + s * r * 0.18, by - r * 0.1], { ...op, stroke: 3 });
+    if (mood === 'sad' || mood === 'afraid') d.line([bx - s * r * 0.2, by - r * 0.08], [bx + s * r * 0.18, by + r * 0.06], { ...op, stroke: 2.5 });
     if (mood === 'wonder') d.path(arc([bx, by + r * 0.04], r * 0.18, 200, 340, 6), { ...op, stroke: 2.5 });
   });
   const my = y + r * 0.42;
