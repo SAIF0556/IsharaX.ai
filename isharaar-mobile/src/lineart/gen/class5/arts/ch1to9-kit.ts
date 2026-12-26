@@ -1,0 +1,512 @@
+/**
+ * Drawing helpers for Class 5 Arts (Bansuri), chapters 1 to 9: visual art (1 to 5) and theatre (6 to 9).
+ * Pure geometry on a `Draw`, in the kit's plain line-art style; no randomness, no React, no shared kit file changed.
+ * Glyphs draw in the -1..1 unit box (y down); pass them to `glyph(d, g, { at, size })` from figures.ts.
+ *
+ * Colour is never the only signal: a colour is always named in words and tied to a thing (red like a tomato),
+ * and a coloured area is shown by a hatch pattern (lines in one direction per colour).
+ */
+import type { Draw, Opts } from '@/lineart/draw';
+import { arc, type Glyph } from '@/lineart/gen/figures';
+import type { Check } from '@/lineart/lessons/types';
+import type { Bi, Pt } from '@/lineart/scene';
+
+/** `cap('Look', 'देखो')`: a short bilingual text. */
+export const cap = (en: string, hi: string): Bi => ({ en, hi });
+/** Text that reads the same in both languages (numbers, symbols). */
+export const same = (t: string): Bi => ({ en: t, hi: t });
+
+/** A label (size 14 unless given) centred on `p`; `p` is near the text's baseline. */
+export function label(d: Draw, p: Pt, text: string | Bi, o: Opts = {}): void {
+  d.text(p, text, { size: 14, ...o });
+}
+
+/** A quick check whose right answer sits at `slot` among the wrong ones (so answers do not always come first). */
+export function ask(question: Bi, right: Bi, wrong: readonly Bi[], why: Bi, slot = 0): Check {
+  const pos = Math.max(0, Math.min(slot, wrong.length));
+  const options = [...wrong.slice(0, pos), right, ...wrong.slice(pos)];
+  return { question, options, answer: options.indexOf(right), why };
+}
+
+/** An arrow from `a` to `b` with a small head. */
+export function arrow(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const n = Math.hypot(dx, dy) || 1;
+  const ux = dx / n;
+  const uy = dy / n;
+  const at = o.at ?? d.t;
+  d.line(a, b, { stroke: 2.5, ...o, at });
+  d.path(
+    [
+      [b[0] - ux * 9 - uy * 6, b[1] - uy * 9 + ux * 6],
+      b,
+      [b[0] - ux * 9 + uy * 6, b[1] - uy * 9 - ux * 6],
+    ],
+    { stroke: 2.5, ...o, at: at + 0.3, dur: 0.2 },
+  );
+}
+
+/** A tick (a "yes" mark that is a shape, not only a colour). */
+export function tick(d: Draw, c: Pt, o: Opts = {}): void {
+  d.path([[c[0] - 8, c[1]], [c[0] - 2, c[1] + 7], [c[0] + 9, c[1] - 8]], { role: 'primary', stroke: 3.5, ...o });
+}
+
+/** A cross (a "no" mark). */
+export function cross(d: Draw, c: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.line([c[0] - 7, c[1] - 7], [c[0] + 7, c[1] + 7], { role: 'accent', stroke: 3.5, ...o, at });
+  d.line([c[0] + 7, c[1] - 7], [c[0] - 7, c[1] + 7], { role: 'accent', stroke: 3.5, ...o, at });
+}
+
+/** Points on an ellipse (closed when drawn with `poly`). */
+export function ellipse(c: Pt, rx: number, ry: number, n = 28): Pt[] {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    return [c[0] + rx * Math.cos(a), c[1] + ry * Math.sin(a)] as Pt;
+  });
+}
+
+/** A numbered circle (a step badge) at `c`. */
+export function badge(d: Draw, c: Pt, n: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.circle(c, 10, { stroke: 2, dur: 0.3, ...o, at });
+  d.text([c[0], c[1] + 5], String(n), { size: 13, dur: 0.2, ...o, at: at + 0.1 });
+}
+
+/** A rounded-corner box (a card, a frame, a sign board). */
+export function box(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const r = Math.min(8, (b[0] - a[0]) / 4, (b[1] - a[1]) / 4);
+  const pts: Pt[] = [
+    ...arc([a[0] + r, a[1] + r], r, 180, 270, 4),
+    ...arc([b[0] - r, a[1] + r], r, 270, 360, 4),
+    ...arc([b[0] - r, b[1] - r], r, 0, 90, 4),
+    ...arc([a[0] + r, b[1] - r], r, 90, 180, 4),
+  ];
+  d.poly(pts, { stroke: 2.5, dur: 0.5, ...o });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Colour as patterns (chapter 2 colour wheel, and anywhere a colour must be shown).
+
+/** The colours the book names, each tied to a thing a child knows and to a hatch direction (degrees). */
+export const COLOURS = {
+  red: { name: cap('Red', 'लाल'), like: cap('like a tomato', 'टमाटर जैसा'), angle: 0 },
+  yellow: { name: cap('Yellow', 'पीला'), like: cap('like a banana', 'केले जैसा'), angle: 90 },
+  blue: { name: cap('Blue', 'नीला'), like: cap('like the sky', 'आसमान जैसा'), angle: 45 },
+  orange: { name: cap('Orange', 'नारंगी'), like: cap('like an orange', 'संतरे जैसा'), angle: 135 },
+  green: { name: cap('Green', 'हरा'), like: cap('like a leaf', 'पत्ते जैसा'), angle: 20 },
+  purple: { name: cap('Purple', 'बैंगनी'), like: cap('like a brinjal', 'बैंगन जैसा'), angle: 70 },
+} as const;
+export type ColourName = keyof typeof COLOURS;
+
+/** Parallel lines across a circle, `gap` apart, at `angle` degrees: a circle coloured in as a pattern. */
+export function hatchCircle(d: Draw, c: Pt, r: number, angle: number, gap: number, o: Opts = {}): void {
+  const a = (angle * Math.PI) / 180;
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  const at = o.at ?? d.t;
+  let k = 0;
+  for (let off = -r + gap / 2; off < r; off += gap) {
+    const half = Math.sqrt(Math.max(0, r * r - off * off));
+    const cx = c[0] - uy * off;
+    const cy = c[1] + ux * off;
+    d.line([cx - ux * half, cy - uy * half], [cx + ux * half, cy + uy * half], { role: 'ink', stroke: 1, dur: 0.2, ...o, at: at + k * 0.02 });
+    k++;
+  }
+}
+
+/** Is point `p` inside the wedge of a circle (centre `c`, radius `r`) between angles a0 and a1 (degrees, a0 < a1)? */
+function inWedge(p: Pt, c: Pt, r: number, a0: number, a1: number): boolean {
+  const dx = p[0] - c[0];
+  const dy = p[1] - c[1];
+  if (Math.hypot(dx, dy) > r) return false;
+  let a = (Math.atan2(dy, dx) * 180) / Math.PI;
+  while (a < a0) a += 360;
+  return a <= a1;
+}
+
+/**
+ * One wedge of a colour wheel (angles in degrees, 0 = right, clockwise), filled with parallel hatch lines at
+ * `angle`, `gap` apart. The lines are clipped to the wedge by stepping along each one.
+ */
+export function hatchWedge(d: Draw, c: Pt, r: number, a0: number, a1: number, angle: number, gap: number, o: Opts = {}): void {
+  const a = (angle * Math.PI) / 180;
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  const at = o.at ?? d.t;
+  let k = 0;
+  for (let off = -r + gap / 2; off < r; off += gap) {
+    const half = Math.sqrt(Math.max(0, r * r - off * off));
+    const cx = c[0] - uy * off;
+    const cy = c[1] + ux * off;
+    let start: Pt | null = null;
+    let last: Pt | null = null;
+    const steps = 24;
+    for (let i = 0; i <= steps; i++) {
+      const t = -half + (2 * half * i) / steps;
+      const p: Pt = [cx + ux * t, cy + uy * t];
+      const inside = inWedge(p, c, r - 2, a0, a1);
+      if (inside && !start) start = p;
+      if (inside) last = p;
+      if ((!inside || i === steps) && start && last) {
+        if (Math.hypot(last[0] - start[0], last[1] - start[1]) > 2) {
+          d.line(start, last, { role: 'ink', stroke: 1, dur: 0.15, ...o, at: at + k * 0.02 });
+          k++;
+        }
+        start = null;
+        last = null;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Wheels and vehicles (chapter 1).
+
+/** A wheel: a rim, a hub and `spokes` spokes. */
+export function wheel(d: Draw, c: Pt, r: number, o: Opts & { spokes?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const n = o.spokes ?? 6;
+  d.circle(c, r, { stroke: 3, dur: 0.4, ...o, at });
+  d.circle(c, Math.max(2, r * 0.15), { stroke: 2, dur: 0.2, ...o, at: at + 0.2 });
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    d.line([c[0] + r * 0.15 * Math.cos(a), c[1] + r * 0.15 * Math.sin(a)], [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)], {
+      stroke: 1.5,
+      dur: 0.15,
+      ...o,
+      at: at + 0.3 + i * 0.03,
+    });
+  }
+}
+
+/** Curved "turning" marks beside a round thing (a wheel that spins). */
+export function spinMarks(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.path(arc(c, r, 200, 250, 6), { role: 'primary', stroke: 2, ...o, at });
+  d.path(arc(c, r, 20, 70, 6), { role: 'primary', stroke: 2, ...o, at: at + 0.2 });
+}
+
+/** A potter's wheel: a flat round top on a short stand, seen from the side; `c` is the middle of the top. */
+export function potterWheel(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  d.poly(ellipse(c, r, r * 0.22, 24), { stroke: 3, dur: 0.5, ...o });
+  d.line([c[0], c[1] + r * 0.22], [c[0], c[1] + r * 0.7], { stroke: 4, dur: 0.3, ...o });
+  d.poly(ellipse([c[0], c[1] + r * 0.75], r * 0.55, r * 0.12, 16), { stroke: 2.5, dur: 0.3, ...o });
+}
+
+/** A small clay pot (matka) standing on `foot`, half-width `w`. */
+export function clayPot(d: Draw, foot: Pt, w: number, h: number, o: Opts = {}): void {
+  const [x, y] = foot;
+  const body = arc([x, y - h * 0.42], w, 235, -55, 18, h * 0.42);
+  const neck = w * 0.45;
+  d.path([[x - neck, y - h * 0.9], ...body, [x + neck, y - h * 0.9]], { stroke: 3, dur: 0.6, ...o });
+}
+
+/** A bullock cart seen from the side: a box on one big wheel, with a pole in front. `g` is the ground y. */
+export function cart(d: Draw, x: number, g: number, s: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const r = 22 * s;
+  wheel(d, [x, g - r], r, { ...o, at, spokes: 8 });
+  d.rect([x - 40 * s, g - r - 26 * s], [x + 40 * s, g - r - 6 * s], { stroke: 3, ...o, at: at + 0.4 });
+  d.line([x + 40 * s, g - r - 10 * s], [x + 78 * s, g - r + 2 * s], { stroke: 3, ...o, at: at + 0.6 });
+}
+
+/** A giant wheel at a fair: a big wheel on two legs, with a cabin hanging at each spoke end. `c` is the hub. */
+export function giantWheel(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  wheel(d, c, r, { ...o, at, spokes: 8 });
+  d.line(c, [c[0] - r * 0.7, c[1] + r * 1.25], { stroke: 3, ...o, at: at + 0.3 });
+  d.line(c, [c[0] + r * 0.7, c[1] + r * 1.25], { stroke: 3, ...o, at: at + 0.3 });
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const p: Pt = [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)];
+    d.rect([p[0] - 6, p[1] + 2], [p[0] + 6, p[1] + 11], { stroke: 2, dur: 0.2, ...o, at: at + 0.6 + i * 0.05 });
+  }
+}
+
+/** Where the parts of a bus sit, so lessons can point at its shapes. */
+export interface BusShapes {
+  body: [Pt, Pt];
+  windows: Array<[Pt, Pt]>;
+  door: [Pt, Pt];
+  wheels: Pt[];
+  r: number;
+}
+
+/** The shapes of a bus whose body runs from x0 to x1 and whose wheels touch the ground at y `g`. */
+export function busShapes(x0: number, x1: number, g: number): BusShapes {
+  const w = x1 - x0;
+  const r = w * 0.085;
+  const top = g - r - w * 0.36;
+  const bottom = g - r * 0.6;
+  const winTop = top + w * 0.06;
+  const winBot = top + w * 0.17;
+  const ww = w * 0.13;
+  const windows: Array<[Pt, Pt]> = [0, 1, 2, 3].map(i => {
+    const x = x0 + w * 0.05 + i * (ww + w * 0.04);
+    return [[x, winTop], [x + ww, winBot]];
+  });
+  const door: [Pt, Pt] = [[x1 - w * 0.17, winTop], [x1 - w * 0.06, bottom - 2]];
+  return { body: [[x0, top], [x1, bottom]], windows, door, wheels: [[x0 + w * 0.2, g - r], [x1 - w * 0.31, g - r]], r };
+}
+
+/** A bus drawn from its shapes: a rectangle body, square windows, a door and two round wheels. */
+export function bus(d: Draw, x0: number, x1: number, g: number, o: Opts = {}): BusShapes {
+  const s = busShapes(x0, x1, g);
+  const at = o.at ?? d.t;
+  d.rect(s.body[0], s.body[1], { stroke: 3, dur: 0.6, ...o, at });
+  s.windows.forEach((wn, i) => d.rect(wn[0], wn[1], { stroke: 2, dur: 0.2, ...o, at: at + 0.5 + i * 0.1 }));
+  d.rect(s.door[0], s.door[1], { stroke: 2, dur: 0.3, ...o, at: at + 0.9 });
+  s.wheels.forEach((c, i) => wheel(d, c, s.r, { ...o, at: at + 1 + i * 0.2, spokes: 5 }));
+  return s;
+}
+
+/** A flat, hatched shadow on the ground under something from x0 to x1 (the sun is up and to the left). */
+export function groundShadow(d: Draw, x0: number, x1: number, g: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const pts = ellipse([(x0 + x1) / 2 + 14, g + 5], (x1 - x0) / 2 + 10, 6, 24);
+  d.poly(pts, { role: 'grid', stroke: 1.5, dur: 0.4, ...o, at });
+  for (let x = x0 + 4; x < x1 + 24; x += 8) d.line([x, g + 2], [x + 6, g + 8], { role: 'grid', stroke: 1, dur: 0.1, ...o, at: at + 0.3 });
+}
+
+/** An auto rickshaw: a curved roof, an open side, one wheel in front and one at the back. */
+export const autoRickshaw: Glyph = p => {
+  p.line([[-0.9, 0.55], [-0.95, -0.2], ...arc([-0.2, -0.2], 0.75, 180, 270, 6), [0.4, -0.95], [0.75, -0.3], [0.95, 0.1], [0.9, 0.55]], 'ink', 3, true);
+  p.line([[0.4, -0.95], [0.45, 0.3]], 'ink', 2.5);
+  p.line([[-0.6, -0.55], [0.1, -0.55], [0.1, 0.1], [-0.6, 0.1]], 'ink', 2, true);
+  p.ring([-0.55, 0.65], 0.28, 'ink', 3);
+  p.ring([0.6, 0.65], 0.28, 'ink', 3);
+};
+
+/** An aeroplane seen from the side. */
+export const aeroplane: Glyph = p => {
+  p.line([[-1, -0.1], [0.8, -0.1], [1, 0.05], [0.8, 0.2], [-0.8, 0.2]], 'ink', 3, true);
+  p.line([[-0.15, 0.05], [-0.45, 0.75], [-0.2, 0.75], [0.25, 0.05]], 'ink', 2.5);
+  p.line([[-0.75, -0.1], [-0.95, -0.6], [-0.75, -0.6], [-0.5, -0.1]], 'ink', 2.5);
+};
+
+/** A boat with a sail on water. */
+export const sailBoat: Glyph = p => {
+  p.line([[-0.9, 0.35], [0.9, 0.35], [0.6, 0.75], [-0.6, 0.75]], 'ink', 3, true);
+  p.line([[0, 0.35], [0, -0.95]], 'ink', 2.5);
+  p.line([[0.05, -0.85], [0.7, 0.2], [0.05, 0.2]], 'ink', 2.5, true);
+  p.line(Array.from({ length: 9 }, (_, i) => [-1 + i / 4, 0.9 + 0.06 * Math.sin(i * 1.6)] as Pt), 'primary', 2);
+};
+
+/** A truck: a cab in front and a long box behind, on two wheels. */
+export const truck: Glyph = p => {
+  p.line([[-1, -0.6], [0.3, -0.6], [0.3, 0.45], [-1, 0.45]], 'ink', 3, true);
+  p.line([[0.3, -0.25], [0.75, -0.25], [1, 0.1], [1, 0.45], [0.3, 0.45]], 'ink', 3, true);
+  p.line([[0.45, -0.15], [0.7, -0.15], [0.85, 0.08], [0.45, 0.08]], 'ink', 2, true);
+  p.ring([-0.6, 0.6], 0.22, 'ink', 3);
+  p.ring([0.65, 0.6], 0.22, 'ink', 3);
+};
+
+/** A wheelchair seen from the side: a seat, a back, a big wheel and a small front wheel. */
+export const wheelchair: Glyph = p => {
+  p.ring([-0.1, 0.35], 0.6, 'ink', 3);
+  p.ring([-0.1, 0.35], 0.08, 'ink', 2);
+  p.ring([0.75, 0.82], 0.15, 'ink', 2.5);
+  p.line([[-0.55, -0.95], [-0.45, 0], [0.55, 0], [0.75, 0.65]], 'ink', 3);
+  p.line([[0.55, 0], [0.85, 0.25]], 'ink', 2.5);
+};
+
+/**
+ * A bus stop shelter from x0 to x1 on the ground `g`: posts, a sloping roof (shade) and a bench.
+ * Returns where the bench top and the roof are, for labels.
+ */
+export function busStop(d: Draw, x0: number, x1: number, g: number, o: Opts & { h?: number } = {}): { bench: Pt; roof: Pt } {
+  const at = o.at ?? d.t;
+  const h = o.h ?? 128;
+  const top = g - h;
+  d.line([x0 + 8, g], [x0 + 8, top + 6], { stroke: 3, dur: 0.3, ...o, at });
+  d.line([x1 - 8, g], [x1 - 8, top - 2], { stroke: 3, dur: 0.3, ...o, at });
+  d.poly([[x0 - 6, top + 8], [x1 + 6, top - 4], [x1 + 6, top - 12], [x0 - 6, top]], { stroke: 3, dur: 0.4, ...o, at: at + 0.3 });
+  const by = g - Math.max(10, h * 0.24);
+  const inset = Math.min(18, (x1 - x0) / 6);
+  d.line([x0 + inset, by], [x1 - inset, by], { stroke: 4, dur: 0.3, ...o, at: at + 0.6 });
+  d.line([x0 + inset + 6, by], [x0 + inset + 6, g], { stroke: 2.5, dur: 0.2, ...o, at: at + 0.7 });
+  d.line([x1 - inset - 6, by], [x1 - inset - 6, g], { stroke: 2.5, dur: 0.2, ...o, at: at + 0.7 });
+  return { bench: [(x0 + x1) / 2, by], roof: [(x0 + x1) / 2, top - 6] };
+}
+
+/** A ramp: a gentle slope from the ground at x0 up to a platform of height `h` at x1. */
+export function ramp(d: Draw, x0: number, x1: number, g: number, h: number, o: Opts = {}): void {
+  d.poly([[x0, g], [x1, g - h], [x1, g]], { stroke: 3, dur: 0.4, ...o });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// A bicycle and its parts (chapter 1: visual elements, patterns from parts, the puzzle).
+
+export const BIKE_PARTS = ['backWheel', 'frontWheel', 'frame', 'seat', 'handlebar', 'pedal'] as const;
+export type BikePart = (typeof BIKE_PARTS)[number];
+
+/** Each bicycle part's name, in English and Hindi. */
+export const BIKE_PART_NAMES: Record<BikePart, Bi> = {
+  backWheel: cap('Back wheel', 'पिछला पहिया'),
+  frontWheel: cap('Front wheel', 'अगला पहिया'),
+  frame: cap('Frame', 'ढाँचा'),
+  seat: cap('Seat', 'सीट'),
+  handlebar: cap('Handlebar', 'हैंडल'),
+  pedal: cap('Pedal', 'पेडल'),
+};
+
+/**
+ * Draws one bicycle part as it sits on a bicycle whose back hub is at `c` (scale `s`; wheel radius 30 * s).
+ * `shift` moves the part away from its place, and `o.move` can slide it back (the puzzle).
+ */
+export function bikePart(d: Draw, part: BikePart, c: Pt, s: number, o: Opts & { shift?: Pt } = {}): void {
+  const [sx, sy] = o.shift ?? [0, 0];
+  const q = (x: number, y: number): Pt => [c[0] + x * s + sx, c[1] + y * s + sy];
+  const at = o.at ?? d.t;
+  const base: Opts = { stroke: 3, dur: 0.4, ...o, at };
+  if (part === 'backWheel' || part === 'frontWheel') {
+    const cx = part === 'backWheel' ? 0 : 100;
+    wheel(d, q(cx, 0), 30 * s, { ...base, spokes: 8 });
+  } else if (part === 'frame') {
+    d.poly([q(0, 0), q(38, 0), q(30, -42), q(82, -42), q(38, 0)], { ...base });
+    d.line(q(0, 0), q(30, -42), base);
+    d.line(q(82, -42), q(100, 0), base);
+  } else if (part === 'seat') {
+    d.line(q(30, -42), q(27, -52), base);
+    d.poly([q(14, -54), q(38, -54), q(34, -50), q(18, -50)], { ...base, fill: 'tint', fillOpacity: 0.5 });
+  } else if (part === 'handlebar') {
+    d.line(q(82, -42), q(78, -58), base);
+    d.path([q(66, -60), q(78, -58), q(90, -64)], base);
+  } else {
+    d.circle(q(38, 0), 8 * s, base);
+    d.line(q(38, 0), q(48, 10), base);
+    d.line(q(43, 10), q(54, 10), { ...base, stroke: 4 });
+  }
+}
+
+/** A whole bicycle (every part in place). */
+export function bicycle(d: Draw, c: Pt, s: number, o: Opts & { every?: number } = {}): void {
+  const at = o.at ?? d.t;
+  BIKE_PARTS.forEach((p, i) => bikePart(d, p, c, s, { ...o, at: at + i * (o.every ?? 0.3) }));
+}
+
+/** A bicycle bell (a part to make a pattern with). */
+export const bell: Glyph = p => {
+  p.line([[-0.7, 0.4], ...arc([0, 0.4], 0.7, 180, 360, 10, 1), [0.7, 0.4]], 'ink', 3, true);
+  p.line([[-0.85, 0.4], [0.85, 0.4]], 'ink', 3);
+  p.ring([0, 0.6], 0.15, 'ink', 2.5, true);
+  p.line([[0, -0.6], [0, -0.9]], 'ink', 3);
+};
+
+/** A steering wheel (a part to make a pattern with). */
+export const steeringWheel: Glyph = p => {
+  p.ring([0, 0], 0.9, 'ink', 3);
+  p.ring([0, 0], 0.25, 'ink', 2.5);
+  p.line([[-0.9, 0], [-0.25, 0]], 'ink', 3);
+  p.line([[0.25, 0], [0.9, 0]], 'ink', 3);
+  p.line([[0, 0.25], [0, 0.9]], 'ink', 3);
+};
+
+/** A side mirror (a part to make a pattern with). */
+export const sideMirror: Glyph = p => {
+  p.line(arc([0, -0.3], 0.6, 0, 360, 16, 0.45), 'ink', 3, true);
+  p.line([[0, 0.15], [0, 0.95]], 'ink', 3);
+};
+
+// ---------------------------------------------------------------------------------------------------
+// People's faces and theatre things (chapters 3 and 6 to 9).
+
+export type FaceKind = 'smile' | 'laugh' | 'sad' | 'angry' | 'scared' | 'wonder' | 'calm' | 'wink' | 'tongue' | 'tired';
+
+/** A round face of radius r whose eyes and mouth show the feeling (never colour alone). */
+export function face(d: Draw, at: Pt, r: number, kind: FaceKind, o: Opts = {}): void {
+  const [x, y] = at;
+  const k = r / 20;
+  const op: Opts = { dur: 0.4, ...o, at: o.at ?? d.t };
+  d.circle(at, r, { ...op, stroke: 3 });
+  const eye = (dx: number, right: boolean): void => {
+    const e: Pt = [x + dx * k, y - 5 * k];
+    if (kind === 'calm' || kind === 'tired' || (kind === 'wink' && right)) d.line([e[0] - 3 * k, e[1]], [e[0] + 3 * k, e[1]], op);
+    else if (kind === 'wonder' || kind === 'scared') d.circle(e, 3.2 * k, op);
+    else d.circle(e, 1.8 * k, { ...op, fill: o.role ?? 'ink', fillOpacity: 1 });
+  };
+  eye(-7, false);
+  eye(7, true);
+  if (kind === 'angry') {
+    d.line([x - 11 * k, y - 12 * k], [x - 3 * k, y - 8 * k], op);
+    d.line([x + 11 * k, y - 12 * k], [x + 3 * k, y - 8 * k], op);
+  }
+  if (kind === 'sad' || kind === 'scared') {
+    d.line([x - 11 * k, y - 8 * k], [x - 3 * k, y - 12 * k], op);
+    d.line([x + 11 * k, y - 8 * k], [x + 3 * k, y - 12 * k], op);
+  }
+  const mouth: Record<FaceKind, Pt[]> = {
+    smile: [[x - 8 * k, y + 5 * k], [x - 3 * k, y + 9 * k], [x + 3 * k, y + 9 * k], [x + 8 * k, y + 5 * k]],
+    wink: [[x - 8 * k, y + 5 * k], [x - 3 * k, y + 9 * k], [x + 3 * k, y + 9 * k], [x + 8 * k, y + 5 * k]],
+    tongue: [[x - 8 * k, y + 5 * k], [x + 8 * k, y + 5 * k]],
+    laugh: [[x - 9 * k, y + 4 * k], [x - 5 * k, y + 12 * k], [x + 5 * k, y + 12 * k], [x + 9 * k, y + 4 * k], [x - 9 * k, y + 4 * k]],
+    sad: [[x - 8 * k, y + 11 * k], [x - 3 * k, y + 6 * k], [x + 3 * k, y + 6 * k], [x + 8 * k, y + 11 * k]],
+    angry: [[x - 8 * k, y + 10 * k], [x, y + 7 * k], [x + 8 * k, y + 10 * k]],
+    scared: [[x - 6 * k, y + 10 * k], [x - 2 * k, y + 6 * k], [x + 2 * k, y + 10 * k], [x + 6 * k, y + 6 * k]],
+    wonder: [[x - 3 * k, y + 7 * k], [x + 3 * k, y + 7 * k], [x + 3 * k, y + 13 * k], [x - 3 * k, y + 13 * k], [x - 3 * k, y + 7 * k]],
+    calm: [[x - 6 * k, y + 8 * k], [x + 6 * k, y + 8 * k]],
+    tired: [[x - 4 * k, y + 8 * k], [x + 4 * k, y + 8 * k], [x + 4 * k, y + 13 * k], [x - 4 * k, y + 13 * k], [x - 4 * k, y + 8 * k]],
+  };
+  d.path(mouth[kind], op);
+  if (kind === 'tongue') d.path([[x - 3 * k, y + 5 * k], [x - 3 * k, y + 11 * k], [x + 3 * k, y + 11 * k], [x + 3 * k, y + 5 * k]], op);
+}
+
+/** A picture frame of a storyboard or comic, numbered in its corner. */
+export function panel(d: Draw, a: Pt, b: Pt, n: number | null, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.rect(a, b, { stroke: 2.5, dur: 0.4, ...o, at });
+  if (n !== null) badge(d, [a[0] + 11, a[1] + 11], n, { ...o, at: at + 0.2 });
+}
+
+/** A speech bubble (or thought bubble when `thought`) centred on `c`, its tail pointing at `tail`. */
+export function bubble(d: Draw, c: Pt, w: number, h: number, tail: Pt, o: Opts & { thought?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  box(d, [c[0] - w / 2, c[1] - h / 2], [c[0] + w / 2, c[1] + h / 2], { ...o, at });
+  if (o.thought) {
+    [0.35, 0.7].forEach((f, i) => d.circle([c[0] + (tail[0] - c[0]) * (0.6 + f * 0.4), c[1] + h / 2 + (tail[1] - c[1] - h / 2) * f], 3 - i, { stroke: 2, ...o, at: at + 0.3 }));
+  } else {
+    d.path([[c[0] - 6, c[1] + h / 2], tail, [c[0] + 6, c[1] + h / 2]], { stroke: 2.5, dur: 0.2, ...o, at: at + 0.3 });
+  }
+}
+
+/** A stage seen from the audience: a floor line, side curtains and a top border. Returns the floor y. */
+export function stage(d: Draw, x0: number, x1: number, top: number, floor: number, o: Opts = {}): number {
+  const at = o.at ?? d.t;
+  d.line([x0, floor], [x1, floor], { stroke: 3, dur: 0.4, ...o, at });
+  d.line([x0, top], [x1, top], { stroke: 3, dur: 0.4, ...o, at });
+  const fold = (x: number, dir: number): void => {
+    d.path([[x, top], [x + dir * 22, top + (floor - top) * 0.45], [x + dir * 10, floor]], { role: 'primary', stroke: 2.5, dur: 0.4, ...o, at: at + 0.3 });
+    d.line([x, top], [x, floor], { role: 'primary', stroke: 2.5, dur: 0.3, ...o, at: at + 0.3 });
+    d.path([[x + dir * 8, top], [x + dir * 16, top + (floor - top) * 0.5], [x + dir * 6, floor]], { role: 'primary', stroke: 1.5, dur: 0.3, ...o, at: at + 0.4 });
+  };
+  fold(x0, 1);
+  fold(x1, -1);
+  return floor;
+}
+
+/** Rows of round heads seen from behind: the audience at the bottom of a picture. */
+export function audience(d: Draw, x0: number, x1: number, y: number, n: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const step = (x1 - x0) / Math.max(1, n - 1);
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * step;
+    d.circle([x, y], 8, { stroke: 2, dur: 0.2, ...o, at: at + i * 0.05 });
+    d.path(arc([x, y + 18], 12, 200, 340, 6), { stroke: 2, dur: 0.2, ...o, at: at + i * 0.05 });
+  }
+}
+
+/** A clock face with hands showing `h` o'clock (and `m` minutes). */
+export function clock(d: Draw, c: Pt, r: number, h: number, m = 0, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.circle(c, r, { stroke: 2.5, dur: 0.3, ...o, at });
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    d.line([c[0] + r * 0.8 * Math.sin(a), c[1] - r * 0.8 * Math.cos(a)], [c[0] + r * 0.95 * Math.sin(a), c[1] - r * 0.95 * Math.cos(a)], { stroke: 1.5, dur: 0.1, ...o, at: at + 0.1 });
+  }
+  const ha = (((h % 12) + m / 60) / 12) * Math.PI * 2;
+  const ma = (m / 60) * Math.PI * 2;
+  d.line(c, [c[0] + r * 0.5 * Math.sin(ha), c[1] - r * 0.5 * Math.cos(ha)], { stroke: 3, dur: 0.2, ...o, at: at + 0.3 });
+  d.line(c, [c[0] + r * 0.78 * Math.sin(ma), c[1] - r * 0.78 * Math.cos(ma)], { stroke: 2, dur: 0.2, ...o, at: at + 0.4 });
+}
