@@ -867,3 +867,54 @@ export const cave: Glyph = p => {
   p.line([[-0.35, 1], [-0.35, 0.3], ...arc([0, 0.3], 0.35, 180, 360, 10), [0.35, 1]], 'ink', 3);
   [-0.2, 0.2].forEach(x => p.line([[x, 1], [x, 0.4]], 'ink', 2));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 7: नकली हीरे.
+
+/** A king’s crown (मुकुट): a band with three points, a ball on each point. Its base sits at y = 1. */
+export const crown: Glyph = p => {
+  p.line([[-0.8, 1], [-0.8, 0.6], [0.8, 0.6], [0.8, 1]], 'accent', 3, true, 'accent');
+  p.line([[-0.8, 0.6], [-0.8, -0.4], [-0.4, 0.15], [0, -0.6], [0.4, 0.15], [0.8, -0.4], [0.8, 0.6]], 'accent', 3);
+  p.ring([-0.8, -0.55], 0.13, 'accent', 2, true);
+  p.ring([0, -0.75], 0.13, 'accent', 2, true);
+  p.ring([0.8, -0.55], 0.13, 'accent', 2, true);
+};
+
+/** A cut diamond (हीरा): a flat top, slanting sides and a point at the bottom, with facet lines. */
+export const diamond: Glyph = p => {
+  p.line([[-0.5, -0.6], [0.5, -0.6], [0.9, -0.15], [0, 0.85], [-0.9, -0.15]], 'primary', 3, true);
+  p.line([[-0.9, -0.15], [0.9, -0.15]], 'primary', 2);
+  p.line([[-0.5, -0.6], [-0.3, -0.15], [0, 0.85], [0.3, -0.15], [0.5, -0.6]], 'primary', 1.5);
+  p.line([[0, -0.6], [-0.3, -0.15]], 'primary', 1.5);
+  p.line([[0, -0.6], [0.3, -0.15]], 'primary', 1.5);
+};
+
+/** A diamond broken into pieces: shows a fake one. */
+export const brokenDiamond: Glyph = p => {
+  p.line([[-0.6, -0.55], [-0.05, -0.55], [-0.15, 0.1], [-0.05, 0.75], [-0.95, -0.15]], 'ink', 2.5, true);
+  p.line([[0.15, -0.55], [0.6, -0.55], [0.95, -0.15], [0.1, 0.75], [0.2, 0.1]], 'ink', 2.5, true);
+};
+
+/** A throne (सिंहासन): a high back, a seat and short legs (stands). */
+export const throne: Glyph = p => {
+  p.line([[-0.5, 0.25], [-0.5, -0.8], ...arc([0, -0.8], 0.5, 180, 360, 10), [0.5, 0.25]], 'accent', 3);
+  p.line([[-0.7, 0.25], [0.7, 0.25], [0.7, 0.45], [-0.7, 0.45]], 'accent', 3, true);
+  p.line([[-0.6, 0.45], [-0.6, 1]], 'accent', 3);
+  p.line([[0.6, 0.45], [0.6, 1]], 'accent', 3);
+  p.line([[-0.7, 0.25], [-0.7, -0.05], [-0.5, -0.05]], 'accent', 2.5);
+  p.line([[0.7, 0.25], [0.7, -0.05], [0.5, -0.05]], 'accent', 2.5);
+};
+
+/** A magnifying glass (आतशी शीशा), as a jeweller uses to check a stone. */
+export const magnifier: Glyph = p => {
+  p.ring([-0.25, -0.25], 0.55, 'ink', 3);
+  p.line([[0.15, 0.15], [0.85, 0.85]], 'ink', 5);
+};
+
+/** A swirl of dust (धूल) lifted by the wind. */
+export const dustCloud: Glyph = p => {
+  p.line(arc([0, 0], 0.8, 200, 520, 24, 0.45), 'grid', 2.5);
+  p.line(arc([0.05, 0], 0.5, 220, 520, 18, 0.4), 'grid', 2);
+  const specks: Pt[] = [[-0.7, -0.5], [-0.2, -0.7], [0.5, -0.6], [0.8, 0.3], [-0.6, 0.55], [0.2, 0.7]];
+  specks.forEach(c => p.ring(c, 0.05, 'ink', 1.5, true));
+};
