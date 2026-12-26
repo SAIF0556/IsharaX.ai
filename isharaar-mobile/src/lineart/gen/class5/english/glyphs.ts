@@ -428,6 +428,45 @@ const seahorse: Glyph = p => {
   p.line([[0.05, -0.3], [0.3, -0.2], [0.05, -0.05]], 'grid', 2);
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 6 (What a Tank!): water tanks and the shapes of Punjab's tanks.
+
+/** A round water tank with a lid, standing on short legs. */
+const tank: Glyph = p => {
+  p.line([[-0.7, -0.6], [0.7, -0.6], [0.7, 0.45], [-0.7, 0.45]], 'ink', 3, true, 'tint');
+  p.line(oval([0, -0.6], 0.7, 0.16), 'ink', 3, true);
+  p.line([[-0.7, -0.1], [0.7, -0.1]], 'grid', 2);
+  p.line([[-0.5, 0.45], [-0.55, 0.95]], 'ink', 3);
+  p.line([[0.5, 0.45], [0.55, 0.95]], 'ink', 3);
+};
+/** A tractor side-on: a big back wheel, a small front wheel, a cab and a bonnet with an exhaust. */
+const tractor: Glyph = p => {
+  p.line([[-0.6, 0.2], [-0.6, -0.65], [-0.05, -0.65], [-0.05, -0.05], [0.75, -0.05], [0.75, 0.35], [0.1, 0.35]], 'ink', 3, true, 'tint');
+  p.line([[0.45, -0.05], [0.45, -0.4]], 'ink', 3);
+  p.ring([-0.4, 0.45], 0.45, 'ink', 3.5);
+  p.ring([-0.4, 0.45], 0.12, 'ink', 2);
+  p.ring([0.6, 0.65], 0.25, 'ink', 3);
+};
+/** An aeroplane seen from the side: a long body, a wing, a tail fin and windows. */
+const aeroplane: Glyph = p => {
+  p.line([[-0.95, -0.05], [0.75, -0.1], [1, 0.02], [0.75, 0.14], [-0.95, 0.1]], 'ink', 3, true, 'tint');
+  p.line([[-0.1, 0.05], [0.25, 0.6], [0.4, 0.6], [0.2, 0.05]], 'ink', 3);
+  p.line([[-0.75, -0.05], [-0.9, -0.5], [-0.75, -0.5], [-0.55, -0.06]], 'ink', 3);
+  [-0.4, -0.2, 0, 0.2, 0.4].forEach(x => p.ring([x, 0.02], 0.04, 'ink', 2, true));
+};
+/** A water tap on a wall pipe, with a handle and a drop. */
+const tap: Glyph = p => {
+  p.line([[-1, -0.3], [-0.1, -0.3], [0.2, -0.3], [0.4, -0.1], [0.4, 0.15], [0.25, 0.15], [0.25, -0.05], [0.15, -0.15], [-1, -0.15]], 'ink', 3, true, 'tint');
+  p.line([[-0.1, -0.3], [-0.1, -0.6]], 'ink', 3);
+  p.line([[-0.3, -0.6], [0.1, -0.6]], 'accent', 3.5);
+  p.line([[0.32, 0.4], [0.24, 0.55], [0.32, 0.68], [0.4, 0.55], [0.32, 0.4]], 'primary', 2.5, true);
+};
+/** A mug with a handle. */
+const mug: Glyph = p => {
+  p.line([[-0.55, -0.6], [0.4, -0.6], [0.4, 0.8], [-0.55, 0.8]], 'ink', 3, true, 'tint');
+  p.line([...arc([0.4, 0.1], 0.32, -90, 90, 10)], 'ink', 3);
+};
+
 export const G5 = {
   spectacles,
   newspaper,
@@ -482,6 +521,11 @@ export const G5 = {
   jellyfish,
   puffer,
   seahorse,
+  tank,
+  tractor,
+  aeroplane,
+  tap,
+  mug,
 } satisfies Record<string, Glyph>;
 
 export type G5Name = keyof typeof G5;
