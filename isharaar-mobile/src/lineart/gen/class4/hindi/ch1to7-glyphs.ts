@@ -679,3 +679,74 @@ export const plantParts: Glyph = p => {
   p.line([[0, 0.7], [-0.18, 0.95]], 'ink', 1.5);
   p.line([[0, 0.7], [0.18, 0.95]], 'ink', 1.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 5: आसमान गिरा. Side-view animals face right and stand on y = 1.
+
+/** A rabbit (खरगोश): a round body, a small head and two long ears (stands). */
+export const rabbit: Glyph = p => {
+  p.line(arc([-0.15, 0.55], 0.5, 0, 360, 18, 0.42), 'ink', 3, true);
+  p.ring([0.45, 0.2], 0.22, 'ink', 3);
+  p.line([[0.4, 0], [0.3, -0.6], [0.42, -0.62], [0.5, -0.02]], 'ink', 2.5, true);
+  p.line([[0.52, 0.02], [0.62, -0.55], [0.72, -0.5], [0.6, 0.05]], 'ink', 2.5, true);
+  p.ring([0.52, 0.16], 0.03, 'ink', 2, true);
+  p.ring([-0.68, 0.5], 0.1, 'ink', 2.5);
+  p.line([[0.1, 0.95], [0.3, 1]], 'ink', 2.5);
+  p.line([[-0.45, 0.95], [-0.2, 1]], 'ink', 2.5);
+};
+
+/** A fox (लोमड़ी): a long body, pointed snout and ears, and a big bushy tail (stands). */
+export const fox: Glyph = p => {
+  p.line([[-0.55, 0.15], [0.35, 0.1], [0.45, 0.55], [-0.55, 0.55]], 'accent', 3, true);
+  p.line([[0.35, 0.1], [0.5, -0.2], [0.95, -0.02], [0.55, 0.15]], 'accent', 3, true);
+  p.line([[0.5, -0.2], [0.52, -0.45], [0.66, -0.15]], 'accent', 2.5);
+  p.ring([0.62, -0.08], 0.03, 'ink', 2, true);
+  p.line([[-0.55, 0.3], [-0.85, 0.05], [-1, 0.35], [-0.85, 0.6], [-0.55, 0.5]], 'accent', 3, true);
+  [-0.45, -0.25, 0.2, 0.38].forEach(x => p.line([[x, 0.55], [x, 1]], 'accent', 2.5));
+};
+
+/** A bear (भालू): a big round body, a round head with round ears (stands). */
+export const bear: Glyph = p => {
+  p.line(arc([-0.1, 0.35], 0.7, 0, 360, 22, 0.45), 'ink', 3.5, true);
+  p.ring([0.6, -0.05], 0.28, 'ink', 3.5);
+  p.ring([0.5, -0.35], 0.09, 'ink', 3);
+  p.ring([0.75, -0.33], 0.09, 'ink', 3);
+  p.ring([0.72, -0.08], 0.03, 'ink', 2, true);
+  p.ring([0.86, 0.02], 0.05, 'ink', 2, true);
+  [-0.6, -0.35, 0.15, 0.4].forEach(x => p.line([[x, 0.7], [x, 1]], 'ink', 4));
+};
+
+/** A lion (शेर): a body with a tufted tail and a big mane round the head (stands). */
+export const lion: Glyph = p => {
+  p.line([[-0.6, 0.15], [0.3, 0.15], [0.35, 0.6], [-0.6, 0.6]], 'accent', 3, true);
+  for (let i = 0; i < 12; i += 1) {
+    const a = (i * 30 * Math.PI) / 180;
+    p.line([[0.5 + 0.28 * Math.cos(a), -0.1 + 0.28 * Math.sin(a)], [0.5 + 0.42 * Math.cos(a), -0.1 + 0.42 * Math.sin(a)]], 'accent', 2.5);
+  }
+  p.ring([0.5, -0.1], 0.26, 'accent', 3);
+  p.ring([0.58, -0.16], 0.03, 'ink', 2, true);
+  p.line([[0.6, 0], [0.7, -0.02]], 'ink', 2);
+  p.line([[-0.6, 0.25], [-0.85, 0], [-0.9, -0.2]], 'accent', 2.5);
+  p.ring([-0.9, -0.25], 0.07, 'accent', 2.5, true);
+  [-0.5, -0.28, 0.12, 0.3].forEach(x => p.line([[x, 0.6], [x, 1]], 'accent', 3));
+};
+
+/** A big jackfruit (कटहल), covered in little spikes. */
+export const jackfruit: Glyph = p => {
+  p.line(arc([0, 0.05], 0.7, 0, 360, 22, 0.9), 'primary', 3, true);
+  for (let r = 0; r < 3; r += 1) {
+    for (let c = 0; c < 3; c += 1) {
+      const x = -0.35 + c * 0.35;
+      const y = -0.35 + r * 0.38;
+      p.line([[x - 0.06, y + 0.05], [x, y - 0.05], [x + 0.06, y + 0.05]], 'primary', 1.5);
+    }
+  }
+  p.line([[0, -0.6], [0, -0.9]], 'ink', 2.5);
+};
+
+/** An open window (खिड़की) with its shutter swung out. */
+export const openWindow: Glyph = p => {
+  p.line([[-0.6, -0.8], [0.6, -0.8], [0.6, 0.8], [-0.6, 0.8]], 'ink', 3, true);
+  p.line([[-0.6, -0.8], [-0.95, -0.6], [-0.95, 0.95], [-0.6, 0.8]], 'ink', 2.5, true);
+  p.line([[0, -0.8], [0, 0.8]], 'grid', 1.5);
+};
