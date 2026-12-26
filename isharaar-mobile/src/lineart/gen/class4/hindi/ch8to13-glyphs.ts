@@ -2,7 +2,8 @@
  * Drawings the shared kit lacks, for Class 4 Hindi (Veena) chapters 8 to 13: a Kerala snake boat, a coconut palm,
  * an umbrella, a flower rangoli (पूक्कलम), a tall lamp, a swing, a sheaf of paddy, a papad, a shirt (chapter 8);
  * sweets, a sweet shop, vegetables, grapes and a frying pan (chapter 9); a camera, a photo, an easel, a drone, a video
- * camera, a selfie stick, an incense stick, a squirrel, a tamarind pod and an eye (chapter 10); and a king.
+ * camera, a selfie stick, an incense stick, a squirrel, a tamarind pod and an eye (chapter 10); a gold coin, a palace, a
+ * buffalo, a snake, a treasure chest, a loudspeaker and a lizard (chapter 11); and a king.
  * Pure drawing, no randomness. Glyphs draw in a -1..1 box (y down) and are placed with `glyph(d, g, { at, size })`.
  */
 import type { Draw, Opts } from '@/lineart/draw';
@@ -300,6 +301,72 @@ export const eye: Glyph = p => {
   p.ring([0, 0], 0.32, 'ink', 3);
   p.ring([0, 0], 0.14, 'ink', 2, true);
   p.ring([0.1, -0.1], 0.05, 'tint', 1.5, true);
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 11: the magic of a poem.
+
+/** A gold coin (अशर्फी): a round coin with a rim and a star stamped on it. */
+export const goldCoin: Glyph = p => {
+  p.ring([0, 0], 0.9, 'accent', 3, true);
+  p.ring([0, 0], 0.65, 'accent', 2);
+  p.line([[0, -0.4], [0.12, -0.12], [0.4, -0.1], [0.18, 0.08], [0.25, 0.38], [0, 0.2], [-0.25, 0.38], [-0.18, 0.08], [-0.4, -0.1], [-0.12, -0.12]], 'ink', 1.5, true);
+};
+
+/** A palace standing on its foot: a wide hall, a big middle dome, two small domes and a gate. */
+export const palace: Glyph = p => {
+  p.line([[-1, 1], [-1, -0.1], [1, -0.1], [1, 1]], 'ink', 3);
+  p.line([[-0.35, -0.1], ...arc([0, -0.1], 0.35, 180, 360, 10), [0.35, -0.1]], 'ink', 3);
+  p.line([[0, -0.45], [0, -0.7]], 'accent', 2.5);
+  [-0.75, 0.75].forEach(x => p.line(arc([x, -0.1], 0.2, 180, 360, 8), 'ink', 2.5));
+  p.line([[-0.2, 1], [-0.2, 0.45], ...arc([0, 0.45], 0.2, 180, 360, 6), [0.2, 1]], 'accent', 2.5);
+  [-0.65, 0.65].forEach(x => p.line([[x - 0.1, 0.3], [x + 0.1, 0.3], [x + 0.1, 0.55], [x - 0.1, 0.55]], 'ink', 2, true));
+};
+
+/** A buffalo standing, facing right, head down to drink: a heavy body, curved horns. */
+export const buffalo: Glyph = p => {
+  p.line([[-0.85, -0.35], [0.45, -0.4], [0.6, -0.1], [0.55, 0.3], [-0.8, 0.3], [-0.95, 0]], 'ink', 3, true);
+  p.line([[0.5, -0.3], [0.85, 0.05], [0.95, 0.4], [0.75, 0.45], [0.55, 0.15]], 'ink', 3);
+  p.line([[0.72, -0.05], [0.6, -0.35], [0.85, -0.45]], 'ink', 2.5);
+  [-0.7, -0.45, 0.25, 0.45].forEach(x => p.line([[x, 0.3], [x, 0.95]], 'ink', 3));
+  p.line([[-0.92, -0.2], [-1, 0.4]], 'ink', 2);
+};
+
+/** A snake sliding along the ground (y = 0 line), head on the right with a forked tongue. */
+export const snake: Glyph = p => {
+  const body = Array.from({ length: 25 }, (_, i) => [-1 + i * 0.075, 0.18 * Math.sin(i * 0.65)] as Pt);
+  p.line(body, 'primary', 4);
+  const head = body[body.length - 1] ?? [0.8, 0];
+  p.ring([head[0] + 0.08, head[1]], 0.1, 'primary', 3, true);
+  p.line([[head[0] + 0.18, head[1]], [head[0] + 0.3, head[1] - 0.05]], 'accent', 1.5);
+  p.line([[head[0] + 0.18, head[1]], [head[0] + 0.3, head[1] + 0.05]], 'accent', 1.5);
+};
+
+/** A treasure chest: a box with a curved lid, a lock and coins peeping out. */
+export const chest: Glyph = p => {
+  p.line([[-0.9, -0.1], [0.9, -0.1], [0.9, 0.8], [-0.9, 0.8]], 'ink', 3, true);
+  p.line([[-0.9, -0.1], ...arc([0, -0.1], 0.9, 180, 360, 12, 0.45), [0.9, -0.1]], 'ink', 3);
+  p.line([[-0.12, -0.1], [0.12, -0.1], [0.12, 0.2], [-0.12, 0.2]], 'accent', 2.5, true);
+  [-0.55, 0.5].forEach(x => p.ring([x, -0.25], 0.12, 'accent', 2, true));
+};
+
+/** A loudspeaker horn on a pole. */
+export const loudspeaker: Glyph = p => {
+  p.line([[-0.6, -0.55], [-0.35, -0.55], [0.6, -0.95], [0.6, 0.05], [-0.35, -0.35], [-0.6, -0.35]], 'ink', 3, true);
+  p.line([[-0.45, -0.35], [-0.45, 1]], 'ink', 3);
+  p.line([[0.75, -0.65], [0.9, -0.75]], 'accent', 2);
+  p.line([[0.78, -0.45], [0.95, -0.45]], 'accent', 2);
+  p.line([[0.75, -0.25], [0.9, -0.15]], 'accent', 2);
+};
+
+/** A lizard seen from above: a long body, four bent legs and a tail. */
+export const lizard: Glyph = p => {
+  p.line([[0.95, 0], [0.75, -0.08], [0.4, -0.1], [-0.2, -0.08], [-0.55, 0], [-1, 0.15]], 'ink', 3);
+  p.line([[0.4, 0.1], [-0.2, 0.08], [-0.55, 0]], 'ink', 3);
+  p.ring([0.8, -0.02], 0.1, 'ink', 2.5);
+  ([[0.3, -0.1, -1], [0.3, 0.1, 1], [-0.15, -0.08, -1], [-0.15, 0.08, 1]] as Array<[number, number, number]>).forEach(([x, y, k]) =>
+    p.line([[x, y], [x + 0.12, y + k * 0.3], [x + 0.25, y + k * 0.32]], 'ink', 2),
+  );
 };
 
 // ---------------------------------------------------------------------------------------------------
