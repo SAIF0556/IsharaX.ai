@@ -635,12 +635,12 @@ filled in by the coordinator as chapters land.
 | 5 | hindi | 4 | Sangken | साङकेन | ours/book | ehve104.pdf | 7 games | 18 lessons |
 | 5 | hindi | 5 | Sundariya | सुंदरिया | ours/book | ehve105.pdf | 7 games | 16 lessons |
 | 5 | hindi | 6 | The Clever Painter | चतुर चित्रकार | ours/book | ehve106.pdf | 7 games | 17 lessons |
-| 5 | hindi | 7 | My Childhood | मेरा बचपन | ours/book | ehve107.pdf | stub | stub |
-| 5 | hindi | 8 | A Trip to Kaziranga National Park | काजीरंगा राष्ट्रीय उद्यान की यात्रा | ours/book | ehve108.pdf | stub | stub |
-| 5 | hindi | 9 | Justice | न्याय | ours/book | ehve109.pdf | stub | stub |
-| 5 | hindi | 10 | The Three Fish | तीन मछलियाँ | ours/book | ehve110.pdf | stub | stub |
-| 5 | hindi | 11 | Our Temples of Art | हमारे ये कलामंदिर | ours/book | ehve111.pdf | stub | stub |
-| 5 | hindi | 12 | The Story of the Ganga | गंगा की कहानी | ours/book | ehve112.pdf | stub | stub |
+| 5 | hindi | 7 | My Childhood | मेरा बचपन | ours/book | ehve107.pdf | 7 games | 15 lessons |
+| 5 | hindi | 8 | A Trip to Kaziranga National Park | काजीरंगा राष्ट्रीय उद्यान की यात्रा | ours/book | ehve108.pdf | 7 games | 16 lessons |
+| 5 | hindi | 9 | Justice | न्याय | ours/book | ehve109.pdf | 7 games | 17 lessons |
+| 5 | hindi | 10 | The Three Fish | तीन मछलियाँ | ours/book | ehve110.pdf | 7 games | 16 lessons |
+| 5 | hindi | 11 | Our Temples of Art | हमारे ये कलामंदिर | ours/book | ehve111.pdf | 7 games | 17 lessons |
+| 5 | hindi | 12 | The Story of the Ganga | गंगा की कहानी | ours/book | ehve112.pdf | 7 games | 16 lessons |
 | 5 | english | 1 | Papa’s Spectacles | पापा का चश्मा | book/ours | eesa101.pdf | 9 games | 13 lessons |
 | 5 | english | 2 | Gone with the Scooter | स्कूटर के साथ गायब | book/ours | eesa102.pdf | 7 games | 14 lessons |
 | 5 | english | 3 | The Rainbow | इंद्रधनुष | book/ours | eesa103.pdf | 7 games | 13 lessons |
@@ -1008,6 +1008,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     and left out डरपोक and जिज्ञासु.
   - Every idiom gloss in ch 5 and ch 6 is in our own words. Poems are retold briefly, never reproduced.
 
+- *Class 5 Hindi (Veena), ch 7–12.*
+  - Word meanings in our own words need a Hindi teacher's review: the ch 10 dictionary words, ch 11 phrases such as
+    दंग रह जाना, and the ch 12 होना sentences.
+  - The गगनयान facts in ch 12 are kept as the reading states them, with no dates, because the mission's status may
+    have changed. Ch 12 says "the story names four states"; the river also crosses Jharkhand briefly.
+  - The river name वाघोरा comes only from the book's map label.
+  - A task about a friend who cannot see or hear became pointing and signing for a Deaf friend, plus touch.
+  - Left out: open writing (बातचीत, सोचिए-लिखिए), describing a book photo (चित्र का वर्णन), the colour task
+    (रंगों का संसार keeps only "paint was made from plants") and classroom measuring (आइए मापें). The book's maps
+    and word grids are replaced by our own drawings.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1043,7 +1054,9 @@ Not needed for this branch; worth doing next, roughly in order.
     Plurals are also missing (clouds, flowers, stars). Each could be a sign chip. Class 4 Hindi 1–7 adds pigeon, palace, stamp, ghee,
     adviser, wise, lie and comic; Class 4 Hindi 8–13 adds space, near, opposite, and the numbers five, seven and
     eleven; Class 5 English adds bird, crow, house, money, buy, tired and the small words at, by, with, for and to;
-    Class 5 Hindi 1–6 adds coward, brave, angry, tears, traffic light, idiom, painter, poem and story.
+    Class 5 Hindi 1–6 adds coward, brave, angry, tears, traffic light, idiom, painter, poem and story;
+    Class 5 Hindi 7–12 adds tiger, bee, swan, prince, brother, field, lazy, wise, danger, clean, dirty, ice,
+    robot, woman, and place names such as Ganga, Brahmaputra and Uttarakhand.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1138,3 +1151,9 @@ Not needed for this branch; worth doing next, roughly in order.
 43. **Body language and greeting lessons.** Class 5 Hindi ch 5 reads an animal's feelings from its body; this could
     grow into a body-language and Deaf-culture lesson. Ch 4 could carry a sign-language note on greeting without
     words.
+44. **Check sign chips against the Signs Library.** The chapter tests do not check that each sign chip names a
+    sign in the library. Class 5 Hindi ch 11 used `animal` and `bird`, which do not exist, and was fixed by hand to
+    `animals` and `birds`. Add this check to `chapterChecks` and run it over every chapter already merged.
+45. **Shared river and map kit, and a duplicate-question check.** Class 5 Hindi ch 11 and ch 12 each built their own
+    map helper; a shared river-and-map kit would serve EVS and geography lessons too. Add a games-preview check
+    that flags two near-identical questions in one chapter's games.
