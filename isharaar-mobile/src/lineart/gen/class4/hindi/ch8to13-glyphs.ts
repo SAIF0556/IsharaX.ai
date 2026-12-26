@@ -1,7 +1,8 @@
 /**
  * Drawings the shared kit lacks, for Class 4 Hindi (Veena) chapters 8 to 13: a Kerala snake boat, a coconut palm,
  * an umbrella, a flower rangoli (पूक्कलम), a tall lamp, a swing, a sheaf of paddy, a papad, a shirt (chapter 8);
- * sweets, a sweet shop, vegetables, grapes and a frying pan (chapter 9); and a king.
+ * sweets, a sweet shop, vegetables, grapes and a frying pan (chapter 9); a camera, a photo, an easel, a drone, a video
+ * camera, a selfie stick, an incense stick, a squirrel, a tamarind pod and an eye (chapter 10); and a king.
  * Pure drawing, no randomness. Glyphs draw in a -1..1 box (y down) and are placed with `glyph(d, g, { at, size })`.
  */
 import type { Draw, Opts } from '@/lineart/draw';
@@ -204,6 +205,101 @@ export const greenChilli: Glyph = p => {
 export const karela: Glyph = p => {
   p.line([[0, -0.95], [0.3, -0.5], [0.35, 0], [0.25, 0.5], [0, 0.95], [-0.25, 0.5], [-0.35, 0], [-0.3, -0.5], [0, -0.95]], 'primary', 3, true);
   [-0.5, -0.1, 0.3].forEach(y => p.line([[-0.2, y], [0.2, y + 0.1]], 'primary', 1.5));
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 10: the camera.
+
+/** A camera seen from the front: a body, a round lens, a flash window and a button on top. */
+export const camera: Glyph = p => {
+  p.line([[-0.95, -0.45], [0.95, -0.45], [0.95, 0.65], [-0.95, 0.65]], 'ink', 3, true);
+  p.line([[-0.35, -0.45], [-0.25, -0.7], [0.25, -0.7], [0.35, -0.45]], 'ink', 3);
+  p.ring([0, 0.1], 0.38, 'ink', 3);
+  p.ring([0, 0.1], 0.18, 'primary', 2.5, true);
+  p.line([[0.55, -0.32], [0.82, -0.32], [0.82, -0.15], [0.55, -0.15]], 'accent', 2, true);
+  p.line([[-0.75, -0.45], [-0.75, -0.6], [-0.55, -0.6], [-0.55, -0.45]], 'ink', 2.5);
+};
+
+/** A printed photo: a framed rectangle with a hill and the sun in it. */
+export const photo: Glyph = p => {
+  p.line([[-0.9, -0.7], [0.9, -0.7], [0.9, 0.7], [-0.9, 0.7]], 'accent', 3, true);
+  p.line([[-0.75, 0.55], [-0.3, -0.1], [0.05, 0.3], [0.3, 0.05], [0.75, 0.55]], 'ink', 2.5);
+  p.ring([0.45, -0.35], 0.14, 'ink', 2.5);
+};
+
+/** A painter's easel holding a canvas. */
+export const easel: Glyph = p => {
+  p.line([[-0.55, 1], [0, -1], [0.55, 1]], 'ink', 3);
+  p.line([[0, -0.6], [0.25, 1]], 'ink', 2.5);
+  p.line([[-0.7, -0.75], [0.7, -0.75], [0.7, 0.3], [-0.7, 0.3]], 'accent', 3, true);
+  p.line([[-0.7, 0.3], [0.7, 0.3]], 'ink', 3);
+};
+
+/** A drone with four propellers. */
+export const drone: Glyph = p => {
+  p.line([[-0.3, -0.12], [0.3, -0.12], [0.3, 0.18], [-0.3, 0.18]], 'ink', 3, true);
+  ([[-0.75, -0.4], [0.75, -0.4]] as Pt[]).forEach(([x, y]) => {
+    p.line([[x * 0.4, 0], [x, y + 0.08]], 'ink', 2.5);
+    p.line([[x - 0.28, y], [x + 0.28, y]], 'primary', 3);
+  });
+  p.ring([0, 0.35], 0.13, 'ink', 2.5);
+  p.line([[-0.2, 0.18], [-0.3, 0.45]], 'ink', 2);
+  p.line([[0.2, 0.18], [0.3, 0.45]], 'ink', 2);
+};
+
+/** A video camera: a long body, a lens in front, a strap on top and a side screen. */
+export const videoCamera: Glyph = p => {
+  p.line([[-0.9, -0.35], [0.45, -0.35], [0.45, 0.45], [-0.9, 0.45]], 'ink', 3, true);
+  p.line([[0.45, -0.2], [0.95, -0.4], [0.95, 0.5], [0.45, 0.3]], 'ink', 3, true);
+  p.line([[-0.7, -0.35], [-0.6, -0.6], [0.2, -0.6], [0.3, -0.35]], 'ink', 2.5);
+  p.line([[-0.95, -0.2], [-1, -0.2], [-1, 0.3], [-0.95, 0.3]], 'ink', 2);
+  p.ring([-0.55, 0.05], 0.12, 'accent', 2.5, true);
+};
+
+/** A mobile phone with a camera dot, held on a long selfie stick. */
+export const selfieStick: Glyph = p => {
+  p.line([[-0.25, -1], [0.25, -1], [0.25, -0.35], [-0.25, -0.35]], 'ink', 3, true);
+  p.ring([0, -0.85], 0.06, 'primary', 2, true);
+  p.line([[0, -0.35], [0, 0.95]], 'ink', 3);
+  p.line([[-0.08, 0.6], [0.08, 0.6], [0.08, 1], [-0.08, 1]], 'ink', 3, true);
+};
+
+/** An incense stick (धूप) in a little stand, with curls of smoke. */
+export const incense: Glyph = p => {
+  p.line([[-0.45, 1], [0.45, 1], [0.3, 0.75], [-0.3, 0.75]], 'ink', 3, true);
+  p.line([[0, 0.75], [0.12, -0.3]], 'accent', 3);
+  p.line([[0.12, -0.35], [0, -0.55], [0.2, -0.75], [0, -0.95]], 'grid', 2);
+  p.line([[0.2, -0.4], [0.35, -0.6], [0.25, -0.8]], 'grid', 2);
+};
+
+/** A squirrel sitting up, with a big curled tail behind it. */
+export const squirrel: Glyph = p => {
+  p.line(arc([0.15, 0.3], 0.35, 0, 360, 16, 0.5), 'ink', 3, true);
+  p.ring([0.35, -0.3], 0.2, 'ink', 3);
+  p.line([[0.3, -0.5], [0.28, -0.62], [0.4, -0.5]], 'ink', 2);
+  p.ring([0.42, -0.33], 0.03, 'ink', 2, true);
+  p.line([[-0.15, 0.7], [-0.6, 0.6], [-0.9, 0.1], [-0.8, -0.5], [-0.45, -0.75], [-0.2, -0.55], [-0.4, -0.25], [-0.35, 0.2], [-0.1, 0.45]], 'accent', 3);
+  p.line([[0.35, 0.1], [0.55, 0.05]], 'ink', 2);
+  p.line([[0, 0.78], [0.35, 0.78]], 'ink', 2.5);
+};
+
+/** A tamarind pod: a long, gently curved brown pod, pinched between the seeds. */
+export const tamarind: Glyph = p => {
+  const xs = [-0.95, -0.6, -0.25, 0.1, 0.45, 0.8, 0.95];
+  const mid = (x: number): number => 0.12 * x * x - 0.06;
+  const top = xs.map((x, i) => [x, mid(x) - (i === 0 || i === xs.length - 1 ? 0 : i % 2 ? 0.26 : 0.18)] as Pt);
+  const bottom = [...xs].reverse().map((x, i) => [x, mid(x) + (i === 0 || i === xs.length - 1 ? 0 : i % 2 ? 0.26 : 0.18)] as Pt);
+  p.line([...top, ...bottom], 'accent', 3, true);
+  [-0.6, -0.1, 0.4].forEach(x => p.ring([x, mid(x)], 0.08, 'accent', 2, true));
+  p.line([[-0.95, mid(-0.95)], [-1, mid(-0.95) - 0.12]], 'ink', 2);
+};
+
+/** An eye: an almond shape with the round dark part and a light spot. */
+export const eye: Glyph = p => {
+  p.line([...arc([0, 0.55], 1.05, 210, 330, 10), ...arc([0, -0.55], 1.05, 30, 150, 10)], 'ink', 3, true);
+  p.ring([0, 0], 0.32, 'ink', 3);
+  p.ring([0, 0], 0.14, 'ink', 2, true);
+  p.ring([0.1, -0.1], 0.05, 'tint', 1.5, true);
 };
 
 // ---------------------------------------------------------------------------------------------------
