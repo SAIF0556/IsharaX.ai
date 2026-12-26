@@ -629,12 +629,12 @@ filled in by the coordinator as chapters land.
 | 5 | evs | 8 | Clothes — How Things are Made | वस्त्र — वस्तुएँ कैसे निर्मित होती हैं? | book/book | eeev108.pdf / ehev108.pdf | 6 games | 13 lessons |
 | 5 | evs | 9 | Rhythms of Nature | प्रकृति की लय | book/book | eeev109.pdf / ehev109.pdf | 6 games | 13 lessons |
 | 5 | evs | 10 | Earth — Our Shared Home | पृथ्वी — हम सबका घर | book/book | eeev110.pdf / ehev110.pdf | 6 games | 12 lessons |
-| 5 | hindi | 1 | The Sunbeam | किरन | ours/book | ehve101.pdf | stub | stub |
-| 5 | hindi | 2 | The Seat of Justice | न्याय की कुर्सी | ours/book | ehve102.pdf | stub | stub |
-| 5 | hindi | 3 | The Moon’s Kurta | चाँद का कुरता | ours/book | ehve103.pdf | stub | stub |
-| 5 | hindi | 4 | Sangken | साङकेन | ours/book | ehve104.pdf | stub | stub |
-| 5 | hindi | 5 | Sundariya | सुंदरिया | ours/book | ehve105.pdf | stub | stub |
-| 5 | hindi | 6 | The Clever Painter | चतुर चित्रकार | ours/book | ehve106.pdf | stub | stub |
+| 5 | hindi | 1 | The Sunbeam | किरन | ours/book | ehve101.pdf | 7 games | 14 lessons |
+| 5 | hindi | 2 | The Seat of Justice | न्याय की कुर्सी | ours/book | ehve102.pdf | 7 games | 15 lessons |
+| 5 | hindi | 3 | The Moon’s Kurta | चाँद का कुरता | ours/book | ehve103.pdf | 7 games | 15 lessons |
+| 5 | hindi | 4 | Sangken | साङकेन | ours/book | ehve104.pdf | 7 games | 18 lessons |
+| 5 | hindi | 5 | Sundariya | सुंदरिया | ours/book | ehve105.pdf | 7 games | 16 lessons |
+| 5 | hindi | 6 | The Clever Painter | चतुर चित्रकार | ours/book | ehve106.pdf | 7 games | 17 lessons |
 | 5 | hindi | 7 | My Childhood | मेरा बचपन | ours/book | ehve107.pdf | stub | stub |
 | 5 | hindi | 8 | A Trip to Kaziranga National Park | काजीरंगा राष्ट्रीय उद्यान की यात्रा | ours/book | ehve108.pdf | stub | stub |
 | 5 | hindi | 9 | Justice | न्याय | ours/book | ehve109.pdf | stub | stub |
@@ -1000,6 +1000,14 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Left out: personal and open-ended prompts, drawing and colouring, tasks that need the book's own pictures
     (spot the differences, picture stories), self-assessment 2 and "books I read".
 
+- *Class 5 Hindi (Veena), ch 1–6.*
+  - Old units in ch 5 come from common knowledge, not the book: 1 सेर is about 933 g, 40 सेर make 1 मन, and
+    16 छटाँक make 1 सेर.
+  - Ch 4's greetings, and Arunachal Pradesh as "land of the rising sun", are also from common knowledge.
+  - Ch 6's painter-and-lion comparison has no answer key in the book. The author picked 3 clear qualities for each
+    and left out डरपोक and जिज्ञासु.
+  - Every idiom gloss in ch 5 and ch 6 is in our own words. Poems are retold briefly, never reproduced.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1034,7 +1042,8 @@ Not needed for this branch; worth doing next, roughly in order.
 11. **Signs Library gaps met by authors.** Missing signs: frock, pants, t-shirt, mud, puddle, saffron and crow.
     Plurals are also missing (clouds, flowers, stars). Each could be a sign chip. Class 4 Hindi 1–7 adds pigeon, palace, stamp, ghee,
     adviser, wise, lie and comic; Class 4 Hindi 8–13 adds space, near, opposite, and the numbers five, seven and
-    eleven; Class 5 English adds bird, crow, house, money, buy, tired and the small words at, by, with, for and to.
+    eleven; Class 5 English adds bird, crow, house, money, buy, tired and the small words at, by, with, for and to;
+    Class 5 Hindi 1–6 adds coward, brave, angry, tears, traffic light, idiom, painter, poem and story.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1122,3 +1131,10 @@ Not needed for this branch; worth doing next, roughly in order.
 41. **Elder figure, more glyphs and a `d.dot` note.** The shared figure kit has only boy, girl, adult and woman, so
     Class 5 English ch 8's elderly teacher is a plain adult; add an elder look. Add shared bird, well and pot glyphs.
     Note in the drawing guide that `d.dot` takes a path, not a single point.
+42. **Kit notes and new shared glyphs.** Write down in the drawing guide that Glyph Pen text size is absolute
+    (picture text must be at least 12), that `ry` in `figures.arc()` is an absolute radius, not a ratio, that the
+    `dash` option is a boolean, and that an order-game round takes at most 5 items. Move the lion, upright frog,
+    city, traffic light, helmet, boat and tortoise glyphs from Class 5 Hindi 1–6 into the shared kit.
+43. **Body language and greeting lessons.** Class 5 Hindi ch 5 reads an animal's feelings from its body; this could
+    grow into a body-language and Deaf-culture lesson. Ch 4 could carry a sign-language note on greeting without
+    words.
