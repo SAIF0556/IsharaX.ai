@@ -453,3 +453,124 @@ export function roundArrow(d: Draw, c: Pt, r: number, o: Opts = {}): void {
   const end = pts[pts.length - 1] ?? c;
   d.path([[end[0] - 6, end[1] - 6], end, [end[0] + 7, end[1] - 3]], { role: 'accent', stroke: 2.5, ...o, at: t + 0.4, dur: 0.15 });
 }
+
+/** Points around an ellipse centred on `c` (radii rx, ry), from angle a0 to a1 (radians), `n` pieces. */
+export function ellipsePts(c: Pt, rx: number, ry: number, a0 = 0, a1 = Math.PI * 2, n = 24): Pt[] {
+  const pts: Pt[] = [];
+  for (let i = 0; i <= n; i++) {
+    const a = a0 + ((a1 - a0) * i) / n;
+    pts.push([c[0] + rx * Math.cos(a), c[1] + ry * Math.sin(a)]);
+  }
+  return pts;
+}
+
+/** One foot move on a beat: a flat tap, a toe touch, a heel touch, a step, or a clap. */
+export type FootMove = 'tap' | 'toe' | 'heel' | 'step' | 'clap';
+
+export const FOOT_MOVE_WORD: Record<FootMove, Bi> = {
+  tap: cap('TAP', 'थाप'),
+  toe: cap('TOE', 'पंजा'),
+  heel: cap('HEEL', 'एड़ी'),
+  step: cap('STEP', 'कदम'),
+  clap: cap('CLAP', 'ताली'),
+};
+
+/**
+ * A row of foot moves, one per beat: a footprint from above with the part that touches the floor shaded (toe,
+ * heel, or the whole sole for a tap or a step), or clapping hands; the word under it, a numbered dot under that.
+ * The beats appear one after another. Steps change feet (L, R, L...); taps, toes and heels use the right foot.
+ */
+export function moveRow(d: Draw, moves: readonly FootMove[], x0: number, x1: number, y: number, o: { every?: number; s?: number; at?: number; words?: boolean } = {}): Pt[] {
+  const start = o.at ?? d.t;
+  const every = o.every ?? 0.5;
+  const s = o.s ?? 16;
+  const n = moves.length;
+  const pts: Pt[] = moves.map((_, i) => [n === 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * i) / (n - 1), y]);
+  d.line([x0 - 12, y], [x1 + 12, y], { role: 'grid', stroke: 2, at: start, dur: 0.3 });
+  let steps = 0;
+  moves.forEach((m, i) => {
+    const x = pts[i]?.[0] ?? x0;
+    const t = start + 0.3 + i * every;
+    const iconY = y - s * 2.4 - (o.words === false ? 0 : 10);
+    if (m === 'clap') clapHands(d, [x, iconY], s * 0.75, { at: t });
+    else if (m === 'step') footPart(d, [x, iconY], steps++ % 2 ? 'R' : 'L', 'flat', s, { at: t });
+    else footPart(d, [x, iconY], 'R', m === 'tap' ? 'flat' : m, s, { at: t });
+    if (o.words !== false) d.text([x, y - 10], FOOT_MOVE_WORD[m], { size: 12, at: t + 0.1 });
+    d.circle([x, y], 6, { fill: 'ink', fillOpacity: 1, at: t, dur: 0.2 });
+    d.text([x, y + 22], String(i + 1), { size: 14, at: t });
+  });
+  d.t = Math.max(d.t, start + 0.3 + n * every);
+  return pts;
+}
+
+/** A dholak: a barrel drum lying on its side, with ropes in a zigzag, centred on `c`, `w` wide. */
+export function dholak(d: Draw, c: Pt, w = 70, o: Opts = {}): void {
+  const [x, y] = c;
+  const h = w * 0.5;
+  const t = o.at ?? d.t;
+  const op: Opts = { stroke: 2.5, dur: 0.4, ...o, at: t };
+  d.path(ellipsePts([x - w / 2, y], w * 0.08, h * 0.42), op);
+  d.path(ellipsePts([x + w / 2, y], w * 0.08, h * 0.42), op);
+  d.path([[x - w / 2, y - h * 0.42], [x, y - h * 0.55], [x + w / 2, y - h * 0.42]], op);
+  d.path([[x - w / 2, y + h * 0.42], [x, y + h * 0.55], [x + w / 2, y + h * 0.42]], op);
+  const zig: Pt[] = [];
+  for (let i = 0; i <= 8; i++) zig.push([x - w / 2 + (w * i) / 8, y + (i % 2 ? h * 0.4 : -h * 0.4)]);
+  d.path(zig, { ...op, stroke: 1.5, at: t + 0.3 });
+}
+
+/** A harmonium: a box with a row of white and black keys in front and folded bellows at the back. */
+export function harmonium(d: Draw, c: Pt, w = 80, o: Opts = {}): void {
+  const [x, y] = c;
+  const t = o.at ?? d.t;
+  const op: Opts = { stroke: 2.5, dur: 0.4, ...o, at: t };
+  d.rect([x - w / 2, y - w * 0.12], [x + w / 2, y + w * 0.3], op);
+  d.poly([[x - w / 2, y - w * 0.12], [x - w * 0.4, y - w * 0.3], [x + w * 0.6, y - w * 0.3], [x + w / 2, y - w * 0.12]], { ...op, at: t + 0.2 });
+  for (let i = 1; i < 4; i++) d.line([x - w * 0.4 + (w * 0.98 * i) / 4, y - w * 0.3], [x - w / 2 + (w * i) / 4, y - w * 0.12], { ...op, stroke: 1.5, at: t + 0.3 });
+  d.rect([x - w * 0.42, y - w * 0.06], [x + w * 0.42, y + w * 0.08], { ...op, stroke: 2, at: t + 0.4 });
+  for (let i = 1; i < 10; i++) {
+    const kx = x - w * 0.42 + (w * 0.84 * i) / 10;
+    d.line([kx, y - w * 0.06], [kx, y + w * 0.08], { ...op, stroke: 1, at: t + 0.5 });
+    if (i % 3 !== 0) d.rect([kx - 1.5, y - w * 0.06], [kx + 1.5, y], { noStroke: true, fill: 'ink', fillOpacity: 1, at: t + 0.5, dur: 0.1 });
+  }
+  [0.4, 0.5, 0.6].forEach(f => d.path([[x + w / 2, y - w * 0.12 + w * 0.42 * (f - 0.35)], [x + w * 0.58, y - w * 0.12 + w * 0.42 * (f - 0.3)]], { ...op, stroke: 1.5, at: t + 0.6 }));
+}
+
+/** Manjira: two small cymbals (little domes) joined by a cord, centred on `c`. */
+export function manjira(d: Draw, c: Pt, s = 18, o: Opts = {}): void {
+  const [x, y] = c;
+  const t = o.at ?? d.t;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o, at: t };
+  [-1, 1].forEach(f => {
+    const cx = x + f * s * 1.3;
+    const cy = y + s * 0.6;
+    d.path(ellipsePts([cx, cy], s * 0.8, s * 0.6, Math.PI, Math.PI * 2, 12), op);
+    d.line([cx - s * 0.8, cy], [cx + s * 0.8, cy], op);
+    d.circle([cx, cy - s * 0.65], s * 0.15, { ...op, fill: 'ink', fillOpacity: 1 });
+  });
+  d.path([[x - s * 1.3, y - s * 0.2], [x - s * 0.8, y - s * 1.4], [x, y - s * 1.1], [x + s * 0.8, y - s * 1.4], [x + s * 1.3, y - s * 0.2]], { ...op, stroke: 2, at: t + 0.2 });
+}
+
+/** Small arcs on both sides of `c`: a thing shaking (a beat you can see and feel). */
+export function vibes(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const t = o.at ?? d.t;
+  [1, 1.5].forEach((k, i) =>
+    [-1, 1].forEach(f => {
+      const a0 = f > 0 ? -0.5 : Math.PI - 0.5;
+      d.path(ellipsePts(c, r * k, r * k, a0, a0 + 1, 6), { role: 'accent', stroke: 2, ...o, at: t + i * 0.15, dur: 0.15 });
+    }),
+  );
+}
+
+/** Where the two hands of a front figure are (figure standing on `at`, `height` tall, in `pose`): [left, right]. */
+export function frontHands(at: Pt, height: number, pose: FrontPose): [Pt, Pt] {
+  const k = height / 135;
+  const rad = (deg: number): number => (deg * Math.PI) / 180;
+  const jy = -(pose.hipY ?? 60) - 46;
+  const out = [-1, 1].map((side, i): Pt => {
+    const [s, e] = pose.arms[i] ?? [0, 0];
+    const ex = side * 12 + side * 21 * Math.sin(rad(s));
+    const ey = jy + 21 * Math.cos(rad(s));
+    return [at[0] + (ex + side * 21 * Math.sin(rad(s + e))) * k, at[1] + (ey + 21 * Math.cos(rad(s + e))) * k];
+  });
+  return [out[0] ?? at, out[1] ?? at];
+}
