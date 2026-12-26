@@ -1,0 +1,441 @@
+/**
+ * Drawing and writing helpers for Class 5 Arts (Bansuri), chapters 10 to 19: music (10 to 14) and dance (15 to 19).
+ * Pure geometry on a `Draw`: no randomness, no React, no network. Only these chapters use this file.
+ *
+ * The learners are Deaf or hard of hearing, so a beat is always something to see (a dot, a block, a raised hand, a
+ * clap or a foot drawn on a beat line) or to feel (a drum on the floor, a hand on a drum), never a sound to hear.
+ * Several helpers are our own copies of the Class 3 dance helpers (beat line, footprint, clap), renamed where needed.
+ */
+import type { Draw, Opts } from '@/lineart/draw';
+import { front, glyph, type FrontPose, type Glyph, type PersonLook } from '@/lineart/gen/figures';
+import type { Check } from '@/lineart/lessons/types';
+import type { Bi, Pt } from '@/lineart/scene';
+
+/** `cap('Look', 'देखो')`. */
+export const cap = (en: string, hi: string): Bi => ({ en, hi });
+
+/** The same text in both languages (names, numbers, swara letters written the same way). */
+export const same = (s: string): Bi => ({ en: s, hi: s });
+
+/** A number as text in both languages. */
+export const num = (n: number): Bi => same(String(n));
+
+/** An item of a list, wrapping round (for tuples typed with noUncheckedIndexedAccess). */
+export const pick = <T,>(a: readonly T[], i: number): T => a[((i % a.length) + a.length) % a.length] as T;
+
+/** A label (size 14 unless given), centred on `p` horizontally; `p` is near the text's baseline. */
+export function label(d: Draw, p: Pt, text: string | Bi, o: Opts = {}): void {
+  d.text(p, text, { size: 14, ...o });
+}
+
+/** A quick check with the right answer placed at `slot` among the wrong ones (so answers do not always come first). */
+export function ask(question: Bi, right: Bi, wrong: readonly Bi[], why: Bi, slot = 0): Check {
+  const pos = Math.max(0, Math.min(slot, wrong.length));
+  const options = [...wrong.slice(0, pos), right, ...wrong.slice(pos)];
+  return { question, options, answer: options.indexOf(right), why };
+}
+
+/** Quiz options with the right answer at `slot`: `{ options, answer }`, ready to spread into a quiz round. */
+export function choose(right: Bi, wrong: readonly Bi[], slot = 0): { options: Bi[]; answer: number } {
+  const pos = Math.max(0, Math.min(slot, wrong.length));
+  const options = [...wrong.slice(0, pos), right, ...wrong.slice(pos)];
+  return { options, answer: pos };
+}
+
+/** A straight arrow from `a` to `b` with a small open head. */
+export function arrow(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const dur = o.dur ?? 0.4;
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const h = 8;
+  const l: Pt = [b[0] - h * Math.cos(ang - 0.45), b[1] - h * Math.sin(ang - 0.45)];
+  const r: Pt = [b[0] - h * Math.cos(ang + 0.45), b[1] - h * Math.sin(ang + 0.45)];
+  d.line(a, b, { stroke: 2.5, ...o, at, dur });
+  d.path([l, b, r], { stroke: 2.5, ...o, at: at + dur, dur: 0.2 });
+}
+
+/** A numbered circle (a step of a sequence). */
+export function badge(d: Draw, at: Pt, n: number | string, o: Opts = {}): void {
+  d.circle(at, 11, { stroke: 2.5, dur: 0.3, ...o });
+  d.text([at[0], at[1] + 5], String(n), { size: 14, dur: 0.2, ...o });
+}
+
+/** A tick (a "yes" mark that is a shape, not only a colour). */
+export function tick(d: Draw, c: Pt, o: Opts = {}): void {
+  d.path([[c[0] - 7, c[1]], [c[0] - 2, c[1] + 6], [c[0] + 8, c[1] - 7]], { role: 'primary', stroke: 3.5, ...o });
+}
+
+/** A cross (a "no" mark). */
+export function cross(d: Draw, c: Pt, o: Opts = {}): void {
+  d.line([c[0] - 6, c[1] - 6], [c[0] + 6, c[1] + 6], { role: 'accent', stroke: 3.5, ...o });
+  d.line([c[0] + 6, c[1] - 6], [c[0] - 6, c[1] + 6], { role: 'accent', stroke: 3.5, ...o });
+}
+
+/** Short wavy lines on both sides of `c`: something shaking that you can feel (a drum beat in the floor). */
+export function shake(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  [-1, 1].forEach((side, i) => {
+    [0, 1].forEach(k => {
+      const x = c[0] + side * (r + 6 + k * 8);
+      d.path([[x, c[1] - 9], [x + side * 3, c[1] - 3], [x, c[1] + 3], [x + side * 3, c[1] + 9]], { role: 'accent', stroke: 2, ...o, at: at + i * 0.1 + k * 0.2, dur: 0.2 });
+    });
+  });
+}
+
+/** A rounded speech or thought box with a short tail to `tail`. */
+export function bubble(d: Draw, c: Pt, w: number, h: number, tail: Pt, o: Opts = {}): void {
+  const [x, y] = c;
+  const op: Opts = { stroke: 2, dur: 0.3, ...o };
+  d.poly([[x - w / 2 + 8, y - h / 2], [x + w / 2 - 8, y - h / 2], [x + w / 2, y - h / 2 + 8], [x + w / 2, y + h / 2 - 8], [x + w / 2 - 8, y + h / 2], [x - w / 2 + 8, y + h / 2], [x - w / 2, y + h / 2 - 8], [x - w / 2, y - h / 2 + 8]], op);
+  const bx = Math.max(x - w / 2 + 12, Math.min(x + w / 2 - 12, tail[0]));
+  const by = tail[1] > y ? y + h / 2 : y - h / 2;
+  d.path([[bx - 6, by], tail, [bx + 6, by]], op);
+}
+
+/** A round face; its mood is shown by the mouth, eyes and brows (never by colour). */
+export type Mood = 'happy' | 'laugh' | 'sad' | 'angry' | 'scared' | 'wonder' | 'calm' | 'disgust' | 'brave' | 'love';
+
+export function face(d: Draw, at: Pt, r: number, mood: Mood, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.4, ...o };
+  d.circle(at, r, op);
+  const ex = r * 0.36;
+  const ey = y - r * 0.18;
+  const eyeR = mood === 'wonder' || mood === 'scared' ? r * 0.12 : r * 0.07;
+  if (mood === 'laugh') {
+    [-1, 1].forEach(f => d.path([[x + f * ex - r * 0.12, ey + 2], [x + f * ex, ey - 4], [x + f * ex + r * 0.12, ey + 2]], op));
+  } else if (mood === 'love') {
+    [-1, 1].forEach(f => d.path([[x + f * ex - r * 0.1, ey], [x + f * ex, ey + r * 0.08], [x + f * ex + r * 0.1, ey]], op));
+  } else {
+    [-1, 1].forEach(f => d.circle([x + f * ex, ey], eyeR, { ...op, fill: 'ink', fillOpacity: mood === 'wonder' || mood === 'scared' ? 0 : 1 }));
+  }
+  const brow = (inner: number, outer: number): void => {
+    [-1, 1].forEach(f => d.line([x + f * r * 0.15, ey - r * inner], [x + f * r * 0.55, ey - r * outer], { ...op, stroke: 2.5 }));
+  };
+  const m = r * 0.42;
+  const my = y + r * 0.38;
+  if (mood === 'happy' || mood === 'love') {
+    d.path([[x - m, my - r * 0.08], [x - m * 0.5, my + r * 0.12], [x, my + r * 0.18], [x + m * 0.5, my + r * 0.12], [x + m, my - r * 0.08]], op);
+  } else if (mood === 'laugh') {
+    d.poly([[x - m, my - r * 0.1], [x + m, my - r * 0.1], [x + m * 0.6, my + r * 0.2], [x, my + r * 0.3], [x - m * 0.6, my + r * 0.2]], op);
+  } else if (mood === 'sad') {
+    brow(0.22, 0.34);
+    d.path([[x - m, my + r * 0.15], [x - m * 0.5, my - r * 0.02], [x, my - r * 0.06], [x + m * 0.5, my - r * 0.02], [x + m, my + r * 0.15]], op);
+  } else if (mood === 'angry') {
+    brow(0.18, 0.4);
+    d.line([x - m * 0.8, my + r * 0.05], [x + m * 0.8, my + r * 0.05], { ...op, stroke: 3 });
+  } else if (mood === 'scared') {
+    brow(0.4, 0.3);
+    d.path([[x - m * 0.7, my + r * 0.1], [x - m * 0.35, my], [x, my + r * 0.1], [x + m * 0.35, my], [x + m * 0.7, my + r * 0.1]], op);
+  } else if (mood === 'wonder') {
+    brow(0.42, 0.42);
+    d.circle([x, my + r * 0.05], r * 0.14, op);
+  } else if (mood === 'calm') {
+    d.path([[x - m * 0.7, my], [x, my + r * 0.08], [x + m * 0.7, my]], op);
+  } else if (mood === 'disgust') {
+    brow(0.25, 0.3);
+    d.path([[x - m, my + r * 0.05], [x - m * 0.3, my - r * 0.08], [x + m * 0.3, my + r * 0.1], [x + m, my - r * 0.05]], op);
+  } else {
+    brow(0.3, 0.42);
+    d.line([x - m * 0.7, my], [x + m * 0.7, my], { ...op, stroke: 3 });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Hands, feet and beats.
+
+/** Two palms meeting (a clap), centred on `at`, `s` = half the height, with small marks that show the hit. */
+export function clapHands(d: Draw, at: Pt, s = 12, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  [-1, 1].forEach(f => {
+    d.path([[x + f * 1.5, y + s], [x + f * 1.5, y - s * 0.9], [x + f * s * 0.35, y - s], [x + f * s * 0.6, y - s * 0.3], [x + f * s * 0.55, y + s * 0.4], [x + f * s * 0.2, y + s]], op);
+  });
+  const t = (o.at ?? d.t) + 0.25;
+  [-1, 1].forEach(f => {
+    d.line([x + f * s * 0.5, y - s * 1.25], [x + f * s * 0.85, y - s * 1.6], { ...op, stroke: 2, at: t, dur: 0.15 });
+    d.line([x + f * s * 0.8, y - s * 0.75], [x + f * s * 1.2, y - s * 0.85], { ...op, stroke: 2, at: t, dur: 0.15 });
+  });
+}
+
+/** A small raised open hand (a beat you can see); `fingers` up (1 to 5) for counting in. */
+export function raisedHand(d: Draw, at: Pt, s = 11, o: Opts & { fingers?: number } = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  const n = Math.max(0, Math.min(5, o.fingers ?? 5));
+  d.path([[x - s * 0.45, y + s], [x - s * 0.5, y], [x + s * 0.5, y], [x + s * 0.45, y + s]], op);
+  [-0.4, -0.13, 0.13, 0.4].forEach((f, i) => {
+    const up = i < Math.min(4, n - (n === 5 ? 1 : 0));
+    if (up) d.line([x + f * s, y], [x + f * s * 1.2, y - s * 0.95], op);
+    else d.path([[x + f * s, y], [x + f * s, y - s * 0.25], [x + f * s + s * 0.08, y - s * 0.1]], { ...op, stroke: 2 });
+  });
+  if (n === 5) d.line([x - s * 0.5, y + s * 0.3], [x - s * 0.95, y - s * 0.2], op);
+  else d.line([x - s * 0.5, y + s * 0.3], [x - s * 0.2, y + s * 0.1], { ...op, stroke: 2 });
+}
+
+/** A flat hand seen from the side, palm down on a surface (a tap), with the forearm and marks that show the hit. */
+export function tapHand(d: Draw, at: Pt, s = 11, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  // Mitten outline: the wrist on the left, the fingertips on the right, the thumb as a bump on top.
+  d.path([[x - s * 1.6, y - s * 1.3], [x - s * 0.9, y - s * 0.75], [x - s * 0.2, y - s * 0.75], [x + s * 0.1, y - s * 1.05], [x + s * 0.45, y - s * 0.9], [x + s * 0.4, y - s * 0.6], [x + s * 1.1, y - s * 0.5], [x + s * 1.3, y - s * 0.2], [x + s * 1.2, y], [x - s * 1.0, y], [x - s * 1.9, y - s * 0.75]], op);
+  [0.35, 0.65].forEach(f => d.line([x + s * f, y - s * 0.45], [x + s * (f + 0.55), y - s * 0.4], { ...op, stroke: 1.5 }));
+  d.line([x - s * 2.0, y + 3], [x + s * 1.8, y + 3], { ...op, stroke: 2 });
+  const t = (o.at ?? d.t) + 0.25;
+  [-1, 1].forEach(f => d.line([x + s * 0.1 + f * s * 1.6, y - s * 0.1], [x + s * 0.1 + f * s * 2.0, y - s * 0.6], { ...op, stroke: 2, at: t, dur: 0.15 }));
+}
+
+/** A heart outline (a feeling, belief or love), centred on `c`, about 2 × `r` wide. */
+export function heart(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const pts: Pt[] = [];
+  for (let i = 0; i <= 32; i++) {
+    const t = (i / 32) * 2 * Math.PI;
+    const x = 16 * Math.sin(t) ** 3;
+    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    pts.push([c[0] + (x / 16) * r, c[1] - (y / 16) * r]);
+  }
+  d.poly(pts, { stroke: 3, dur: 0.5, ...o });
+}
+
+/** A finger snap: a thumb and middle finger with a small star where they snap. */
+export function snapHand(d: Draw, at: Pt, s = 11, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  d.path([[x - s * 0.4, y + s], [x - s * 0.5, y + s * 0.1], [x - s * 0.1, y - s * 0.3], [x + s * 0.45, y - s * 0.1], [x + s * 0.4, y + s]], op);
+  d.path([[x - s * 0.1, y - s * 0.3], [x + s * 0.05, y - s * 0.9], [x + s * 0.4, y - s * 0.7]], op);
+  const t = (o.at ?? d.t) + 0.25;
+  [0, 1, 2].forEach(k => {
+    const a = -0.9 + k * 0.6;
+    d.line([x + s * 0.65 + Math.cos(a) * 3, y - s * 0.8 + Math.sin(a) * 3], [x + s * 0.65 + Math.cos(a) * 9, y - s * 0.8 + Math.sin(a) * 9], { ...op, stroke: 2, at: t, dur: 0.15 });
+  });
+}
+
+/** A footprint seen from above, toes up, about 2.2 × `s` tall, with "L" or "R" (left or right foot) inside. */
+export function footprint(d: Draw, at: Pt, side: 'L' | 'R', s = 10, o: Opts = {}): void {
+  const [x, y] = at;
+  const f = side === 'L' ? -1 : 1;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  const sole: Pt[] = [
+    [x - 0.55 * s * f, y - 0.6 * s],
+    [x - 0.2 * s * f, y - 0.95 * s],
+    [x + 0.45 * s * f, y - 0.8 * s],
+    [x + 0.6 * s * f, y - 0.1 * s],
+    [x + 0.4 * s * f, y + 0.7 * s],
+    [x + 0.05 * s * f, y + 1.1 * s],
+    [x - 0.35 * s * f, y + 0.9 * s],
+    [x - 0.5 * s * f, y + 0.1 * s],
+  ];
+  d.poly(sole, op);
+  [-0.4, -0.05, 0.25, 0.5].forEach((dx, i) => d.circle([x + dx * s * f, y - (1.25 - i * 0.07) * s], (i === 0 ? 0.22 : 0.15) * s, { ...op, stroke: 2 }));
+  d.text([x, y + 0.45 * s], side, { size: Math.max(12, s * 1.1), ...o, at: (o.at ?? d.t) + 0.1, dur: 0.2 });
+}
+
+/** A foot stamping flat on the floor, seen from the side, with marks that show the hit. */
+export function stampFoot(d: Draw, at: Pt, s = 11, o: Opts = {}): void {
+  const [x, y] = at;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o };
+  d.path([[x - s * 0.6, y - s * 1.6], [x - s * 0.6, y - s * 0.4], [x - s * 0.8, y], [x + s * 1.1, y], [x + s * 1.0, y - s * 0.4], [x - s * 0.1, y - s * 0.6], [x - s * 0.05, y - s * 1.6]], op);
+  d.line([x - s * 1.4, y + 3], [x + s * 1.6, y + 3], { ...op, stroke: 2 });
+  const t = (o.at ?? d.t) + 0.25;
+  [-1, 1].forEach(f => d.line([x + s * 0.15 + f * s * 1.25, y - s * 0.2], [x + s * 0.15 + f * s * 1.65, y - s * 0.7], { ...op, stroke: 2, at: t, dur: 0.15 }));
+}
+
+/** What happens on one beat. */
+export type BeatCell = 'L' | 'R' | 'clap' | 'snap' | 'tap' | 'stamp' | 'hand' | 'dot';
+
+export const BEAT_WORD: Record<BeatCell, Bi> = {
+  L: cap('LEFT', 'बायाँ'),
+  R: cap('RIGHT', 'दायाँ'),
+  clap: cap('CLAP', 'ताली'),
+  snap: cap('SNAP', 'चुटकी'),
+  tap: cap('TAP', 'थाप'),
+  stamp: cap('STAMP', 'पद-थाप'),
+  hand: cap('HAND UP', 'हाथ ऊपर'),
+  dot: cap('BEAT', 'मात्रा'),
+};
+
+/** The icon of a beat cell, centred on `at`. */
+export function beatIcon(d: Draw, cell: BeatCell, at: Pt, s = 11, o: Opts = {}): void {
+  if (cell === 'L' || cell === 'R') footprint(d, at, cell, s * 0.85, o);
+  else if (cell === 'clap') clapHands(d, at, s, o);
+  else if (cell === 'snap') snapHand(d, at, s, o);
+  else if (cell === 'tap') tapHand(d, [at[0], at[1] + s * 0.4], s, o);
+  else if (cell === 'stamp') stampFoot(d, [at[0] - s * 0.2, at[1] + s * 0.8], s * 0.85, o);
+  else if (cell === 'hand') raisedHand(d, [at[0], at[1] - 2], s, o);
+}
+
+export interface BeatLineOpts {
+  /** Seconds between beats (default 0.5). */
+  every?: number;
+  /** Write the action word (CLAP, SNAP) under each icon (default true). */
+  words?: boolean;
+  /** Draw the arrow that goes back to beat 1 (repeat). */
+  repeat?: boolean;
+  /** Size of the icons (default 11). */
+  s?: number;
+  /** Beat numbers to write under the dots (default 1, 2, 3, ...). */
+  numbers?: readonly (string | Bi)[];
+  at?: number;
+}
+
+/**
+ * A row of beats: a line with one numbered dot per beat, and above each dot what to do on it (a footprint with
+ * L or R, a clap, a snap, a stamp). The dots appear one after another, left to right. Returns the dot positions.
+ */
+export function beatLine(d: Draw, cells: readonly BeatCell[], x0: number, x1: number, y: number, o: BeatLineOpts = {}): Pt[] {
+  const start = o.at ?? d.t;
+  const every = o.every ?? 0.5;
+  const s = o.s ?? 11;
+  const n = cells.length;
+  const pts: Pt[] = cells.map((_, i) => [n === 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * i) / (n - 1), y]);
+  d.line([x0 - 10, y], [x1 + 10, y], { role: 'grid', stroke: 2, at: start, dur: 0.3 });
+  cells.forEach((cell, i) => {
+    const x = pts[i]?.[0] ?? x0;
+    const t = start + 0.3 + i * every;
+    const iconY = y - s * 2.6 - (o.words === false ? 0 : 12);
+    beatIcon(d, cell, [x, iconY], s, { at: t });
+    if (o.words !== false && cell !== 'dot') d.text([x, y - 12], BEAT_WORD[cell], { size: 12, at: t + 0.1 });
+    d.circle([x, y], 6, { fill: 'ink', fillOpacity: 1, at: t, dur: 0.2 });
+    d.text([x, y + 22], o.numbers?.[i] ?? String(i + 1), { size: 14, at: t });
+  });
+  if (o.repeat) {
+    const t = start + 0.3 + n * every;
+    d.path([[x1, y + 30], [x1 - 20, y + 36], [x0 + 20, y + 36], [x0, y + 30]], { role: 'accent', stroke: 2, at: t, dur: 0.4 });
+    d.path([[x0 + 7, y + 26], [x0, y + 30], [x0 + 8, y + 35]], { role: 'accent', stroke: 2, at: t + 0.4, dur: 0.15 });
+  }
+  d.t = Math.max(d.t, start + 0.3 + n * every + (o.repeat ? 0.6 : 0));
+  return pts;
+}
+
+/** Blocks in a row, one per beat, with a word written in each; each lights up in turn. Returns the block centres. */
+export function blocks(d: Draw, words: readonly (string | Bi)[], x0: number, y: number, w: number, o: { every?: number; at?: number; gap?: number; h?: number; size?: number; numbers?: boolean } = {}): Pt[] {
+  const start = o.at ?? d.t;
+  const every = o.every ?? 0.5;
+  const gap = o.gap ?? 8;
+  const h = o.h ?? 34;
+  const out: Pt[] = [];
+  words.forEach((b, i) => {
+    const x = x0 + i * (w + gap);
+    const t = start + i * every;
+    d.rect([x, y], [x + w, y + h], { stroke: 2.5, at: t, dur: 0.2 });
+    d.rect([x + 3, y + 3], [x + w - 3, y + h - 3], { noStroke: true, fill: 'accent', fillOpacity: 0.3, at: t + 0.15, dur: 0.1, hideAt: t + every });
+    d.text([x + w / 2, y + h / 2 + 5], b, { size: o.size ?? 15, at: t });
+    if (o.numbers !== false) d.text([x + w / 2, y + h + 18], String(i + 1), { size: 13, at: t });
+    out.push([x + w / 2, y + h / 2]);
+  });
+  d.t = Math.max(d.t, start + words.length * every);
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// People.
+
+/** A front-view flip-book: the same child in several poses, each shown `every` seconds (the last one stays). */
+export function frontMoves(d: Draw, o: { at: Pt; poses: readonly FrontPose[]; every?: number; look?: PersonLook; height?: number; start?: number }): void {
+  const start = o.start ?? d.t;
+  const every = o.every ?? 0.6;
+  o.poses.forEach((pose, i) => {
+    const last = i === o.poses.length - 1;
+    front(d, { at: o.at, pose, look: o.look, height: o.height, start: start + i * every, dur: i === 0 ? 0.4 : 0.01, hideAt: last ? undefined : start + (i + 1) * every });
+  });
+  d.t = Math.max(d.t, start + o.poses.length * every);
+}
+
+/** Front-view poses used across these chapters (angles from straight down, positive opens outward). */
+export const POSE = {
+  stand: { arms: [[14, 4], [14, 4]], legs: [[4, 0], [4, 0]] },
+  joy: { arms: [[130, -30], [130, -30]], legs: [[6, 0], [6, 0]] },
+  sing: { arms: [[35, 70], [35, 70]], legs: [[4, 0], [4, 0]] },
+  sway: { arms: [[150, -20], [70, 20]], legs: [[4, 0], [16, -12]], tilt: 8 },
+  swayBack: { arms: [[70, 20], [150, -20]], legs: [[16, -12], [4, 0]], tilt: -8 },
+  clap: { arms: [[40, -80], [40, -80]], legs: [[4, 0], [4, 0]] },
+  oneUp: { arms: [[14, 4], [165, 0]], legs: [[4, 0], [4, 0]] },
+  armsOut: { arms: [[90, 0], [90, 0]], legs: [[4, 0], [4, 0]] },
+  armsUp: { arms: [[170, 0], [170, 0]], legs: [[4, 0], [4, 0]] },
+  diagonal: { arms: [[135, 0], [45, 0]], legs: [[6, 0], [6, 0]] },
+  hipHand: { arms: [[50, -120], [140, -40]], legs: [[8, 0], [8, 0]] },
+  statue: { arms: [[160, -40], [60, -60]], legs: [[4, 0], [40, -60]] },
+  kneel: { arms: [[60, -40], [60, -40]], legs: [[60, -100], [60, -100]], hipY: 30 },
+} satisfies Record<string, FrontPose>;
+
+/** A row of children seen from the front, standing on y 196, appearing one after another. */
+export function childrenRow(d: Draw, xs: readonly number[], o: { pose?: FrontPose; poses?: readonly FrontPose[]; height?: number; at?: number; every?: number; looks?: readonly PersonLook[] } = {}): void {
+  const start = o.at ?? d.t;
+  xs.forEach((x, i) => {
+    front(d, { at: [x, 196], pose: o.poses?.[i] ?? o.pose ?? POSE.stand, look: o.looks?.[i] ?? (i % 2 ? 'boy' : 'girl'), height: o.height ?? 90, start: start + i * (o.every ?? 0.2) });
+  });
+  d.t = Math.max(d.t, start + xs.length * (o.every ?? 0.2) + 0.4);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Things (glyphs in a -1..1 box, y down).
+
+/** A paper cup standing upright (open end up). */
+export const CUP_UP: Glyph = p => {
+  p.line([[-0.6, -0.8], [-0.4, 0.8], [0.4, 0.8], [0.6, -0.8]], 'ink', 3);
+  p.line([[-0.6, -0.8], [0.6, -0.8]], 'ink', 2);
+};
+/** A paper cup turned upside down (open end on the table). */
+export const CUP_DOWN: Glyph = p => {
+  p.line([[-0.6, 0.8], [-0.4, -0.8], [0.4, -0.8], [0.6, 0.8]], 'ink', 3);
+  p.line([[-0.4, -0.8], [0.4, -0.8]], 'ink', 2);
+};
+/** A fishing boat with an oar, on waves. */
+export const BOAT: Glyph = p => {
+  p.line([[-1, -0.1], [1, -0.1], [0.65, 0.4], [-0.7, 0.4]], 'ink', 3, true);
+  p.line([[0.1, -0.1], [0.1, -0.95]], 'ink', 2.5);
+  p.line([[0.1, -0.9], [0.7, -0.25], [0.1, -0.25]], 'ink', 2.5, true);
+  p.line([[-0.5, -0.4], [-0.9, 0.7]], 'ink', 2.5);
+  [0.6, 0.85].forEach(y => p.line(Array.from({ length: 9 }, (_, i) => [-1 + i / 4, y + 0.06 * Math.sin(i * 1.7)] as Pt), 'primary', 2));
+};
+/** A flag on a pole. */
+export const FLAG: Glyph = p => {
+  p.line([[-0.7, -1], [-0.7, 1]], 'ink', 3);
+  p.line([[-0.7, -0.95], [0.8, -0.95], [0.8, -0.05], [-0.7, -0.05]], 'ink', 2.5, true);
+  p.ring([0.05, -0.5], 0.17, 'ink', 2);
+  p.line([[-0.7, -0.65], [0.8, -0.65]], 'grid', 1.5);
+  p.line([[-0.7, -0.35], [0.8, -0.35]], 'grid', 1.5);
+};
+/** A clock face showing a time (hour hand angle from twelve, in hours). */
+export function clockGlyph(hour: number, minute = 0): Glyph {
+  return p => {
+    p.ring([0, 0], 0.95, 'ink', 3);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      p.line([[0.78 * Math.sin(a), -0.78 * Math.cos(a)], [0.9 * Math.sin(a), -0.9 * Math.cos(a)]], 'ink', 1.5);
+    }
+    const ha = ((hour % 12) + minute / 60) * (Math.PI / 6);
+    const ma = (minute / 60) * 2 * Math.PI;
+    p.line([[0, 0], [0.45 * Math.sin(ha), -0.45 * Math.cos(ha)]], 'ink', 3.5);
+    p.line([[0, 0], [0.7 * Math.sin(ma), -0.7 * Math.cos(ma)]], 'ink', 2.5);
+  };
+}
+/** A mobile phone shaking (a buzzing alarm you can feel). */
+export const PHONE: Glyph = p => {
+  p.line([[-0.4, -0.9], [0.4, -0.9], [0.4, 0.9], [-0.4, 0.9]], 'ink', 3, true);
+  p.line([[-0.3, -0.7], [0.3, -0.7], [0.3, 0.6], [-0.3, 0.6]], 'grid', 1.5, true);
+  [-1, 1].forEach(f => {
+    p.line([[f * 0.6, -0.4], [f * 0.75, -0.2], [f * 0.6, 0], [f * 0.75, 0.2]], 'accent', 2);
+    p.line([[f * 0.88, -0.3], [f * 1, -0.1], [f * 0.88, 0.1]], 'accent', 2);
+  });
+};
+/** A small radio with a dial and a speaker grille. */
+export const RADIO: Glyph = p => {
+  p.line([[-0.95, -0.4], [0.95, -0.4], [0.95, 0.7], [-0.95, 0.7]], 'ink', 3, true);
+  p.line([[0.5, -0.4], [0.9, -1]], 'ink', 2);
+  p.ring([-0.45, 0.15], 0.3, 'ink', 2);
+  p.ring([0.5, 0.15], 0.12, 'ink', 2);
+  [-0.65, -0.45, -0.25].forEach(x => p.line([[x, -0.05], [x, 0.35]], 'grid', 1.5));
+};
+/** A television on a stand. */
+export const TV: Glyph = p => {
+  p.line([[-0.95, -0.7], [0.95, -0.7], [0.95, 0.5], [-0.95, 0.5]], 'ink', 3, true);
+  p.line([[-0.8, -0.55], [0.8, -0.55], [0.8, 0.35], [-0.8, 0.35]], 'grid', 1.5, true);
+  p.line([[-0.3, 0.5], [-0.45, 0.9]], 'ink', 2.5);
+  p.line([[0.3, 0.5], [0.45, 0.9]], 'ink', 2.5);
+};
+
+/** Draws a glyph centred on `at` with half-width `size`. */
+export function gly(d: Draw, g: Glyph, at: Pt, size: number, o: { start?: number; dur?: number; hideAt?: number } = {}): void {
+  glyph(d, g, { at, size, ...o });
+}
