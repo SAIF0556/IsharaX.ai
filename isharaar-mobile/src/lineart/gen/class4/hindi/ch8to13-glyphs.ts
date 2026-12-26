@@ -4,7 +4,7 @@
  * sweets, a sweet shop, vegetables, grapes and a frying pan (chapter 9); a camera, a photo, an easel, a drone, a video
  * camera, a selfie stick, an incense stick, a squirrel, a tamarind pod and an eye (chapter 10); a gold coin, a palace, a
  * buffalo, a snake, a treasure chest, a loudspeaker and a lizard (chapter 11); chess pieces, a razor, a spinning top
- * and five stones (chapter 12); and a king.
+ * and five stones (chapter 12); a spacecraft, a rocket, a chariot and the earth seen from space (chapter 13); and a king.
  * Pure drawing, no randomness. Glyphs draw in a -1..1 box (y down) and are placed with `glyph(d, g, { at, size })`.
  */
 import type { Draw, Opts } from '@/lineart/draw';
@@ -441,6 +441,56 @@ export const spinningTop: Glyph = p => {
 /** Five small stones for गुट्टे. */
 export const stones: Glyph = p => {
   ([[-0.6, 0.3], [-0.2, 0.45], [0.25, 0.3], [0.6, 0.45], [0, -0.4]] as Pt[]).forEach(c => p.ring(c, 0.18, 'ink', 2.5, true));
+};
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 13: the sun and Aditya-L1.
+
+/** A spacecraft like Aditya-L1: a box body, two solar wings and a short telescope pointing left. */
+export const spacecraft: Glyph = p => {
+  p.line([[-0.28, -0.3], [0.28, -0.3], [0.28, 0.3], [-0.28, 0.3]], 'ink', 3, true, 'tint');
+  p.line([[-0.28, -0.12], [-0.6, -0.12], [-0.6, 0.12], [-0.28, 0.12]], 'ink', 2.5);
+  p.line([[-0.6, -0.18], [-0.6, 0.18]], 'accent', 3);
+  // Wings above and below, joined by short struts.
+  p.line([[0, -0.3], [0, -0.45]], 'ink', 2);
+  p.line([[0, 0.3], [0, 0.45]], 'ink', 2);
+  p.line([[-0.35, -0.45], [0.35, -0.45], [0.35, -0.95], [-0.35, -0.95]], 'primary', 2.5, true);
+  p.line([[-0.35, 0.45], [0.35, 0.45], [0.35, 0.95], [-0.35, 0.95]], 'primary', 2.5, true);
+  p.line([[0, -0.45], [0, -0.95]], 'primary', 1.5);
+  p.line([[0, 0.45], [0, 0.95]], 'primary', 1.5);
+  p.line([[-0.35, -0.7], [0.35, -0.7]], 'primary', 1.5);
+  p.line([[-0.35, 0.7], [0.35, 0.7]], 'primary', 1.5);
+};
+
+/** A rocket standing on its foot: a pointed nose, a long body, two fins and a flame below. */
+export const rocket: Glyph = p => {
+  p.line([[-0.22, 0.6], [-0.22, -0.5], [0, -1], [0.22, -0.5], [0.22, 0.6]], 'ink', 3, true, 'tint');
+  p.line([[-0.22, -0.5], [0.22, -0.5]], 'ink', 2);
+  p.ring([0, -0.2], 0.09, 'ink', 2);
+  p.line([[-0.22, 0.25], [-0.45, 0.65], [-0.22, 0.6]], 'ink', 2.5, true);
+  p.line([[0.22, 0.25], [0.45, 0.65], [0.22, 0.6]], 'ink', 2.5, true);
+  p.line([[-0.15, 0.62], [0, 1], [0.15, 0.62]], 'accent', 2.5, true, 'accent');
+};
+
+/** A chariot (रथ) facing right: a seat box on a big wheel, with a pole in front. */
+export const chariot: Glyph = p => {
+  p.line([[-0.8, -0.2], [-0.8, 0.25], [0.2, 0.25], [0.2, -0.05]], 'ink', 3);
+  p.line([[0.2, 0.1], [1, 0.1]], 'ink', 3);
+  p.ring([-0.3, 0.55], 0.42, 'ink', 3);
+  p.ring([-0.3, 0.55], 0.06, 'ink', 2, true);
+  [0, 45, 90, 135].forEach(a => {
+    const r = (a * Math.PI) / 180;
+    const dx = 0.42 * Math.cos(r);
+    const dy = 0.42 * Math.sin(r);
+    p.line([[-0.3 + dx, 0.55 + dy], [-0.3 - dx, 0.55 - dy]], 'ink', 1.5);
+  });
+};
+
+/** The earth seen from space: a round ball with two patches of land. */
+export const earthBall: Glyph = p => {
+  p.ring([0, 0], 0.95, 'ink', 3);
+  p.line([[-0.6, -0.5], [-0.2, -0.65], [0.05, -0.35], [-0.15, 0], [-0.5, 0.05], [-0.7, -0.2]], 'primary', 2.5, true, 'primary');
+  p.line([[0.2, 0.15], [0.6, 0.05], [0.7, 0.4], [0.4, 0.7], [0.15, 0.5]], 'primary', 2.5, true, 'primary');
 };
 
 // ---------------------------------------------------------------------------------------------------
