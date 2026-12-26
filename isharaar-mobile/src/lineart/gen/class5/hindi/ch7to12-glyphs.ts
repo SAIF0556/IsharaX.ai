@@ -398,3 +398,117 @@ export const hills: Glyph = p => {
   p.line([[-1, 1], ...arc([-0.4, 1], 0.7, 180, 360, 12, 0.9), ...arc([0.45, 1], 0.6, 180, 360, 12, 1.1), [1, 1]], 'primary', 3);
   ([[-0.6, 0.6], [-0.3, 0.5], [-0.05, 0.75], [0.3, 0.4], [0.6, 0.55], [0.45, 0.8]] as Pt[]).forEach(c => p.ring(c, 0.08, 'primary', 2, true));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 9: न्याय.
+
+/** A swan (हंस) in flight: the long neck stretched forward, one wing raised (faces right). */
+export const swanFly: Glyph = p => {
+  p.line([[-0.3, 0.08], [-0.5, -0.35], [-0.85, -0.8], [-0.4, -0.68], [-0.05, -0.35], [0.15, 0.05]], 'ink', 3, true, 'tint');
+  p.line([[-0.42, -0.5], [-0.2, -0.45]], 'grid', 1.5);
+  p.line([[-0.3, -0.2], [-0.08, -0.18]], 'grid', 1.5);
+  p.line(ellipse([-0.1, 0.18], 0.5, 0.18, -3), 'ink', 3, true, 'tint');
+  p.line([[0.36, 0.1], [0.62, 0], [0.84, -0.05]], 'ink', 3);
+  p.ring([0.89, -0.07], 0.07, 'ink', 2.5);
+  p.line([[0.95, -0.09], [1, -0.04], [0.94, -0.01]], 'accent', 2.5, true, 'accent');
+  p.line([[-0.58, 0.15], [-0.85, 0.06], [-0.62, 0.28]], 'ink', 2.5);
+};
+
+/** A swan (हंस) sitting: a round body and a long S-shaped neck (stands, faces right). */
+export const swan: Glyph = p => {
+  p.line([[-0.95, 0.2], [-0.6, 0.45], [-0.2, 0.5], [0.3, 0.45], [0.55, 0.65], [0.35, 0.95], [-0.3, 1], [-0.75, 0.75]], 'ink', 3, true, 'tint');
+  p.line([[-0.55, 0.65], [-0.1, 0.6], [0.25, 0.7]], 'grid', 2);
+  p.line([[0.38, 0.5], [0.55, 0.2], [0.42, -0.1], [0.48, -0.4]], 'ink', 3);
+  p.ring([0.56, -0.48], 0.1, 'ink', 2.5);
+  p.ring([0.58, -0.5], 0.02, 'ink', 2, true);
+  p.line([[0.65, -0.5], [0.85, -0.44], [0.65, -0.41]], 'accent', 2.5, true, 'accent');
+};
+
+/** A royal seat (आसन) with a high rounded back (stands). */
+export const throne: Glyph = p => {
+  p.line([[-0.6, 0.2], [-0.6, -0.5], ...arc([0, -0.5], 0.6, 180, 360, 10), [0.6, 0.2]], 'accent', 3, true, 'tint');
+  p.line([[-0.8, 0.2], [0.8, 0.2], [0.8, 0.42], [-0.8, 0.42]], 'accent', 3, true, 'tint');
+  p.line([[-0.65, 0.42], [-0.65, 1]], 'ink', 3);
+  p.line([[0.65, 0.42], [0.65, 1]], 'ink', 3);
+};
+
+/** A crocodile (मगरमच्छ): a long low body, a bumpy back and a toothy jaw (stands, faces right). */
+export const crocodile: Glyph = p => {
+  p.line([[-1, 0.55], [-0.6, 0.38], [0.2, 0.32], [0.45, 0.35], [1, 0.48], [1, 0.62], [0.45, 0.62], [0.2, 0.72], [-0.6, 0.72]], 'primary', 3, true, 'tint');
+  p.line(wave([-0.55, 0.37], [0.2, 0.31], 0.04, 5, 20), 'primary', 1.5);
+  p.line([[0.45, 0.55], [0.55, 0.5], [0.62, 0.55], [0.7, 0.5], [0.78, 0.55], [0.86, 0.5], [0.95, 0.55]], 'ink', 1.5);
+  p.ring([0.38, 0.34], 0.05, 'ink', 2, true);
+  [-0.45, -0.15, 0.05, 0.25].forEach(x => p.line([[x, 0.7], [x - 0.05, 1]], 'primary', 3));
+};
+
+/** A monkey (बंदर) sitting, with a curling tail (stands). */
+export const monkey: Glyph = p => {
+  p.line(ellipse([0.05, 0.4], 0.32, 0.42), 'ink', 3, true, 'tint');
+  p.line([[-0.25, 0.7], [-0.6, 0.85], [-0.85, 0.55], [-0.7, 0.35]], 'ink', 2.5);
+  p.ring([0.05, -0.38], 0.28, 'ink', 3);
+  p.ring([-0.27, -0.42], 0.08, 'ink', 2.5);
+  p.ring([0.37, -0.42], 0.08, 'ink', 2.5);
+  p.line(ellipse([0.05, -0.28], 0.15, 0.1), 'ink', 2);
+  p.ring([-0.04, -0.46], 0.03, 'ink', 2, true);
+  p.ring([0.14, -0.46], 0.03, 'ink', 2, true);
+  p.line([[-0.2, 0.15], [-0.42, 0.45], [-0.25, 0.6]], 'ink', 2.5);
+  p.line([[0.3, 0.15], [0.52, 0.45], [0.35, 0.6]], 'ink', 2.5);
+  p.line([[-0.15, 0.8], [-0.25, 1], [0, 1]], 'ink', 2.5);
+  p.line([[0.25, 0.8], [0.35, 1], [0.1, 1]], 'ink', 2.5);
+};
+
+/** A piece of ginger (अदरक): a knobbly root. */
+export const ginger: Glyph = p => {
+  p.line([[-0.9, 0.1], [-0.7, -0.15], [-0.45, -0.1], [-0.35, -0.55], [-0.1, -0.5], [0, -0.15], [0.3, -0.2], [0.45, -0.6], [0.7, -0.5], [0.65, -0.1], [0.9, 0.05], [0.8, 0.35], [0.3, 0.3], [-0.2, 0.4], [-0.7, 0.4]], 'accent', 3, true, 'tint');
+  p.line([[-0.5, 0.1], [-0.45, 0.25]], 'grid', 1.5);
+  p.line([[0.2, 0], [0.25, 0.18]], 'grid', 1.5);
+};
+
+/** A mouse (चूहा): a small round body, a big ear and a long thin tail (stands, faces right). */
+export const mouse: Glyph = p => {
+  p.line([[-0.6, 0.9], [-0.65, 0.5], [-0.3, 0.2], [0.2, 0.2], [0.55, 0.45], [0.9, 0.7], [0.55, 0.9]], 'ink', 3, true, 'tint');
+  p.ring([0.25, 0.25], 0.16, 'ink', 2.5);
+  p.ring([0.6, 0.6], 0.03, 'ink', 2, true);
+  p.line([[-0.6, 0.85], [-0.85, 0.75], [-1, 0.95]], 'ink', 2);
+  p.line([[-0.3, 0.9], [-0.3, 1]], 'ink', 2.5);
+  p.line([[0.3, 0.9], [0.3, 1]], 'ink', 2.5);
+};
+
+/** A cut tree: a stump with rings and a fallen log beside it (stands). */
+export const stump: Glyph = p => {
+  p.line([[-0.75, 1], [-0.7, 0.1], [-0.2, 0.1], [-0.15, 1]], 'ink', 3, true, 'tint');
+  p.line(ellipse([-0.45, 0.1], 0.25, 0.08), 'ink', 2.5, true, 'tint');
+  p.line(ellipse([-0.45, 0.1], 0.12, 0.04), 'grid', 1.5);
+  p.line([[0, 0.7], [0.95, 0.7], [0.95, 1], [0, 1]], 'ink', 3, true, 'tint');
+  p.line(ellipse([0, 0.85], 0.06, 0.15), 'ink', 2.5);
+};
+
+/** A factory with a tall chimney giving out smoke (stands). */
+export const factory: Glyph = p => {
+  p.line([[-0.9, 1], [-0.9, 0.2], [-0.5, 0.45], [-0.5, 0.2], [-0.1, 0.45], [-0.1, 0.2], [0.3, 0.45], [0.3, 1]], 'ink', 3, true, 'tint');
+  p.line([[0.45, 1], [0.45, -0.3], [0.7, -0.3], [0.7, 1]], 'ink', 3, true, 'tint');
+  p.line(wave([0.58, -0.4], [0.95, -1], 0.06, 2, 16), 'grid', 3);
+  p.line(wave([0.5, -0.45], [0.2, -0.95], 0.05, 2, 16), 'grid', 3);
+};
+
+/** A mobile tower: a tall lattice mast sending out signal arcs (stands). */
+export const tower: Glyph = p => {
+  p.line([[-0.4, 1], [0, -0.6], [0.4, 1]], 'ink', 3);
+  [0.6, 0.2, -0.2].forEach(y => {
+    const w = 0.4 * ((y + 0.6) / 1.6);
+    p.line([[-w, y], [w, y]], 'ink', 2);
+  });
+  p.line([[0, -0.6], [0, -0.8]], 'ink', 3);
+  [0.25, 0.45].forEach(r => {
+    p.line(arc([0, -0.8], r, -60, 60, 6), 'accent', 2);
+    p.line(arc([0, -0.8], r, 120, 240, 6), 'accent', 2);
+  });
+};
+
+/** A drinking-water tap (पेयजल) on a stand, with a drop falling (stands). */
+export const tap: Glyph = p => {
+  p.line([[-0.55, 1], [-0.55, -0.6], [0.15, -0.6], [0.15, 1]], 'ink', 3, true, 'tint');
+  p.line([[0.15, -0.2], [0.55, -0.2], [0.55, 0]], 'ink', 3);
+  p.line([[0.4, -0.32], [0.7, -0.32]], 'ink', 3);
+  p.line([[0.55, 0.15], ...arc([0.55, 0.32], 0.1, -30, 210, 8)], 'primary', 2.5, true);
+};
