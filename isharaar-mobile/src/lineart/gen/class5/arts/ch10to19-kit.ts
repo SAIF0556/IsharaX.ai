@@ -439,3 +439,57 @@ export const TV: Glyph = p => {
 export function gly(d: Draw, g: Glyph, at: Pt, size: number, o: { start?: number; dur?: number; hideAt?: number } = {}): void {
   glyph(d, g, { at, size, ...o });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Instruments of chapter 12 (glyphs in a -1..1 box, y down).
+
+/** An ektara: a half coconut shell at the bottom, a bamboo stick up from it, one string from peg to peg. */
+export const EKTARA: Glyph = p => {
+  const shell: Pt[] = Array.from({ length: 13 }, (_, i) => {
+    const a = (i / 12) * Math.PI;
+    return [0.45 * Math.cos(a), 0.55 + 0.4 * Math.sin(a)] as Pt;
+  });
+  p.line(shell, 'ink', 3);
+  p.line([[-0.45, 0.55], [0.45, 0.55]], 'ink', 2);
+  p.line([[-0.12, 0.5], [-0.12, -1]], 'ink', 3);
+  p.line([[0.12, 0.5], [0.12, -1]], 'ink', 3);
+  p.line([[-0.25, -0.85], [0.25, -0.85]], 'ink', 3);
+  p.line([[0, -0.85], [0, 0.85]], 'primary', 1.5);
+};
+
+/** A rudraveena: a long tube with frets on top and two big round resonators (thumba) hanging below. */
+export const RUDRAVEENA: Glyph = p => {
+  p.line([[-1, -0.55], [1, -0.55], [1, -0.4], [-1, -0.4]], 'ink', 3, true);
+  for (let i = 0; i < 9; i++) p.line([[-0.75 + i * 0.17, -0.55], [-0.75 + i * 0.17, -0.68]], 'ink', 1.5);
+  p.line([[-1, -0.62], [1, -0.62]], 'primary', 1.2);
+  [-0.6, 0.6].forEach(x => {
+    p.line([[x, -0.4], [x, -0.15]], 'ink', 2.5);
+    p.ring([x, 0.25], 0.4, 'ink', 3);
+  });
+};
+
+/** A clay bird whistle: a round bird with a tail that is the mouthpiece, a small hole on top. */
+export const BIRD_WHISTLE: Glyph = p => {
+  const body: Pt[] = Array.from({ length: 17 }, (_, i) => {
+    const a = (i / 16) * 2 * Math.PI;
+    return [0.1 + 0.6 * Math.cos(a), 0.15 + 0.45 * Math.sin(a)] as Pt;
+  });
+  p.line(body, 'ink', 3, true);
+  p.ring([0.75, -0.35], 0.25, 'ink', 3);
+  p.ring([0.8, -0.4], 0.05, 'ink', 2, true);
+  p.line([[0.98, -0.38], [1.0, -0.3], [0.9, -0.28]], 'ink', 2.5);
+  p.line([[-0.45, 0.0], [-1, -0.25], [-1, -0.05], [-0.45, 0.25]], 'ink', 3);
+  p.ring([0.05, -0.28], 0.07, 'ink', 2);
+  p.line([[-0.2, 0.6], [0.4, 0.6], [0.5, 0.75], [-0.3, 0.75]], 'ink', 2.5, true);
+};
+
+/** A santoor seen from above: a trapezoid box with many strings, and a pair of curved mallets (mizrab). */
+export const SANTOOR_TOP: Glyph = p => {
+  p.line([[-1, 0.6], [1, 0.6], [0.65, -0.55], [-0.65, -0.55]], 'ink', 3, true);
+  for (let i = 1; i < 9; i++) {
+    const y = -0.55 + (i * 1.15) / 9;
+    const w = 0.65 + ((y + 0.55) / 1.15) * 0.35;
+    p.line([[-w + 0.05, y], [w - 0.05, y]], 'primary', 1.2);
+  }
+  [-0.35, 0.35].forEach(x => p.line([[x, 0.1], [x, -0.1]], 'ink', 2));
+};
