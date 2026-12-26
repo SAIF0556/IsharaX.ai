@@ -750,3 +750,120 @@ export const openWindow: Glyph = p => {
   p.line([[-0.6, -0.8], [-0.95, -0.6], [-0.95, 0.95], [-0.6, 0.8]], 'ink', 2.5, true);
   p.line([[0, -0.8], [0, 0.8]], 'grid', 1.5);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 6: जयपुर से पत्र. Buildings stand on y = 1.
+
+/** A letter in an envelope (लिफ़ाफ़ा): a rectangle with a flap and a stamp box. */
+export const envelope: Glyph = p => {
+  p.line([[-0.95, -0.6], [0.95, -0.6], [0.95, 0.6], [-0.95, 0.6]], 'ink', 3, true);
+  p.line([[-0.95, -0.6], [0, 0.1], [0.95, -0.6]], 'ink', 2.5);
+  p.line([[0.55, -0.5], [0.85, -0.5], [0.85, -0.15], [0.55, -0.15]], 'accent', 2, true);
+};
+
+/** A sheet of letter paper with lines of writing. */
+export const letterSheet: Glyph = p => {
+  p.line([[-0.7, -0.95], [0.7, -0.95], [0.7, 0.95], [-0.7, 0.95]], 'ink', 3, true);
+  [-0.6, -0.35, -0.1, 0.15, 0.4].forEach((y, i) => p.line([[-0.5, y], [i === 0 ? 0 : 0.5, y]], 'grid', 2));
+  p.line([[0.1, 0.7], [0.5, 0.7]], 'grid', 2);
+};
+
+/** Hawa Mahal (हवामहल): a tall, stepped front full of small windows (stands). */
+export const hawaMahal: Glyph = p => {
+  p.line([[-0.9, 1], [-0.9, 0.2], [-0.6, 0.2], [-0.6, -0.3], [-0.3, -0.3], [-0.3, -0.8], [0.3, -0.8], [0.3, -0.3], [0.6, -0.3], [0.6, 0.2], [0.9, 0.2], [0.9, 1]], 'accent', 3, true);
+  for (let r = 0; r < 4; r += 1) {
+    const y = -0.6 + r * 0.42;
+    const half = r === 0 ? 0.2 : r === 1 ? 0.45 : 0.75;
+    for (let x = -half; x <= half + 0.01; x += 0.25) {
+      p.line(arc([x, y + 0.08], 0.07, 180, 360, 6), 'accent', 1.5);
+      p.line([[x - 0.07, y + 0.08], [x - 0.07, y + 0.2], [x + 0.07, y + 0.2], [x + 0.07, y + 0.08]], 'accent', 1.5);
+    }
+  }
+};
+
+/** The big sundial of Jantar Mantar (जंतर-मंतर): a tall triangle with steps and a curved scale (stands). */
+export const sundial: Glyph = p => {
+  p.line([[-0.2, 1], [0.6, 1], [0.6, -0.9]], 'ink', 3, true);
+  p.line([[-0.2, 1], [0.6, -0.9]], 'ink', 3);
+  for (let i = 1; i < 8; i += 1) {
+    const t = i / 8;
+    p.line([[-0.2 + 0.8 * t, 1 - 1.9 * t], [-0.12 + 0.8 * t, 1 - 1.9 * t]], 'ink', 1.5);
+  }
+  p.line(arc([0.6, 0.6], 0.5, 180, 270, 8), 'accent', 2.5);
+  p.line(arc([-0.6, 0.6], 0.4, 270, 360, 8), 'accent', 2.5);
+};
+
+/** A hill fort (दुर्ग, किला): a long wall with towers and battlements (stands). */
+export const fort: Glyph = p => {
+  p.line([[-0.95, 1], [-0.95, -0.1], [0.95, -0.1], [0.95, 1]], 'accent', 3);
+  [-0.95, -0.2, 0.55].forEach(x => {
+    p.line([[x, -0.1], [x, -0.6], [x + 0.4, -0.6], [x + 0.4, -0.1]], 'accent', 3);
+    [0, 0.13, 0.26].forEach(d => p.line([[x + d, -0.6], [x + d, -0.72], [x + d + 0.08, -0.72], [x + d + 0.08, -0.6]], 'accent', 2));
+  });
+  p.line([[-0.12, 1], [-0.12, 0.55], ...arc([0, 0.55], 0.12, 180, 360, 6), [0.12, 1]], 'accent', 2.5);
+};
+
+/** A temple (मंदिर) with a pointed top and a flag (stands). */
+export const temple: Glyph = p => {
+  p.line([[-0.6, 1], [-0.6, 0.2], [0.6, 0.2], [0.6, 1]], 'ink', 3);
+  p.line([[-0.45, 0.2], [-0.2, -0.6], [0, -0.85], [0.2, -0.6], [0.45, 0.2]], 'ink', 3);
+  p.line([[0, -0.85], [0, -1]], 'ink', 2);
+  p.line([[0, -1], [0.25, -0.93], [0, -0.86]], 'accent', 2, true, 'accent');
+  p.line([[-0.15, 1], [-0.15, 0.6], [0.15, 0.6], [0.15, 1]], 'ink', 2);
+};
+
+/** A museum (संग्रहालय): a building with a triangular roof and pillars (stands). */
+export const museum: Glyph = p => {
+  p.line([[-0.9, -0.4], [0, -0.9], [0.9, -0.4]], 'ink', 3, true);
+  p.line([[-0.9, 1], [0.9, 1]], 'ink', 3);
+  p.line([[-0.85, -0.3], [0.85, -0.3]], 'ink', 2.5);
+  [-0.65, -0.22, 0.22, 0.65].forEach(x => p.line([[x, -0.3], [x, 1]], 'ink', 3));
+};
+
+/** A post box (डाक पेटी) on a pole, with a slot for letters (stands). */
+export const postBox: Glyph = p => {
+  p.line([[-0.4, 0.3], [-0.4, -0.6], ...arc([0, -0.6], 0.4, 180, 360, 10), [0.4, 0.3]], 'ink', 3, true);
+  p.line([[-0.2, -0.35], [0.2, -0.35]], 'ink', 3);
+  p.line([[0, 0.3], [0, 1]], 'ink', 3);
+  p.line([[-0.25, 1], [0.25, 1]], 'ink', 3);
+};
+
+/** A mortar and pestle (ओखली और मूसल). */
+export const mortar: Glyph = p => {
+  p.line([[-0.5, -0.1], [0.5, -0.1], [0.35, 0.9], [-0.35, 0.9]], 'ink', 3, true);
+  p.line([[0.1, 0.1], [0.55, -0.95]], 'accent', 4);
+};
+
+/** Charminar (चारमीनार): a square gate with four tall minarets (stands). */
+export const charminar: Glyph = p => {
+  p.line([[-0.6, 1], [-0.6, -0.2], [0.6, -0.2], [0.6, 1]], 'ink', 3);
+  p.line([[-0.3, 1], [-0.3, 0.3], ...arc([0, 0.3], 0.3, 180, 360, 8), [0.3, 1]], 'ink', 2.5);
+  [-0.7, 0.7].forEach(x => {
+    p.line([[x - 0.08, 1], [x - 0.08, -0.8], [x + 0.08, -0.8], [x + 0.08, 1]], 'ink', 2.5);
+    p.line([[x - 0.08, -0.8], [x, -1], [x + 0.08, -0.8]], 'ink', 2.5);
+  });
+};
+
+/** A bridge (पुल) with two towers and hanging cables over water. */
+export const bridge: Glyph = p => {
+  p.line([[-1, 0.4], [1, 0.4]], 'ink', 3);
+  [-0.5, 0.5].forEach(x => p.line([[x - 0.06, 0.4], [x - 0.06, -0.6], [x + 0.06, -0.6], [x + 0.06, 0.4]], 'ink', 3));
+  p.line([[-1, 0.1], [-0.5, -0.6], ...arc([0, -0.6], 0.5, 180, 360, 10, 0.8).map(([x, y]) => [x, -1.2 - y] as Pt), [0.5, -0.6], [1, 0.1]], 'ink', 2);
+  p.line(wave([-1, 0.75], [1, 0.75], 0.05, 2, 20), 'primary', 2);
+};
+
+/** The Taj Mahal (ताजमहल): a big onion dome on a base, with two thin minarets (stands). */
+export const tajMahal: Glyph = p => {
+  p.line([[-0.6, 1], [-0.6, 0.1], [0.6, 0.1], [0.6, 1]], 'ink', 3);
+  p.line([[-0.35, 0.1], [-0.4, -0.25], [-0.2, -0.6], [0, -0.75], [0.2, -0.6], [0.4, -0.25], [0.35, 0.1]], 'ink', 3);
+  p.line([[0, -0.75], [0, -0.95]], 'ink', 2);
+  p.line([[-0.2, 1], [-0.2, 0.5], ...arc([0, 0.5], 0.2, 180, 360, 6), [0.2, 1]], 'ink', 2);
+  [-0.9, 0.9].forEach(x => p.line([[x - 0.05, 1], [x - 0.05, -0.4], [x, -0.5], [x + 0.05, -0.4], [x + 0.05, 1]], 'ink', 2));
+};
+
+/** A cave entrance (गुफा) cut into a rock face (stands). */
+export const cave: Glyph = p => {
+  p.line([[-1, 1], [-0.8, -0.3], [-0.3, -0.7], [0.4, -0.6], [0.9, -0.2], [1, 1]], 'ink', 3);
+  p.line([[-0.35, 1], [-0.35, 0.3], ...arc([0, 0.3], 0.35, 180, 360, 10), [0.35, 1]], 'ink', 3);
+  [-0.2, 0.2].forEach(x => p.line([[x, 1], [x, 0.4]], 'ink', 2));
+};
