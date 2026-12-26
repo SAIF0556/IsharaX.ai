@@ -558,13 +558,13 @@ filled in by the coordinator as chapters land.
 | 4 | evs | 8 | How Things are Made | वस्तुओं का निर्माण | book/book | deev108.pdf / dhev108.pdf | 6 games | 9 lessons |
 | 4 | evs | 9 | Different Lands, Different Lives | जैसा देश, वैसा भेष | book/book | deev109.pdf / dhev109.pdf | 6 games | 8 lessons |
 | 4 | evs | 10 | Our Sky | हमारा आकाश | book/book | deev110.pdf / dhev110.pdf | 6 games | 11 lessons |
-| 4 | hindi | 1 | The Bird’s Song | चिड़िया का गीत | ours/book | dhve101.pdf | stub | stub |
-| 4 | hindi | 2 | The Garden Snail | बगीचे का घोंघा | ours/book | dhve102.pdf | stub | stub |
-| 4 | hindi | 3 | Neem | नीम | ours/book | dhve103.pdf | stub | stub |
-| 4 | hindi | 4 | Our Food | हमारा आहार | ours/book | dhve104.pdf | stub | stub |
-| 4 | hindi | 5 | The Sky Fell | आसमान गिरा | ours/book | dhve105.pdf | stub | stub |
-| 4 | hindi | 6 | A Letter from Jaipur | जयपुर से पत्र | ours/book | dhve106.pdf | stub | stub |
-| 4 | hindi | 7 | Fake Diamonds | नकली हीरे | ours/book | dhve107.pdf | stub | stub |
+| 4 | hindi | 1 | The Bird’s Song | चिड़िया का गीत | ours/book | dhve101.pdf | 8 games | 16 lessons |
+| 4 | hindi | 2 | The Garden Snail | बगीचे का घोंघा | ours/book | dhve102.pdf | 7 games | 13 lessons |
+| 4 | hindi | 3 | Neem | नीम | ours/book | dhve103.pdf | 7 games | 15 lessons |
+| 4 | hindi | 4 | Our Food | हमारा आहार | ours/book | dhve104.pdf | 7 games | 13 lessons |
+| 4 | hindi | 5 | The Sky Fell | आसमान गिरा | ours/book | dhve105.pdf | 7 games | 12 lessons |
+| 4 | hindi | 6 | A Letter from Jaipur | जयपुर से पत्र | ours/book | dhve106.pdf | 7 games | 14 lessons |
+| 4 | hindi | 7 | Fake Diamonds | नकली हीरे | ours/book | dhve107.pdf | 7 games | 12 lessons |
 | 4 | hindi | 8 | Colours of Onam | ओणम के रंग | ours/book | dhve108.pdf | stub | stub |
 | 4 | hindi | 9 | The Sweets’ Conference | मिठाइयों का सम्मेलन | ours/book | dhve109.pdf | stub | stub |
 | 4 | hindi | 10 | The Camera | कैमरा | ours/book | dhve110.pdf | stub | stub |
@@ -969,6 +969,16 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     children is replaced by eight drawn children, with true/false statements computed from that data. Ch 13's
     "only by 10" sort bin is shown empty with a reason, since no number fits it.
 
+- *Class 4 Hindi (Veena), ch 1–7.*
+  - Answers that are the author's judgement, where the book leaves the child to fill in: the greetings for a
+    teacher, friend and sister (ch 6), and "they cared about its price" for why the courtiers rushed the diamond to
+    a jeweller (ch 7).
+  - Ch 6 states as a fact that post boxes are red; it never asks the child to see the colour.
+  - Sign chips: pigeon, palace, stamp, ghee, adviser, wise, lie and comic have no sign video, so nearby terms are
+    used (see item 11).
+  - Poems are retold briefly, never reproduced. The book's grids and pictures are replaced by our own; free-writing
+    tasks are left out.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1001,7 +1011,8 @@ Not needed for this branch; worth doing next, roughly in order.
     drew workarounds in their own folders (for example `lineart/gen/class1/english/`). A shared helper would let
     later books reuse them.
 11. **Signs Library gaps met by authors.** Missing signs: frock, pants, t-shirt, mud, puddle, saffron and crow.
-    Plurals are also missing (clouds, flowers, stars). Each could be a sign chip.
+    Plurals are also missing (clouds, flowers, stars). Each could be a sign chip. Class 4 Hindi 1–7 adds pigeon, palace, stamp, ghee,
+    adviser, wise, lie and comic.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
