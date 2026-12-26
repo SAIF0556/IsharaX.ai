@@ -486,15 +486,15 @@ filled in by the coordinator as chapters land.
 | 3 | hindi | 7 | A Letter to a Friend | मित्र को पत्र | ours/book | chve107.pdf | 7 games | 11 lessons |
 | 3 | hindi | 8 | The Clever Jackal | चतुर गीदड़ | ours/book | chve108.pdf | 7 games | 10 lessons |
 | 3 | hindi | 9 | Festival of Nature — Phooldei | प्रकृति पर्व — फूलदेई | ours/book | chve109.pdf | 7 games | 12 lessons |
-| 3 | hindi | 10 | Tug of War | रस्साकशी | ours/book | chve110.pdf | stub | stub |
-| 3 | hindi | 11 | A Magic Box | एक जादुई पिटारा | ours/book | chve111.pdf | stub | stub |
-| 3 | hindi | 12 | Everyone’s Own Work | अपना-अपना काम | ours/book | chve112.pdf | stub | stub |
-| 3 | hindi | 13 | ‘Timmakka’, Mother of Trees | पेड़ों की अम्मा ‘तिमक्का’ | ours/book | chve113.pdf | stub | stub |
-| 3 | hindi | 14 | The Farmer’s Cleverness | किसान की होशियारी | ours/book | chve114.pdf | stub | stub |
-| 3 | hindi | 15 | India | भारत | ours/book | chve115.pdf | stub | stub |
-| 3 | hindi | 16 | Chandrayaan (A Dialogue) | चंद्रयान (संवाद) | ours/book | chve116.pdf | stub | stub |
-| 3 | hindi | 17 | The Talking Cave | बोलने वाली माँद | ours/book | chve117.pdf | stub | stub |
-| 3 | hindi | 18 | We Are Many, Yet One | हम अनेक किंतु एक | ours/book | chve118.pdf | stub | stub |
+| 3 | hindi | 10 | Tug of War | रस्साकशी | ours/book | chve110.pdf | 7 games | 13 lessons |
+| 3 | hindi | 11 | A Magic Box | एक जादुई पिटारा | ours/book | chve111.pdf | 7 games | 12 lessons |
+| 3 | hindi | 12 | Everyone’s Own Work | अपना-अपना काम | ours/book | chve112.pdf | 7 games | 9 lessons |
+| 3 | hindi | 13 | ‘Timmakka’, Mother of Trees | पेड़ों की अम्मा ‘तिमक्का’ | ours/book | chve113.pdf | 7 games | 13 lessons |
+| 3 | hindi | 14 | The Farmer’s Cleverness | किसान की होशियारी | ours/book | chve114.pdf | 7 games | 7 lessons |
+| 3 | hindi | 15 | India | भारत | ours/book | chve115.pdf | 7 games | 12 lessons |
+| 3 | hindi | 16 | Chandrayaan (A Dialogue) | चंद्रयान (संवाद) | ours/book | chve116.pdf | 7 games | 9 lessons |
+| 3 | hindi | 17 | The Talking Cave | बोलने वाली माँद | ours/book | chve117.pdf | 7 games | 13 lessons |
+| 3 | hindi | 18 | We Are Many, Yet One | हम अनेक किंतु एक | ours/book | chve118.pdf | 7 games | 11 lessons |
 | 3 | english | 1 | Colours | रंग | book/ours | cesa101.pdf | 7 games | 10 lessons |
 | 3 | english | 2 | Badal and Moti | बादल और मोती | book/ours | cesa102.pdf | 7 games | 10 lessons |
 | 3 | english | 3 | Best Friends | सबसे अच्छे दोस्त | book/ours | cesa103.pdf | 7 games | 9 lessons |
@@ -612,13 +612,13 @@ filled in by the coordinator as chapters land.
 | 5 | maths | 6 | The Dairy Farm | दुग्धशाला (डेयरी फार्म) | book/book | eemm106.pdf / ehmm106.pdf | 9 games | 9 lessons |
 | 5 | maths | 7 | Shapes and Patterns | आकार और प्रतिरूप | book/book | eemm107.pdf / ehmm107.pdf | 6 games | 7 lessons |
 | 5 | maths | 8 | Weight and Capacity | भार और धारिता | book/book | eemm108.pdf / ehmm108.pdf | 10 games | 10 lessons |
-| 5 | maths | 9 | Coconut Farm | नारियल का खेत | book/book | eemm109.pdf / ehmm109.pdf | stub | stub |
-| 5 | maths | 10 | Symmetrical Designs | सममितीय अभिकल्पनाएँ | book/book | eemm110.pdf / ehmm110.pdf | stub | stub |
-| 5 | maths | 11 | Grandmother’s Quilt | दादी माँ की रजाई | book/book | eemm111.pdf / ehmm111.pdf | stub | stub |
-| 5 | maths | 12 | Racing Seconds | दौड़ते सेकंड | book/book | eemm112.pdf / ehmm112.pdf | stub | stub |
-| 5 | maths | 13 | Animal Jumps | जानवरों की छलाँग | book/book | eemm113.pdf / ehmm113.pdf | stub | stub |
-| 5 | maths | 14 | Maps and Locations | मानचित्र और अवस्थितियाँ | book/book | eemm114.pdf / ehmm114.pdf | stub | stub |
-| 5 | maths | 15 | Data Through Pictures | चित्रों के माध्यम से आँकड़े | book/book | eemm115.pdf / ehmm115.pdf | stub | stub |
+| 5 | maths | 9 | Coconut Farm | नारियल का खेत | book/book | eemm109.pdf / ehmm109.pdf | 9 games | 14 lessons |
+| 5 | maths | 10 | Symmetrical Designs | सममितीय अभिकल्पनाएँ | book/book | eemm110.pdf / ehmm110.pdf | 7 games | 8 lessons |
+| 5 | maths | 11 | Grandmother’s Quilt | दादी माँ की रजाई | book/book | eemm111.pdf / ehmm111.pdf | 7 games | 8 lessons |
+| 5 | maths | 12 | Racing Seconds | दौड़ते सेकंड | book/book | eemm112.pdf / ehmm112.pdf | 7 games | 8 lessons |
+| 5 | maths | 13 | Animal Jumps | जानवरों की छलाँग | book/book | eemm113.pdf / ehmm113.pdf | 7 games | 8 lessons |
+| 5 | maths | 14 | Maps and Locations | मानचित्र और अवस्थितियाँ | book/book | eemm114.pdf / ehmm114.pdf | 7 games | 6 lessons |
+| 5 | maths | 15 | Data Through Pictures | चित्रों के माध्यम से आँकड़े | book/book | eemm115.pdf / ehmm115.pdf | 7 games | 7 lessons |
 | 5 | evs | 1 | Water — The Essence of Life | जल — जीवन का आधार | book/book | eeev101.pdf / ehev101.pdf | 6 games | 15 lessons |
 | 5 | evs | 2 | Journey of a River | एक नदी की यात्रा | book/book | eeev102.pdf / ehev102.pdf | 6 games | 14 lessons |
 | 5 | evs | 3 | The Mystery of Food | भोजन का रहस्य | book/book | eeev103.pdf / ehev103.pdf | 6 games | 15 lessons |
@@ -947,6 +947,16 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - All Hindi is a draft for a Hindi-literate Deaf educator to review. Plain words are used where the book is
     formal, such as मीठा/खारा पानी for fresh and salt water. Check the breed spellings कांकरेज and ओंगोल.
 
+- *Class 3 Hindi (Veena), ch 10–18.*
+  - The copy check cannot catch a poem with very short lines, such as ch 18's. It was checked by hand: only the
+    title and the exercise phrases are quoted.
+  - Our own content, not from the book: the endings of the यदि…तो sentences and the extra gender words (ch 17), the
+    rhymes, the extra word जन्मभूमि and the list of "hello" in five languages (ch 18; केम छो really means "how are
+    you"), the vegetable list (ch 14) and the moon names (ch 16). Some ch 13 facts come from outside the book.
+  - Ch 15's flag colours were fitted to the app palette.
+  - Skipped on purpose in ch 17: counting how often माँद appears (it needs the full text, and it is unclear whether
+    the title counts) and the mask craft.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1052,3 +1062,8 @@ Not needed for this branch; worth doing next, roughly in order.
 36. **Journey and globe glyphs.** Move Class 5 EVS ch 10's dashed "journey" arc (place A to place B) and its
     `planet()` globe with simple land shapes into the shared kit, and add a world map outline so travel lessons can
     draw real routes.
+37. **Copy check for poems.** Add a check that flags poem lines quoted in order, since the 8-word check misses
+    poems with very short lines (Class 3 Hindi ch 18).
+38. **Link the sign-language lesson to sign videos.** Class 3 Hindi ch 18 has a lesson on गुरप्रीत, who talks in sign
+    language; link it to the app's own sign videos. Also draw better shared paw-print and open-hand glyphs, which
+    are crude at small sizes.
