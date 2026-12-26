@@ -348,3 +348,153 @@ export function moonPhase(d: Draw, at: Pt, r: number, f: number, o: Opts = {}): 
   d.poly([...limb, ...edge], { role: 'accent', fill: 'glow', fillOpacity: 0.45, stroke: 2.5, ...o });
   return d;
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4: साङकेन.
+
+/** A city bus seen from the side. */
+export const bus: Glyph = p => {
+  p.line([[-0.95, 0.45], [-0.95, -0.45], [0.8, -0.45], [0.95, -0.2], [0.95, 0.45]], 'primary', 3, true, 'tint');
+  [-0.75, -0.4, -0.05, 0.3].forEach(x => p.line([[x, -0.3], [x + 0.28, -0.3], [x + 0.28, -0.02], [x, -0.02]], 'primary', 2, true));
+  p.line([[0.66, -0.3], [0.86, -0.3], [0.9, -0.02], [0.66, -0.02]], 'primary', 2, true);
+  p.ring([-0.55, 0.5], 0.17, 'ink', 3, true);
+  p.ring([0.55, 0.5], 0.17, 'ink', 3, true);
+};
+
+/** A small car seen from the side. */
+export const car: Glyph = p => {
+  p.line([[-0.95, 0.35], [-0.95, 0], [-0.55, -0.05], [-0.3, -0.4], [0.35, -0.4], [0.6, -0.05], [0.95, 0], [0.95, 0.35]], 'accent', 3, true, 'tint');
+  p.line([[-0.22, -0.3], [0, -0.3], [0, -0.07], [-0.42, -0.07]], 'accent', 2, true);
+  p.line([[0.1, -0.3], [0.3, -0.3], [0.46, -0.07], [0.1, -0.07]], 'accent', 2, true);
+  p.ring([-0.5, 0.4], 0.17, 'ink', 3, true);
+  p.ring([0.5, 0.4], 0.17, 'ink', 3, true);
+};
+
+/** A seated figure of the Buddha in meditation: round head, a top-knot, folded legs. */
+export const seatedBuddha: Glyph = p => {
+  p.ring([0, -0.55], 0.25, 'accent', 3, true);
+  p.ring([0, -0.85], 0.08, 'accent', 2.5, true);
+  p.line([[-0.3, -0.25], [0.3, -0.25], [0.45, 0.35], [-0.45, 0.35]], 'accent', 3, true, 'tint');
+  p.line([[-0.75, 0.35], [0.75, 0.35], [0.6, 0.65], [-0.6, 0.65]], 'accent', 3, true, 'tint');
+  p.line([[-0.2, 0.2], [0.2, 0.2]], 'accent', 2);
+};
+
+/** A palanquin (पालकी): a small roofed seat with a carrying pole through it. `at` is the middle of the pole. */
+export const palanquin: Glyph = p => {
+  p.line([[-0.6, 0.1], [-0.6, -0.5], [0.6, -0.5], [0.6, 0.1]], 'ink', 3, true, 'tint');
+  p.line([[-0.75, -0.5], [0, -0.95], [0.75, -0.5]], 'accent', 3, true, 'tint');
+  p.line([[-1, 0.1], [1, 0.1]], 'ink', 4);
+  p.line([[-0.6, 0.1], [-0.6, 0.25]], 'ink', 2.5);
+  p.line([[0.6, 0.1], [0.6, 0.25]], 'ink', 2.5);
+};
+
+/** A temple of bamboo with latticed walls, green branches tucked in, and flowers. `at` is its foot. */
+export const bambooTemple: Glyph = p => {
+  p.line([[-0.8, 1], [-0.8, -0.2], [0.8, -0.2], [0.8, 1]], 'ink', 3, true, 'tint');
+  p.line([[-0.95, -0.2], [0, -0.85], [0.95, -0.2]], 'ink', 3, true, 'tint');
+  for (let i = 0; i < 6; i++) {
+    const x = -0.8 + i * 0.32;
+    p.line([[x, -0.2], [Math.min(x + 0.32 * 3.75, 0.8), Math.min(-0.2 + 1.2, 1)]], 'grid', 1.5);
+    p.line([[-x, -0.2], [Math.max(-x - 0.32 * 3.75, -0.8), Math.min(-0.2 + 1.2, 1)]], 'grid', 1.5);
+  }
+  p.line([[-0.25, 1], [-0.25, 0.35], [0.25, 0.35], [0.25, 1]], 'ink', 3, true, 'tint');
+  [-0.6, -0.2, 0.2, 0.6].forEach(x => {
+    p.line([[x, -0.2], [x - 0.12, -0.42]], 'primary', 2.5);
+    p.line([[x, -0.2], [x + 0.12, -0.42]], 'primary', 2.5);
+    p.ring([x, -0.47], 0.06, 'accent', 2, true);
+  });
+};
+
+/** A plate of sweets: round laddoos and a coiled jalebi. */
+export const sweetsPlate: Glyph = p => {
+  p.line(arc([0, 0.35], 0.95, 0, 180, 16, 0.3), 'ink', 3);
+  p.line([[-0.95, 0.35], [0.95, 0.35]], 'ink', 3);
+  ([[-0.45, 0.1], [-0.05, 0.1], [-0.25, -0.22]] as Pt[]).forEach(c => p.ring(c, 0.2, 'accent', 3, true));
+  p.line(
+    Array.from({ length: 30 }, (_, i) => {
+      const a = i * 0.45;
+      const r = 0.04 + i * 0.009;
+      return [0.5 + r * Math.cos(a), 0.05 + r * Math.sin(a)] as Pt;
+    }),
+    'accent',
+    3,
+  );
+};
+
+/** A coconut palm. `at` is its foot. */
+export const coconutTree: Glyph = p => {
+  p.line([[-0.05, 1], [0.05, 0.3], [0.2, -0.4], [0.25, -0.6]], 'ink', 4);
+  (
+    [
+      [-0.75, -0.3],
+      [-0.5, -0.9],
+      [0.3, -1],
+      [0.95, -0.55],
+      [0.85, -0.05],
+    ] as Pt[]
+  ).forEach(tip => p.line([[0.25, -0.6], [(0.25 + tip[0]) / 2, Math.min(-0.6, tip[1]) - 0.15], tip], 'primary', 3));
+  ([[0.15, -0.5], [0.33, -0.5]] as Pt[]).forEach(c => p.ring(c, 0.08, 'ink', 2.5, true));
+};
+
+/** A stalk of wheat with its ear of grain. `at` is its foot. */
+export const wheat: Glyph = p => {
+  p.line([[0, 1], [0, -0.3]], 'primary', 3);
+  p.line([[0, 0.4], [-0.3, 0.1]], 'primary', 2.5);
+  for (let i = 0; i < 5; i++) {
+    const y = -0.35 - i * 0.13;
+    p.line(arc([-0.09, y], 0.09, 0, 360, 8, 0.06), 'accent', 2.5, true, 'tint');
+    p.line(arc([0.09, y], 0.09, 0, 360, 8, 0.06), 'accent', 2.5, true, 'tint');
+  }
+  p.line([[0, -0.95], [0, -1]], 'accent', 2);
+};
+
+/** A mustard plant in flower. `at` is its foot. */
+export const mustard: Glyph = p => {
+  p.line([[0, 1], [0, -0.5]], 'primary', 3);
+  p.line([[0, 0.3], [-0.4, -0.1]], 'primary', 2.5);
+  p.line([[0, 0], [0.4, -0.35]], 'primary', 2.5);
+  ([[0, -0.6], [-0.45, -0.2], [0.45, -0.45], [-0.15, -0.8], [0.15, -0.78]] as Pt[]).forEach(c => p.ring(c, 0.1, 'accent', 2.5, true));
+};
+
+/** Flames of a bonfire on a heap of wood. `at` is its foot. */
+export const bonfire: Glyph = p => {
+  p.line([[-0.8, 1], [0.8, 0.65]], 'ink', 4);
+  p.line([[-0.8, 0.65], [0.8, 1]], 'ink', 4);
+  p.line([[-0.55, 0.65], [-0.6, 0.1], [-0.3, -0.3], [-0.25, 0.05], [0, -0.9], [0.25, 0], [0.35, -0.35], [0.6, 0.15], [0.55, 0.65]], 'accent', 3, true, 'glow');
+  p.line([[-0.2, 0.65], [-0.15, 0.25], [0, -0.1], [0.15, 0.25], [0.2, 0.65]], 'accent', 2.5);
+};
+
+/** A pair of small hand cymbals (मंजीरे) on a cord. */
+export const cymbals: Glyph = p => {
+  p.line(arc([-0.45, 0.2], 0.4, 180, 360, 10, 0.25), 'accent', 3, true, 'tint');
+  p.line(arc([0.45, 0.2], 0.4, 180, 360, 10, 0.25), 'accent', 3, true, 'tint');
+  p.line([[-0.45, -0.05], [-0.3, -0.6], [0.3, -0.6], [0.45, -0.05]], 'ink', 2);
+};
+
+/** A fish made of dry leaves: two leaf shapes for the body and tail, and an eye. */
+export const leafFish: Glyph = p => {
+  p.line([...arc([0, 0], 0.6, 180, 360, 10, 0.4), ...arc([0, 0], 0.6, 0, 180, 10, 0.4)], 'accent', 3, true, 'tint');
+  p.line([[-0.55, 0], [0.55, 0]], 'accent', 1.5);
+  [-0.3, 0, 0.3].forEach(x => {
+    p.line([[x, 0], [x - 0.12, -0.2]], 'accent', 1.2);
+    p.line([[x, 0], [x - 0.12, 0.2]], 'accent', 1.2);
+  });
+  p.line([[0.55, 0], [0.95, -0.4], [0.85, 0], [0.95, 0.4]], 'accent', 3, true, 'tint');
+  p.ring([-0.35, -0.1], 0.05, 'ink', 2, true);
+};
+
+/** A milk can with its size written on it. */
+export function milkCan(litres: number): Glyph {
+  return p => {
+    const w = 0.35 + litres * 0.08;
+    p.line([[-w, 0.9], [-w, -0.4], [-w * 0.5, -0.7], [w * 0.5, -0.7], [w, -0.4], [w, 0.9]], 'ink', 3, true, 'tint');
+    p.line([[-w * 0.5, -0.7], [-w * 0.5, -0.85], [w * 0.5, -0.85], [w * 0.5, -0.7]], 'ink', 3);
+    p.text([0, 0.2], `${litres} ली.`, 14, 'ink');
+  };
+}
+
+/** A wide cooking pot (पतीला). */
+export const pateela: Glyph = p => {
+  p.line([[-0.9, -0.3], [-0.8, 0.7], [0.8, 0.7], [0.9, -0.3]], 'ink', 3, true, 'tint');
+  p.line([[-1, -0.3], [1, -0.3]], 'ink', 3.5);
+};
