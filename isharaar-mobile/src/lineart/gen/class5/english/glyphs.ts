@@ -557,6 +557,30 @@ const bangles: Glyph = p => {
   p.line(oval([0.25, 0.1], 0.6, 0.6), 'accent', 4, true);
 };
 
+// ---------------------------------------------------------------------------------------------------
+// Chapter 10 (Glass Bangles): the bangle workshop, Diwali and saving money.
+
+/** A furnace: a brick oven with an arched mouth and a fire inside. */
+const furnace: Glyph = p => {
+  p.line([[-0.85, 1], [-0.85, -0.5], [-0.4, -0.85], [0.4, -0.85], [0.85, -0.5], [0.85, 1]], 'ink', 3, true, 'tint');
+  [-0.2, 0.25, 0.65].forEach(y => p.line([[-0.85, y], [0.85, y]], 'grid', 1.5));
+  p.line([[-0.45, 1], [-0.45, 0.25], ...arc([0, 0.25], 0.45, 180, 360, 8), [0.45, 1]], 'ink', 3);
+  p.line([[-0.25, 0.95], [-0.15, 0.55], [0, 0.75], [0.1, 0.4], [0.25, 0.95]], 'accent', 3);
+};
+/** A diya: a small clay lamp with a flame. */
+const diya: Glyph = p => {
+  p.line([[-0.9, 0.2], [0.9, 0.2], [0.55, 0.7], [-0.55, 0.7]], 'ink', 3, true, 'tint');
+  p.line([[0.9, 0.2], [1, 0.05]], 'ink', 3);
+  p.line([[0, 0.15], [-0.18, -0.25], [0, -0.85], [0.18, -0.25], [0, 0.15]], 'accent', 3, true);
+};
+/** A piggy bank (gullak): a round pot with a coin slot and a coin going in. */
+const gullak: Glyph = p => {
+  p.line([[-0.75, 0.9], [0.75, 0.9]], 'ink', 3);
+  p.line([[-0.75, 0.9], ...arc([0, 0.15], 0.85, 150, 390, 14), [0.75, 0.9]], 'ink', 3, false);
+  p.line([[-0.25, -0.62], [0.25, -0.62]], 'ink', 4);
+  p.ring([0, -0.95], 0.12, 'accent', 2.5, true);
+};
+
 export const G5 = {
   spectacles,
   newspaper,
@@ -629,6 +653,9 @@ export const G5 = {
   camera,
   compass,
   bangles,
+  furnace,
+  diya,
+  gullak,
 } satisfies Record<string, Glyph>;
 
 export type G5Name = keyof typeof G5;
