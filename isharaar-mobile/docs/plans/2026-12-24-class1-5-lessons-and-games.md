@@ -957,6 +957,18 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Skipped on purpose in ch 17: counting how often माँद appears (it needs the full text, and it is unclear whether
     the title counts) and the mask craft.
 
+- *Class 5 Maths (Maths Mela), ch 9–15.*
+  - Numbers counted by hand from book pictures: the TV-time bubbles in ch 15 (two stacked "1 / 2 hr" labels are read
+    as ½ hour; if either is 1½ hours, two counts change by 1), the icons in ch 15's two pictographs, and the zoo grid
+    positions in ch 14 (the lion at (3,3) is approximate).
+  - Ch 13's trail picture shows a red 26 but the text says 14; the lessons use 14. The Hindi ch 12 prints
+    "पूर्वाह्न 01:35" in one place, which looks like a misprint for 01:30; the lessons use 01:30.
+  - Hindi words chosen by the author: राजहंस (flamingo), and मंगलवार/गुरुवार for the day names.
+  - Left out: the Delhi metro map (ch 14; too dense for 320×240), and ch 15's finger strips, "Day in my life" and
+    the "more balanced routine" question (they need each child's own data or an opinion). Ch 15's picture of
+    children is replaced by eight drawn children, with true/false statements computed from that data. Ch 13's
+    "only by 10" sort bin is shown empty with a reason, since no number fits it.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1067,3 +1079,7 @@ Not needed for this branch; worth doing next, roughly in order.
 38. **Link the sign-language lesson to sign videos.** Class 3 Hindi ch 18 has a lesson on गुरप्रीत, who talks in sign
     language; link it to the app's own sign videos. Also draw better shared paw-print and open-hand glyphs, which
     are crude at small sizes.
+39. **Reviewer pass on picture-read numbers.** Have a reviewer check the numbers that authors counted from book
+    pictures (Class 5 Maths ch 14 and 15, and the facts-from-pictures doubts above) against the printed books. Also
+    move Class 5 Maths' compass, pictograph and tally helpers into the shared kit (see item 25), and make the games
+    preview show rounds that have no picture.
