@@ -694,3 +694,59 @@ export const manjeera: Glyph = p => {
   p.ring([0.5, 0.35], 0.1, 'ink', 2, true);
   p.line([[-0.5, 0.25], [-0.3, -0.6], [0, -0.85], [0.3, -0.6], [0.5, 0.25]], 'primary', 1.5);
 };
+
+export type BodyBeat = 'clap' | 'snap' | 'stomp' | 'mouth' | 'rest';
+
+/**
+ * A body-percussion picture centred on c, about `s` units tall: two hands meeting (clap), thumb and finger with a
+ * spark (snap), a foot on the floor with shaking lines (stomp: felt through the floor), puffed cheeks with a round
+ * mouth (mouth sound: seen on the face), or open hands apart (rest: a silent beat).
+ */
+export function bodyBeat(d: Draw, kind: BodyBeat, c: Pt, s: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = c;
+  const k = s / 90;
+  if (kind === 'clap' || kind === 'rest') {
+    const gap = kind === 'clap' ? 0 : 16 * k;
+    [-1, 1].forEach(side => {
+      const bx = x + side * (gap + 14 * k);
+      d.path([[bx - 14 * k, y + 40 * k], [bx - 14 * k, y - 30 * k], ...arc([bx, y - 30 * k], 14 * k, 180, 360, 8), [bx + 14 * k, y + 40 * k]], { stroke: 2.5, ...o, at });
+      d.path([[bx + side * 14 * k, y + 6 * k], [bx + side * 26 * k, y - 8 * k], [bx + side * 22 * k, y - 14 * k], [bx + side * 14 * k, y - 6 * k]], { stroke: 2.5, ...o, at });
+    });
+    if (kind === 'clap') vibes(d, [x, y - 10 * k], 30 * k, { at: at + 0.3 });
+    return;
+  }
+  if (kind === 'snap') {
+    d.path([[x - 20 * k, y + 40 * k], [x - 24 * k, y - 4 * k], [x - 6 * k, y - 30 * k], [x + 6 * k, y - 26 * k], [x + 2 * k, y - 4 * k], [x + 18 * k, y + 2 * k], [x + 18 * k, y + 40 * k]], { stroke: 2.5, ...o, at });
+    [0, 60, 120].forEach((a, i) => {
+      const r = ((a - 120) * Math.PI) / 180;
+      d.line([x + 10 * k + Math.cos(r) * 14 * k, y - 34 * k + Math.sin(r) * 14 * k], [x + 10 * k + Math.cos(r) * 26 * k, y - 34 * k + Math.sin(r) * 26 * k], { role: 'accent', stroke: 2.5, at: at + 0.3 + i * 0.05 });
+    });
+    return;
+  }
+  if (kind === 'stomp') {
+    d.path([[x - 10 * k, y - 40 * k], [x - 10 * k, y + 22 * k], [x - 28 * k, y + 30 * k], [x - 28 * k, y + 40 * k], [x + 26 * k, y + 40 * k], [x + 26 * k, y + 26 * k], [x + 10 * k, y + 18 * k], [x + 10 * k, y - 40 * k]], { stroke: 2.5, ...o, at });
+    d.line([x - 44 * k, y + 42 * k], [x + 44 * k, y + 42 * k], { stroke: 3, role: 'grid', at: at + 0.2 });
+    [-1, 1].forEach((side, i) => d.path([[x + side * 34 * k, y + 34 * k], [x + side * 40 * k, y + 26 * k], [x + side * 46 * k, y + 34 * k]], { role: 'accent', stroke: 2, at: at + 0.4 + i * 0.05 }));
+    return;
+  }
+  d.circle(c, 34 * k, { stroke: 2.5, ...o, at });
+  d.circle([x - 12 * k, y - 10 * k], 3 * k, { fill: 'ink', fillOpacity: 1, at: at + 0.1 });
+  d.circle([x + 12 * k, y - 10 * k], 3 * k, { fill: 'ink', fillOpacity: 1, at: at + 0.1 });
+  d.path(arc([x - 20 * k, y + 8 * k], 9 * k, 90, 270, 6), { stroke: 1.5, role: 'grid', at: at + 0.2 });
+  d.path(arc([x + 20 * k, y + 8 * k], 9 * k, -90, 90, 6), { stroke: 1.5, role: 'grid', at: at + 0.2 });
+  d.circle([x, y + 14 * k], 7 * k, { stroke: 2.5, at: at + 0.3 });
+}
+
+/** A heart outline centred on c, `r` across (for the heartbeat). */
+export function heart(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const [x, y] = c;
+  const pts: Pt[] = [];
+  for (let i = 0; i <= 32; i++) {
+    const t = (Math.PI * 2 * i) / 32;
+    const hx = 16 * Math.sin(t) ** 3;
+    const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+    pts.push([x + (hx / 16) * r, y - (hy / 16) * r]);
+  }
+  d.poly(pts, { stroke: 3, ...o, at: o.at ?? d.t });
+}
