@@ -574,3 +574,61 @@ export function frontHands(at: Pt, height: number, pose: FrontPose): [Pt, Pt] {
   });
   return [out[0] ?? at, out[1] ?? at];
 }
+
+/**
+ * A peacock seen from the side, standing on `at` and facing right, `s` tall: legs, a round body, a long neck, a
+ * small head with a crest, and (when `fan` is set) the tail spread out behind it like a fan of feathers with eyes.
+ */
+export function peacock(d: Draw, at: Pt, s = 80, o: Opts & { fan?: boolean } = {}): void {
+  const [x, y] = at;
+  const t = o.at ?? d.t;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o, at: t };
+  const body: Pt = [x, y - s * 0.38];
+  if (o.fan) {
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI + (i / 8) * Math.PI;
+      const tip: Pt = [body[0] - s * 0.1 + s * 0.62 * Math.cos(a), body[1] + s * 0.62 * Math.sin(a) * 0.95];
+      d.line([body[0] - s * 0.08, body[1]], tip, { ...op, stroke: 1.5, at: t + 0.1 + i * 0.05 });
+      d.circle(tip, s * 0.05, { ...op, stroke: 1.5, fill: 'accent', fillOpacity: 0.4, at: t + 0.2 + i * 0.05 });
+    }
+    d.path(ellipsePts([body[0] - s * 0.1, body[1]], s * 0.68, s * 0.62, Math.PI, Math.PI * 2, 18), { ...op, stroke: 1.5, at: t + 0.6 });
+  } else {
+    d.path([[body[0] - s * 0.12, body[1]], [body[0] - s * 0.7, body[1] + s * 0.18], [body[0] - s * 0.75, body[1] + s * 0.28], [body[0] - s * 0.1, body[1] + s * 0.12]], { ...op, at: t + 0.1 });
+  }
+  d.path(ellipsePts(body, s * 0.18, s * 0.12), { ...op, at: t + 0.7 });
+  d.path([[body[0] + s * 0.12, body[1] - s * 0.06], [body[0] + s * 0.16, body[1] - s * 0.3], [body[0] + s * 0.2, body[1] - s * 0.46]], { ...op, stroke: 3, at: t + 0.8 });
+  const head: Pt = [body[0] + s * 0.22, body[1] - s * 0.5];
+  d.circle(head, s * 0.05, { ...op, at: t + 0.9 });
+  d.line([head[0] + s * 0.05, head[1]], [head[0] + s * 0.11, head[1] + s * 0.02], { ...op, at: t + 0.9 });
+  [-1, 0, 1].forEach(k => {
+    const tip: Pt = [head[0] + k * s * 0.04, head[1] - s * 0.14];
+    d.line([head[0], head[1] - s * 0.05], tip, { ...op, stroke: 1.5, at: t + 1.0 });
+    d.circle(tip, s * 0.015, { ...op, fill: 'ink', fillOpacity: 1, at: t + 1.0 });
+  });
+  d.line([body[0] - s * 0.04, body[1] + s * 0.1], [body[0] - s * 0.06, y], { ...op, at: t + 0.7 });
+  d.line([body[0] + s * 0.04, body[1] + s * 0.1], [body[0] + s * 0.06, y], { ...op, at: t + 0.7 });
+}
+
+/** A few wavy lines blowing from left to right: wind. */
+export function windLines(d: Draw, x0: number, y0: number, w: number, o: Opts = {}): void {
+  const t = o.at ?? d.t;
+  [0, 1, 2].forEach(i => {
+    const pts: Pt[] = [];
+    for (let k = 0; k <= 12; k++) pts.push([x0 + i * 12 + (w * k) / 12, y0 + i * 18 + 4 * Math.sin((k / 12) * Math.PI * 2)]);
+    d.path(pts, { role: 'grid', stroke: 2, ...o, at: t + i * 0.15, dur: 0.3 });
+    const end = pts[pts.length - 1] ?? [x0, y0];
+    d.path([[end[0] - 6, end[1] - 3], [end[0] + 2, end[1] + 4], [end[0] + 6, end[1] - 4]], { role: 'grid', stroke: 2, ...o, at: t + i * 0.15 + 0.3, dur: 0.1 });
+  });
+}
+
+/** Short slanted rain lines over a box from (x0, y0) to (x1, y1). */
+export function rainLines(d: Draw, x0: number, y0: number, x1: number, y1: number, o: Opts = {}): void {
+  const t = o.at ?? d.t;
+  let k = 0;
+  for (let y = y0; y < y1; y += 26) {
+    for (let x = x0 + (k % 2) * 14; x < x1; x += 28) {
+      d.line([x, y], [x - 5, y + 12], { role: 'grid', stroke: 2, ...o, at: t + k * 0.03, dur: 0.1 });
+      k++;
+    }
+  }
+}
