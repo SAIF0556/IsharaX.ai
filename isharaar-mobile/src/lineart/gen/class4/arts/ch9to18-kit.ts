@@ -391,6 +391,60 @@ export function frontMoves(d: Draw, o: { at: Pt; poses: readonly FrontPose[]; ev
 }
 
 // ---------------------------------------------------------------------------------------------------
+// Hastas (hand gestures of Indian dance), drawn as a simple hand seen from the front.
+
+/** One finger's shape: straight up, bent like a claw, bent in to touch the thumb, or spread out sideways. */
+export type Finger = 'up' | 'bent' | 'tip' | 'out';
+/** The thumb: held out sideways, bent in across the palm (to meet the 'tip' fingers), or along the side. */
+export type Thumb = 'out' | 'in' | 'side';
+
+/**
+ * A hand seen from the front, palm out, wrist at the bottom, `s` = half the palm's width. `fingers` are index,
+ * middle, ring and little finger. `rotate` turns the whole hand (degrees, about `c`); `flip` mirrors it (a left
+ * hand). Our own simple drawing: not traced from any book.
+ */
+export function hasta(d: Draw, c: Pt, s: number, fingers: readonly Finger[], thumb: Thumb, o: Opts & { rotate?: number; flip?: boolean } = {}): void {
+  const [cx, cy] = c;
+  const f = o.flip ? -1 : 1;
+  const rad = ((o.rotate ?? 0) * Math.PI) / 180;
+  const P = (x: number, y: number): Pt => {
+    const dx = x * s * f;
+    const dy = y * s;
+    return [cx + dx * Math.cos(rad) - dy * Math.sin(rad), cy + dx * Math.sin(rad) + dy * Math.cos(rad)];
+  };
+  const op: Opts = { stroke: 2.5, dur: 0.3, at: o.at, role: o.role, hideAt: o.hideAt };
+  d.poly([P(-0.55, 0.7), P(-0.6, -0.2), P(0.6, -0.2), P(0.55, 0.7)], { ...op, fill: 'tint', fillOpacity: 0.5 });
+  d.line(P(-0.45, 0.7), P(-0.42, 1.3), op);
+  d.line(P(0.45, 0.7), P(0.42, 1.3), op);
+  const meet: Pt = P(-0.3, -0.85);
+  const bases = [-0.42, -0.14, 0.14, 0.42];
+  const lens = [1.3, 1.45, 1.35, 1.05];
+  fingers.forEach((fg, i) => {
+    const bx = bases[i] ?? 0;
+    const L = lens[i] ?? 1;
+    const base = P(bx, -0.2);
+    if (fg === 'up') d.line(base, P(bx * 1.08, -0.2 - L), op);
+    if (fg === 'out') d.line(base, P(bx + (bx < 0 ? -1 : 1) * L * 0.55, -0.2 - L * 0.8), op);
+    if (fg === 'bent') d.path([base, P(bx, -0.2 - L * 0.55), P(bx + 0.06, -0.2 - L * 0.7), P(bx + 0.12, -0.2 - L * 0.45)], op);
+    if (fg === 'tip') d.path([base, P(bx, -0.2 - L * 0.45), meet], op);
+  });
+  if (thumb === 'out') d.line(P(-0.58, 0.25), P(-1.05, -0.2), op);
+  if (thumb === 'side') d.line(P(-0.58, 0.25), P(-0.72, -0.45), op);
+  if (thumb === 'in') d.path([P(-0.58, 0.3), P(-0.75, -0.3), meet], op);
+  if (fingers.includes('tip')) d.circle(meet, s * 0.12, { ...op, fill: 'accent', fillOpacity: 0.8, at: (op.at ?? d.t) + 0.2 });
+}
+
+/** The hastas used in this book's animal lessons: finger shapes and thumb (our reading of the gestures). */
+export const HASTA = {
+  mayura: { fingers: ['up', 'up', 'tip', 'up'], thumb: 'in' },
+  simhamukha: { fingers: ['up', 'tip', 'tip', 'up'], thumb: 'in' },
+  sarpasheersha: { fingers: ['up', 'up', 'up', 'up'], thumb: 'side' },
+  vyaghra: { fingers: ['bent', 'bent', 'bent', 'bent'], thumb: 'out' },
+  mukula: { fingers: ['tip', 'tip', 'tip', 'tip'], thumb: 'in' },
+  pataka: { fingers: ['up', 'up', 'up', 'up'], thumb: 'side' },
+} as const satisfies Record<string, { fingers: readonly Finger[]; thumb: Thumb }>;
+
+// ---------------------------------------------------------------------------------------------------
 // Glyphs (unit box -1..1, y down; animals face right and stand on y = 1: draw them with `standing: true`).
 
 const oval = (cx: number, cy: number, rx: number, ry: number, n = 18): Pt[] =>
