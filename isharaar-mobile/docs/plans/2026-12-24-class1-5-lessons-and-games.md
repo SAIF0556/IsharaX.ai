@@ -298,6 +298,15 @@ export const CHAPTER_5: Chapter = {
 - **Guides:** section 7, "Classes 1 to 5", in `docs/chapter-games-authoring.md` and `docs/line-art-authoring.md`,
   each with a worked Class 3 example from stub to filled.
 
+## Status (2026-12-27)
+
+- **All 313 chapters are filled**: every Class 1 to 5 chapter has its games and picture lessons, each passing its own
+  tests, the typecheck, lint and the copy check (no string shares 8 or more words with the book).
+- **Merged into `development`** book by book, then finally at `34be20a`. The full `npm run check` on that merge passed:
+  961 test suites and 23,529 tests (3 suites and 8 tests skipped, as before this work).
+- **Still to do by people, not tests**: try the app on a phone, and review the doubts listed below (Hindi wording,
+  facts the book does not state, and answer keys the authors chose).
+
 ## Decisions
 
 Each of these was a judgement call made while the user was away. Change any of them freely before content ships;
@@ -1253,6 +1262,16 @@ Not needed for this branch; worth doing next, roughly in order.
 44. **Check sign chips against the Signs Library.** The chapter tests do not check that each sign chip names a
     sign in the library. Class 5 Hindi ch 11 used `animal` and `bird`, which do not exist, and was fixed by hand to
     `animals` and `birds`. Add this check to `chapterChecks` and run it over every chapter already merged.
+    An audit on 2026-12-27 checked all 1,767 distinct chip words (18,695 uses) against the starter `library.db`:
+    37 words (59 uses) have no matching sign. The app drops such a chip quietly, so nothing breaks, but the
+    word shows no sign. Most have a library variant to switch to: story (storytelling), watch (observe watch),
+    home and house (house home), bird (birds), animal (animals), seven (7 seven), clean (clean tidy), again
+    (again repeat), wish (want desire wish for), count (count maths), winner (winner victor champion), mistake
+    (mistake error), opponent (adversary or opponent), always (always every time), start (start begin), angry
+    (angry enraged furious), hide (hide conceal), fruit (fruits), jungle (forest), rat (mouse), children
+    (child), clothes (dress), outdoor (outdoor games). These have no sign at all and should be dropped or
+    recorded: act, money, tears, crow, pigeon, tiger, plant, chest, song, and, spy, fourth and finger. Most
+    are in Class 1 English, Class 3 English and Arts, Class 4 English and Class 5 Hindi.
 45. **Shared river and map kit, and a duplicate-question check.** Class 5 Hindi ch 11 and ch 12 each built their own
     map helper; a shared river-and-map kit would serve EVS and geography lessons too. Add a games-preview check
     that flags two near-identical questions in one chapter's games.
