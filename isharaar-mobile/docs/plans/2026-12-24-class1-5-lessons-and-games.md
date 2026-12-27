@@ -601,9 +601,9 @@ filled in by the coordinator as chapters land.
 | 4 | arts | 16 | Creating My Dance | मेरी नृत्य रचना | book/book | debu116.pdf / dhbu116.pdf | 6 games | 5 lessons |
 | 4 | arts | 17 | Emotion and Expression in Dance | नृत्य में भाव और अभिव्यक्ति | book/book | debu117.pdf / dhbu117.pdf | 6 games | 4 lessons |
 | 4 | arts | 18 | Dances Around Me | नृत्य मेरे आस-पास | book/book | debu118.pdf / dhbu118.pdf | 6 games | 4 lessons |
-| 4 | physical | 1 | Basic Motor Movements | आधारभूत गत्यात्मक क्रियाएँ | book/book | deky101.pdf / dhky101.pdf | stub | stub |
-| 4 | physical | 2 | Local and Traditional Games | स्थानीय एवं पारंपरिक खेल | book/book | deky102.pdf / dhky102.pdf | stub | stub |
-| 4 | physical | 3 | Yoga | योग | book/book | deky103.pdf / dhky103.pdf | stub | stub |
+| 4 | physical | 1 | Basic Motor Movements | आधारभूत गत्यात्मक क्रियाएँ | book/book | deky101.pdf / dhky101.pdf | 6 games | 31 lessons |
+| 4 | physical | 2 | Local and Traditional Games | स्थानीय एवं पारंपरिक खेल | book/book | deky102.pdf / dhky102.pdf | 6 games | 13 lessons |
+| 4 | physical | 3 | Yoga | योग | book/book | deky103.pdf / dhky103.pdf | 6 games | 30 lessons |
 | 5 | maths | 1 | We the Travellers — I | हम हैं यात्री – 1 | book/book | eemm101.pdf / ehmm101.pdf | 8 games | 15 lessons |
 | 5 | maths | 2 | Fractions | भिन्न | book/book | eemm102.pdf / ehmm102.pdf | 8 games | 11 lessons |
 | 5 | maths | 3 | Angles as Turns | घुमाव के रूप में कोण | book/book | eemm103.pdf / ehmm103.pdf | 8 games | 6 lessons |
@@ -670,9 +670,9 @@ filled in by the coordinator as chapters land.
 | 5 | arts | 17 | Dances of My Nation | राष्ट्रीय नृत्य | book/book | eebu117.pdf / ehbu117.pdf | 6 games | 6 lessons |
 | 5 | arts | 18 | My Dance Expresses Emotions and Narrates Stories | नृत्य द्वारा भावाभिव्यक्ति एवं कथावाचन | book/book | eebu118.pdf / ehbu118.pdf | 6 games | 6 lessons |
 | 5 | arts | 19 | My Dance and Your Dance | अपना एवं दूसरों का नृत्य | book/book | eebu119.pdf / ehbu119.pdf | 6 games | 6 lessons |
-| 5 | physical | 1 | Basic Motor Movements | आधारभूत गत्यात्मक क्रियाएँ | book/ours | eeky101.pdf | stub | stub |
-| 5 | physical | 2 | Local and Traditional Games | स्थानीय एवं पारंपरिक खेल | book/ours | eeky102.pdf | stub | stub |
-| 5 | physical | 3 | Yoga | योग | book/ours | eeky103.pdf | stub | stub |
+| 5 | physical | 1 | Basic Motor Movements | आधारभूत गत्यात्मक क्रियाएँ | book/ours | eeky101.pdf | 6 games | 33 lessons |
+| 5 | physical | 2 | Local and Traditional Games | स्थानीय एवं पारंपरिक खेल | book/ours | eeky102.pdf | 6 games | 13 lessons |
+| 5 | physical | 3 | Yoga | योग | book/ours | eeky103.pdf | 6 games | 35 lessons |
 
 
 ## Doubts
@@ -1099,6 +1099,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Ch 18's Activity 18.7 story is told only in the book's pictures, which could not be read; the lesson asks for
     the child's own story instead.
 
+- *Class 4 and Class 5 Physical Education (Khel Yoga), ch 1–3 each.* A Deaf PE teacher should check the cues.
+  - Our own visual cues replace spoken ones: Akkad is hands up and Bakkad is hands on hips; the Kabaddi chant becomes
+    patting the chest on one breath; the Om chant and the Simha Garjana roar become a breath or hum you feel.
+  - Bindu Trataka (staring without blinking) and Ghar Pehchano (eyes covered) may need softening or to be optional.
+  - Class 5 has no Hindi edition, so all its Hindi is ours; every term is listed in the unit notes for review.
+  - The book lists "Satya" as a Niyama; we use Tapas, as the Class 4 book does.
+  - Rough stick figures: Utkatasana, Matsyasana, Matsya Kridasana, and Class 5 ch 1's crab and crouch.
+  - Left out: the book's medical benefit claims (thyroid, constipation, speech problems) and the Apana Mudra
+    "use it for tummy pain" activity, plus Class 5 ch 3's self-assessment rubrics, recap list of 15 asanas, mudra
+    journal and "Did you know" boxes.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1143,7 +1154,8 @@ Not needed for this branch; worth doing next, roughly in order.
     Class 4 Arts 1–8 adds puppy, prop, feedback, scene and swap; Class 5 Arts 1–9 adds stitch, poster, review,
     bow, comic, shadow, turtle, make-up, mistake and understand; Class 4 Arts 9–18 adds vibrate, tube, rubber band,
     anger, bravery, earring, pigeon, hunter, formation, choreography, tail, decorate, breeze, emoji, tradition,
-    horn, feather and painting; Class 5 Arts 10–19 adds snap and stamp.
+    horn, feather and painting; Class 5 Arts 10–19 adds snap and stamp; Class 4–5 Physical Education adds elbow,
+    teeth, hop, squat, chase, tag, dodge, jog, bounce, racquet, rope, diary, week, healthy, fruit and table.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1270,3 +1282,6 @@ Not needed for this branch; worth doing next, roughly in order.
     note names show in Hindi. Add a vibration (haptic) beat to beat-line steps, so a child can feel the rhythm. Add
     Signs Library entries for the dance words that keep coming up: clap, snap, stamp, tempo, costume, instrument,
     prop, story, angry and brave.
+53. **More shared poses and a card-answer pattern.** Add a front-view seated twist and a side-view arms-up pose that
+    does not draw through the head; both Physical Education units needed them. Make "sign or point at a card" a
+    reusable answer pattern for every game that used to call out words (see also items 46 and 49).
