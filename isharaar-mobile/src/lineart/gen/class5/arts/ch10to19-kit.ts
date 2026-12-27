@@ -754,3 +754,106 @@ export function eyesFollow(d: Draw, c: Pt, r: number, path: readonly Pt[], o: { 
   const b = path[n - 1];
   if (a && b) arrow(d, a, b, { at: at + 1.7, role: 'primary' });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Footwork (chapter 16 on): one small front-view dancer per beat, with the working foot marked in the primary colour.
+
+export type FootMove = 'step' | 'heel' | 'stamp' | 'jump' | 'cross' | 'turn';
+export const FOOT_WORD: Record<FootMove, Bi> = {
+  step: cap('Step', 'पद'),
+  heel: cap('Heel front', 'एड़ी सामने'),
+  stamp: cap('Stamp', 'थाप'),
+  jump: cap('Jump', 'उछलना'),
+  cross: cap('Cross', 'क्रॉस'),
+  turn: cap('Turn', 'घूमना'),
+};
+export const SIDE_WORD: Record<'R' | 'L', Bi> = { R: cap('Right', 'दायाँ'), L: cap('Left', 'बायाँ') };
+/** The book's short side letters: R and L, दा and बा. */
+export const SIDE_LETTER: Record<'R' | 'L', Bi> = { R: cap('R', 'दा'), L: cap('L', 'बा') };
+
+/**
+ * A dancer of height `h` standing on `at`, doing one foot move with its right (`R`, the viewer's left) or left foot.
+ * The working foot gets a primary mark: a ring for a step or a cross, a dot on the heel, impact lines for a stamp, a
+ * curved arrow for a turn. A jump lifts the whole dancer above a shadow line.
+ */
+export function footMove(d: Draw, m: FootMove, side: 'R' | 'L', at: Pt, h: number, o: { at?: number; look?: PersonLook } = {}): void {
+  const t = o.at ?? d.t;
+  const k = h / 135;
+  const i = side === 'R' ? 0 : 1;
+  const sx = side === 'R' ? -1 : 1;
+  const legs: [[number, number], [number, number]] = [[4, 0], [4, 0]];
+  let arms: FrontPose['arms'] = [[35, 30], [35, 30]];
+  let lift = 0;
+  if (m === 'step') legs[i] = [34, -64];
+  if (m === 'heel') legs[i] = [24, 0];
+  if (m === 'stamp') legs[i] = [10, 0];
+  if (m === 'cross') legs[i] = [-14, 0];
+  if (m === 'turn') arms = [[90, 0], [90, 0]];
+  if (m === 'jump') {
+    legs[0] = [14, -50];
+    legs[1] = [14, -50];
+    arms = [[150, 0], [150, 0]];
+    lift = h * 0.16;
+  }
+  const leg = legs[i];
+  const rad = (v: number) => (v * Math.PI) / 180;
+  const ankle: Pt = [
+    at[0] + sx * k * (5 + 30 * Math.sin(rad(leg[0])) + 30 * Math.sin(rad(leg[0] + leg[1]))),
+    at[1] - lift - k * (60 - 30 * Math.cos(rad(leg[0])) - 30 * Math.cos(rad(leg[0] + leg[1]))),
+  ];
+  front(d, { at: [at[0], at[1] - lift], pose: { arms, legs }, look: o.look ?? 'girl', height: h, start: t });
+  const op: Opts = { role: 'primary', stroke: 2.5, at: t + 0.35, dur: 0.3 };
+  const r = Math.max(4, h * 0.06);
+  if (m === 'step' || m === 'cross') d.circle(ankle, r, op);
+  if (m === 'heel') d.circle(ankle, r * 0.6, { ...op, fill: 'primary', fillOpacity: 1 });
+  if (m === 'stamp') {
+    [-1, 1].forEach(f => d.line([ankle[0] + f * r * 1.4, ankle[1] - r * 0.4], [ankle[0] + f * r * 2.6, ankle[1] - r * 1.6], op));
+    d.line([ankle[0] - r * 2.4, at[1] + 2], [ankle[0] + r * 2.4, at[1] + 2], op);
+  }
+  if (m === 'jump') {
+    d.line([at[0] - h * 0.18, at[1]], [at[0] + h * 0.18, at[1]], { ...op, role: 'grid' });
+    arrow(d, [at[0] + h * 0.3, at[1] - 4], [at[0] + h * 0.3, at[1] - h * 0.32], op);
+  }
+  if (m === 'turn') {
+    const cy = at[1] - h * 0.5;
+    const rx = h * 0.36;
+    const pts: Pt[] = Array.from({ length: 19 }, (_, j) => [at[0] + rx * Math.cos(rad(200 + j * 16)), cy + rx * 0.28 * Math.sin(rad(200 + j * 16))]);
+    d.path(pts, op);
+    const end = pts[pts.length - 1] ?? [at[0], cy];
+    const prev = pts[pts.length - 2] ?? end;
+    arrow(d, prev, end, op);
+  }
+}
+
+/**
+ * A row of foot moves on one ground line: a dancer per beat, then the beat number, the side letter and the move word.
+ * `cells` are [move, side, syllable?]. The syllable (jham, thei, di) is written above the dancer.
+ */
+export function footRow(
+  d: Draw,
+  cells: readonly (readonly [FootMove, 'R' | 'L', Bi?])[],
+  x0: number,
+  x1: number,
+  groundY: number,
+  o: { h?: number; at?: number; every?: number; words?: boolean; numbers?: boolean } = {},
+): Pt[] {
+  const start = o.at ?? d.t;
+  const every = o.every ?? 0.6;
+  const h = o.h ?? 64;
+  const n = cells.length;
+  const xs = cells.map((_, j) => (n === 1 ? (x0 + x1) / 2 : x0 + ((x1 - x0) * j) / (n - 1)));
+  d.line([x0 - 26, groundY], [x1 + 26, groundY], { role: 'grid', stroke: 2, at: start, dur: 0.3 });
+  cells.forEach(([m, side, syl], j) => {
+    const x = xs[j] ?? x0;
+    const t = start + 0.3 + j * every;
+    footMove(d, m, side, [x, groundY], h, { at: t });
+    if (syl) d.text([x, groundY - h * 1.22 - 6], syl, { size: 13, role: 'accent', at: t + 0.2 });
+    if (o.numbers !== false) d.text([x, groundY + 17], `${j + 1}`, { size: 13, at: t });
+    if (o.words !== false) {
+      d.text([x, groundY + 33], SIDE_LETTER[side], { size: 13, role: 'primary', at: t + 0.1 });
+      d.text([x, groundY + 49], FOOT_WORD[m], { size: 12, at: t + 0.1 });
+    }
+  });
+  d.t = Math.max(d.t, start + 0.3 + n * every);
+  return xs.map(x => [x, groundY] as Pt);
+}
