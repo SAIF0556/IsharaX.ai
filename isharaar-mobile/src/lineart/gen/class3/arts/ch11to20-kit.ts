@@ -632,3 +632,89 @@ export function rainLines(d: Draw, x0: number, y0: number, x1: number, y1: numbe
     }
   }
 }
+
+/** The head centre and radius of a front figure standing on `at`, `height` tall, hips at `hipY`, body tilted `tilt` degrees. */
+export function frontHead(at: Pt, height = 135, hipY = 60, tilt = 0): { c: Pt; r: number } {
+  const k = height / 135;
+  const t = (tilt * Math.PI) / 180;
+  return { c: [at[0] + 63 * Math.sin(t) * k, at[1] - (hipY + 63 * Math.cos(t)) * k], r: 12 * k };
+}
+
+/** A face mood drawn on a head: eyes and a mouth (and brows for some moods). */
+export type Mood = 'happy' | 'ouch' | 'cold' | 'think' | 'wow' | 'hot' | 'sad';
+
+/** Draws eyes, a mouth and sometimes brows inside a head circle (centre `c`, radius `r`). */
+export function faceOn(d: Draw, c: Pt, r: number, mood: Mood, o: Opts = {}): void {
+  const [x, y] = c;
+  const t = o.at ?? d.t;
+  const op: Opts = { stroke: Math.max(1.2, r * 0.13), dur: 0.2, ...o, at: t };
+  const ex = r * 0.38;
+  const ey = y - r * 0.15;
+  if (mood === 'ouch') {
+    // Squeezed eyes: a small > on the left and < on the right.
+    [-1, 1].forEach(f => {
+      const cx = x + f * ex;
+      d.path([[cx + f * r * 0.18, ey - r * 0.1], [cx, ey], [cx + f * r * 0.18, ey + r * 0.1]], op);
+    });
+  } else if (mood === 'think') {
+    [-1, 1].forEach(f => d.circle([x + f * ex + r * 0.08, ey - r * 0.12], r * 0.09, { ...op, fill: 'ink', fillOpacity: 1 }));
+  } else {
+    [-1, 1].forEach(f => d.circle([x + f * ex, ey], r * (mood === 'wow' ? 0.13 : 0.09), { ...op, fill: 'ink', fillOpacity: 1 }));
+  }
+  const my = y + r * 0.42;
+  if (mood === 'happy') d.path([[x - r * 0.4, my - r * 0.1], [x, my + r * 0.18], [x + r * 0.4, my - r * 0.1]], op);
+  if (mood === 'sad' || mood === 'hot') d.path([[x - r * 0.35, my + r * 0.1], [x, my - r * 0.08], [x + r * 0.35, my + r * 0.1]], op);
+  if (mood === 'ouch' || mood === 'wow') d.path(ellipsePts([x, my], r * 0.16, r * 0.2, 0, Math.PI * 2, 10), op);
+  if (mood === 'cold') d.path([[x - r * 0.4, my], [x - r * 0.2, my - r * 0.08], [x, my], [x + r * 0.2, my - r * 0.08], [x + r * 0.4, my]], op);
+  if (mood === 'think') d.line([x - r * 0.25, my], [x + r * 0.25, my - r * 0.05], op);
+  if (mood === 'ouch' || mood === 'sad') [-1, 1].forEach(f => d.line([x + f * ex * 1.5, ey - r * 0.3], [x + f * ex * 0.5, ey - r * 0.38], op));
+}
+
+/** Vidushaka's cap on a head (centre `c`, radius `r`): two soft points with a bell on each. */
+export function jesterCap(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const [x, y] = c;
+  const t = o.at ?? d.t;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o, at: t };
+  d.poly([[x - r * 1.05, y - r * 0.45], [x - r * 1.9, y - r * 1.5], [x - r * 0.3, y - r * 1.2], [x, y - r * 2.1], [x + r * 0.3, y - r * 1.2], [x + r * 1.9, y - r * 1.5], [x + r * 1.05, y - r * 0.45]], { ...op, fill: 'accent', fillOpacity: 0.3 });
+  const bells: Pt[] = [[x - r * 1.9, y - r * 1.5], [x, y - r * 2.1], [x + r * 1.9, y - r * 1.5]];
+  bells.forEach(p => d.circle(p, r * 0.22, { ...op, fill: 'ink', fillOpacity: 1, at: t + 0.2 }));
+}
+
+/** A card with a word on it (a word to read instead of a word called out). */
+export function wordCard(d: Draw, c: Pt, text: string | Bi, o: Opts & { w?: number; size?: number } = {}): void {
+  const w = o.w ?? 70;
+  const t = o.at ?? d.t;
+  d.rect([c[0] - w / 2, c[1] - 16], [c[0] + w / 2, c[1] + 16], { stroke: 2.5, ...o, at: t, dur: 0.2 });
+  d.text([c[0], c[1] + 6], text, { size: o.size ?? 15, at: t + 0.1 });
+}
+
+/** A thought bubble above-right of a head: small circles rising to a cloud centred on `c`. */
+export function thoughtBubble(d: Draw, from: Pt, c: Pt, rx: number, ry: number, o: Opts = {}): void {
+  const t = o.at ?? d.t;
+  [0.25, 0.5].forEach((u, i) => d.circle([from[0] + (c[0] - from[0]) * u, from[1] + (c[1] - from[1]) * u], 3 + i * 2, { stroke: 2, ...o, at: t + i * 0.1 }));
+  d.path(ellipsePts(c, rx, ry, 0, Math.PI * 2, 28).map(([px, py], i) => [px + (i % 2 ? 3 : -3) * Math.cos((i / 28) * Math.PI * 2), py + (i % 2 ? 3 : -3) * Math.sin((i / 28) * Math.PI * 2)] as Pt), { stroke: 2, ...o, at: t + 0.2, dur: 0.3 });
+}
+
+/** A hammer with its head at `head`, the handle going down-left. */
+export function hammer(d: Draw, head: Pt, s = 30, o: Opts = {}): void {
+  const t = o.at ?? d.t;
+  d.rect([head[0] - s * 0.35, head[1] - s * 0.15], [head[0] + s * 0.35, head[1] + s * 0.15], { stroke: 2.5, fill: 'ink', fillOpacity: 0.6, ...o, at: t });
+  d.line([head[0], head[1] + s * 0.15], [head[0] - s * 0.2, head[1] + s], { stroke: 4, ...o, at: t });
+}
+
+/** A mug of hot drink centred on `c`, with steam. */
+export function mug(d: Draw, c: Pt, s = 20, o: Opts = {}): void {
+  const t = o.at ?? d.t;
+  d.path([[c[0] - s * 0.5, c[1] - s * 0.5], [c[0] - s * 0.45, c[1] + s * 0.5], [c[0] + s * 0.45, c[1] + s * 0.5], [c[0] + s * 0.5, c[1] - s * 0.5]], { stroke: 2.5, ...o, at: t });
+  d.path(ellipsePts([c[0] + s * 0.6, c[1]], s * 0.25, s * 0.25, -Math.PI / 2, Math.PI / 2, 8), { stroke: 2.5, ...o, at: t });
+  [-0.2, 0.15].forEach((f, i) => d.path([[c[0] + f * s, c[1] - s * 0.7], [c[0] + f * s + s * 0.1, c[1] - s * 0.9], [c[0] + f * s, c[1] - s * 1.1], [c[0] + f * s + s * 0.1, c[1] - s * 1.3]], { role: 'grid', stroke: 2, ...o, at: t + 0.2 + i * 0.1 }));
+}
+
+/** A toothbrush lying flat, centred on `c`, `s` long. */
+export function toothbrushAt(d: Draw, c: Pt, s = 80, o: Opts = {}): void {
+  const t = o.at ?? d.t;
+  const k = s / 80;
+  d.rect([c[0] - 40 * k, c[1] - 3 * k], [c[0] + 22 * k, c[1] + 3 * k], { stroke: 2.5, ...o, at: t });
+  d.rect([c[0] + 22 * k, c[1] - 5 * k], [c[0] + 42 * k, c[1] + 5 * k], { stroke: 2.5, ...o, at: t + 0.2 });
+  [26, 31, 36, 40].forEach(x => d.line([c[0] + x * k, c[1] - 5 * k], [c[0] + x * k, c[1] - 14 * k], { stroke: 2, ...o, at: t + 0.3 }));
+}
