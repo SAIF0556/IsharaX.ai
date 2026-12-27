@@ -35,5 +35,19 @@ allprojects {
     }
 }
 
+// react-native-haptic-feedback asks for 'com.android.tools.build:gradle:8.+' in its own buildscript.
+// A "+" version makes Gradle list every AGP release from Maven Central on a clean machine (EAS
+// Build), and that fails whenever Maven Central rate-limits (HTTP 429). Pin such requests to the
+// AGP the root build already uses; the library's AGP classes load from the root classpath anyway.
+subprojects { p ->
+    p.buildscript.configurations.classpath.resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == 'com.android.tools.build' && details.requested.name == 'gradle'
+                && details.requested.version?.contains('+')) {
+            details.useVersion(com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION)
+            details.because('pin a dynamic AGP version to the one the root build uses')
+        }
+    }
+}
+
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
