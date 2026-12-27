@@ -119,7 +119,7 @@ export function face(d: Draw, at: Pt, r: number, mood: Mood, o: Opts = {}): void
   } else if (mood === 'laugh') {
     d.poly([[x - m, my - r * 0.1], [x + m, my - r * 0.1], [x + m * 0.6, my + r * 0.2], [x, my + r * 0.3], [x - m * 0.6, my + r * 0.2]], op);
   } else if (mood === 'sad') {
-    brow(0.22, 0.34);
+    brow(0.4, 0.24);
     d.path([[x - m, my + r * 0.15], [x - m * 0.5, my - r * 0.02], [x, my - r * 0.06], [x + m * 0.5, my - r * 0.02], [x + m, my + r * 0.15]], op);
   } else if (mood === 'angry') {
     brow(0.18, 0.4);
@@ -632,3 +632,52 @@ export function melody(
     k++;
   });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Story animals and things (chapter 14).
+
+/** A monkey sitting: round head with ears and face, body, curled tail. */
+export const MONKEY: Glyph = p => {
+  p.ring([0, -0.5], 0.32, 'ink', 3);
+  p.ring([-0.38, -0.55], 0.1, 'ink', 2.5);
+  p.ring([0.38, -0.55], 0.1, 'ink', 2.5);
+  p.ring([0, -0.4], 0.16, 'ink', 2);
+  p.ring([-0.11, -0.58], 0.03, 'ink', 2, true);
+  p.ring([0.11, -0.58], 0.03, 'ink', 2, true);
+  p.line([[-0.28, -0.2], [-0.35, 0.6], [0.35, 0.6], [0.28, -0.2]], 'ink', 3);
+  p.line([[-0.25, 0.05], [-0.6, 0.3]], 'ink', 2.5);
+  p.line([[0.25, 0.05], [0.6, 0.3]], 'ink', 2.5);
+  p.line([[0.35, 0.55], [0.8, 0.5], [0.9, 0.2], [0.75, 0.05], [0.65, 0.2]], 'ink', 2.5);
+};
+
+/** A crocodile seen from the side, swimming right: long snout, ridged back, tail. */
+export const CROC: Glyph = p => {
+  p.line([[-1, 0.15], [-0.6, -0.05], [0.35, -0.12], [0.55, -0.25], [1, -0.12], [1, 0.0], [0.55, 0.02], [1, 0.1], [0.5, 0.2], [-0.4, 0.25]], 'ink', 3, true);
+  for (let i = 0; i < 6; i++) {
+    const x = -0.55 + i * 0.16;
+    p.line([[x, -0.07], [x + 0.06, -0.2], [x + 0.12, -0.08]], 'ink', 2);
+  }
+  p.ring([0.55, -0.17], 0.04, 'ink', 2, true);
+  p.line([[-0.2, 0.22], [-0.25, 0.4]], 'ink', 2.5);
+  p.line([[0.25, 0.18], [0.2, 0.38]], 'ink', 2.5);
+};
+
+/** A snake raising its head (S-curve body, head with a tongue). */
+export const SNAKE: Glyph = p => {
+  const body: Pt[] = Array.from({ length: 17 }, (_, i) => {
+    const t = i / 16;
+    return [-0.9 + t * 1.3, 0.6 - t * 0.9 + 0.25 * Math.sin(t * 3 * Math.PI)] as Pt;
+  });
+  p.line(body, 'ink', 4);
+  p.ring([0.45, -0.4], 0.14, 'ink', 3);
+  p.line([[0.58, -0.38], [0.75, -0.36], [0.82, -0.42]], 'accent', 2);
+  p.line([[0.75, -0.36], [0.82, -0.3]], 'accent', 2);
+};
+
+/** A globe: a circle with an equator and two curved meridians. */
+export const GLOBE: Glyph = p => {
+  p.ring([0, 0], 0.9, 'ink', 3);
+  p.line([[-0.9, 0], [0.9, 0]], 'ink', 2);
+  p.line(Array.from({ length: 13 }, (_, i) => [0.45 * Math.sin((i / 12) * Math.PI), -0.9 + (i / 12) * 1.8] as Pt), 'ink', 2);
+  p.line(Array.from({ length: 13 }, (_, i) => [-0.45 * Math.sin((i / 12) * Math.PI), -0.9 + (i / 12) * 1.8] as Pt), 'ink', 2);
+};
