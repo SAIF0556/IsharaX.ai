@@ -591,16 +591,16 @@ filled in by the coordinator as chapters land.
 | 4 | arts | 6 | Imagine | कल्पना | book/book | debu106.pdf / dhbu106.pdf | 6 games | 5 lessons |
 | 4 | arts | 7 | Let’s Create | आइए सृजन करें | book/book | debu107.pdf / dhbu107.pdf | 6 games | 5 lessons |
 | 4 | arts | 8 | Look Around | आस-पास देखें | book/book | debu108.pdf / dhbu108.pdf | 6 games | 5 lessons |
-| 4 | arts | 9 | Sing and Play | गाओ और बजाओ | book/book | debu109.pdf / dhbu109.pdf | stub | stub |
-| 4 | arts | 10 | Making Music | संगीत बनाना | book/book | debu110.pdf / dhbu110.pdf | stub | stub |
-| 4 | arts | 11 | Songs and Stories | गीत और कहानियाँ | book/book | debu111.pdf / dhbu111.pdf | stub | stub |
-| 4 | arts | 12 | Think, Feel, Create | सोचें, अनुभव करें, सृजन करें | book/book | debu112.pdf / dhbu112.pdf | stub | stub |
-| 4 | arts | 13 | Sounds and Instruments | ध्वनियाँ और वाद्ययंत्र | book/book | debu113.pdf / dhbu113.pdf | stub | stub |
-| 4 | arts | 14 | My Body in Dance | मेरा शरीर और नृत्य | book/book | debu114.pdf / dhbu114.pdf | stub | stub |
-| 4 | arts | 15 | My Dance Tells Stories | कहानियाँ कहता मेरा नृत्य | book/book | debu115.pdf / dhbu115.pdf | stub | stub |
-| 4 | arts | 16 | Creating My Dance | मेरी नृत्य रचना | book/book | debu116.pdf / dhbu116.pdf | stub | stub |
-| 4 | arts | 17 | Emotion and Expression in Dance | नृत्य में भाव और अभिव्यक्ति | book/book | debu117.pdf / dhbu117.pdf | stub | stub |
-| 4 | arts | 18 | Dances Around Me | नृत्य मेरे आस-पास | book/book | debu118.pdf / dhbu118.pdf | stub | stub |
+| 4 | arts | 9 | Sing and Play | गाओ और बजाओ | book/book | debu109.pdf / dhbu109.pdf | 6 games | 8 lessons |
+| 4 | arts | 10 | Making Music | संगीत बनाना | book/book | debu110.pdf / dhbu110.pdf | 6 games | 7 lessons |
+| 4 | arts | 11 | Songs and Stories | गीत और कहानियाँ | book/book | debu111.pdf / dhbu111.pdf | 6 games | 6 lessons |
+| 4 | arts | 12 | Think, Feel, Create | सोचें, अनुभव करें, सृजन करें | book/book | debu112.pdf / dhbu112.pdf | 6 games | 6 lessons |
+| 4 | arts | 13 | Sounds and Instruments | ध्वनियाँ और वाद्ययंत्र | book/book | debu113.pdf / dhbu113.pdf | 6 games | 7 lessons |
+| 4 | arts | 14 | My Body in Dance | मेरा शरीर और नृत्य | book/book | debu114.pdf / dhbu114.pdf | 6 games | 6 lessons |
+| 4 | arts | 15 | My Dance Tells Stories | कहानियाँ कहता मेरा नृत्य | book/book | debu115.pdf / dhbu115.pdf | 6 games | 5 lessons |
+| 4 | arts | 16 | Creating My Dance | मेरी नृत्य रचना | book/book | debu116.pdf / dhbu116.pdf | 6 games | 5 lessons |
+| 4 | arts | 17 | Emotion and Expression in Dance | नृत्य में भाव और अभिव्यक्ति | book/book | debu117.pdf / dhbu117.pdf | 6 games | 4 lessons |
+| 4 | arts | 18 | Dances Around Me | नृत्य मेरे आस-पास | book/book | debu118.pdf / dhbu118.pdf | 6 games | 4 lessons |
 | 4 | physical | 1 | Basic Motor Movements | आधारभूत गत्यात्मक क्रियाएँ | book/book | deky101.pdf / dhky101.pdf | stub | stub |
 | 4 | physical | 2 | Local and Traditional Games | स्थानीय एवं पारंपरिक खेल | book/book | deky102.pdf / dhky102.pdf | stub | stub |
 | 4 | physical | 3 | Yoga | योग | book/book | deky103.pdf / dhky103.pdf | stub | stub |
@@ -1075,6 +1075,19 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Sound became sight: speech became signs and written bubbles, music and sound effects became drum beats you can
     feel and light or flag cues, and ch 8's Sanskrit prayer and saying are given by meaning only.
 
+- *Class 4 Arts (Bansuri), ch 9–18 (music and dance).*
+  - Answer keys are ours where the book leaves the choice to the child: instrument families (violin, sitar, shehnai,
+    dhol, khartal), ch 14's Lion and the Hare feelings worksheet, ch 16's vigorous and gentle animals, and ch 17's
+    situations and animal feelings.
+  - States and looks the book does not give: Pulikkali (Kerala), Mayilattam (Tamil Nadu), Purulia Chhau (West
+    Bengal), and how ch 18's dances look; Chirmi's look is the least certain.
+  - Hand gestures are our own simplified drawings, not traced from the book; 6 of its 14 animal gestures are drawn.
+  - Hindi to review: फूँक, खाल and ठोस वाद्य as plain family names beside the Sanskrit names, चील for Garuda's animal,
+    नृत्य-रचना for choreography, and ch 17's "index of the mind" retold as a mirror (दर्पण).
+  - Ch 17 and ch 18 have 4 lessons, not 5, because the book chapters are very short; their tests say why.
+  - Left out: listening and singing tasks (naming instruments by sound, recordings, lyrics, QR-code songs). The
+    teacher-led parts that need music (dancing to a festival song, the live-show outing) stay as caption prompts.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1117,7 +1130,9 @@ Not needed for this branch; worth doing next, roughly in order.
     tempo, note, instrument, orchestra, pluck, string, leader, celebrate, peace, unity, kind, rangoli and mehendi;
     Class 3 Arts 11–20 adds toe, act, pretend, statue, posture, costume, jewellery, observe, imagine and goodbye;
     Class 4 Arts 1–8 adds puppy, prop, feedback, scene and swap; Class 5 Arts 1–9 adds stitch, poster, review,
-    bow, comic, shadow, turtle, make-up, mistake and understand.
+    bow, comic, shadow, turtle, make-up, mistake and understand; Class 4 Arts 9–18 adds vibrate, tube, rubber band,
+    anger, bravery, earring, pigeon, hunter, formation, choreography, tail, decorate, breeze, emoji, tradition,
+    horn, feather and painting.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1238,3 +1253,5 @@ Not needed for this branch; worth doing next, roughly in order.
     a simple India outline glyph would let it use a real map. Add library signs for core theatre words (scene,
     costume, poster, review, feedback, bow, make-up) and a shared shadow-fill helper. Sign chips must be lowercase
     (`'india'` works, `'India'` fails the test); say so in the authoring guide.
+51. **Hand-gesture set and more glyphs.** Build a shared Class 4 hand-gesture glyph set reviewed by a dance teacher
+    (Class 4 Arts draws 6 of the book's 14 animal gestures). Add squirrel and bird-in-flight glyphs to the shared kit.
