@@ -7,7 +7,7 @@
  * and a coloured area is shown by a hatch pattern (lines in one direction per colour).
  */
 import type { Draw, Opts } from '@/lineart/draw';
-import { arc, thing, type Glyph } from '@/lineart/gen/figures';
+import { arc, front, thing, type Glyph } from '@/lineart/gen/figures';
 import type { Check } from '@/lineart/lessons/types';
 import type { Bi, Pt } from '@/lineart/scene';
 
@@ -874,4 +874,118 @@ export function newspaper(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
 /** A strong underline (emphasis) under a word from `x0` to `x1` at `y`. */
 export function underline(d: Draw, x0: number, x1: number, y: number, o: Opts = {}): void {
   d.line([x0, y], [x1, y], { role: 'accent', stroke: 4, dur: 0.3, ...o, at: o.at ?? d.t });
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Chapters 6 to 9: theatre (Vidushaka, actors on a stage, sets and props).
+
+/** The head of a front-view figure from figures.ts standing on `foot` with height `h`: its centre and radius. */
+export function headOf(foot: Pt, h: number): { c: Pt; r: number } {
+  const k = h / 135;
+  return { c: [foot[0], foot[1] - 123 * k], r: 12 * k };
+}
+
+/** A feeling drawn inside the head of a front-view figure (eyes and mouth; never colour alone). */
+export function faceOn(d: Draw, foot: Pt, h: number, kind: FaceKind, o: Opts = {}): void {
+  const { c, r } = headOf(foot, h);
+  const k = r / 20;
+  const op: Opts = { dur: 0.3, stroke: 2, ...o, at: o.at ?? d.t };
+  const eye = (dx: number): void => {
+    if (kind === 'tired' || kind === 'calm') d.line([c[0] + (dx - 3) * k, c[1] - 4 * k], [c[0] + (dx + 3) * k, c[1] - 4 * k], op);
+    else d.circle([c[0] + dx * k, c[1] - 4 * k], 2 * k, { ...op, fill: o.role ?? 'ink', fillOpacity: 1 });
+  };
+  eye(-7);
+  eye(7);
+  if (kind === 'angry') {
+    d.line([c[0] - 11 * k, c[1] - 12 * k], [c[0] - 3 * k, c[1] - 8 * k], op);
+    d.line([c[0] + 11 * k, c[1] - 12 * k], [c[0] + 3 * k, c[1] - 8 * k], op);
+  }
+  const mouth: Partial<Record<FaceKind, Pt[]>> = {
+    smile: [[-8, 5], [-3, 9], [3, 9], [8, 5]],
+    laugh: [[-9, 4], [-5, 11], [5, 11], [9, 4], [-9, 4]],
+    sad: [[-8, 11], [-3, 7], [3, 7], [8, 11]],
+    angry: [[-7, 10], [0, 7], [7, 10]],
+    tired: [[-4, 6], [4, 6], [4, 13], [-4, 13], [-4, 6]],
+    wonder: [[-3, 6], [3, 6], [3, 12], [-3, 12], [-3, 6]],
+    calm: [[-6, 8], [6, 8]],
+  };
+  const m = mouth[kind] ?? mouth.smile ?? [];
+  d.path(m.map(([x, y]) => [c[0] + x * k, c[1] + y * k] as Pt), op);
+}
+
+/** The back of a head (hair seen from behind): the figure has turned its back to the viewer. */
+export function backOfHead(d: Draw, foot: Pt, h: number, o: Opts = {}): void {
+  const { c, r } = headOf(foot, h);
+  d.circle(c, r * 0.92, { role: 'ink', stroke: 1, fill: 'ink', fillOpacity: 0.75, dur: 0.3, ...o, at: o.at ?? d.t });
+}
+
+/** A jester's cap with three points and a bell on each tip, sitting on a head centred at `c` with radius `r`. */
+export function jesterCap(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = c;
+  const tips: Pt[] = [[x - r * 2, y - r * 1.4], [x, y - r * 2.6], [x + r * 2, y - r * 1.4]];
+  d.path([[x - r * 1.05, y - r * 0.3], tips[0] as Pt, [x - r * 0.4, y - r * 0.95], tips[1] as Pt, [x + r * 0.4, y - r * 0.95], tips[2] as Pt, [x + r * 1.05, y - r * 0.3]], { role: 'accent', stroke: 2.5, dur: 0.5, ...o, at });
+  d.line([x - r * 1.05, y - r * 0.3], [x + r * 1.05, y - r * 0.3], { role: 'accent', stroke: 2.5, dur: 0.2, ...o, at: at + 0.4 });
+  tips.forEach((t, i) => d.circle(t, r * 0.28, { role: 'accent', stroke: 2, fill: 'accent', fillOpacity: 0.8, dur: 0.15, ...o, at: at + 0.5 + i * 0.1 }));
+}
+
+/** Vidushaka, the jolly friend and guide from old Indian theatre: a waving figure with a jester's cap and a big laugh. */
+export function vidushaka(d: Draw, foot: Pt, h: number, o: Opts & { pose?: 'wave' | 'armsOut' | 'namaste' | 'stand' } = {}): void {
+  const at = o.at ?? d.t;
+  front(d, { at: foot, pose: o.pose ?? 'wave', look: 'adult', height: h, start: at });
+  const { c, r } = headOf(foot, h);
+  faceOn(d, foot, h, 'laugh', { at: at + 0.6 });
+  jesterCap(d, c, r, { at: at + 0.8 });
+  const k = h / 135;
+  const collar: Pt[] = [-14, -7, 0, 7, 14].map((dx, i) => [foot[0] + dx * k, foot[1] - (104 - (i % 2) * 8) * k] as Pt);
+  d.path(collar, { role: 'accent', stroke: 2, dur: 0.3, at: at + 1 });
+}
+
+/** A chair seen from the side, standing on `foot`, its back on the left (or right when `flip`). */
+export function chair(d: Draw, foot: Pt, s: number, o: Opts & { flip?: boolean } = {}): void {
+  const at = o.at ?? d.t;
+  const f = o.flip ? -1 : 1;
+  const [x, y] = foot;
+  const op: Opts = { stroke: 2.5, dur: 0.3, ...o, at };
+  d.line([x - f * s * 0.5, y - s], [x + f * s * 0.5, y - s], op);
+  d.line([x - f * s * 0.5, y - s * 2], [x - f * s * 0.5, y], op);
+  d.line([x + f * s * 0.5, y - s], [x + f * s * 0.5, y], op);
+}
+
+/** An open laptop sitting on `base` (a point on a table top). */
+export function laptop(d: Draw, base: Pt, s: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = base;
+  d.line([x - s, y], [x + s * 0.6, y], { stroke: 3, dur: 0.2, ...o, at });
+  d.poly([[x - s, y], [x - s * 1.2, y - s * 1.1], [x + s * 0.2, y - s * 1.1], [x + s * 0.3, y]], { stroke: 2, dur: 0.3, ...o, at: at + 0.1 });
+}
+
+/** A short stack of files or papers lying on `base`. */
+export function files(d: Draw, base: Pt, s: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  [0, 1, 2].forEach(i => d.rect([base[0] - s, base[1] - (i + 1) * s * 0.3], [base[0] + s, base[1] - i * s * 0.3], { stroke: 1.5, dur: 0.15, ...o, at: at + i * 0.08 }));
+}
+
+/** A king's crown centred at `c`: a costume clue for a story set long ago. */
+export function crown(d: Draw, c: Pt, s: number, o: Opts = {}): void {
+  const [x, y] = c;
+  d.poly([[x - s, y + s * 0.5], [x - s, y - s * 0.4], [x - s * 0.5, y + s * 0.05], [x, y - s * 0.6], [x + s * 0.5, y + s * 0.05], [x + s, y - s * 0.4], [x + s, y + s * 0.5]], { role: 'accent', stroke: 2.5, dur: 0.4, ...o, at: o.at ?? d.t });
+}
+
+/** A space helmet with an antenna centred at `c`: a costume clue for a story set in the future. */
+export function spaceHelmet(d: Draw, c: Pt, s: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = c;
+  d.circle(c, s, { stroke: 2.5, dur: 0.3, ...o, at });
+  d.rect([x - s * 0.6, y - s * 0.35], [x + s * 0.6, y + s * 0.25], { stroke: 2, dur: 0.2, ...o, at: at + 0.2 });
+  d.line([x, y - s], [x, y - s * 1.6], { stroke: 2, dur: 0.15, ...o, at: at + 0.3 });
+  d.circle([x, y - s * 1.7], s * 0.14, { role: 'accent', stroke: 2, fill: 'accent', fillOpacity: 0.8, dur: 0.1, ...o, at: at + 0.4 });
+}
+
+/** A little card held up in a scene, showing `text` (a price, a name, a time): words drawn instead of called out. */
+export function card(d: Draw, c: Pt, text: string | Bi, o: Opts & { w?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const w = o.w ?? 34;
+  box(d, [c[0] - w / 2, c[1] - 11], [c[0] + w / 2, c[1] + 11], { ...o, at });
+  label(d, [c[0], c[1] + 5], text, { size: 13, ...o, at: at + 0.2 });
 }
