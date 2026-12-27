@@ -517,16 +517,16 @@ filled in by the coordinator as chapters land.
 | 3 | arts | 8 | Travel Around | विभिन्न गीत गाएँ | book/book | cebu108.pdf / chbu108.pdf | 6 games | 5 lessons |
 | 3 | arts | 9 | Musical Instruments | वाद्ययंत्र | book/book | cebu109.pdf / chbu109.pdf | 6 games | 5 lessons |
 | 3 | arts | 10 | Celebratory Notes | उत्सव मनाएँ | book/book | cebu110.pdf / chbu110.pdf | 6 games | 7 lessons |
-| 3 | arts | 11 | Let us Dance | आइए, नृत्य करें | book/book | cebu111.pdf / chbu111.pdf | stub | stub |
-| 3 | arts | 12 | Dance for Joy | आनंद के लिए नृत्य | book/book | cebu112.pdf / chbu112.pdf | stub | stub |
-| 3 | arts | 13 | I Play and Dance | आइए, नृत्य करते हुए खेलें | book/book | cebu113.pdf / chbu113.pdf | stub | stub |
-| 3 | arts | 14 | Dance with Nature | प्रकृति के साथ नृत्य | book/book | cebu114.pdf / chbu114.pdf | stub | stub |
-| 3 | arts | 15 | Explore | आइए, पता लगाएँ | book/book | cebu115.pdf / chbu115.pdf | stub | stub |
-| 3 | arts | 16 | Imagine | कल्पना करें | book/book | cebu116.pdf / chbu116.pdf | stub | stub |
-| 3 | arts | 17 | Let’s Create | आइए, सृजन करें | book/book | cebu117.pdf / chbu117.pdf | stub | stub |
-| 3 | arts | 18 | Look Around | आस-पास देखें | book/book | cebu118.pdf / chbu118.pdf | stub | stub |
-| 3 | arts | 19 | Activities | गतिविधियाँ | book/book | cebu119.pdf / chbu119.pdf | stub | stub |
-| 3 | arts | 20 | Integrating All Art Forms | कला-विधाओं का एकीकरण | book/book | cebu120.pdf / chbu120.pdf | stub | stub |
+| 3 | arts | 11 | Let us Dance | आइए, नृत्य करें | book/book | cebu111.pdf / chbu111.pdf | 7 games | 11 lessons |
+| 3 | arts | 12 | Dance for Joy | आनंद के लिए नृत्य | book/book | cebu112.pdf / chbu112.pdf | 6 games | 8 lessons |
+| 3 | arts | 13 | I Play and Dance | आइए, नृत्य करते हुए खेलें | book/book | cebu113.pdf / chbu113.pdf | 7 games | 8 lessons |
+| 3 | arts | 14 | Dance with Nature | प्रकृति के साथ नृत्य | book/book | cebu114.pdf / chbu114.pdf | 6 games | 8 lessons |
+| 3 | arts | 15 | Explore | आइए, पता लगाएँ | book/book | cebu115.pdf / chbu115.pdf | 6 games | 8 lessons |
+| 3 | arts | 16 | Imagine | कल्पना करें | book/book | cebu116.pdf / chbu116.pdf | 6 games | 6 lessons |
+| 3 | arts | 17 | Let’s Create | आइए, सृजन करें | book/book | cebu117.pdf / chbu117.pdf | 6 games | 7 lessons |
+| 3 | arts | 18 | Look Around | आस-पास देखें | book/book | cebu118.pdf / chbu118.pdf | 6 games | 6 lessons |
+| 3 | arts | 19 | Activities | गतिविधियाँ | book/book | cebu119.pdf / chbu119.pdf | 6 games | 6 lessons |
+| 3 | arts | 20 | Integrating All Art Forms | कला-विधाओं का एकीकरण | book/book | cebu120.pdf / chbu120.pdf | 6 games | 7 lessons |
 | 3 | physical | 1 | Throwing and Catching | फेंकना व लपकना | book/book | ceky101.pdf / chky101.pdf | 6 games | 10 lessons |
 | 3 | physical | 2 | Kicking and Receiving | किकिंग और रिसीविंग | book/book | ceky102.pdf / chky102.pdf | 6 games | 9 lessons |
 | 3 | physical | 3 | Strike the Ball | हिटिंग (गेंद पर प्रहार) | book/book | ceky103.pdf / chky103.pdf | 6 games | 9 lessons |
@@ -1042,6 +1042,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     should check the spellings.
   - Left out: QR-code listening tasks. Drawing and pasting tasks became steps plus a check, not a scored game.
 
+- *Class 3 Arts (Bansuri I), ch 11–20 (dance and theatre).*
+  - The English book spells "Bandh Pather"; we use Bhand Pather, which matches the Hindi book (भांड पाथेर).
+  - Ch 13's four instrument photos are read as dholak, harmonium, manjira and tabla; the first may be a pakhawaj.
+  - Ch 19's focus-ring ball counts are unclear in the scan, so our own rings (5, 4 and 3 balls) are drawn.
+  - Ch 17 names "the cat's judgement" but does not draw it, because the book's version of the story is unclear.
+  - Ch 20's Abhinaya Darpana verse is neither shown nor recited; only its meaning is given, in our own words, as are
+    the simple meanings of swara, laya, bhava and taala.
+  - Hindi word choices to review: पंजा (toe), सामग्री (prop), जोड़ी (duet), and ठुड्डी where the book prints टुड्डी.
+  - Left out: tasks that need hearing ("which instrument was played", music from your voice, recorded music,
+    whistles and the ektara), the QR video, and writing tasks. Spoken words become cards to read.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1081,7 +1092,8 @@ Not needed for this branch; worth doing next, roughly in order.
     Class 5 Hindi 7–12 adds tiger, bee, swan, prince, brother, field, lazy, wise, danger, clean, dirty, ice,
     robot, woman, and place names such as Ganga, Brahmaputra and Uttarakhand; Class 3 Physical Education adds
     chest, finger, stretch, hum, swan, count, partner and start; Class 3 Arts 1–10 adds design, clay, anthem,
-    tempo, note, instrument, orchestra, pluck, string, leader, celebrate, peace, unity, kind, rangoli and mehendi.
+    tempo, note, instrument, orchestra, pluck, string, leader, celebrate, peace, unity, kind, rangoli and mehendi;
+    Class 3 Arts 11–20 adds toe, act, pretend, statue, posture, costume, jewellery, observe, imagine and goodbye.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1189,3 +1201,8 @@ Not needed for this branch; worth doing next, roughly in order.
     instrument, orchestra), and number words exist only as titles such as "1 One", so Class 3 Arts music chips are
     thin. Add those signs and plain number-word entries. Move the `matraRow` helper with bol labels into the shared
     Class 1–5 kit, and keep the preview contact sheet as a standing tool.
+48. **Shared arts helpers and a missing-sign count.** Class 3 Arts 11–20 built a "beat you can see" helper (dots,
+    blocks, a raised hand), mood faces and a Vidushaka figure; move them into a shared kit for the Class 4 and 5
+    theatre and dance chapters. Count missing signs across every unit's notes and send the most common for
+    recording; in Class 3 Arts these were count, three, toe, fingers, story, act, pretend, think, statue, posture,
+    costume, jewellery, observe, imagine and goodbye.
