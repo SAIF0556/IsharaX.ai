@@ -1304,3 +1304,16 @@ Not needed for this branch; worth doing next, roughly in order.
 53. **More shared poses and a card-answer pattern.** Add a front-view seated twist and a side-view arms-up pose that
     does not draw through the head; both Physical Education units needed them. Make "sign or point at a card" a
     reusable answer pattern for every game that used to call out words (see also items 46 and 49).
+54. **Measure the Play download after Class 1–5.** The test APK built from `development` on 2026-12-27
+    (`assembleDevRelease`, universal) is 130.7 MB, up from 115.6 MB on 2026-12-21. Users do not download that file:
+    Play serves split APKs from the AAB, with one ABI's native code, compressed. Build 5 measured about 34 MiB for an
+    arm64 phone. Re-measure the `prodRelease` AAB with `bundletool get-size total` now that every Class 1–5 chapter
+    is in, and keep the 80 MB size gate in CI.
+55. **Arm64-only APKs for side-loaded testing.** A universal APK carries native code for both ABIs: arm64-v8a is
+    48.3 MiB and armeabi-v7a is 32.7 MiB, stored uncompressed for 16 KB page alignment. Test phones need only
+    arm64. Build test APKs with `-PreactNativeArchitectures=arm64-v8a` (about 92 MiB) and keep both ABIs in Play
+    builds.
+56. **Move chapter content out of the JS bundle.** The Hermes bundle (`assets/index.android.bundle`) is 27.7 MiB
+    and stored uncompressed, because every lesson and game is TypeScript code. Keep the drawing helpers in code, but
+    store each chapter's data (captions, game rounds and picture scenes) as compressed assets or SQLite rows loaded
+    one chapter at a time. This shrinks the app and the memory it needs at start-up.
