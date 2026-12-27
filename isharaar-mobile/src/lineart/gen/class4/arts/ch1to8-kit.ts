@@ -856,3 +856,46 @@ export function leafCostume(d: Draw, foot: Pt, height: number, o: Opts = {}): vo
     leafShape(d, [foot[0] + dx * k, beltY + 13 * k], 7 * k, 24 * k, { tilt: dx * 1.2, role: 'primary', ...o, at: (o.at ?? d.t) + 0.1 * i }),
   );
 }
+
+/** A monkey sitting: round head with ears, a body and a long curled tail; it sits on y = 1. */
+export const monkey: Glyph = p => {
+  p.line(arc([0, 0.45], 0.4, 0, 360, 18, 0.55), 'ink', 3, true);
+  p.ring([0.05, -0.25], 0.32, 'ink', 3);
+  p.ring([-0.3, -0.32], 0.12, 'ink', 2.5);
+  p.ring([0.4, -0.32], 0.12, 'ink', 2.5);
+  p.line(arc([0.05, -0.18], 0.16, 0, 360, 12, 0.11), 'ink', 2, true, 'tint');
+  p.line([[-0.35, 0.65], [-0.75, 0.75], ...arc([-0.8, 0.35], 0.3, 90, 300, 10)], 'ink', 2.5);
+  p.line([[-0.15, 1], [0.25, 1]], 'ink', 3);
+};
+
+/** A police cap: a crown with a badge and a short peak. */
+export const policeCap: Glyph = p => {
+  p.line([[-0.8, 0.2], [-0.9, -0.5], [0.9, -0.5], [0.8, 0.2]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.8, 0.2], [0.8, 0.2], [1, 0.45], [-0.2, 0.45]], 'ink', 2.5, true);
+  p.line([[0, -0.38], [0.12, -0.18], [0, 0.02], [-0.12, -0.18]], 'accent', 2, true, 'accent');
+};
+
+/** Two curved arrows that swap two places `a` and `b`: one over the top, one underneath. */
+export function swapArrows(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const mid: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const r = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2;
+  const top = arc(mid, r, 200, 340, 12, r * 0.45);
+  const bottom = arc(mid, r, 20, 160, 12, r * 0.45);
+  d.path(top, { stroke: 2.5, role: 'accent', ...o, at });
+  d.path(bottom, { stroke: 2.5, role: 'accent', ...o, at: at + 0.2 });
+  const head = (tip: Pt, from: Pt, t: number): void => {
+    const dx = tip[0] - from[0];
+    const dy = tip[1] - from[1];
+    const n = Math.hypot(dx, dy) || 1;
+    const ux = dx / n;
+    const uy = dy / n;
+    d.path([[tip[0] - ux * 9 - uy * 6, tip[1] - uy * 9 + ux * 6], tip, [tip[0] - ux * 9 + uy * 6, tip[1] - uy * 9 - ux * 6]], { stroke: 2.5, role: 'accent', ...o, at: t });
+  };
+  const tEnd = top[top.length - 1] ?? b;
+  const tPrev = top[top.length - 2] ?? a;
+  const bEnd = bottom[bottom.length - 1] ?? a;
+  const bPrev = bottom[bottom.length - 2] ?? b;
+  head(tEnd, tPrev, at + 0.3);
+  head(bEnd, bPrev, at + 0.5);
+}
