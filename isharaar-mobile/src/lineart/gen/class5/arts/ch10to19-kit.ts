@@ -681,3 +681,76 @@ export const GLOBE: Glyph = p => {
   p.line(Array.from({ length: 13 }, (_, i) => [0.45 * Math.sin((i / 12) * Math.PI), -0.9 + (i / 12) * 1.8] as Pt), 'ink', 2);
   p.line(Array.from({ length: 13 }, (_, i) => [-0.45 * Math.sin((i / 12) * Math.PI), -0.9 + (i / 12) * 1.8] as Pt), 'ink', 2);
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Hand gestures (hastas) and eye paths (chapter 15 onwards).
+
+/** One finger: straight up, leaning out, bent at the top, or folded into the palm. */
+export type Finger = 'up' | 'outL' | 'outR' | 'bent' | 'fold';
+/** The thumb: out to the side, up beside the index, folded across the palm, or touching a finger's tip. */
+export type Thumb = 'out' | 'up' | 'in' | 'touch';
+
+/**
+ * A right hand, palm facing you, drawn large at `c` (the middle of the palm). `fingers` are index, middle, ring and
+ * little, left to right. With `thumb: 'touch'`, the thumb reaches the tip of finger `touch` and a ring marks the join.
+ * `mirror` draws a left hand.
+ */
+export function hastaHand(
+  d: Draw,
+  c: Pt,
+  s: number,
+  o: { fingers: readonly [Finger, Finger, Finger, Finger]; thumb: Thumb; touch?: number; mirror?: boolean; at?: number; role?: Opts['role'] },
+): void {
+  const [cx, cy] = c;
+  const f = o.mirror ? -1 : 1;
+  const X = (x: number): number => cx + f * x * s;
+  const Y = (y: number): number => cy + y * s;
+  const at = o.at ?? d.t;
+  const op: Opts = { stroke: 2.5, at, dur: 0.4, role: o.role };
+  // Palm and wrist.
+  d.path([[X(-0.52), Y(-0.35)], [X(-0.55), Y(0.45)], [X(-0.35), Y(0.85)], [X(-0.3), Y(1.35)]], op);
+  d.path([[X(0.52), Y(-0.35)], [X(0.5), Y(0.5)], [X(0.32), Y(0.85)], [X(0.3), Y(1.35)]], op);
+  const xs = [-0.39, -0.13, 0.13, 0.39];
+  const len = [0.95, 1.05, 0.95, 0.75];
+  const w = 0.12;
+  const tips: Pt[] = [];
+  o.fingers.forEach((st, i) => {
+    const bx = pick(xs, i);
+    const L = pick(len, i) * (st === 'bent' ? 0.5 : st === 'fold' ? 0.16 : 1);
+    const lean = st === 'outL' ? -0.35 : st === 'outR' ? 0.35 : 0;
+    const tx = bx + lean * L;
+    const ty = -0.35 - L;
+    const t = at + 0.3 + i * 0.1;
+    const fo: Opts = { ...op, at: t, dur: 0.25 };
+    d.path([[X(bx - w), Y(-0.35)], [X(tx - w), Y(ty + w)], [X(tx - w * 0.6), Y(ty)], [X(tx), Y(ty - w * 0.5)], [X(tx + w * 0.6), Y(ty)], [X(tx + w), Y(ty + w)], [X(bx + w), Y(-0.35)]], fo);
+    if (st === 'bent' || st === 'fold') d.line([X(tx - w), Y(ty + w * 1.6)], [X(tx + w), Y(ty + w * 1.6)], { ...fo, stroke: 1.5 });
+    tips.push([X(tx), Y(ty)]);
+  });
+  const base: Pt = [X(-0.54), Y(0.35)];
+  const t = at + 0.8;
+  const to: Opts = { ...op, at: t, dur: 0.3 };
+  if (o.thumb === 'out') d.path([[X(-0.54), Y(0.15)], [X(-0.95), Y(-0.25)], [X(-1.0), Y(-0.38)], [X(-0.85), Y(-0.36)], [X(-0.5), Y(-0.05)]], to);
+  else if (o.thumb === 'up') d.path([[X(-0.54), Y(0.2)], [X(-0.7), Y(-0.2)], [X(-0.66), Y(-0.33)], [X(-0.55), Y(-0.25)]], to);
+  else if (o.thumb === 'in') d.path([base, [X(-0.1), Y(0.15)], [X(0.25), Y(0.05)], [X(0.3), Y(0.2)], [X(-0.1), Y(0.32)], [X(-0.5), Y(0.55)]], to);
+  else {
+    const tip = tips[o.touch ?? 0] ?? [X(0), Y(-0.6)];
+    d.path([base, [X(-0.8), Y(-0.1)], tip], { ...to, stroke: 3 });
+    d.circle(tip, s * 0.1, { ...to, role: 'primary', stroke: 2.5 });
+  }
+}
+
+/** Eyes looking along a path: two eyes with brows above, and the path the eyes follow drawn beside them. */
+export function eyesFollow(d: Draw, c: Pt, r: number, path: readonly Pt[], o: { at?: number } = {}): void {
+  const at = o.at ?? d.t;
+  [-1, 1].forEach(f => {
+    const e: Pt = [c[0] + f * r * 1.3, c[1]];
+    d.path([[e[0] - r, e[1]], [e[0], e[1] - r * 0.6], [e[0] + r, e[1]], [e[0], e[1] + r * 0.6], [e[0] - r, e[1]]], { stroke: 2.5, at, dur: 0.3 });
+    d.circle(e, r * 0.3, { fill: 'ink', fillOpacity: 1, at: at + 0.2 });
+    d.path([[e[0] - r, e[1] - r * 0.8], [e[0], e[1] - r * 1.1], [e[0] + r, e[1] - r * 0.85]], { stroke: 2.5, at: at + 0.2 });
+  });
+  d.path(path, { stroke: 3, role: 'primary', dash: true, at: at + 0.6, dur: 1.2 });
+  const n = path.length;
+  const a = path[n - 2];
+  const b = path[n - 1];
+  if (a && b) arrow(d, a, b, { at: at + 1.7, role: 'primary' });
+}
