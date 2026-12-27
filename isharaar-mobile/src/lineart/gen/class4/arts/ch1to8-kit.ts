@@ -669,3 +669,131 @@ export function snakeKolam(d: Draw, c: Pt, g: number, stage: 1 | 2 | 3, o: Opts 
   d.circle([x + 0.18 * g, top - 1.1 * g], 0.08 * g, { fill: 'ink', stroke: 1, at: at + 2.1 });
   d.path([[x, top + 3.5 * g], [x + 0.3 * g, top + 4.1 * g]], { stroke: 2.5, ...o, at: at + 2.2, dur: 0.2 });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4 (People in Action): figures built from circles and ovals, 3D forms, the spinning paper doll.
+
+/** Points round an oval stretched from `a` to `b`, `w` wide on each side (an arm or leg as an oval). */
+export function limbOval(a: Pt, b: Pt, w: number, n = 18): Pt[] {
+  const c: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2 + w * 0.4;
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  return Array.from({ length: n }, (_, i) => {
+    const t = (i / n) * Math.PI * 2;
+    const x = len * Math.cos(t);
+    const y = w * Math.sin(t);
+    return [c[0] + x * Math.cos(ang) - y * Math.sin(ang), c[1] + x * Math.sin(ang) + y * Math.cos(ang)] as Pt;
+  });
+}
+
+/** Joints of a figure about 100 units tall, feet at y = 0 (x right, y down, so up is negative). */
+export interface OvalPose {
+  head: Pt;
+  neck: Pt;
+  hip: Pt;
+  arms: readonly [readonly [Pt, Pt], readonly [Pt, Pt]];
+  legs: readonly [readonly [Pt, Pt], readonly [Pt, Pt]];
+}
+
+/** A few poses for the oval figures: standing, running, kicking, dancing, bending to bathe, eating. */
+export const OVAL_POSES = {
+  stand: { head: [0, -89], neck: [0, -78], hip: [0, -46], arms: [[[-11, -62], [-13, -46]], [[11, -62], [13, -46]]], legs: [[[-5, -23], [-6, 0]], [[5, -23], [6, 0]]] },
+  run: { head: [8, -86], neck: [5, -76], hip: [0, -46], arms: [[[16, -64], [24, -74]], [[-10, -60], [-20, -52]]], legs: [[[16, -32], [12, -10]], [[-8, -24], [-26, -16]]] },
+  kick: { head: [-5, -88], neck: [-4, -78], hip: [0, -46], arms: [[[-16, -70], [-30, -66]], [[13, -70], [26, -76]]], legs: [[[-3, -23], [-4, 0]], [[18, -42], [38, -50]]] },
+  dance: { head: [0, -89], neck: [0, -78], hip: [0, -46], arms: [[[-14, -90], [-6, -106]], [[14, -90], [6, -106]]], legs: [[[-5, -23], [-5, 0]], [[16, -30], [2, -20]]] },
+  bend: { head: [24, -66], neck: [16, -64], hip: [-4, -46], arms: [[[20, -46], [24, -30]], [[12, -44], [16, -28]]], legs: [[[-2, -23], [-6, 0]], [[6, -23], [6, 0]]] },
+  eat: { head: [0, -89], neck: [0, -78], hip: [0, -46], arms: [[[12, -62], [6, -82]], [[-10, -62], [-12, -46]]], legs: [[[-5, -23], [-6, 0]], [[5, -23], [6, 0]]] },
+} as const satisfies Record<string, OvalPose>;
+
+/** A figure drawn the book's way: a circle head and ovals for chest, hips, arms and legs, with joint dots. */
+export function ovalFigure(d: Draw, pose: OvalPose, foot: Pt, height: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const k = height / 106;
+  const P = (p: Pt): Pt => [foot[0] + p[0] * k, foot[1] + p[1] * k];
+  const line: Opts = { stroke: 2, dur: 0.2, ...o };
+  d.circle(P(pose.head), 9 * k, { ...line, at });
+  const waist: Pt = [(pose.neck[0] * 1 + pose.hip[0] * 2) / 3, (pose.neck[1] + pose.hip[1] * 2) / 3];
+  d.poly(limbOval(P(pose.neck), P(waist), 10 * k), { ...line, at: at + 0.15 });
+  d.poly(limbOval(P(waist), P(pose.hip), 8 * k), { ...line, at: at + 0.25 });
+  let t = at + 0.35;
+  pose.arms.forEach(([elbow, hand]) => {
+    d.poly(limbOval(P(pose.neck), P(elbow), 3.8 * k), { ...line, at: t });
+    d.poly(limbOval(P(elbow), P(hand), 3.2 * k), { ...line, at: t + 0.1 });
+    d.circle(P(elbow), 2 * k, { ...line, at: t + 0.1, fill: 'ink' });
+    t += 0.2;
+  });
+  pose.legs.forEach(([knee, ft]) => {
+    d.poly(limbOval(P(pose.hip), P(knee), 5 * k), { ...line, at: t });
+    d.poly(limbOval(P(knee), P(ft), 4 * k), { ...line, at: t + 0.1 });
+    d.circle(P(knee), 2.2 * k, { ...line, at: t + 0.1, fill: 'ink' });
+    t += 0.2;
+  });
+}
+
+/** A sphere: a circle with a curved band round its middle. */
+export function sphereForm(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.circle(c, r, { stroke: 2.5, ...o, at });
+  d.path(arc(c, r, 0, 180, 14, r * 0.32), { stroke: 1.5, ...o, at: at + 0.3 });
+  d.path(arc(c, r, 180, 360, 14, r * 0.32), { stroke: 1.2, role: 'grid', dash: true, at: at + 0.3 });
+}
+
+/** A cylinder standing up: an oval top, two sides and a curved base. */
+export function cylinderForm(d: Draw, c: Pt, w: number, h: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const top = c[1] - h / 2;
+  const bot = c[1] + h / 2;
+  d.poly(ellipse([c[0], top], w / 2, w * 0.18, 24), { stroke: 2.5, ...o, at });
+  d.line([c[0] - w / 2, top], [c[0] - w / 2, bot], { stroke: 2.5, ...o, at: at + 0.2 });
+  d.line([c[0] + w / 2, top], [c[0] + w / 2, bot], { stroke: 2.5, ...o, at: at + 0.2 });
+  d.path(arc([c[0], bot], w / 2, 0, 180, 14, w * 0.18), { stroke: 2.5, ...o, at: at + 0.3 });
+}
+
+/** A box seen from the front and a little above: a cube when `w` = `h`, a cuboid otherwise. */
+export function boxForm(d: Draw, c: Pt, w: number, h: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const dx = Math.min(w, h) * 0.35;
+  const [x0, y0] = [c[0] - w / 2 - dx / 2, c[1] - h / 2 + dx / 2];
+  d.rect([x0, y0], [x0 + w, y0 + h], { stroke: 2.5, ...o, at });
+  d.poly([[x0, y0], [x0 + dx, y0 - dx], [x0 + w + dx, y0 - dx], [x0 + w, y0]], { stroke: 2.5, ...o, at: at + 0.2 });
+  d.poly([[x0 + w, y0], [x0 + w + dx, y0 - dx], [x0 + w + dx, y0 + h - dx], [x0 + w, y0 + h]], { stroke: 2.5, ...o, at: at + 0.3 });
+}
+
+/** A cone with its round end at `base` (radius `r`) and its tip at `tip`. */
+export function coneForm(d: Draw, base: Pt, r: number, tip: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.poly(ellipse(base, r, r * 0.3, 24), { stroke: 2.5, ...o, at });
+  d.line([base[0] - r, base[1]], tip, { stroke: 2.5, ...o, at: at + 0.2 });
+  d.line([base[0] + r, base[1]], tip, { stroke: 2.5, ...o, at: at + 0.2 });
+}
+
+/**
+ * The spinning paper doll on its stick, built up in `stage`s: 1 legs, 2 costume, 3 torso and arms, 4 head.
+ * `c` is the middle of the stick; the doll is about 150 units tall.
+ */
+export function paperDoll(d: Draw, c: Pt, stage: 1 | 2 | 3 | 4, o: Opts & { from?: 1 | 2 | 3 | 4 } = {}): void {
+  const at = o.at ?? d.t;
+  const from = o.from ?? 1;
+  const [x, y] = c;
+  const shown = (s: number): number => (s < from ? at : at + (s - from) * 0.8);
+  d.line([x, y - 90], [x, y + 90], { stroke: 3, at, role: 'grid' });
+  d.path([[x, y + 20], [x - 8, y + 50], [x - 12, y + 72]], { stroke: 4, at: shown(1) });
+  d.path([[x, y + 20], [x + 8, y + 50], [x + 12, y + 72]], { stroke: 4, at: shown(1) + 0.1 });
+  if (stage < 2) return;
+  const t2 = shown(2);
+  d.poly([[x - 12, y], [x + 12, y], [x + 40, y + 34], [x - 40, y + 34]], { stroke: 2.5, fill: 'tint', at: t2 });
+  [-24, -8, 8, 24].forEach((dx, i) => d.line([x + dx * 0.35, y], [x + dx, y + 34], { stroke: 1.2, at: t2 + 0.2 + i * 0.05 }));
+  d.path(Array.from({ length: 11 }, (_, i) => [x - 40 + i * 8, y + 34 + (i % 2) * 5] as Pt), { stroke: 1.5, at: t2 + 0.4 });
+  if (stage < 3) return;
+  const t3 = shown(3);
+  cylinderForm(d, [x, y - 16], 22, 30, { at: t3 });
+  ([-1, 1] as const).forEach((s, i) => {
+    d.path([[x + s * 11, y - 26], [x + s * 24, y - 12], [x + s * 28, y + 4], [x + s * 36, y + 2]], { stroke: 3.5, at: t3 + 0.3 + i * 0.1 });
+  });
+  if (stage < 4) return;
+  const t4 = shown(4);
+  coneForm(d, [x, y - 66], 14, [x, y - 32], { at: t4 });
+  d.circle([x - 5, y - 56], 1.8, { fill: 'ink', stroke: 1, at: t4 + 0.3 });
+  d.circle([x + 5, y - 56], 1.8, { fill: 'ink', stroke: 1, at: t4 + 0.3 });
+  d.path([[x - 3, y - 46], [x, y - 44], [x + 3, y - 46]], { stroke: 1.5, at: t4 + 0.4 });
+}
