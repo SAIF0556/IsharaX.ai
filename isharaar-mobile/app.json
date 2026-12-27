@@ -1,4 +1,11 @@
 {
   "name": "IsharaAR",
-  "displayName": "IsharaX.ai"
+  "displayName": "IsharaX.ai",
+  "slug": "isharaxai",
+  "owner": "saipher256s-team",
+  "extra": {
+    "eas": {
+      "projectId": "a927459d-b09d-4058-b39d-75a7217d9387"
+    }
+  }
 }
