@@ -85,7 +85,9 @@ EAS checks are listed in each item.
 
 ### W-1 · high · setup — Link the app to an EAS project
 
-- **Status:** Planned (needs the owner to log in; D-1)
+- **Status:** Done (`b287d6f`). Linked to the existing project `@saipher256s-team/isharaxai`, id
+  `a927459d-b09d-4058-b39d-75a7217d9387` (D-1: the `saipher256s-team` organization). `app.json` now also sets
+  `slug: "isharaxai"`, which the existing project requires.
 - **Where:** `isharaar-mobile/app.json`
 - **Problem:** the app is not known to Expo's services; every EAS command needs a project id.
 - **Fix:** the owner logs in, then links the project. From `isharaar-mobile/`:
@@ -102,8 +104,10 @@ EAS checks are listed in each item.
 
 ### W-2 · high · build inputs — Send EAS the files a build needs, and nothing secret
 
-- **Status:** Planned (D-9)
-- **Where:** new `.easignore` (location to confirm, see "Not yet verified")
+- **Status:** Done (`b287d6f`). EAS reads `.easignore` from the git root, so it lives at the repository root. The
+  local archive check passed: `library.db` and the dev starter pack present; only `debug.keystore`; no `.env`,
+  no PDFs, no `node_modules`, no `.local/`; the other packages are empty folders (38.8 MB upload).
+- **Where:** `.easignore` at the repository root
 - **Problem:** EAS uploads what git tracks. `library.db` and the dev starter pack are git-ignored, so a cloud build
   would have no Signs Library. Uploading everything instead would send keystores, `.env` files and NCERT PDFs.
 - **Fix:** add `.easignore`. When it exists EAS stops reading `.gitignore`, so copy every rule from `.gitignore`
@@ -118,8 +122,17 @@ EAS checks are listed in each item.
 
 ### W-3 · high · build — Build profiles for the three flavours
 
-- **Status:** Planned (D-6)
-- **Where:** new `isharaar-mobile/eas.json`
+- **Status:** In progress. `development` built and checked (build `a93f7028-071b-403a-a17d-a7658c6a52f0`:
+  `org.isharaar.app.dev`, versionCode 5, `0.2.0-dev`, 130.7 MB, `library.db` inside). `preview` and `production`
+  are defined but not built yet. Two fixes were needed:
+  - EAS cannot read `applicationIdSuffix`; each flavour now sets its full `applicationId` (`480519f`, ids
+    unchanged).
+  - `react-native-haptic-feedback` asks for `com.android.tools.build:gradle:8.+`. On EAS, Gradle then lists AGP
+    versions from Maven Central, and two builds failed on HTTP 429. `android/build.gradle` now pins such requests
+    to the root AGP version (`400807e`; `./gradlew :react-native-haptic-feedback:buildEnvironment` shows
+    `8.+ -> 8.12.0`).
+  The EAS image uses JDK 17 (`ubuntu-26.04-jdk-17-ndk-r27b-sdk-57`) and the build passed with it.
+- **Where:** `isharaar-mobile/eas.json`
 - **Problem:** EAS has no profiles; the app has flavours that the default `assembleRelease` would not pick.
 - **Fix:** run `npx eas-cli@latest build:configure -p android`, then set per profile:
   - `development`: `android.gradleCommand ":app:assembleDevRelease"`, `buildType "apk"`, `distribution "internal"`.
@@ -134,7 +147,9 @@ EAS checks are listed in each item.
 
 ### W-4 · high · security — Signing credentials
 
-- **Status:** Planned (D-2)
+- **Status:** In progress. EAS generated and stores a keystore for `org.isharaar.app.dev` (certificate SHA-256
+  `21a315d1…cb4d51`). A dev APK signed this way cannot install over one signed with `debug.keystore`: uninstall
+  the old dev app first (this deletes its local data). `prod` waits for D-2.
 - **Where:** EAS credentials (not the repo); `android/app/build.gradle:47-71` stays as it is.
 - **Problem:** cloud release builds need a keystore. Play App Signing is in use, so `prod` must be signed with the
   existing upload key; losing control of that key is serious.
