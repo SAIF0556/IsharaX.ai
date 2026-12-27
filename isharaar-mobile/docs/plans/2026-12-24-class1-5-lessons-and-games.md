@@ -660,16 +660,16 @@ filled in by the coordinator as chapters land.
 | 5 | arts | 7 | Stitch it for a Story | इसे एक कहानी का रूप दें | book/book | eebu107.pdf / ehbu107.pdf | 6 games | 7 lessons |
 | 5 | arts | 8 | Time, Team, Technique | समय, समूह और तकनीक | book/book | eebu108.pdf / ehbu108.pdf | 6 games | 8 lessons |
 | 5 | arts | 9 | View and Review | देखें और समीक्षा करें | book/book | eebu109.pdf / ehbu109.pdf | 6 games | 8 lessons |
-| 5 | arts | 10 | Sing and Play | गायन एवं वादन | book/book | eebu110.pdf / ehbu110.pdf | stub | stub |
-| 5 | arts | 11 | Music Around Me | कण-कण में संगीत | book/book | eebu111.pdf / ehbu111.pdf | stub | stub |
-| 5 | arts | 12 | Sounds and Instruments | ध्वनियाँ एवं वाद्ययंत्र | book/book | eebu112.pdf / ehbu112.pdf | stub | stub |
-| 5 | arts | 13 | Building Blocks | स्वर-संरचना | book/book | eebu113.pdf / ehbu113.pdf | stub | stub |
-| 5 | arts | 14 | Ideas and Inspiration | विचार और प्रेरणा | book/book | eebu114.pdf / ehbu114.pdf | stub | stub |
-| 5 | arts | 15 | My Everyday Activities in Modes of Dance | नृत्य के विभिन्न रंगों में मेरी दिनचर्या | book/book | eebu115.pdf / ehbu115.pdf | stub | stub |
-| 5 | arts | 16 | Dancing with Rhythm and Tempos | लय के साथ नृत्य | book/book | eebu116.pdf / ehbu116.pdf | stub | stub |
-| 5 | arts | 17 | Dances of My Nation | राष्ट्रीय नृत्य | book/book | eebu117.pdf / ehbu117.pdf | stub | stub |
-| 5 | arts | 18 | My Dance Expresses Emotions and Narrates Stories | नृत्य द्वारा भावाभिव्यक्ति एवं कथावाचन | book/book | eebu118.pdf / ehbu118.pdf | stub | stub |
-| 5 | arts | 19 | My Dance and Your Dance | अपना एवं दूसरों का नृत्य | book/book | eebu119.pdf / ehbu119.pdf | stub | stub |
+| 5 | arts | 10 | Sing and Play | गायन एवं वादन | book/book | eebu110.pdf / ehbu110.pdf | 6 games | 7 lessons |
+| 5 | arts | 11 | Music Around Me | कण-कण में संगीत | book/book | eebu111.pdf / ehbu111.pdf | 6 games | 6 lessons |
+| 5 | arts | 12 | Sounds and Instruments | ध्वनियाँ एवं वाद्ययंत्र | book/book | eebu112.pdf / ehbu112.pdf | 6 games | 6 lessons |
+| 5 | arts | 13 | Building Blocks | स्वर-संरचना | book/book | eebu113.pdf / ehbu113.pdf | 6 games | 7 lessons |
+| 5 | arts | 14 | Ideas and Inspiration | विचार और प्रेरणा | book/book | eebu114.pdf / ehbu114.pdf | 6 games | 6 lessons |
+| 5 | arts | 15 | My Everyday Activities in Modes of Dance | नृत्य के विभिन्न रंगों में मेरी दिनचर्या | book/book | eebu115.pdf / ehbu115.pdf | 6 games | 6 lessons |
+| 5 | arts | 16 | Dancing with Rhythm and Tempos | लय के साथ नृत्य | book/book | eebu116.pdf / ehbu116.pdf | 6 games | 6 lessons |
+| 5 | arts | 17 | Dances of My Nation | राष्ट्रीय नृत्य | book/book | eebu117.pdf / ehbu117.pdf | 6 games | 6 lessons |
+| 5 | arts | 18 | My Dance Expresses Emotions and Narrates Stories | नृत्य द्वारा भावाभिव्यक्ति एवं कथावाचन | book/book | eebu118.pdf / ehbu118.pdf | 6 games | 6 lessons |
+| 5 | arts | 19 | My Dance and Your Dance | अपना एवं दूसरों का नृत्य | book/book | eebu119.pdf / ehbu119.pdf | 6 games | 6 lessons |
 | 5 | physical | 1 | Basic Motor Movements | आधारभूत गत्यात्मक क्रियाएँ | book/ours | eeky101.pdf | stub | stub |
 | 5 | physical | 2 | Local and Traditional Games | स्थानीय एवं पारंपरिक खेल | book/ours | eeky102.pdf | stub | stub |
 | 5 | physical | 3 | Yoga | योग | book/ours | eeky103.pdf | stub | stub |
@@ -1088,6 +1088,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Left out: listening and singing tasks (naming instruments by sound, recordings, lyrics, QR-code songs). The
     teacher-led parts that need music (dancing to a festival song, the live-show outing) stay as caption prompts.
 
+- *Class 5 Arts (Bansuri), ch 10–19 (music and dance).* A dance teacher should check these facts.
+  - Ch 17: the book only lists dance names. Region, costume, props and meaning for the nine dances are ours;
+    Chhapeli and Jhumar are left out because their details are uncertain. Dances are placed around a compass by
+    direction, not on a map of India.
+  - Ch 19's example cards are ours: Bihu with a gamosa prop, Cheraw with a puan skirt and gongs. "Divided into 4 or
+    5 groups" is read as the class splitting into 4 or 5 groups.
+  - Ch 16: the Hindi book renders "Cross" as पैरों पर घूमना (turn on the feet); we follow the English and write क्रॉस.
+  - The hasta drawings (Tripataka, Trishula, Katakamukha, Suchi, Pushpaputa, Samputa) are simplified.
+  - Ch 18's Activity 18.7 story is told only in the book's pictures, which could not be read; the lesson asks for
+    the child's own story instead.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1132,7 +1143,7 @@ Not needed for this branch; worth doing next, roughly in order.
     Class 4 Arts 1–8 adds puppy, prop, feedback, scene and swap; Class 5 Arts 1–9 adds stitch, poster, review,
     bow, comic, shadow, turtle, make-up, mistake and understand; Class 4 Arts 9–18 adds vibrate, tube, rubber band,
     anger, bravery, earring, pigeon, hunter, formation, choreography, tail, decorate, breeze, emoji, tradition,
-    horn, feather and painting.
+    horn, feather and painting; Class 5 Arts 10–19 adds snap and stamp.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1255,3 +1266,7 @@ Not needed for this branch; worth doing next, roughly in order.
     (`'india'` works, `'India'` fails the test); say so in the authoring guide.
 51. **Hand-gesture set and more glyphs.** Build a shared Class 4 hand-gesture glyph set reviewed by a dance teacher
     (Class 4 Arts draws 6 of the book's 14 animal gestures). Add squirrel and bird-in-flight glyphs to the shared kit.
+52. **Hindi note names, haptic beats and dance signs.** Switch Class 5 Arts ch 11 to the kit's note-stair helpers so
+    note names show in Hindi. Add a vibration (haptic) beat to beat-line steps, so a child can feel the rhythm. Add
+    Signs Library entries for the dance words that keep coming up: clap, snap, stamp, tempo, costume, instrument,
+    prop, story, angry and brave.
