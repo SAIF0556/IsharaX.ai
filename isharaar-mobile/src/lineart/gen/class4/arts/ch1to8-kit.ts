@@ -813,3 +813,46 @@ export const magnifier: Glyph = p => {
   p.ring([-0.2, -0.2], 0.55, 'ink', 3.5);
   p.line([[0.2, 0.2], [0.9, 0.9]], 'ink', 5);
 };
+
+/** A thought cloud: a bumpy oval round `c` with two small bubbles trailing down to `tail` (the thinker's head). */
+export function thoughtCloud(d: Draw, c: Pt, rx: number, ry: number, tail: Pt, o: Opts = {}): void {
+  const n = 10;
+  const pts: Pt[] = [];
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * 360;
+    const mid: Pt = [c[0] + rx * Math.cos(((a0 + 18) * Math.PI) / 180), c[1] + ry * Math.sin(((a0 + 18) * Math.PI) / 180)];
+    const bump = Math.min(rx, ry) * 0.32;
+    pts.push(...arc(mid, bump, a0 + 18 - 100, a0 + 18 + 100, 6));
+  }
+  d.poly(pts, { stroke: 2.5, ...o });
+  const at = o.at ?? d.t;
+  [0.35, 0.7].forEach((f, i) => {
+    const p: Pt = [c[0] + (tail[0] - c[0]) * (0.55 + f * 0.45), c[1] + ry + (tail[1] - c[1] - ry) * f];
+    d.circle(p, 6 - i * 2.5, { stroke: 2, at: at + 0.1 * (i + 1) });
+  });
+}
+
+/** A stage seen from the front: floor, top border and two gathered side curtains, inside the box a..b. */
+export function stageFrame(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const [x0, y0] = a;
+  const [x1, y1] = b;
+  const w = (x1 - x0) * 0.14;
+  d.line([x0, y1], [x1, y1], { stroke: 3, ...o });
+  d.line([x0, y0], [x1, y0], { stroke: 4, ...o });
+  const curtain = (x: number, s: number): void => {
+    d.poly([[x, y0], [x + s * w, y0], [x + s * w * 0.35, (y0 + y1) * 0.5], [x + s * w * 0.6, y1], [x, y1]], { stroke: 2.5, fill: 'tint', ...o });
+  };
+  curtain(x0, 1);
+  curtain(x1, -1);
+}
+
+/** A costume of leaves on a front-view figure standing at `foot` with height `height`: a leaf skirt on a vine belt. */
+export function leafCostume(d: Draw, foot: Pt, height: number, o: Opts = {}): void {
+  const k = height / 135;
+  const hipY = foot[1] - 60 * k;
+  const beltY = hipY - 8 * k;
+  d.line([foot[0] - 16 * k, beltY], [foot[0] + 16 * k, beltY], { stroke: 3, role: 'primary', ...o });
+  [-12, -4, 4, 12].forEach((dx, i) =>
+    leafShape(d, [foot[0] + dx * k, beltY + 13 * k], 7 * k, 24 * k, { tilt: dx * 1.2, role: 'primary', ...o, at: (o.at ?? d.t) + 0.1 * i }),
+  );
+}
