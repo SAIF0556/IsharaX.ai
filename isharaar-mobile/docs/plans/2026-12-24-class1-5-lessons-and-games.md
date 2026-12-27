@@ -651,15 +651,15 @@ filled in by the coordinator as chapters land.
 | 5 | english | 8 | The Decision of the Panchayat | पंचायत का फ़ैसला | book/ours | eesa108.pdf | 7 games | 11 lessons |
 | 5 | english | 9 | Vocation | व्यवसाय | book/ours | eesa109.pdf | 7 games | 11 lessons |
 | 5 | english | 10 | Glass Bangles | काँच की चूड़ियाँ | book/ours | eesa110.pdf | 6 games | 11 lessons |
-| 5 | arts | 1 | Objects on the Move | गतिशील वस्तुएँ | book/book | eebu101.pdf / ehbu101.pdf | stub | stub |
-| 5 | arts | 2 | Peeping Out of the Window | झरोखे से | book/book | eebu102.pdf / ehbu102.pdf | stub | stub |
-| 5 | arts | 3 | Picturing Stories | कथाओं का चित्रांकन | book/book | eebu103.pdf / ehbu103.pdf | stub | stub |
-| 5 | arts | 4 | Imaginary Beings | काल्पनिक जीव | book/book | eebu104.pdf / ehbu104.pdf | stub | stub |
-| 5 | arts | 5 | Spreading the Message | संदेश का प्रचार-प्रसार | book/book | eebu105.pdf / ehbu105.pdf | stub | stub |
-| 5 | arts | 6 | Create a Scene | दृश्य की परिकल्पना | book/book | eebu106.pdf / ehbu106.pdf | stub | stub |
-| 5 | arts | 7 | Stitch it for a Story | इसे एक कहानी का रूप दें | book/book | eebu107.pdf / ehbu107.pdf | stub | stub |
-| 5 | arts | 8 | Time, Team, Technique | समय, समूह और तकनीक | book/book | eebu108.pdf / ehbu108.pdf | stub | stub |
-| 5 | arts | 9 | View and Review | देखें और समीक्षा करें | book/book | eebu109.pdf / ehbu109.pdf | stub | stub |
+| 5 | arts | 1 | Objects on the Move | गतिशील वस्तुएँ | book/book | eebu101.pdf / ehbu101.pdf | 6 games | 8 lessons |
+| 5 | arts | 2 | Peeping Out of the Window | झरोखे से | book/book | eebu102.pdf / ehbu102.pdf | 6 games | 9 lessons |
+| 5 | arts | 3 | Picturing Stories | कथाओं का चित्रांकन | book/book | eebu103.pdf / ehbu103.pdf | 6 games | 10 lessons |
+| 5 | arts | 4 | Imaginary Beings | काल्पनिक जीव | book/book | eebu104.pdf / ehbu104.pdf | 6 games | 6 lessons |
+| 5 | arts | 5 | Spreading the Message | संदेश का प्रचार-प्रसार | book/book | eebu105.pdf / ehbu105.pdf | 6 games | 8 lessons |
+| 5 | arts | 6 | Create a Scene | दृश्य की परिकल्पना | book/book | eebu106.pdf / ehbu106.pdf | 6 games | 9 lessons |
+| 5 | arts | 7 | Stitch it for a Story | इसे एक कहानी का रूप दें | book/book | eebu107.pdf / ehbu107.pdf | 6 games | 7 lessons |
+| 5 | arts | 8 | Time, Team, Technique | समय, समूह और तकनीक | book/book | eebu108.pdf / ehbu108.pdf | 6 games | 8 lessons |
+| 5 | arts | 9 | View and Review | देखें और समीक्षा करें | book/book | eebu109.pdf / ehbu109.pdf | 6 games | 8 lessons |
 | 5 | arts | 10 | Sing and Play | गायन एवं वादन | book/book | eebu110.pdf / ehbu110.pdf | stub | stub |
 | 5 | arts | 11 | Music Around Me | कण-कण में संगीत | book/book | eebu111.pdf / ehbu111.pdf | stub | stub |
 | 5 | arts | 12 | Sounds and Instruments | ध्वनियाँ एवं वाद्ययंत्र | book/book | eebu112.pdf / ehbu112.pdf | stub | stub |
@@ -1064,6 +1064,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     lion instead of a loud sound, waving hands replace clapping, and body movement and props replace sound effects
     and voice changes. The bottle's "mic" and "phone" uses became a telescope and a rolling pin.
 
+- *Class 5 Arts (Bansuri), ch 1–9 (visual art and theatre).*
+  - Ch 4: the book leaves the Navagunjara part blanks empty, so each part's animal comes from the common Odisha
+    telling. The right back leg (deer or horse) is never scored.
+  - Ch 9: the book prints Maach (Madhya Pradesh) after the East list; we place it in Central India and never score
+    its region. The English list says Koodiyattam but the photo caption says Kutiyattam.
+  - Hard Hindi book words kept: उत्कीर्ण and मात्रा; पुनर्निर्माण became मरम्मत.
+  - Several answers to the book's open questions are ours, such as ch 6's yawn meaning night and ch 7's storyboard
+    versus comic.
+  - Sound became sight: speech became signs and written bubbles, music and sound effects became drum beats you can
+    feel and light or flag cues, and ch 8's Sanskrit prayer and saying are given by meaning only.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1105,7 +1116,8 @@ Not needed for this branch; worth doing next, roughly in order.
     chest, finger, stretch, hum, swan, count, partner and start; Class 3 Arts 1–10 adds design, clay, anthem,
     tempo, note, instrument, orchestra, pluck, string, leader, celebrate, peace, unity, kind, rangoli and mehendi;
     Class 3 Arts 11–20 adds toe, act, pretend, statue, posture, costume, jewellery, observe, imagine and goodbye;
-    Class 4 Arts 1–8 adds puppy, prop, feedback, scene and swap.
+    Class 4 Arts 1–8 adds puppy, prop, feedback, scene and swap; Class 5 Arts 1–9 adds stitch, poster, review,
+    bow, comic, shadow, turtle, make-up, mistake and understand.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1222,3 +1234,7 @@ Not needed for this branch; worth doing next, roughly in order.
     PAUSE, SWITCH) in place of spoken calls; a teacher-facing full-screen "signal card" screen would let classes play
     them together. Move the Class 4 Arts 1–8 helpers for reflection flip, oval figure, thought cloud, stage frame,
     tiger mask, medal and swap arrows into the shared kit.
+50. **India outline glyph and theatre signs.** Class 5 Arts ch 9's "Map the Drama" uses a five-box region diagram;
+    a simple India outline glyph would let it use a real map. Add library signs for core theatre words (scene,
+    costume, poster, review, feedback, bow, make-up) and a shared shadow-fill helper. Sign chips must be lowercase
+    (`'india'` works, `'India'` fails the test); say so in the authoring guide.
