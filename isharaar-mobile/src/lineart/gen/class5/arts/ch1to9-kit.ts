@@ -844,3 +844,34 @@ export function rootLion(d: Draw, foot: Pt, h: number, o: Opts = {}): void {
   d.circle(P(6, 128), 1.8 * k, op(1.4, { fill: o.role ?? 'ink', fillOpacity: 1 }));
   d.path([P(-5, 118), P(0, 115), P(5, 118)], op(1.5, { stroke: 2 }));
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 5: posters and design.
+
+/** Rows of short grey lines that stand for small print, from `x0` to `x1`, starting at `y`. */
+export function smallPrint(d: Draw, x0: number, x1: number, y: number, rows: number, o: Opts & { gap?: number } = {}): void {
+  const at = o.at ?? d.t;
+  const gap = o.gap ?? 8;
+  for (let i = 0; i < rows; i++) {
+    const end = i === rows - 1 ? x0 + (x1 - x0) * 0.6 : x1;
+    d.line([x0, y + i * gap], [end, y + i * gap], { role: 'grid', stroke: 2, dur: 0.15, ...o, at: at + i * 0.05 });
+  }
+}
+
+/** A newspaper page: a big bold headline bar, a picture box, and columns of small print. */
+export function newspaper(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x0, y0] = a;
+  const [x1, y1] = b;
+  const w = x1 - x0;
+  d.rect(a, b, { stroke: 2.5, dur: 0.4, ...o, at });
+  d.rect([x0 + 8, y0 + 8], [x1 - 8, y0 + 26], { stroke: 1, fill: 'ink', fillOpacity: 0.8, dur: 0.3, ...o, at: at + 0.3 });
+  d.rect([x0 + 8, y0 + 34], [x0 + w * 0.5, y0 + 34 + (y1 - y0) * 0.35], { stroke: 1.5, dur: 0.3, ...o, at: at + 0.5 });
+  smallPrint(d, x0 + w * 0.5 + 6, x1 - 8, y0 + 38, 5, { ...o, at: at + 0.6, gap: 7 });
+  smallPrint(d, x0 + 8, x1 - 8, y0 + 44 + (y1 - y0) * 0.35, Math.max(2, Math.floor((y1 - y0 - 52 - (y1 - y0) * 0.35) / 7)), { ...o, at: at + 0.8, gap: 7 });
+}
+
+/** A strong underline (emphasis) under a word from `x0` to `x1` at `y`. */
+export function underline(d: Draw, x0: number, x1: number, y: number, o: Opts = {}): void {
+  d.line([x0, y], [x1, y], { role: 'accent', stroke: 4, dur: 0.3, ...o, at: o.at ?? d.t });
+}
