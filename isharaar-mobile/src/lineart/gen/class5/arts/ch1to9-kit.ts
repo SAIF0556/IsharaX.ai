@@ -989,3 +989,50 @@ export function card(d: Draw, c: Pt, text: string | Bi, o: Opts & { w?: number }
   box(d, [c[0] - w / 2, c[1] - 11], [c[0] + w / 2, c[1] + 11], { ...o, at });
   label(d, [c[0], c[1] + 5], text, { size: 13, ...o, at: at + 0.2 });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 7: stitching, storyboards and the Raju story.
+
+/** A sewing needle from its eye `a` to its tip `b`, with a thread trailing from the eye along `thread`. */
+export function needle(d: Draw, a: Pt, b: Pt, thread: readonly Pt[] = [], o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.line(a, b, { stroke: 2.5, dur: 0.3, ...o, at });
+  const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const e: Pt = [a[0] + Math.cos(ang) * 4, a[1] + Math.sin(ang) * 4];
+  d.circle(e, 2.2, { stroke: 1.5, dur: 0.1, ...o, at: at + 0.2 });
+  if (thread.length) d.path([e, ...thread], { role: 'accent', stroke: 2, dur: 0.5, ...o, at: at + 0.3 });
+}
+
+/** A running stitch (short dashes of thread) along `pts`. */
+export function stitches(d: Draw, pts: readonly Pt[], o: Opts = {}): void {
+  d.path(pts, { role: 'accent', stroke: 2.5, dash: true, dur: 0.6, ...o, at: o.at ?? d.t });
+}
+
+/** A piece of cloth from `a` to `b`, shown by a light diagonal weave so it does not read as paper. */
+export function cloth(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  d.rect(a, b, { stroke: 2, dur: 0.3, ...o, at });
+  const [x0, y0] = a;
+  const [x1, y1] = b;
+  for (let x = x0 + 10; x < x1; x += 10) d.line([x, y0 + 2], [Math.max(x0 + 2, x - (y1 - y0) * 0.3), y1 - 2], { role: 'grid', stroke: 1, dur: 0.05, ...o, at: at + 0.2 });
+}
+
+/** A delivery scooter standing on `foot` (between its wheels), facing right, with a box on the back. */
+export function scooter(d: Draw, foot: Pt, s: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = foot;
+  const r = s * 0.28;
+  d.circle([x - s * 0.7, y - r], r, { stroke: 2.5, dur: 0.2, ...o, at });
+  d.circle([x + s * 0.7, y - r], r, { stroke: 2.5, dur: 0.2, ...o, at: at + 0.1 });
+  d.path([[x - s * 0.7, y - r], [x - s * 0.2, y - r * 1.2], [x + s * 0.35, y - r * 1.2], [x + s * 0.55, y - s * 1.1], [x + s * 0.75, y - s * 1.1]], { stroke: 3, dur: 0.4, ...o, at: at + 0.2 });
+  d.path([[x - s * 0.95, y - r * 2.4], [x - s * 0.2, y - r * 2.4], [x - s * 0.2, y - r * 1.2]], { stroke: 2.5, dur: 0.3, ...o, at: at + 0.4 });
+  d.rect([x - s * 0.95, y - r * 2.4 - s * 0.45], [x - s * 0.4, y - r * 2.4], { stroke: 2, dur: 0.2, ...o, at: at + 0.6 });
+}
+
+/** A folded paper chit with a mark on it, centred at `c`. */
+export function chit(d: Draw, c: Pt, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const [x, y] = c;
+  d.poly([[x - 12, y - 7], [x + 12, y - 9], [x + 13, y + 7], [x - 11, y + 8]], { stroke: 2, dur: 0.2, ...o, at });
+  d.line([x - 6, y], [x + 6, y - 1], { stroke: 1.5, dur: 0.1, ...o, at: at + 0.1 });
+}
