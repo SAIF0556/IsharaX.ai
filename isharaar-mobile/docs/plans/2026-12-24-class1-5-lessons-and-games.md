@@ -527,13 +527,13 @@ filled in by the coordinator as chapters land.
 | 3 | arts | 18 | Look Around | आस-पास देखें | book/book | cebu118.pdf / chbu118.pdf | stub | stub |
 | 3 | arts | 19 | Activities | गतिविधियाँ | book/book | cebu119.pdf / chbu119.pdf | stub | stub |
 | 3 | arts | 20 | Integrating All Art Forms | कला-विधाओं का एकीकरण | book/book | cebu120.pdf / chbu120.pdf | stub | stub |
-| 3 | physical | 1 | Throwing and Catching | फेंकना व लपकना | book/book | ceky101.pdf / chky101.pdf | stub | stub |
-| 3 | physical | 2 | Kicking and Receiving | किकिंग और रिसीविंग | book/book | ceky102.pdf / chky102.pdf | stub | stub |
-| 3 | physical | 3 | Strike the Ball | हिटिंग (गेंद पर प्रहार) | book/book | ceky103.pdf / chky103.pdf | stub | stub |
-| 3 | physical | 4 | Little Steps | नन्हे कदम | book/book | ceky104.pdf / chky104.pdf | stub | stub |
-| 3 | physical | 5 | Local and Traditional Games | स्थानीय और परंपरागत खेल | book/book | ceky105.pdf / chky105.pdf | stub | stub |
-| 3 | physical | 6 | Yoga for Daily Life | दैनिक जीवन के लिए योग | book/book | ceky106.pdf / chky106.pdf | stub | stub |
-| 3 | physical | 7 | Yogic Practices (Yoga Sadhana) | योग का अभ्यास (योग साधना) | book/book | ceky107.pdf / chky107.pdf | stub | stub |
+| 3 | physical | 1 | Throwing and Catching | फेंकना व लपकना | book/book | ceky101.pdf / chky101.pdf | 6 games | 10 lessons |
+| 3 | physical | 2 | Kicking and Receiving | किकिंग और रिसीविंग | book/book | ceky102.pdf / chky102.pdf | 6 games | 9 lessons |
+| 3 | physical | 3 | Strike the Ball | हिटिंग (गेंद पर प्रहार) | book/book | ceky103.pdf / chky103.pdf | 6 games | 9 lessons |
+| 3 | physical | 4 | Little Steps | नन्हे कदम | book/book | ceky104.pdf / chky104.pdf | 6 games | 10 lessons |
+| 3 | physical | 5 | Local and Traditional Games | स्थानीय और परंपरागत खेल | book/book | ceky105.pdf / chky105.pdf | 6 games | 12 lessons |
+| 3 | physical | 6 | Yoga for Daily Life | दैनिक जीवन के लिए योग | book/book | ceky106.pdf / chky106.pdf | 6 games | 10 lessons |
+| 3 | physical | 7 | Yogic Practices (Yoga Sadhana) | योग का अभ्यास (योग साधना) | book/book | ceky107.pdf / chky107.pdf | 6 games | 14 lessons |
 | 4 | maths | 1 | Shapes Around Us | हमारे आस-पास की आकृतियाँ | book/book | demm101.pdf / dhmm101.pdf | 7 games | 17 lessons |
 | 4 | maths | 2 | Hide and Seek | लुका-छिपी | book/book | demm102.pdf / dhmm102.pdf | 7 games | 8 lessons |
 | 4 | maths | 3 | Patterns Around Us | हमारे चारों ओर पैटर्न (प्रतिरूप) | book/book | demm103.pdf / dhmm103.pdf | 7 games | 8 lessons |
@@ -1019,6 +1019,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     (रंगों का संसार keeps only "paint was made from plants") and classroom measuring (आइए मापें). The book's maps
     and word grids are replaced by our own drawings.
 
+- *Class 3 Physical Education (Khel Yoga), ch 1–7.*
+  - Om chanting is a religious practice for some families, so it is shown only as a breathing hum you can feel:
+    A in the tummy, U in the chest, M in the head.
+  - Aankh Micholi (blindfold play) needs close teacher watching; the caption says so.
+  - The ch 6 hand-washing steps (wet, soap, rinse, dry) are our own simplification; the book lists only when to wash.
+  - No sound cues anywhere: a teacher's flag up means start, flag down means stop, and cards replace spoken calls.
+    Yoga poses are named in English and Hindi, with one "how it helps" line and no medical claims.
+  - Left out: ch 5 games OG 2, 4, 8, 10, 13 and 17 (spoken calls or chants, near-repeats of another game, or injury
+    risk such as cockfighting); ch 7's Shabda Grahi and Sundar-Uttam, which work only by sound; and the prayers and
+    annual plan, which are teacher material. The side-view kneeling and knee-hug figures are rough stick drawings.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1056,7 +1067,8 @@ Not needed for this branch; worth doing next, roughly in order.
     eleven; Class 5 English adds bird, crow, house, money, buy, tired and the small words at, by, with, for and to;
     Class 5 Hindi 1–6 adds coward, brave, angry, tears, traffic light, idiom, painter, poem and story;
     Class 5 Hindi 7–12 adds tiger, bee, swan, prince, brother, field, lazy, wise, danger, clean, dirty, ice,
-    robot, woman, and place names such as Ganga, Brahmaputra and Uttarakhand.
+    robot, woman, and place names such as Ganga, Brahmaputra and Uttarakhand; Class 3 Physical Education adds
+    chest, finger, stretch, hum, swan, count, partner and start.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1157,3 +1169,6 @@ Not needed for this branch; worth doing next, roughly in order.
 45. **Shared river and map kit, and a duplicate-question check.** Class 5 Hindi ch 11 and ch 12 each built their own
     map helper; a shared river-and-map kit would serve EVS and geography lessons too. Add a games-preview check
     that flags two near-identical questions in one chapter's games.
+46. **Card-held-up helper and side-view poses.** Class 3 Physical Education replaces spoken cues with cards held up;
+    a shared helper for that would serve the Class 4–5 books too. Add real side-view sitting and kneeling poses to
+    the shared figure kit.
