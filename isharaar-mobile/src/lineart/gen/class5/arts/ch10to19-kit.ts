@@ -493,3 +493,142 @@ export const SANTOOR_TOP: Glyph = p => {
   }
   [-0.35, 0.35].forEach(x => p.line([[x, 0.1], [x, -0.1]], 'ink', 2));
 };
+
+// ---------------------------------------------------------------------------------------------------
+// Notes and breath (chapter 13).
+
+/** The seven swaras and upper Sa, in both scripts. Index 0..7. */
+export const SWARA: readonly Bi[] = [
+  cap('Sa', 'सा'),
+  cap('Re', 'रे'),
+  cap('Ga', 'ग'),
+  cap('Ma', 'म'),
+  cap('Pa', 'प'),
+  cap('Dha', 'ध'),
+  cap('Ni', 'नि'),
+  cap('Sa+', 'सां'),
+];
+
+/**
+ * Notes as stairs: one step per name, each higher than the last, the name written on the step. Steps in `skip` are
+ * drawn dashed and empty (a note left out). Returns the top centre of each step.
+ */
+export function noteStairs(
+  d: Draw,
+  names: readonly Bi[],
+  o: { x0?: number; x1?: number; base?: number; rise?: number; start?: number; every?: number; skip?: readonly number[]; size?: number; minH?: number; mirror?: boolean } = {},
+): Pt[] {
+  const x0 = o.x0 ?? 36;
+  const x1 = o.x1 ?? 284;
+  const base = o.base ?? 196;
+  const rise = o.rise ?? 18;
+  const w = (x1 - x0) / names.length;
+  const start = o.start ?? d.t;
+  const every = o.every ?? 0.25;
+  return names.map((nm, i) => {
+    const slot = o.mirror ? names.length - 1 - i : i;
+    const at = start + slot * every;
+    const top = base - (o.minH ?? rise) - rise * i;
+    const skipped = o.skip?.includes(i) ?? false;
+    d.rect([x0 + slot * w, top], [x0 + (slot + 1) * w, base], { stroke: skipped ? 1.5 : 2.5, at, dur: 0.25, ...(skipped ? { dash: true } : null) });
+    if (!skipped) d.text([x0 + (slot + 0.5) * w, base - 6], nm, { size: o.size ?? 14, at, dur: 0.2 });
+    return [x0 + (slot + 0.5) * w, top] as Pt;
+  });
+}
+
+/** A wave from x0 to x1 around y: `regular` is an even, steady wave; otherwise an uneven, jumpy line (fixed shape). */
+export function wave(d: Draw, x0: number, x1: number, y: number, regular: boolean, o: Opts & { amp?: number; waves?: number } = {}): void {
+  const amp = o.amp ?? 16;
+  const n = 64;
+  const waves = o.waves ?? 5;
+  const JUMP = [0.2, -0.9, 0.5, 1, -0.3, -1, 0.8, -0.6, 0.1, 0.9, -0.8, 0.4, -0.2, 1, -0.7, 0.3];
+  const pts: Pt[] = Array.from({ length: n + 1 }, (_, i) => {
+    const x = x0 + ((x1 - x0) * i) / n;
+    const v = regular ? Math.sin((i / n) * waves * 2 * Math.PI) : pick(JUMP, Math.floor((i * JUMP.length) / (n + 1)) + (i % 3)) * (i % 2 ? 1 : 0.6);
+    return [x, y - amp * v] as Pt;
+  });
+  d.path(pts, { stroke: 2.5, dur: 0.8, ...o });
+}
+
+/** Box breathing: a square traced side by side; each side is one part (in, hold, out, hold) with `count` dots. */
+export function breathBox(d: Draw, c: Pt, s: number, parts: readonly Bi[], o: { start?: number; every?: number; count?: number } = {}): void {
+  const start = o.start ?? d.t;
+  const every = o.every ?? 0.9;
+  const h = s / 2;
+  const [cx, cy] = c;
+  const corners: Pt[] = [[cx - h, cy + h], [cx - h, cy - h], [cx + h, cy - h], [cx + h, cy + h]];
+  const count = o.count ?? 4;
+  for (let k = 0; k < 4; k++) {
+    const a = pick(corners, k);
+    const b = pick(corners, k + 1);
+    const at = start + k * every;
+    d.line(a, b, { stroke: 3.5, role: k % 2 === 0 ? 'primary' : 'ink', at, dur: every * 0.8 });
+    for (let i = 1; i <= count; i++) {
+      const f = i / (count + 1);
+      d.circle([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], 3.5, { fill: 'ink', fillOpacity: 1, noStroke: true, at: at + (f * every * 0.8) });
+    }
+    const m: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const off: Pt = k === 0 ? [-14, 5] : k === 1 ? [0, -12] : k === 2 ? [14, 5] : [0, 24];
+    d.text([m[0] + off[0], m[1] + off[1]], pick(parts, k), { size: 14, at, anchor: k === 0 ? 'end' : k === 2 ? 'start' : 'middle' });
+  }
+}
+
+/** A car seen from the side. */
+export const CAR: Glyph = p => {
+  p.line([[-1, 0.3], [-1, -0.05], [-0.55, -0.1], [-0.35, -0.5], [0.35, -0.5], [0.6, -0.1], [1, -0.05], [1, 0.3]], 'ink', 3, true);
+  p.line([[-0.25, -0.1], [-0.2, -0.4], [0.25, -0.4], [0.4, -0.1]], 'ink', 2);
+  p.ring([-0.55, 0.35], 0.2, 'ink', 3);
+  p.ring([0.55, 0.35], 0.2, 'ink', 3);
+};
+
+/** An open notebook page with ruled lines. */
+export const NOTEBOOK: Glyph = p => {
+  p.line([[-1, -0.8], [0, -0.7], [1, -0.8], [1, 0.8], [0, 0.9], [-1, 0.8]], 'ink', 3, true);
+  p.line([[0, -0.7], [0, 0.9]], 'ink', 2);
+  for (let i = 0; i < 5; i++) {
+    const y = -0.45 + i * 0.27;
+    p.line([[-0.85, y], [-0.12, y + 0.05]], 'grid', 1.5);
+    p.line([[0.12, y + 0.05], [0.85, y]], 'grid', 1.5);
+  }
+};
+
+/**
+ * A melody graph: time runs left to right, pitch goes up. Faint lines for the notes 0..top with their names on the
+ * left; each group of notes is a row of dots joined by lines, with the note letter under each dot.
+ */
+export function melody(
+  d: Draw,
+  groups: readonly (readonly number[])[],
+  letters: readonly Bi[],
+  o: { x0?: number; x1?: number; base?: number; dy?: number; top?: number; start?: number; every?: number; names?: readonly Bi[] } = {},
+): void {
+  const x0 = o.x0 ?? 70;
+  const x1 = o.x1 ?? 300;
+  const base = o.base ?? 200;
+  const dy = o.dy ?? 20;
+  const top = o.top ?? 7;
+  const start = o.start ?? d.t;
+  const every = o.every ?? 0.3;
+  for (let n = 0; n <= top; n++) {
+    d.line([x0 - 6, base - n * dy], [x1, base - n * dy], { role: 'grid', stroke: 1, at: start });
+    const nm = o.names?.[n];
+    if (nm) d.text([x0 - 12, base - n * dy + 5], nm, { size: 12, anchor: 'end', at: start });
+  }
+  const total = groups.reduce((t, g) => t + g.length, 0) + groups.length - 1;
+  const dx = (x1 - x0) / total;
+  let k = 0;
+  groups.forEach((g, gi) => {
+    let prev: Pt | null = null;
+    g.forEach(n => {
+      const p: Pt = [x0 + (k + 0.5) * dx, base - n * dy];
+      const at = start + 0.3 + k * every;
+      if (prev) d.line(prev, p, { role: gi % 2 ? 'accent' : 'primary', stroke: 2.5, at: at - 0.1, dur: 0.2 });
+      d.circle(p, 5.5, { fill: gi % 2 ? 'accent' : 'primary', fillOpacity: 1, at });
+      const l = letters[n];
+      if (l) d.text([p[0], base + 18], l, { size: 12, at });
+      prev = p;
+      k++;
+    });
+    k++;
+  });
+}
