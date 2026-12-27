@@ -899,3 +899,60 @@ export function swapArrows(d: Draw, a: Pt, b: Pt, o: Opts = {}): void {
   head(tEnd, tPrev, at + 0.3);
   head(bEnd, bPrev, at + 0.5);
 }
+
+/** A tiger mask (Huli Vesha): a round face with ears, eyes, a nose and stripes on the forehead and cheeks. */
+export const tigerMask: Glyph = p => {
+  p.line(arc([0, 0.1], 0.85, 0, 360, 28), 'ink', 3, true, 'tint');
+  p.line(arc([-0.62, -0.62], 0.22, 160, 380, 8), 'ink', 2.5);
+  p.line(arc([0.62, -0.62], 0.22, 160, 380, 8), 'ink', 2.5);
+  p.ring([-0.3, -0.05], 0.09, 'ink', 2, true);
+  p.ring([0.3, -0.05], 0.09, 'ink', 2, true);
+  p.line([[-0.12, 0.25], [0.12, 0.25], [0, 0.4]], 'ink', 2.5, true, 'ink');
+  p.line([[0, 0.4], [-0.15, 0.55]], 'ink', 2);
+  p.line([[0, 0.4], [0.15, 0.55]], 'ink', 2);
+  ([[-0.2, -0.72, -0.12, -0.45], [0, -0.75, 0, -0.45], [0.2, -0.72, 0.12, -0.45]] as const).forEach(([a, b, c, e]) => p.line([[a, b], [c, e]], 'accent', 3));
+  ([[-0.85, 0.05, -0.55, 0.15], [-0.82, 0.35, -0.55, 0.35], [0.85, 0.05, 0.55, 0.15], [0.82, 0.35, 0.55, 0.35]] as const).forEach(([a, b, c, e]) => p.line([[a, b], [c, e]], 'accent', 3));
+};
+
+/** A medal on a V-shaped ribbon. */
+export const medal: Glyph = p => {
+  p.line([[-0.5, -1], [0, -0.1], [0.5, -1]], 'accent', 3);
+  p.line([[-0.25, -1], [0, -0.45], [0.25, -1]], 'accent', 2);
+  p.line(arc([0, 0.4], 0.5, 0, 360, 24), 'ink', 3, true, 'accent');
+  p.line(Array.from({ length: 11 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5; const r = i % 2 ? 0.1 : 0.25; return [r * Math.cos(a), 0.4 + r * Math.sin(a)] as Pt; }), 'ink', 2, true);
+};
+
+/** Tiger stripes painted on a front-view figure standing at `foot` with height `height` (arms hanging, legs apart). */
+export function tigerStripes(d: Draw, foot: Pt, height: number, o: Opts = {}): void {
+  const k = height / 135;
+  const at = o.at ?? d.t;
+  const mark = (x: number, y: number, i: number): void => {
+    d.line([foot[0] + (x - 5) * k, foot[1] - y * k], [foot[0] + (x + 5) * k, foot[1] - (y - 3) * k], { stroke: 3, role: 'accent', ...o, at: at + i * 0.05 });
+  };
+  [[0, 96], [0, 84], [0, 72]].forEach(([x, y], i) => mark(x ?? 0, y ?? 0, i));
+  [[-8, 40], [-10, 22], [8, 40], [10, 22]].forEach(([x, y], i) => mark(x ?? 0, y ?? 0, i + 3));
+}
+
+/** A Pasu Nritya costume: a huge decorated animal body carried by two dancers, whose four legs show beneath it. */
+export function beastCostume(d: Draw, c: Pt, w: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  const h = w * 0.42;
+  const body = arc(c, w / 2, 0, 360, 28, h / 2);
+  d.poly(body, { stroke: 3, fill: 'tint', ...o, at });
+  for (let i = 0; i < 9; i++) {
+    const x = c[0] - w * 0.36 + (i * w * 0.72) / 8;
+    d.path([[x, c[1] + h * 0.18], [x + w * 0.045, c[1] + h * 0.32], [x + w * 0.09, c[1] + h * 0.18]], { stroke: 2, role: 'accent', ...o, at: at + 0.3 + i * 0.03 });
+  }
+  [-0.25, 0, 0.25].forEach((f, i) => d.circle([c[0] + f * w, c[1] - h * 0.12], w * 0.035, { stroke: 2, role: 'accent', fill: 'accent', ...o, at: at + 0.5 + i * 0.05 }));
+  const neck: Pt = [c[0] + w * 0.45, c[1] - h * 0.2];
+  const head: Pt = [c[0] + w * 0.6, c[1] - h * 0.62];
+  d.path([neck, [head[0] - w * 0.04, head[1] + h * 0.2]], { stroke: 3, ...o, at: at + 0.6 });
+  d.poly(arc(head, w * 0.1, 0, 360, 18, w * 0.13), { stroke: 3, fill: 'tint', ...o, at: at + 0.7 });
+  d.circle([head[0] + w * 0.03, head[1] - w * 0.03], w * 0.015, { stroke: 1.5, fill: 'ink', ...o, at: at + 0.8 });
+  d.path([[head[0] - w * 0.05, head[1] - w * 0.12], [head[0] - w * 0.02, head[1] - w * 0.2], [head[0], head[1] - w * 0.12]], { stroke: 2.5, ...o, at: at + 0.8 });
+  const footY = c[1] + h / 2 + w * 0.22;
+  [-0.32, -0.2, 0.2, 0.32].forEach((f, i) => {
+    const x = c[0] + f * w;
+    d.path([[x, c[1] + h * 0.42], [x + (i % 2 ? 3 : -3), footY], [x + (i % 2 ? 11 : 5), footY]], { stroke: 3.5, ...o, at: at + 0.9 + i * 0.05 });
+  });
+}
