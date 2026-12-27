@@ -1,0 +1,4 @@
+import { describeChapterGames } from '../../_support/gameChecks';
+import { CHAPTER_4_GAMES } from '@/chapterGames/class5/arts/ch4';
+
+describeChapterGames(CHAPTER_4_GAMES);

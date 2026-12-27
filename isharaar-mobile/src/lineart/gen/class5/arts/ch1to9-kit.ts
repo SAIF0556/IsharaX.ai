@@ -7,7 +7,7 @@
  * and a coloured area is shown by a hatch pattern (lines in one direction per colour).
  */
 import type { Draw, Opts } from '@/lineart/draw';
-import { arc, type Glyph } from '@/lineart/gen/figures';
+import { arc, thing, type Glyph } from '@/lineart/gen/figures';
 import type { Check } from '@/lineart/lessons/types';
 import type { Bi, Pt } from '@/lineart/scene';
 
@@ -732,4 +732,115 @@ export function mixedFace(d: Draw, c: Pt, r: number, kind: 'angryLaugh' | 'crySm
   } else {
     d.poly([[x - 7 * k, y - 1 * k], [x - 9 * k, y + 5 * k], [x - 7 * k, y + 7 * k], [x - 5 * k, y + 5 * k]], { role: 'primary', stroke: 2, fill: 'primary', dur: 0.2, ...o, at: at + 0.4 });
   }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Chapter 4: imaginary beings.
+
+/** The parts of Navagunjara, in the order the book numbers them (page 34). */
+export const NAVAGUNJARA_PARTS = ['crown', 'beak', 'neck', 'hump', 'belly', 'frontLeg', 'leftHind', 'rightHind', 'tail'] as const;
+export type NavagunjaraPart = (typeof NAVAGUNJARA_PARTS)[number];
+
+/** Where each part of Navagunjara sits on our drawing, in body units (body centre at 0,0; one unit is s/50). */
+const NAVA_AT: Record<NavagunjaraPart | 'hand', Pt> = {
+  crown: [63, -97],
+  beak: [77, -79],
+  neck: [52, -46],
+  hump: [10, -30],
+  belly: [-5, 8],
+  frontLeg: [33, 40],
+  leftHind: [-37, 40],
+  rightHind: [-13, 40],
+  tail: [-62, -40],
+  hand: [86, -30],
+};
+
+/** The scene point of one part of a Navagunjara drawn at `c` with size `s`. */
+export function navagunjaraAt(part: NavagunjaraPart | 'hand', c: Pt, s: number): Pt {
+  const [x, y] = NAVA_AT[part];
+  const k = s / 50;
+  return [c[0] + x * k, c[1] + y * k];
+}
+
+/**
+ * Navagunjara from Odisha, side view facing right: a rooster's crown, a parrot's beak, a peacock's neck, a bull's hump,
+ * a lion's belly, an elephant's front leg, a tiger's and a deer's hind legs, a snake for a tail, and a human hand
+ * raised in front holding a flower. `c` is the middle of the body, `s` about half the body length.
+ */
+export function navagunjara(d: Draw, c: Pt, s: number, o: Opts & { every?: number } = {}): void {
+  const k = s / 50;
+  const at = o.at ?? d.t;
+  const e = o.every ?? 0.25;
+  const P = (x: number, y: number): Pt => [c[0] + x * k, c[1] + y * k];
+  const op = (i: number, extra: Opts = {}): Opts => ({ stroke: 2.5, dur: 0.4, ...o, ...extra, at: at + i * e });
+  d.poly(ellipse(P(0, 0), 50 * k, 22 * k, 28), op(0));
+  d.path(arc(P(10, -16), 16 * k, 200, 340, 8, 14 * k), op(1));
+  d.path([P(36, -14), P(44, -40), P(54, -62), P(58, -76)], op(2, { stroke: 3 }));
+  d.path([P(46, -10), P(52, -38), P(62, -60), P(66, -74)], op(2, { stroke: 3 }));
+  const eyes: Pt[] = [P(48, -28), P(54, -44), P(60, -58)];
+  eyes.forEach((p, i) => d.circle(p, 2.5 * k, op(2.2 + i * 0.2, { role: 'primary', stroke: 1.5 })));
+  d.circle(P(63, -82), 9 * k, op(3));
+  d.path([P(55, -88), P(57, -98), P(61, -92), P(64, -101), P(67, -92), P(71, -97), P(70, -88)], op(3, { role: 'accent' }));
+  d.path([P(71, -85), P(81, -82), P(80, -74), P(72, -78)], op(3.2));
+  d.circle(P(65, -84), 1.5 * k, op(3.2, { fill: o.role ?? 'ink', fillOpacity: 1 }));
+  d.path([P(-48, -6), P(-60, -18), P(-56, -34), P(-68, -48), P(-62, -64)], op(4, { role: 'primary', stroke: 3 }));
+  d.poly(ellipse(P(-61, -70), 5 * k, 7 * k, 10), op(4.2, { role: 'primary', stroke: 2 }));
+  d.path([P(-61, -77), P(-61, -83), P(-58, -86)], op(4.3, { role: 'primary', stroke: 1.5 }));
+  d.rect(P(26, 16), P(40, 56), op(5));
+  [28.5, 33, 37.5].forEach((x, i) => d.path(arc(P(x, 56), 2.2 * k, 180, 360, 4), op(5.2 + i * 0.1, { stroke: 1.5 })));
+  d.path([P(-34, 16), P(-38, 40), P(-40, 56)], op(6, { stroke: 4 }));
+  [26, 36, 46].forEach((y, i) => d.line(P(-41, y), P(-33, y - 2), op(6.2 + i * 0.1, { stroke: 1.5 })));
+  d.poly(ellipse(P(-40, 58), 5 * k, 3 * k, 10), op(6.6));
+  d.path([P(-14, 18), P(-12, 40), P(-14, 54)], op(7));
+  d.poly([P(-17, 54), P(-11, 54), P(-14, 60)], op(7.2, { stroke: 1.5 }));
+  d.path([P(42, 4), P(70, -4), P(84, -24)], op(8, { stroke: 3.5 }));
+  thing(d, 'flower', { at: P(88, -40), size: 9 * k, start: at + 8.4 * e });
+}
+
+/** A worm burrowing through soil: a wavy body centred at `c`, about 2s long. */
+export function earthworm(d: Draw, c: Pt, s: number, o: Opts = {}): void {
+  const pts = Array.from({ length: 17 }, (_, i) => [c[0] - s + (i / 16) * 2 * s, c[1] + 0.18 * s * Math.sin(i * 0.9)] as Pt);
+  d.path(pts, { role: 'accent', stroke: 4, dur: 0.6, ...o, at: o.at ?? d.t });
+}
+
+/** A spider web: eight spokes and three rings round `c`. */
+export function spiderWeb(d: Draw, c: Pt, r: number, o: Opts = {}): void {
+  const at = o.at ?? d.t;
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    d.line(c, [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)], { stroke: 1.5, dur: 0.2, ...o, at: at + i * 0.03 });
+  }
+  [0.35, 0.65, 0.95].forEach((f, j) => {
+    const ring = Array.from({ length: 8 }, (_, i) => {
+      const a = (i / 8) * Math.PI * 2;
+      return [c[0] + r * f * Math.cos(a), c[1] + r * f * Math.sin(a)] as Pt;
+    });
+    d.poly(ring, { stroke: 1.5, dur: 0.3, ...o, at: at + 0.3 + j * 0.1 });
+  });
+}
+
+/**
+ * An imaginary being made of three parts stacked: a lion's head on top, a person's body in the middle, and tree
+ * roots as feet. `foot` is where the roots meet the ground; `h` its height.
+ */
+export function rootLion(d: Draw, foot: Pt, h: number, o: Opts = {}): void {
+  const [x, y] = foot;
+  const k = h / 160;
+  const at = o.at ?? d.t;
+  const P = (dx: number, dy: number): Pt => [x + dx * k, y - dy * k];
+  const op = (t: number, extra: Opts = {}): Opts => ({ stroke: 2.5, dur: 0.4, ...o, ...extra, at: at + t });
+  [-24, -10, 6, 20].forEach((dx, i) => d.path([P(0, 40), P(dx * 0.5, 20), P(dx, 4), P(dx * 1.3, 0)], op(0.1 * i, { role: 'primary' })));
+  d.poly([P(-14, 100), P(14, 100), P(12, 40), P(-12, 40)], op(0.5));
+  d.path([P(-14, 96), P(-34, 70), P(-30, 52)], op(0.7));
+  d.path([P(14, 96), P(34, 70), P(30, 52)], op(0.7));
+  d.circle(P(0, 124), 16 * k, op(1));
+  const mane = Array.from({ length: 19 }, (_, i) => {
+    const a = (i / 18) * Math.PI * 2;
+    const r = (i % 2 ? 22 : 27) * k;
+    return [x + r * Math.cos(a), y - 124 * k + r * Math.sin(a)] as Pt;
+  });
+  d.path(mane, op(1.2, { role: 'accent', stroke: 2 }));
+  d.circle(P(-6, 128), 1.8 * k, op(1.4, { fill: o.role ?? 'ink', fillOpacity: 1 }));
+  d.circle(P(6, 128), 1.8 * k, op(1.4, { fill: o.role ?? 'ink', fillOpacity: 1 }));
+  d.path([P(-5, 118), P(0, 115), P(5, 118)], op(1.5, { stroke: 2 }));
 }
