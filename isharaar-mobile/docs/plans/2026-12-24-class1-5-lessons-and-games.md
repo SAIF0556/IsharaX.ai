@@ -507,16 +507,16 @@ filled in by the coordinator as chapters land.
 | 3 | english | 10 | Night | रात | book/ours | cesa110.pdf | 7 games | 8 lessons |
 | 3 | english | 11 | Chanda Mama Counts the Stars | चंदा मामा तारे गिनते हैं | book/ours | cesa111.pdf | 7 games | 9 lessons |
 | 3 | english | 12 | Chandrayaan | चंद्रयान | book/ours | cesa112.pdf | 7 games | 9 lessons |
-| 3 | arts | 1 | Objects in Art | कला एवं वस्तुएँ | book/book | cebu101.pdf / chbu101.pdf | stub | stub |
-| 3 | arts | 2 | Plants in Art | कला एवं पेड़-पौधे | book/book | cebu102.pdf / chbu102.pdf | stub | stub |
-| 3 | arts | 3 | Animals in Art | कला एवं जीव-जंतु | book/book | cebu103.pdf / chbu103.pdf | stub | stub |
-| 3 | arts | 4 | People Around Us | हमारे आस-पास के लोग | book/book | cebu104.pdf / chbu104.pdf | stub | stub |
-| 3 | arts | 5 | Festivals, Occasions, and Celebrations | त्यौहार, उत्सव और समारोह | book/book | cebu105.pdf / chbu105.pdf | stub | stub |
-| 3 | arts | 6 | Our National Anthem | हमारा राष्ट्रगान | book/book | cebu106.pdf / chbu106.pdf | stub | stub |
-| 3 | arts | 7 | Feel the Rhythm ta ka ta ki Ta | लय का अनुभव करें – त क त कि ट | book/book | cebu107.pdf / chbu107.pdf | stub | stub |
-| 3 | arts | 8 | Travel Around | विभिन्न गीत गाएँ | book/book | cebu108.pdf / chbu108.pdf | stub | stub |
-| 3 | arts | 9 | Musical Instruments | वाद्ययंत्र | book/book | cebu109.pdf / chbu109.pdf | stub | stub |
-| 3 | arts | 10 | Celebratory Notes | उत्सव मनाएँ | book/book | cebu110.pdf / chbu110.pdf | stub | stub |
+| 3 | arts | 1 | Objects in Art | कला एवं वस्तुएँ | book/book | cebu101.pdf / chbu101.pdf | 7 games | 10 lessons |
+| 3 | arts | 2 | Plants in Art | कला एवं पेड़-पौधे | book/book | cebu102.pdf / chbu102.pdf | 7 games | 7 lessons |
+| 3 | arts | 3 | Animals in Art | कला एवं जीव-जंतु | book/book | cebu103.pdf / chbu103.pdf | 6 games | 7 lessons |
+| 3 | arts | 4 | People Around Us | हमारे आस-पास के लोग | book/book | cebu104.pdf / chbu104.pdf | 6 games | 6 lessons |
+| 3 | arts | 5 | Festivals, Occasions, and Celebrations | त्यौहार, उत्सव और समारोह | book/book | cebu105.pdf / chbu105.pdf | 6 games | 6 lessons |
+| 3 | arts | 6 | Our National Anthem | हमारा राष्ट्रगान | book/book | cebu106.pdf / chbu106.pdf | 6 games | 6 lessons |
+| 3 | arts | 7 | Feel the Rhythm ta ka ta ki Ta | लय का अनुभव करें – त क त कि ट | book/book | cebu107.pdf / chbu107.pdf | 6 games | 7 lessons |
+| 3 | arts | 8 | Travel Around | विभिन्न गीत गाएँ | book/book | cebu108.pdf / chbu108.pdf | 6 games | 5 lessons |
+| 3 | arts | 9 | Musical Instruments | वाद्ययंत्र | book/book | cebu109.pdf / chbu109.pdf | 6 games | 5 lessons |
+| 3 | arts | 10 | Celebratory Notes | उत्सव मनाएँ | book/book | cebu110.pdf / chbu110.pdf | 6 games | 7 lessons |
 | 3 | arts | 11 | Let us Dance | आइए, नृत्य करें | book/book | cebu111.pdf / chbu111.pdf | stub | stub |
 | 3 | arts | 12 | Dance for Joy | आनंद के लिए नृत्य | book/book | cebu112.pdf / chbu112.pdf | stub | stub |
 | 3 | arts | 13 | I Play and Dance | आइए, नृत्य करते हुए खेलें | book/book | cebu113.pdf / chbu113.pdf | stub | stub |
@@ -1030,6 +1030,18 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
     risk such as cockfighting); ch 7's Shabda Grahi and Sundar-Uttam, which work only by sound; and the prayers and
     annual plan, which are teacher material. The side-view kneeling and knee-hug figures are rough stick drawings.
 
+- *Class 3 Arts (Bansuri I), ch 1–10 (visual art and music).*
+  - Music is shown, never heard. Beats are dots or boxes, claps are counted pictures, bols are labels under beat
+    boxes, notes are stairs, and vibration is felt (a hand on a drum). The child is never asked to listen, sing or
+    name a sound.
+  - Ch 6, the national anthem: no lyric words anywhere, and a test blocks them. Its 52-second length is common
+    knowledge; the book does not print it. Ch 10 songs appear only as titles, with meanings in our own words.
+  - Ch 8's louder and softer became big and small claps; ch 9's "listen to the sounds" became "look at how each is
+    played" (blow, pluck, bow, hit, press), and the kitchen orchestra follows a leader's hand to start and stop.
+  - Hindi music terms were read from page images because the Hindi text layer is unreadable; a Hindi reviewer
+    should check the spellings.
+  - Left out: QR-code listening tasks. Drawing and pasting tasks became steps plus a check, not a scored game.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1068,7 +1080,8 @@ Not needed for this branch; worth doing next, roughly in order.
     Class 5 Hindi 1–6 adds coward, brave, angry, tears, traffic light, idiom, painter, poem and story;
     Class 5 Hindi 7–12 adds tiger, bee, swan, prince, brother, field, lazy, wise, danger, clean, dirty, ice,
     robot, woman, and place names such as Ganga, Brahmaputra and Uttarakhand; Class 3 Physical Education adds
-    chest, finger, stretch, hum, swan, count, partner and start.
+    chest, finger, stretch, hum, swan, count, partner and start; Class 3 Arts 1–10 adds design, clay, anthem,
+    tempo, note, instrument, orchestra, pluck, string, leader, celebrate, peace, unity, kind, rangoli and mehendi.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1172,3 +1185,7 @@ Not needed for this branch; worth doing next, roughly in order.
 46. **Card-held-up helper and side-view poses.** Class 3 Physical Education replaces spoken cues with cards held up;
     a shared helper for that would serve the Class 4–5 books too. Add real side-view sitting and kneeling poses to
     the shared figure kit.
+47. **Music signs and a shared beat-row helper.** The Signs Library lacks most music words (clap, beat, song, sound,
+    instrument, orchestra), and number words exist only as titles such as "1 One", so Class 3 Arts music chips are
+    thin. Add those signs and plain number-word entries. Move the `matraRow` helper with bol labels into the shared
+    Class 1–5 kit, and keep the preview contact sheet as a standing tool.
