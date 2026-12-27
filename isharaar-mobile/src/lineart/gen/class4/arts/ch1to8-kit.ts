@@ -797,3 +797,19 @@ export function paperDoll(d: Draw, c: Pt, stage: 1 | 2 | 3 | 4, o: Opts & { from
   d.circle([x + 5, y - 56], 1.8, { fill: 'ink', stroke: 1, at: t4 + 0.3 });
   d.path([[x - 3, y - 46], [x, y - 44], [x + 3, y - 46]], { stroke: 1.5, at: t4 + 0.4 });
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Chapters 5 to 8 (Theatre): Vidushaka, cards and signals that replace spoken calls and sounds.
+
+/** A jester's cap with three floppy points, each ending in a small bell; its band sits on y = 1. */
+export const jesterCap: Glyph = p => {
+  p.line([[-0.7, 1], [0.7, 1], [0.6, 0.6], [-0.6, 0.6]], 'ink', 2.5, true, 'tint');
+  p.line([[-0.6, 0.6], [-1, -0.2], [-0.25, 0.4], [0, -0.7], [0.25, 0.4], [1, -0.2], [0.6, 0.6]], 'accent', 2.5, true);
+  ([[-1, -0.32], [0, -0.82], [1, -0.32]] as const).forEach(c => p.ring(c, 0.12, 'ink', 2, true));
+};
+
+/** A magnifying glass (finding out). */
+export const magnifier: Glyph = p => {
+  p.ring([-0.2, -0.2], 0.55, 'ink', 3.5);
+  p.line([[0.2, 0.2], [0.9, 0.9]], 'ink', 5);
+};
