@@ -583,14 +583,14 @@ filled in by the coordinator as chapters land.
 | 4 | english | 10 | The Swing | झूला | book/ours | desa110.pdf | 6 games | 8 lessons |
 | 4 | english | 11 | A Journey to the Magical Mountains | जादुई पहाड़ों की यात्रा | book/ours | desa111.pdf | 6 games | 9 lessons |
 | 4 | english | 12 | Maheshwar | महेश्वर | book/ours | desa112.pdf | 6 games | 9 lessons |
-| 4 | arts | 1 | Arrangements of Objects | वस्तुओं की व्यवस्था | book/book | debu101.pdf / dhbu101.pdf | stub | stub |
-| 4 | arts | 2 | Textures in Nature | प्रकृति में बनावटें | book/book | debu102.pdf / dhbu102.pdf | stub | stub |
-| 4 | arts | 3 | Aqua World | जलीय जीवन | book/book | debu103.pdf / dhbu103.pdf | stub | stub |
-| 4 | arts | 4 | People in Action | व्यक्तियों द्वारा की जाने वाली गतिविधियाँ | book/book | debu104.pdf / dhbu104.pdf | stub | stub |
-| 4 | arts | 5 | Explore! | अन्वेषण! | book/book | debu105.pdf / dhbu105.pdf | stub | stub |
-| 4 | arts | 6 | Imagine | कल्पना | book/book | debu106.pdf / dhbu106.pdf | stub | stub |
-| 4 | arts | 7 | Let’s Create | आइए सृजन करें | book/book | debu107.pdf / dhbu107.pdf | stub | stub |
-| 4 | arts | 8 | Look Around | आस-पास देखें | book/book | debu108.pdf / dhbu108.pdf | stub | stub |
+| 4 | arts | 1 | Arrangements of Objects | वस्तुओं की व्यवस्था | book/book | debu101.pdf / dhbu101.pdf | 7 games | 11 lessons |
+| 4 | arts | 2 | Textures in Nature | प्रकृति में बनावटें | book/book | debu102.pdf / dhbu102.pdf | 6 games | 6 lessons |
+| 4 | arts | 3 | Aqua World | जलीय जीवन | book/book | debu103.pdf / dhbu103.pdf | 6 games | 6 lessons |
+| 4 | arts | 4 | People in Action | व्यक्तियों द्वारा की जाने वाली गतिविधियाँ | book/book | debu104.pdf / dhbu104.pdf | 6 games | 5 lessons |
+| 4 | arts | 5 | Explore! | अन्वेषण! | book/book | debu105.pdf / dhbu105.pdf | 6 games | 5 lessons |
+| 4 | arts | 6 | Imagine | कल्पना | book/book | debu106.pdf / dhbu106.pdf | 6 games | 5 lessons |
+| 4 | arts | 7 | Let’s Create | आइए सृजन करें | book/book | debu107.pdf / dhbu107.pdf | 6 games | 5 lessons |
+| 4 | arts | 8 | Look Around | आस-पास देखें | book/book | debu108.pdf / dhbu108.pdf | 6 games | 5 lessons |
 | 4 | arts | 9 | Sing and Play | गाओ और बजाओ | book/book | debu109.pdf / dhbu109.pdf | stub | stub |
 | 4 | arts | 10 | Making Music | संगीत बनाना | book/book | debu110.pdf / dhbu110.pdf | stub | stub |
 | 4 | arts | 11 | Songs and Stories | गीत और कहानियाँ | book/book | debu111.pdf / dhbu111.pdf | stub | stub |
@@ -1053,6 +1053,17 @@ For the user and a Hindi-literate Deaf educator. None blocks the work.
   - Left out: tasks that need hearing ("which instrument was played", music from your voice, recorded music,
     whistles and the ektara), the QR video, and writing tasks. Spoken words become cards to read.
 
+- *Class 4 Arts (Bansuri), ch 1–8 (visual art and theatre).*
+  - Ch 8 keeps the book's placement of Huli Vesha in Karnataka and Andhra Pradesh. The Olympic founder is not named.
+    For "oasis" the Hindi book says मरुस्थल (desert); we use मरुद्यान.
+  - Ch 4's toy materials differ between the English and Hindi books; we follow the English list.
+  - Our own examples: the animal qualities in ch 6's Activity 6.1, the fish and snake kolams in ch 3, Vidushaka's
+    jester cap as his sign in ch 5, and a bear glyph hung upside down for the sloth.
+  - Hindi wording to align: ch 1 uses परछाईं for reflection, ch 3 uses प्रतिबिंब.
+  - Sound became sight: spoken calls became cards (Ram says, FREEZE, STATUE, PAUSE, SWITCH), a waved cloth wakes the
+    lion instead of a loud sound, waving hands replace clapping, and body movement and props replace sound effects
+    and voice changes. The bottle's "mic" and "phone" uses became a telescope and a rolling pin.
+
 ## Further improvements
 
 Not needed for this branch; worth doing next, roughly in order.
@@ -1093,7 +1104,8 @@ Not needed for this branch; worth doing next, roughly in order.
     robot, woman, and place names such as Ganga, Brahmaputra and Uttarakhand; Class 3 Physical Education adds
     chest, finger, stretch, hum, swan, count, partner and start; Class 3 Arts 1–10 adds design, clay, anthem,
     tempo, note, instrument, orchestra, pluck, string, leader, celebrate, peace, unity, kind, rangoli and mehendi;
-    Class 3 Arts 11–20 adds toe, act, pretend, statue, posture, costume, jewellery, observe, imagine and goodbye.
+    Class 3 Arts 11–20 adds toe, act, pretend, statue, posture, costume, jewellery, observe, imagine and goodbye;
+    Class 4 Arts 1–8 adds puppy, prop, feedback, scene and swap.
 12. **Shared picture helpers.** Each content author keeps its own helpers under `lineart/gen/class<K>/<subject>/`
     (food, seasons, colours, letters...), so as not to clash with the others. Once all books are in, merge the
     overlapping ones into shared kit files and point the chapters at them. Candidates so far: a flag, umbrella,
@@ -1206,3 +1218,7 @@ Not needed for this branch; worth doing next, roughly in order.
     theatre and dance chapters. Count missing signs across every unit's notes and send the most common for
     recording; in Class 3 Arts these were count, three, toe, fingers, story, act, pretend, think, statue, posture,
     costume, jewellery, observe, imagine and goodbye.
+49. **Full-screen signal cards and more shared helpers.** Class 4 Arts ch 4–7 games use cards (FREEZE, STATUE,
+    PAUSE, SWITCH) in place of spoken calls; a teacher-facing full-screen "signal card" screen would let classes play
+    them together. Move the Class 4 Arts 1–8 helpers for reflection flip, oval figure, thought cloud, stage frame,
+    tiger mask, medal and swap arrows into the shared kit.
