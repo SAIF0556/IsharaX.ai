@@ -1,16 +1,11 @@
 package org.isharaar.focus
 
-import android.annotation.TargetApi
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
-import android.hardware.biometrics.BiometricManager
-import android.hardware.biometrics.BiometricPrompt
 import android.media.AudioManager
-import android.os.Build
-import android.os.CancellationSignal
 import android.os.PowerManager
 import com.facebook.fbreact.specs.NativeIsharaFocusSpec
 import com.facebook.react.bridge.ActivityEventListener
@@ -24,12 +19,14 @@ import java.util.concurrent.atomic.AtomicBoolean
  * and the phone's own unlock screen as a grown-up check. Spec: src/native/NativeIsharaFocus.ts.
  *
  * Platform classes only: no extra permission and no extra dependency. Nothing here logs.
+ * The grown-up check uses the keyguard confirm-credential screen at every API level, not
+ * BiometricPrompt: BiometricPrompt needs USE_BIOMETRIC, and the confirm screen offers
+ * biometrics itself on API 29+.
  */
 class IsharaFocusModule(reactContext: ReactApplicationContext) : NativeIsharaFocusSpec(reactContext) {
 
   // The grown-up check in flight. Read and written on the UI thread only.
   private var pendingCheck: SettleOnce? = null
-  private var pendingCancel: CancellationSignal? = null
 
   private val activityListener = object : ActivityEventListener {
     override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
@@ -98,7 +95,7 @@ class IsharaFocusModule(reactContext: ReactApplicationContext) : NativeIsharaFoc
       try {
         startCheck(check, title, description)
       } catch (ignored: Exception) {
-        // No title, no activity window, or the platform refused the prompt: the check is not passed.
+        // The confirm screen could not be started: the check is not passed.
         finishCheck(check, false)
       }
     }
@@ -113,47 +110,11 @@ class IsharaFocusModule(reactContext: ReactApplicationContext) : NativeIsharaFoc
       return
     }
     pendingCheck = check
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      showBiometricPrompt(activity, check, title, description)
-    } else {
-      showKeyguardConfirm(activity, keyguard, check, title, description)
-    }
+    showKeyguardConfirm(activity, keyguard, check, title, description)
   }
 
-  /** API 29+: the platform prompt, which accepts a fingerprint or face, or the screen lock. */
-  @TargetApi(Build.VERSION_CODES.Q)
-  @Suppress("DEPRECATION") // setDeviceCredentialAllowed is the only way on API 29.
-  private fun showBiometricPrompt(activity: Activity, check: SettleOnce, title: String, description: String) {
-    val builder = BiometricPrompt.Builder(activity).setTitle(title).setDescription(description)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      builder.setAllowedAuthenticators(
-        BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL,
-      )
-    } else {
-      builder.setDeviceCredentialAllowed(true)
-    }
-    val prompt = builder.build()
-    val cancel = CancellationSignal()
-    pendingCancel = cancel
-    prompt.authenticate(
-      cancel,
-      activity.mainExecutor,
-      object : BiometricPrompt.AuthenticationCallback() {
-        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-          finishCheck(check, true)
-        }
-
-        // Cancel, lockout, no hardware and every other end of the prompt.
-        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-          finishCheck(check, false)
-        }
-        // onAuthenticationFailed (a finger or face not recognised) keeps the prompt open: not settled.
-      },
-    )
-  }
-
-  /** API 26-28: the phone's own confirm-credential screen, answered in onActivityResult. */
-  @Suppress("DEPRECATION") // createConfirmDeviceCredentialIntent is deprecated from API 29 only.
+  /** The phone's own confirm-credential screen (every API level), answered in onActivityResult. */
+  @Suppress("DEPRECATION") // Deprecated from API 29 but still present at API 36; needs no permission.
   private fun showKeyguardConfirm(
     activity: Activity,
     keyguard: KeyguardManager,
@@ -171,19 +132,13 @@ class IsharaFocusModule(reactContext: ReactApplicationContext) : NativeIsharaFoc
 
   /** UI thread only. Clears the pending check if it is [check], then settles it. */
   private fun finishCheck(check: SettleOnce, passed: Boolean) {
-    if (pendingCheck === check) {
-      pendingCheck = null
-      pendingCancel = null
-    }
+    if (pendingCheck === check) pendingCheck = null
     check.resolve(passed)
   }
 
   override fun invalidate() {
     reactApplicationContext.removeActivityEventListener(activityListener)
-    UiThreadUtil.runOnUiThread {
-      pendingCancel?.cancel()
-      pendingCheck?.let { finishCheck(it, false) }
-    }
+    UiThreadUtil.runOnUiThread { pendingCheck?.let { finishCheck(it, false) } }
     super.invalidate()
   }
 

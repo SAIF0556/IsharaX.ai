@@ -22,7 +22,7 @@ export interface Spec extends TurboModule {
   /** True while the phone rings or a call (phone or VoIP) is in progress. */
   isInCall(): boolean;
   /**
-   * Shows the phone's own unlock screen (or biometric prompt) as a grown-up check.
+   * Shows the phone's own confirm-credential screen (keyguard) as a grown-up check.
    * Resolves true when it is passed, false when it is cancelled, fails or cannot be shown.
    */
   confirmDeviceCredential(title: string, description: string): Promise<boolean>;

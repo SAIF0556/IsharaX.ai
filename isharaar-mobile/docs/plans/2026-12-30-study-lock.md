@@ -234,9 +234,8 @@ it('respects the session cap of 10', () => {
 - `getPinState`: `ActivityManager.lockTaskModeState` → `LOCK_TASK_MODE_NONE` `"none"`, `PINNED` `"pinned"`, `LOCKED` `"locked"`.
 - `isDeviceSecure`: `KeyguardManager.isDeviceSecure`. `isScreenOn`: `PowerManager.isInteractive`. `isInCall`: `AudioManager.mode` is `MODE_RINGTONE`, `MODE_IN_CALL` or `MODE_IN_COMMUNICATION`.
 - `confirmDeviceCredential`: resolve `false` if there is no activity or the device is not secure.
-  - API 30+: platform `android.hardware.biometrics.BiometricPrompt` with `setAllowedAuthenticators(BIOMETRIC_WEAK or DEVICE_CREDENTIAL)`, no negative button. Resolve `true` on success, `false` on error or cancel.
-  - API 29: the same with `setDeviceCredentialAllowed(true)`.
-  - API 26–28: `KeyguardManager.createConfirmDeviceCredentialIntent(title, description)` with `startActivityForResult(…, 7421)`, and an `ActivityEventListener` resolving `resultCode == RESULT_OK`, as `IsharaBooksModule.kt:77-113` does.
+  - Every API level (26–36): `KeyguardManager.createConfirmDeviceCredentialIntent(title, description)` with `startActivityForResult(…, 7421)`, and an `ActivityEventListener` resolving `resultCode == RESULT_OK`, as `IsharaBooksModule.kt:77-113` does. A null intent resolves `false`. The method is deprecated from API 29 but still present at API 36 and needs no permission; on API 29+ the system confirm screen offers biometrics itself.
+  - No `BiometricPrompt` (it needs `USE_BIOMETRIC`, and `authenticate` throws `SecurityException` without it). No new permission.
   - No new dependency (platform classes only). Settle each promise exactly once.
 
 - [ ] **Step 1: Write the failing tests** (`__tests__/lib/focus.test.ts`; the mock from `jest.setup.ts` returns `'pinned'`, `true`, `true`, `false`, `true`):
