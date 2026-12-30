@@ -4,7 +4,7 @@
  * The last-used profile is listed first: one tap opens the scanner (FE-1.2 tap budget).
  */
 import { CommonActions } from '@react-navigation/native';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
@@ -20,7 +20,10 @@ import { Icon } from '@/design/icons/Icon';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { useProfileDraft } from '@/features/profiles/draft';
+import { studyTime } from '@/features/studyTime';
+import { useGrownUpCheck } from '@/features/studyTime/useGrownUpCheck';
 import { useTranslation } from '@/i18n';
+import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
 
 type Item = { kind: 'profile'; profile: Profile; index: number } | { kind: 'add' };
@@ -32,6 +35,7 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
   const language = useSession(s => s.language);
   const setLanguage = useSession(s => s.setLanguage);
   const resetDraft = useProfileDraft(s => s.reset);
+  const guard = useGrownUpCheck();
   const { data } = useLocalQuery(() => repos().profiles.list(), []);
   const profiles = data ?? [];
 
@@ -44,11 +48,35 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
     }
   }, [none, navigation, resetDraft]);
 
-  const open = async (profile: Profile) => {
-    await repos().profiles.touch(profile.id, Date.now());
-    setProfile(profile);
-    navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Home' }] }));
-  };
+  const open = useCallback(
+    async (profile: Profile) => {
+      await repos().profiles.touch(profile.id, Date.now());
+      setProfile(profile);
+      navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Home' }] }));
+    },
+    [navigation, setProfile],
+  );
+
+  // A restart during study time goes straight back to the learner who is studying.
+  const studyChecked = useRef(false);
+  useEffect(() => {
+    if (data === undefined || studyChecked.current) {
+      return;
+    }
+    studyChecked.current = true;
+    const session = studyTime().current();
+    if (session === null) {
+      return;
+    }
+    const learner = data.find(profile => profile.id === session.profileId);
+    if (learner) {
+      open(learner).catch(error => log.warn('studyTime.open_failed', { error: errorField(error) }));
+    } else {
+      studyTime()
+        .end('grown-up')
+        .catch(error => log.warn('studyTime.end_failed', { error: errorField(error) }));
+    }
+  }, [data, open]);
 
   const items: Item[] = profiles.map((profile, index) => ({ kind: 'profile', profile, index }));
   if (profiles.length < MAX_PROFILES) {
@@ -87,10 +115,7 @@ export function ProfilePickerScreen({ navigation }: ScreenProps<'ProfilePicker'>
               label={t('profiles.add')}
               accessibilityLabel={t('profiles.add')}
               art={<Icon name="plus" color={colors.primary} size={56} />}
-              onPress={() => {
-                resetDraft();
-                navigation.navigate('RoleChoice');
-              }}
+              onPress={() => guard('AddLearner')}
             />
           ) : (
             <Tile

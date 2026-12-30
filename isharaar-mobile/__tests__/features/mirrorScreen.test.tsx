@@ -5,10 +5,20 @@ import { MirrorScreen } from '@/features/mirror/MirrorScreen';
 import { initI18n } from '@/i18n';
 
 let mockStatus = 'denied';
+let mockStudyActive = false;
+const mockRequestPermission = jest.fn();
+const mockExpectLeave = jest.fn();
+
+jest.mock('@/features/studyTime', () => ({
+  studyTime: () => ({ expectLeave: mockExpectLeave }),
+}));
+jest.mock('@/features/studyTime/useStudyActive', () => ({
+  useStudyActive: () => mockStudyActive,
+}));
 
 jest.mock('react-native-vision-camera', () => ({
   Camera: () => null,
-  useCameraPermission: () => ({ hasPermission: false, requestPermission: jest.fn(), status: mockStatus }),
+  useCameraPermission: () => ({ hasPermission: false, requestPermission: mockRequestPermission, status: mockStatus }),
 }));
 jest.mock('react-native-video', () => ({
   __esModule: true,
@@ -48,5 +58,20 @@ describe('MirrorScreen camera permission', () => {
     await fireEvent.press(btn);
     expect(spy).toHaveBeenCalledTimes(1);
     spy.mockRestore();
+  });
+
+  it('mirror hides Open settings during study time and marks an expected leave before asking for the camera', async () => {
+    mockStudyActive = true;
+    mockStatus = 'denied';
+    const props = { navigation: {} as never, route: { key: 'm1', name: 'Mirror' as const, params: { wordId: 'w1' } } };
+    const view = await render(<MirrorScreen {...props} />);
+    expect(screen.queryByTestId('mirror-settings')).toBeNull();
+
+    mockStatus = 'not-determined';
+    await view.rerender(<MirrorScreen {...props} />);
+    await fireEvent.press(screen.getByTestId('mirror-allow'));
+    expect(mockExpectLeave).toHaveBeenCalledTimes(1);
+    expect(mockExpectLeave.mock.invocationCallOrder[0]!).toBeLessThan(mockRequestPermission.mock.invocationCallOrder[0]!);
+    mockStudyActive = false;
   });
 });

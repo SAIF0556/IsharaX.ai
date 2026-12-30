@@ -5,8 +5,13 @@ import { errorField, log } from '@/lib/logger';
 /**
  * Sharing is off until a parent turns it on (Frontend Tech Doc FE-2.7). What is shared is only
  * the word and a line about the app: never a learner's name, progress, answers or recordings.
+ * It is also off during study time, because the share sheet leads to other apps.
  */
 export function canShare(): boolean {
+  const session = settings.getStudySession();
+  if (session !== null && Date.now() < session.endsAt) {
+    return false;
+  }
   return settings.getShareEnabled();
 }
 

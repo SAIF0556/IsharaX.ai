@@ -8,6 +8,11 @@ const mockCameraProps: Array<{ isActive: boolean }> = [];
 const mockDispose = jest.fn();
 const mockTakeSnapshot = jest.fn();
 let mockFocused = true;
+let mockHasPermission = true;
+let mockStatus = 'granted';
+let mockStudyActive = false;
+const mockRequestPermission = jest.fn();
+const mockExpectLeave = jest.fn();
 let appListener: ((state: AppStateStatus) => void) | null = null;
 let backListener: (() => boolean) | null = null;
 let mockBoxes: Array<{ id: number; text: string; x: number; y: number; width: number; height: number }> = [];
@@ -24,9 +29,15 @@ jest.mock('react-native-vision-camera', () => {
   });
   return {
     Camera,
-    useCameraPermission: () => ({ hasPermission: true, requestPermission: jest.fn(), status: 'granted' }),
+    useCameraPermission: () => ({ hasPermission: mockHasPermission, requestPermission: mockRequestPermission, status: mockStatus }),
   };
 });
+jest.mock('@/features/studyTime', () => ({
+  studyTime: () => ({ expectLeave: mockExpectLeave }),
+}));
+jest.mock('@/features/studyTime/useStudyActive', () => ({
+  useStudyActive: () => mockStudyActive,
+}));
 jest.mock('react-native-nitro-image', () => ({
   NitroImage: (props: Record<string, unknown>) => require('react').createElement('NitroImage', props),
 }));
@@ -68,6 +79,11 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockCameraProps.length = 0;
   mockFocused = true;
+  mockHasPermission = true;
+  mockStatus = 'granted';
+  mockStudyActive = false;
+  mockRequestPermission.mockReset();
+  mockExpectLeave.mockReset();
   appListener = null;
   backListener = null;
   mockBoxes = [];
@@ -219,5 +235,21 @@ describe('ScanPane tap routing', () => {
     expect(mockPrefetch).toHaveBeenCalledWith({ kind: 'notFound', text: 'photosynthesis' });
     expect(onOpenWord).toHaveBeenCalledWith({ kind: 'notFound', text: 'photosynthesis' });
     expect(onOpenLibrarySign).not.toHaveBeenCalled();
+  });
+});
+
+describe('ScanPane camera permission during study time', () => {
+  it('scanner hides Open settings during study time and marks an expected leave before asking for the camera', async () => {
+    mockStudyActive = true;
+    mockHasPermission = false;
+    mockStatus = 'denied';
+    const view = await render(<ScanPane onOpenWord={jest.fn()} />);
+    expect(screen.queryByLabelText('Open settings')).toBeNull();
+
+    mockStatus = 'not-determined';
+    await view.rerender(<ScanPane onOpenWord={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId('scanner-allow'));
+    expect(mockExpectLeave).toHaveBeenCalledTimes(1);
+    expect(mockExpectLeave.mock.invocationCallOrder[0]!).toBeLessThan(mockRequestPermission.mock.invocationCallOrder[0]!);
   });
 });

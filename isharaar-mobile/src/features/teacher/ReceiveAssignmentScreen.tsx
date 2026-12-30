@@ -16,6 +16,8 @@ import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
+import { studyTime } from '@/features/studyTime';
+import { useStudyActive } from '@/features/studyTime/useStudyActive';
 import { createPartCollector, decodeAssignment, QrDecodeError } from '@/features/teacher/qrCodec';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
@@ -35,6 +37,7 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
   const { colors } = useTheme();
   const profile = useCurrentProfile();
   const focused = useIsFocused();
+  const studying = useStudyActive();
   const { hasPermission, requestPermission } = useCameraPermission();
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const collector = useRef(createPartCollector());
@@ -104,7 +107,9 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
             label={t('assignment.allowCamera')}
             accessibilityLabel={t('assignment.allowCamera')}
             onPress={async () => {
-              if (!(await requestPermission())) {
+              // The camera dialog is a system screen; that leave must not buzz.
+              studyTime().expectLeave();
+              if (!(await requestPermission()) && !studying) {
                 Linking.openSettings();
               }
             }}
