@@ -18,28 +18,29 @@ interface ToastMessage {
   id: number;
   icon: IconName;
   message: string;
+  durationMs: number;
 }
 
 interface ToastStore {
   current: ToastMessage | null;
-  show(icon: IconName, message: string, pattern?: HapticName): void;
+  /** `durationMs` is for a note too long to read in the usual 2 s. */
+  show(icon: IconName, message: string, pattern?: HapticName, durationMs?: number): void;
   hide(id: number): void;
 }
 
+const VISIBLE_MS = 2000;
 let nextId = 1;
 
 export const useToast = create<ToastStore>(set => ({
   current: null,
-  show(icon, message, pattern = 'correct') {
+  show(icon, message, pattern = 'correct', durationMs = VISIBLE_MS) {
     haptic(pattern);
-    set({ current: { id: nextId++, icon, message } });
+    set({ current: { id: nextId++, icon, message, durationMs } });
   },
   hide(id) {
     set(state => (state.current?.id === id ? { current: null } : state));
   },
 }));
-
-const VISIBLE_MS = 2000;
 
 export function ToastHost() {
   const { colors } = useTheme();
@@ -53,7 +54,7 @@ export function ToastHost() {
     if (!current) {
       return;
     }
-    const timer = setTimeout(() => hide(current.id), VISIBLE_MS);
+    const timer = setTimeout(() => hide(current.id), current.durationMs);
     return () => clearTimeout(timer);
   }, [current, hide]);
 

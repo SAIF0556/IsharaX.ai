@@ -19,6 +19,8 @@ import { Screen } from '@/design/components/Screen';
 import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
+import { studyTime } from '@/features/studyTime';
+import { useStudyActive } from '@/features/studyTime/useStudyActive';
 import { createPartCollector, decodeAssignment, QrDecodeError } from '@/features/teacher/qrCodec';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
@@ -39,7 +41,8 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
   const profile = useCurrentProfile();
   const showToast = useToast(s => s.show);
   const focused = useIsFocused();
-  const { hasPermission, requestPermission } = useCameraPermission();
+  const studying = useStudyActive();
+  const { hasPermission, requestPermission, status: permission } = useCameraPermission();
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [torch, setTorch] = useState(false);
   const camera = useRef<CameraRef>(null);
@@ -112,18 +115,23 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
     <Screen title={t('assignment.title')} back>
       {!hasPermission ? (
         <View style={styles.center}>
-          <IconButton
-            icon="camera"
-            variant="primary"
-            layout="row"
-            label={t('assignment.allowCamera')}
-            accessibilityLabel={t('assignment.allowCamera')}
-            onPress={async () => {
-              if (!(await requestPermission())) {
-                Linking.openSettings();
-              }
-            }}
-          />
+          {/* Once denied, asking shows no dialog, yet would still open a no-buzz window. */}
+          {studying && (permission === 'denied' || permission === 'restricted') ? null : (
+            <IconButton
+              icon="camera"
+              variant="primary"
+              layout="row"
+              label={t('assignment.allowCamera')}
+              accessibilityLabel={t('assignment.allowCamera')}
+              onPress={async () => {
+                // The camera dialog is a system screen; that leave must not buzz.
+                studyTime().expectLeave();
+                if (!(await requestPermission()) && !studying) {
+                  Linking.openSettings();
+                }
+              }}
+            />
+          )}
         </View>
       ) : (
         <>

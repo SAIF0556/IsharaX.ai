@@ -10,6 +10,7 @@ import {
   formatReminder,
   stepReminder,
 } from '@/features/reminders/reminderTime';
+import { studyTime } from '@/features/studyTime';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
 
@@ -36,6 +37,8 @@ export function ReminderSection() {
         await reminders().disable();
         return;
       }
+      // The notification permission dialog is a system screen: that leave must not buzz.
+      studyTime().expectLeave();
       const result = await reminders().enable(value);
       if (result === 'permission-denied') {
         showToast('noNetwork', t('reminder.denied'), 'tryAgain');

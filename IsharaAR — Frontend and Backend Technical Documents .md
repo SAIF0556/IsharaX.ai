@@ -403,6 +403,12 @@ Internal track → closed track (pilot school, 20 phones) for 2 weeks → staged
 - **Do NOT:** Use a push server, schedule more than one reminder per day, or use a notification sound.
 - **DoD:** Survives a reboot (re-schedule on `BOOT_COMPLETED`) and Doze testing on Samsung and Xiaomi.
 
+### FE-2.6a Study time come-back buzz
+- **Phase:** 2 · **Owner:** RN Engineer · **Depends on:** FE-2.6 · **Estimate:** M
+- **How to achieve:** While a study time that a grown-up started is running, leaving the app shows a local "come back" notification with a vibration pattern and no sound, on its own `study-time` channel. A grace period of 3 seconds runs first. Allow at most 3 buzzes per leave and 10 per study time. These buzzes are a separate kind of notification from the FE-2.6 daily reminder, so its one-per-day rule does not count them. Everything stays on the phone.
+- **Do NOT:** Buzz outside a study time a grown-up started, use a notification sound, use a push server or send any study time data off the phone, or show the child how many times they left.
+- **DoD:** Child-safety & Privacy Lead review before release.
+
 ### FE-2.7 Gated share, quiz_history retention job, optional Hindi voice-over
 - **Phase:** 2 · **Owner:** RN Engineer · **Depends on:** FE-2.3 · **Estimate:** S
 - **How to achieve:** Share a sign's MP4 through the Android share sheet only when the parent toggle is on (off by default, behind a PIN). The retention job runs on app start (at most once a day): aggregate `quiz_history` older than 180 days into `quiz_agg(profile_id, word_id, attempts, correct, last_ts)`, then delete the raw rows in one transaction. The voice-over uses an optional bundled Hindi TTS audio file per word (or Android TTS), off by default and available only in the parent profile.

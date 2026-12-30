@@ -54,6 +54,8 @@ import { resolveScannedWord } from '@/features/scanner/resolveWord';
 import { useOcrFrameOutput } from '@/features/scanner/useOcrFrameOutput';
 import { usePhotoWords } from '@/features/scanner/usePhotoWords';
 import { WordBoxOverlay } from '@/features/scanner/WordBoxOverlay';
+import { studyTime } from '@/features/studyTime';
+import { useStudyActive } from '@/features/studyTime/useStudyActive';
 import { useTranslation } from '@/i18n';
 import { haptic } from '@/lib/haptics';
 import type { ScanScript } from '@/lib/lemmatiser/script';
@@ -119,6 +121,7 @@ export function ScanPane({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { hasPermission, requestPermission, status } = useCameraPermission();
+  const studying = useStudyActive();
   const focused = useIsFocused();
   const appActive = useAppIsActive();
   const camera = useRef<CameraRef>(null);
@@ -512,15 +515,17 @@ export function ScanPane({
           {t('scanner.permissionTitle')}
         </AppText>
         {status === 'denied' || status === 'restricted' ? (
-          <IconButton
-            icon="settings"
-            layout="row"
-            variant="primary"
-            size="lg"
-            label={t('scanner.permissionSettings')}
-            accessibilityLabel={t('scanner.permissionSettings')}
-            onPress={() => Linking.openSettings()}
-          />
+          studying ? null : (
+            <IconButton
+              icon="settings"
+              layout="row"
+              variant="primary"
+              size="lg"
+              label={t('scanner.permissionSettings')}
+              accessibilityLabel={t('scanner.permissionSettings')}
+              onPress={() => Linking.openSettings()}
+            />
+          )
         ) : (
           <IconButton
             testID="scanner-allow"
@@ -530,7 +535,11 @@ export function ScanPane({
             size="lg"
             label={t('scanner.permissionAllow')}
             accessibilityLabel={t('scanner.permissionAllow')}
-            onPress={() => requestPermission()}
+            onPress={() => {
+              // The camera dialog is a system screen; that leave must not buzz.
+              studyTime().expectLeave();
+              requestPermission();
+            }}
           />
         )}
       </View>
@@ -722,14 +731,16 @@ export function ScanPane({
               setTyping(true);
             }}
           />
-          <IconButton
-            testID="scanner-gallery"
-            icon="picture"
-            variant="ghost"
-            disabled={picking}
-            accessibilityLabel={t('scanner.gallery')}
-            onPress={pickPhoto}
-          />
+          {studying ? null : (
+            <IconButton
+              testID="scanner-gallery"
+              icon="picture"
+              variant="ghost"
+              disabled={picking}
+              accessibilityLabel={t('scanner.gallery')}
+              onPress={pickPhoto}
+            />
+          )}
           {still && onOpenSentence ? (
             <IconButton
               testID="scanner-sentence"

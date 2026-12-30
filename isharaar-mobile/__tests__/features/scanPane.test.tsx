@@ -9,6 +9,11 @@ let mockDevice: { minZoom: number; maxZoom: number } | undefined = { minZoom: 1,
 const mockDispose = jest.fn();
 const mockTakeSnapshot = jest.fn();
 let mockFocused = true;
+let mockHasPermission = true;
+let mockStatus = 'granted';
+let mockStudyActive = false;
+const mockRequestPermission = jest.fn();
+const mockExpectLeave = jest.fn();
 let appListener: ((state: AppStateStatus) => void) | null = null;
 let backListener: (() => boolean) | null = null;
 let mockBoxes: Array<{ id: number; text: string; x: number; y: number; width: number; height: number }> = [];
@@ -25,10 +30,16 @@ jest.mock('react-native-vision-camera', () => {
   });
   return {
     Camera,
-    useCameraPermission: () => ({ hasPermission: true, requestPermission: jest.fn(), status: 'granted' }),
+    useCameraPermission: () => ({ hasPermission: mockHasPermission, requestPermission: mockRequestPermission, status: mockStatus }),
     useCameraDevice: () => mockDevice,
   };
 });
+jest.mock('@/features/studyTime', () => ({
+  studyTime: () => ({ expectLeave: mockExpectLeave }),
+}));
+jest.mock('@/features/studyTime/useStudyActive', () => ({
+  useStudyActive: () => mockStudyActive,
+}));
 jest.mock('react-native-nitro-image', () => ({
   NitroImage: (props: Record<string, unknown>) => require('react').createElement('NitroImage', props),
 }));
@@ -82,6 +93,11 @@ beforeEach(() => {
   mockCameraProps.length = 0;
   mockFocused = true;
   mockDevice = { minZoom: 1, maxZoom: 8 };
+  mockHasPermission = true;
+  mockStatus = 'granted';
+  mockStudyActive = false;
+  mockRequestPermission.mockReset();
+  mockExpectLeave.mockReset();
   appListener = null;
   backListener = null;
   mockBoxes = [];
@@ -563,5 +579,27 @@ describe('ScanPane held picture (read like a book page)', () => {
     await fireEvent(screen.getByTestId('scanner-frozen'), 'longPress', { nativeEvent: { locationX: 100, locationY: 20 } });
     await flush();
     expect(onSaveWord).toHaveBeenLastCalledWith('make');
+  });
+});
+
+describe('ScanPane camera permission during study time', () => {
+  it('hides the photo picker during study time', async () => {
+    mockStudyActive = true;
+    await render(<ScanPane onOpenWord={jest.fn()} />);
+    expect(screen.queryByTestId('scanner-gallery')).toBeNull();
+  });
+
+  it('scanner hides Open settings during study time and marks an expected leave before asking for the camera', async () => {
+    mockStudyActive = true;
+    mockHasPermission = false;
+    mockStatus = 'denied';
+    const view = await render(<ScanPane onOpenWord={jest.fn()} />);
+    expect(screen.queryByLabelText('Open settings')).toBeNull();
+
+    mockStatus = 'not-determined';
+    await view.rerender(<ScanPane onOpenWord={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId('scanner-allow'));
+    expect(mockExpectLeave).toHaveBeenCalledTimes(1);
+    expect(mockExpectLeave.mock.invocationCallOrder[0]!).toBeLessThan(mockRequestPermission.mock.invocationCallOrder[0]!);
   });
 });

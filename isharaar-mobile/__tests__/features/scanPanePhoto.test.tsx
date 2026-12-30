@@ -42,6 +42,8 @@ jest.mock('@/data/kv/settings', () => ({
   settings: { getScanScript: () => 'latin', setScanScript: jest.fn() },
 }));
 jest.mock('@/lib/useOnline', () => ({ readOnline: () => false }));
+jest.mock('@/features/studyTime', () => ({ studyTime: () => ({ expectLeave: jest.fn() }) }));
+jest.mock('@/features/studyTime/useStudyActive', () => ({ useStudyActive: () => false }));
 
 const mockPick = jest.fn();
 const mockRecognize = jest.fn();

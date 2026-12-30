@@ -3,11 +3,11 @@
  * Large labelled icons at the bottom; no drawer, no hamburger, no hidden menus.
  * The parent area is behind a PIN; switching learner returns to the avatar picker.
  */
-import { CommonActions, useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useCurrentProfile, useSession } from '@/app/session';
+import { useCurrentProfile } from '@/app/session';
 import { repos } from '@/data/repositories';
 import type { ScreenProps } from '@/app/navigation/types';
 import { AppText } from '@/design/components/AppText';
@@ -29,6 +29,8 @@ import { ScanPane } from '@/features/scanner/ScanPane';
 import { useSaveScan } from '@/features/scans/useSaveScan';
 import type { CoachAction } from '@/features/study/studyCoach';
 import { useStudyScope } from '@/features/study/useStudyScope';
+import { StudyTimeStrip } from '@/features/studyTime/StudyTimeStrip';
+import { useGrownUpCheck } from '@/features/studyTime/useGrownUpCheck';
 import { useTranslation } from '@/i18n';
 
 type Pane = 'scan' | 'words' | 'browse' | 'books' | 'play';
@@ -37,7 +39,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
-  const setProfile = useSession(s => s.setProfile);
+  const guard = useGrownUpCheck();
   const [pane, setPane] = useState<Pane>('scan');
   // The scanner reads a held picture or a photo like a book page, with the same pop-up and screens.
   const routes = useReaderRoutes(navigation);
@@ -66,13 +68,6 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
     (target: ChainTarget, source: 'scan' | 'browse') => navigation.navigate('ChainCard', { target, source }),
     [navigation],
   );
-
-  const switchLearner = () => {
-    setProfile(null);
-    navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'ProfilePicker' }] }));
-  };
-
-  const openParentArea = () => navigation.navigate('ParentArea');
 
   const runCoachAction = (action: CoachAction) => {
     switch (action.screen) {
@@ -114,7 +109,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           testID="home-switch-learner"
           accessibilityRole="button"
           accessibilityLabel={t('home.switchLearner')}
-          onPress={switchLearner}
+          onPress={() => guard('SwitchLearner')}
           hitSlop={8}
           style={[styles.avatarButton, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           <Avatar id={profile.avatar} size={44} />
@@ -134,11 +129,12 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           icon="lock"
           variant="ghost"
           accessibilityLabel={t('home.parentArea')}
-          onPress={openParentArea}
+          onPress={() => guard('ParentArea')}
         />
       </View>
 
       <View style={styles.body}>
+        <StudyTimeStrip />
         {pane === 'scan' ? (
           <ScanPane
             onOpenWord={target => openWord(target, 'scan')}

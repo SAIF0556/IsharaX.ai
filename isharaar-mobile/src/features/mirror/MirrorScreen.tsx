@@ -25,6 +25,8 @@ import { bundledTemplates } from '@/features/mirror/handCoach/bundledTemplates';
 import { canCoachWord } from '@/features/mirror/handCoach/classifier';
 import { HandCoachPanel } from '@/features/mirror/handCoach/HandCoachPanel';
 import { getHandLandmarkSource } from '@/features/mirror/handCoach/sourceRegistry';
+import { studyTime } from '@/features/studyTime';
+import { useStudyActive } from '@/features/studyTime/useStudyActive';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
@@ -40,6 +42,7 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
   const language = useSession(s => s.language);
   const showToast = useToast(s => s.show);
   const focused = useIsFocused();
+  const studying = useStudyActive();
   const { hasPermission, requestPermission, status } = useCameraPermission();
   const [rate, setRate] = useState<VideoSpeed>(0.75);
   const [paused, setPaused] = useState(false);
@@ -107,15 +110,17 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
             <View style={styles.permission}>
               <AppText center>{t('mirror.cameraWhy')}</AppText>
               {status === 'denied' || status === 'restricted' ? (
-                <IconButton
-                  testID="mirror-settings"
-                  icon="settings"
-                  layout="row"
-                  variant="primary"
-                  label={t('scanner.permissionSettings')}
-                  accessibilityLabel={t('scanner.permissionSettings')}
-                  onPress={() => Linking.openSettings()}
-                />
+                studying ? null : (
+                  <IconButton
+                    testID="mirror-settings"
+                    icon="settings"
+                    layout="row"
+                    variant="primary"
+                    label={t('scanner.permissionSettings')}
+                    accessibilityLabel={t('scanner.permissionSettings')}
+                    onPress={() => Linking.openSettings()}
+                  />
+                )
               ) : (
                 <IconButton
                   testID="mirror-allow"
@@ -124,7 +129,11 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
                   variant="primary"
                   label={t('scanner.permissionAllow')}
                   accessibilityLabel={t('scanner.permissionAllow')}
-                  onPress={() => requestPermission()}
+                  onPress={() => {
+                    // The camera dialog is a system screen; that leave must not buzz.
+                    studyTime().expectLeave();
+                    requestPermission();
+                  }}
                 />
               )}
             </View>
