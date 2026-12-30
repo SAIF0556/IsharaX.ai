@@ -83,11 +83,14 @@ describe('Add book during study time', () => {
     mockStudying = true;
     await open();
     expect(screen.queryByTestId('books-add')).toBeNull();
+    // The empty shelf does not ask for a book the child cannot add now.
+    expect(screen.queryByText("Add a PDF book to read it here.")).toBeNull();
   });
 
   it('is there otherwise', async () => {
     await open();
     expect(screen.getByTestId('books-add')).toBeTruthy();
+    expect(screen.getByText("Add a PDF book to read it here.")).toBeTruthy();
   });
 });
 

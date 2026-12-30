@@ -293,9 +293,11 @@ export function BooksPane({
         {books.length === 0 && !importing && !preparing ? (
           <View style={styles.empty}>
             <Icon name="books" size={72} color={colors.textMuted} />
-            <AppText muted center>
-              {t('books.empty')}
-            </AppText>
+            {studying ? null : (
+              <AppText muted center>
+                {t('books.empty')}
+              </AppText>
+            )}
           </View>
         ) : (
           folders.map(({ folder, books: inFolder }) => {
