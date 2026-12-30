@@ -6,6 +6,7 @@ import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { PinPad } from '@/design/components/PinPad';
 import { useToast } from '@/design/components/Toast';
+import { Avatar } from '@/design/icons/avatars';
 import { space } from '@/design/tokens';
 import { grownUpGate, studyTime } from '@/features/studyTime';
 import {
@@ -55,12 +56,12 @@ export function StudyTimeSection() {
     setStarting(true);
     try {
       const result = await studyTime().start({ profileId: profile.id, minutes, lock });
-      if (result.buzz === 'permission-denied') {
-        showToast('noNetwork', t('study.buzzOff'), 'tryAgain');
-      }
-      // One toast is shown at a time: a missing lock is the more important news.
-      if (result.lock === 'not-pinned') {
-        showToast('lock', t('study.notPinned'), 'tryAgain');
+      // Only one toast is shown at a time, so everything that did not work goes into one.
+      const buzzOff = result.buzz === 'permission-denied';
+      const notPinned = result.lock === 'not-pinned';
+      const notes = [buzzOff && t('study.buzzOff'), notPinned && t('study.notPinned')].filter(Boolean);
+      if (notes.length > 0) {
+        showToast(notPinned ? 'lock' : 'noNetwork', notes.join(' '), 'tryAgain');
       }
       navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Home' }] }));
     } catch (error) {
@@ -183,7 +184,10 @@ export function StudyTimeSection() {
 
   return (
     <>
-      <AppText style={styles.line}>{t('study.intro')}</AppText>
+      <View style={styles.intro}>
+        {profile ? <Avatar id={profile.avatar} size={40} /> : null}
+        <AppText style={styles.introText}>{t('study.intro')}</AppText>
+      </View>
       {body()}
     </>
   );
@@ -192,5 +196,7 @@ export function StudyTimeSection() {
 const styles = StyleSheet.create({
   // A full row of its own inside the section's wrapping layout.
   line: { width: '100%' },
+  intro: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: space(1) },
+  introText: { flex: 1 },
   pin: { width: '100%', alignItems: 'center', gap: space(2) },
 });

@@ -29,14 +29,20 @@ jest.mock('@/features/studyTime', () => ({
   }),
   grownUpGate: () => ({ setSessionPin: mockSetPin, clearSessionPin: mockClearPin }),
 }));
+jest.mock('@/design/icons/avatars', () => ({
+  Avatar: ({ id }: { id: string }) => {
+    const { View } = require('react-native');
+    return <View testID={`avatar-${id}`} />;
+  },
+}));
 jest.mock('@/lib/focus', () => ({ focusDevice: { isDeviceSecure: () => mockSecure } }));
 jest.mock('@react-navigation/native', () => ({
   CommonActions: { reset: (state: unknown) => ({ type: 'RESET', payload: state }) },
   useNavigation: () => ({ dispatch: mockDispatch }),
 }));
 jest.mock('@/app/session', () => ({
-  useSession: (sel: (s: { profile: { id: string }; language: 'en' }) => unknown) =>
-    sel({ profile: { id: 'p1' }, language: 'en' }),
+  useSession: (sel: (s: { profile: { id: string; avatar: string }; language: 'en' }) => unknown) =>
+    sel({ profile: { id: 'p1', avatar: 'girl1' }, language: 'en' }),
 }));
 
 const HOME = { type: 'RESET', payload: { index: 0, routes: [{ name: 'Home' }] } };
@@ -107,6 +113,22 @@ describe('StudyTimeSection', () => {
 
     expect(toast()).toBe('Study time started. Notifications are off, so the phone will not buzz.');
     expect(mockDispatch).toHaveBeenCalledWith(HOME);
+  });
+
+  it('keeps the buzz-off note when the lock did not take either', async () => {
+    mockStart.mockResolvedValue({ buzz: 'permission-denied', lock: 'not-pinned' });
+    await render(<StudyTimeSection />);
+    await fireEvent.press(screen.getByTestId('study-lock'));
+    await fireEvent.press(screen.getByTestId('study-start'));
+
+    expect(toast()).toBe(
+      'Study time started. Notifications are off, so the phone will not buzz. Study time started without the lock.',
+    );
+  });
+
+  it('shows the current learner beside the intro', async () => {
+    await render(<StudyTimeSection />);
+    expect(screen.getByTestId('avatar-girl1')).toBeTruthy();
   });
 
   it('active study time shows time left and End, which ends it', async () => {
