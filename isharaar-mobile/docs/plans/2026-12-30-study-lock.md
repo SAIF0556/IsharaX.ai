@@ -10,6 +10,8 @@ _2026-12-30 · branch `feat/study-lock` (from `main` at `efbb675`) · status lin
 
 **Spec:** `isharaar-mobile/docs/plans/2026-12-30-study-lock-design.md`
 
+Steps use `- [ ]` checkboxes.
+
 ## Global Constraints
 
 - Buzz only while a study time a grown-up started is running. Never otherwise (tech doc FE-2.4).
@@ -37,7 +39,7 @@ _2026-12-30 · branch `feat/study-lock` (from `main` at `efbb675`) · status lin
 | `MAX_BUZZES_PER_SESSION` | `10` | `leaveRules.ts` |
 | `PIN_POLL_MS` / `PIN_WAIT_MS` | `500` / `10_000` | `studyTimeService.ts` |
 | `EXPIRY_CHECK_MS` | `15_000` | `useStudyTimeLifecycle.ts` |
-| `STUDY_VIBRATION_PATTERN` | `[500, 250, 500, 250, 500, 250]` | `buzzBackend.ts` |
+| `STUDY_VIBRATION_PATTERN` | `[1, 500, 250, 500, 250, 500]` (index 0 is an off delay) | `buzzBackend.ts` |
 | Channel | id `study-time`, name `Study time`, `AndroidImportance.HIGH`, `vibration: true`, no `sound`, `badge: false` | `buzzBackend.ts` |
 | Notification ids | `study-come-back-0` (now or first), `-1`, `-2` (follow-ups) | `buzzBackend.ts` |
 | Small icon | `ic_stat_reminder` | `buzzBackend.ts` |
@@ -63,10 +65,10 @@ npx jest __tests__/features/studyTime   # this feature's tests only
 Kotlin compile, from `isharaar-mobile/android/`:
 
 ```bash
-JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./gradlew :app:compileDevReleaseKotlin -q
+JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./gradlew :app:compileDevDebugKotlin -q
 ```
 
-Green = exits 0.
+Green = exits 0. This is the local check; release Kotlin is checked by the EAS build.
 
 ## Review Focus
 
@@ -581,6 +583,13 @@ npx --yes eas-cli@latest build -p android --profile development --non-interactiv
   - The lock dialog appears; while pinned, home and recents are blocked; at the end time the lock lifts and "Study time is over" shows.
   - Ending early asks for the phone's screen lock.
   - Switch learner and "+" ask for it too.
+  - Grown-up check while pinned: does the confirm screen open and return?
+  - Does a pinned end lock the phone?
+  - Android 8–11: press Back on Home, then tap the buzz notification. The app opens the study learner.
+  - Silence the "Study time" channel from the banner. The next start says the buzz is off.
+  - Press the power button off and on within 3 seconds.
+  - How the vibration feels.
+  - "Add book" is hidden during study time.
 
 ## Decisions made while building
 
