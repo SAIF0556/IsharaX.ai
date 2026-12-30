@@ -38,7 +38,7 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
   const profile = useCurrentProfile();
   const focused = useIsFocused();
   const studying = useStudyActive();
-  const { hasPermission, requestPermission } = useCameraPermission();
+  const { hasPermission, requestPermission, status: permission } = useCameraPermission();
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const collector = useRef(createPartCollector());
   const busy = useRef(false);
@@ -100,20 +100,23 @@ export function ReceiveAssignmentScreen({ navigation }: ScreenProps<'ScanAssignm
     <Screen title={t('assignment.title')} back>
       {!hasPermission ? (
         <View style={styles.center}>
-          <IconButton
-            icon="camera"
-            variant="primary"
-            layout="row"
-            label={t('assignment.allowCamera')}
-            accessibilityLabel={t('assignment.allowCamera')}
-            onPress={async () => {
-              // The camera dialog is a system screen; that leave must not buzz.
-              studyTime().expectLeave();
-              if (!(await requestPermission()) && !studying) {
-                Linking.openSettings();
-              }
-            }}
-          />
+          {/* Once denied, asking shows no dialog, yet would still open a no-buzz window. */}
+          {studying && (permission === 'denied' || permission === 'restricted') ? null : (
+            <IconButton
+              icon="camera"
+              variant="primary"
+              layout="row"
+              label={t('assignment.allowCamera')}
+              accessibilityLabel={t('assignment.allowCamera')}
+              onPress={async () => {
+                // The camera dialog is a system screen; that leave must not buzz.
+                studyTime().expectLeave();
+                if (!(await requestPermission()) && !studying) {
+                  Linking.openSettings();
+                }
+              }}
+            />
+          )}
         </View>
       ) : (
         <>

@@ -45,6 +45,11 @@ jest.mock('@/data/content/media', () => ({
 }));
 
 beforeAll(() => initI18n('en'));
+beforeEach(() => {
+  mockStudyActive = false;
+  mockRequestPermission.mockReset();
+  mockExpectLeave.mockReset();
+});
 
 describe('MirrorScreen camera permission', () => {
   it('offers Open Settings when camera permission is permanently denied', async () => {
@@ -72,6 +77,5 @@ describe('MirrorScreen camera permission', () => {
     await fireEvent.press(screen.getByTestId('mirror-allow'));
     expect(mockExpectLeave).toHaveBeenCalledTimes(1);
     expect(mockExpectLeave.mock.invocationCallOrder[0]!).toBeLessThan(mockRequestPermission.mock.invocationCallOrder[0]!);
-    mockStudyActive = false;
   });
 });

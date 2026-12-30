@@ -17,6 +17,7 @@ const mockCheck = jest.fn();
 const mockTouch = jest.fn();
 const mockList = jest.fn();
 const mockRequestPermission = jest.fn();
+let mockStatus = 'not-determined';
 
 jest.mock('@react-navigation/native', () => ({
   CommonActions: { reset: (state: unknown) => state },
@@ -38,7 +39,7 @@ jest.mock('@/data/repositories', () => ({
 }));
 jest.mock('react-native-vision-camera', () => ({
   Camera: () => null,
-  useCameraPermission: () => ({ hasPermission: false, requestPermission: mockRequestPermission }),
+  useCameraPermission: () => ({ hasPermission: false, requestPermission: mockRequestPermission, status: mockStatus }),
   useObjectOutput: () => ({}),
 }));
 jest.mock('expo-image', () => ({ Image: () => null }));
@@ -69,6 +70,7 @@ beforeAll(() => initI18n('en'));
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockStatus = 'not-determined';
   mockCurrent.mockReturnValue(null);
   mockEnd.mockResolvedValue(undefined);
   mockCheck.mockResolvedValue('failed');
@@ -149,5 +151,12 @@ describe('study time gates', () => {
     expect(mockExpectLeave).toHaveBeenCalledTimes(1);
     expect(mockExpectLeave.mock.invocationCallOrder[0]!).toBeLessThan(mockRequestPermission.mock.invocationCallOrder[0]!);
     expect(openSettings).not.toHaveBeenCalled();
+  });
+
+  it.each(['denied', 'restricted'])('assignment hides Allow camera during study time when permission is %s', async status => {
+    mockStatus = status;
+    mockCurrent.mockReturnValue(session('p1'));
+    await render(<ReceiveAssignmentScreen navigation={mockNavigation as never} route={{ key: 'a', name: 'ScanAssignment' }} />);
+    expect(screen.queryByLabelText('Allow camera')).toBeNull();
   });
 });

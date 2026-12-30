@@ -16,6 +16,7 @@ import { Screen } from '@/design/components/Screen';
 import { space } from '@/design/tokens';
 import { phoneInfo } from '@/features/feedback/FeedbackScreen';
 import { pinService } from '@/features/pin';
+import { useStudyActive } from '@/features/studyTime/useStudyActive';
 import { useTranslation } from '@/i18n';
 import { formatLog } from '@/lib/logExport';
 import { clearLog, errorField, getLogSnapshot, log } from '@/lib/logger';
@@ -23,6 +24,7 @@ import { clearLog, errorField, getLogSnapshot, log } from '@/lib/logger';
 export function LogExportScreen({ navigation }: ScreenProps<'LogExport'>) {
   const { t } = useTranslation();
   const profile = useCurrentProfile();
+  const studying = useStudyActive();
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
@@ -105,16 +107,18 @@ export function LogExportScreen({ navigation }: ScreenProps<'LogExport'>) {
         <AppText testID="logexport-count" muted>
           {t('logExport.count', { count })}
         </AppText>
-        <IconButton
-          testID="logexport-share"
-          icon="share"
-          layout="row"
-          variant="primary"
-          disabled={count === 0}
-          label={t('logExport.share')}
-          accessibilityLabel={t('logExport.share')}
-          onPress={share}
-        />
+        {studying ? null : (
+          <IconButton
+            testID="logexport-share"
+            icon="share"
+            layout="row"
+            variant="primary"
+            disabled={count === 0}
+            label={t('logExport.share')}
+            accessibilityLabel={t('logExport.share')}
+            onPress={share}
+          />
+        )}
         <IconButton
           testID="logexport-clear"
           icon="trash"
