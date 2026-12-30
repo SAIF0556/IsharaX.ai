@@ -1,0 +1,80 @@
+# What EAS Build uploads. While this file exists EAS ignores every .gitignore, so this list
+# repeats their rules. Keep it in step with .gitignore and isharaar-mobile/.gitignore.
+#
+# Differences from .gitignore, on purpose:
+#   - The Signs Library index (isharaar-mobile/android/app/src/main/assets/starter/library.db)
+#     and the dev starter pack (isharaar-mobile/android/app/src/dev/assets/starter/) ARE
+#     uploaded: builds need them and git does not track them.
+#   - The other packages are not uploaded: the app build does not use them.
+#
+# Never upload: keystores other than the debug one, .env files, NCERT textbook PDFs, .local/.
+
+# Other packages and local files at the repository root
+isharaar-content-pipeline/
+isharaar-learner-api/
+isharaar-explainers/
+isharaar-infra/
+.claude/
+IsharaAR Project Map.*
+
+# From .gitignore
+Class_6_Books/
+.DS_Store
+.expo/
+__pycache__/
+*.pyc
+.local/
+**/.local/
+.env
+.env.*
+!.env.example
+docs/improvements/
+.claude/settings.local.json
+
+# Secrets (also in isharaar-mobile/.gitignore)
+*.keystore
+!debug.keystore
+*.jks
+*.p12
+*.pem
+credentials.json
+google-service-account*.json
+
+# From isharaar-mobile/.gitignore (paths made relative to the repository root)
+node_modules
+build/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+xcuserdata
+*.xccheckout
+*.moved-aside
+DerivedData
+*.hmap
+*.ipa
+*.xcuserstate
+**/.xcode.env.local
+.idea
+.gradle
+local.properties
+*.iml
+*.hprof
+.cxx/
+.kotlin/
+npm-debug.log
+yarn-error.log
+**/fastlane/report.xml
+**/fastlane/Preview.html
+**/fastlane/screenshots
+**/fastlane/test_output
+*.jsbundle
+**/Pods/
+isharaar-mobile/vendor/bundle/
+.metro-health-check*
+isharaar-mobile/coverage
+isharaar-mobile/.yarn/*
+isharaar-mobile/dist/
+.fs-build/
+# NCERT textbook PDFs: never upload.
+isharaar-mobile/android/app/src/main/assets/books/
