@@ -64,7 +64,7 @@ describe('FeedbackScreen', () => {
     expect(url.startsWith('mailto:help@example.org?subject=')).toBe(true);
     expect(decodeURIComponent(url)).toContain('[IsharaX.ai feedback] Great - Books');
     expect(decodeURIComponent(url)).toContain('Loved the pictures');
-    expect(decodeURIComponent(url)).toContain('App version: 0.2.0');
+    expect(decodeURIComponent(url)).toContain('App version: 0.2.2');
     expect(screen.getByTestId('feedback-opened')).toBeTruthy();
     expect(screen.getByText(/does not send it or keep it/)).toBeTruthy();
   });
@@ -90,7 +90,7 @@ describe('FeedbackScreen', () => {
 
   it('shows what extra details are added and leaves them out when switched off', async () => {
     await open();
-    expect(screen.getByTestId('feedback-info').props.children).toContain('App version: 0.2.0');
+    expect(screen.getByTestId('feedback-info').props.children).toContain('App version: 0.2.2');
     await fireEvent.press(screen.getByTestId('feedback-include-info'));
     expect(screen.queryByTestId('feedback-info')).toBeNull();
     await fireEvent.press(screen.getByTestId('feedback-rating-ok'));

@@ -1,0 +1,45 @@
+{
+  "cli": {
+    "version": ">= 28.5.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "base": {
+      "node": "22.19.0"
+    },
+    "development": {
+      "extends": "base",
+      "environment": "development",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleDevRelease"
+      }
+    },
+    "preview": {
+      "extends": "base",
+      "environment": "preview",
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleProdRelease"
+      }
+    },
+    "production": {
+      "extends": "base",
+      "environment": "production",
+      "android": {
+        "buildType": "app-bundle",
+        "gradleCommand": ":app:bundleProdRelease"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
+    }
+  }
+}

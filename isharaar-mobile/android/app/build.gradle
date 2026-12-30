@@ -18,27 +18,29 @@ android {
         applicationId "org.isharaar.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "0.2.0"
+        versionCode 7
+        versionName "0.2.2"
     }
 
     flavorDimensions = ["env"]
     productFlavors {
         dev {
             dimension "env"
-            applicationIdSuffix ".dev"
+            // Full ids, not applicationIdSuffix: EAS Build reads the application id per flavour.
+            applicationId "org.isharaar.app.dev"
             versionNameSuffix "-dev"
             buildConfigField "String", "ISHARA_ENV", "\"dev\""
             resValue "string", "app_name", "IsharaX.ai Dev"
         }
         pilot {
             dimension "env"
-            applicationIdSuffix ".pilot"
+            applicationId "org.isharaar.app.pilot"
             buildConfigField "String", "ISHARA_ENV", "\"pilot\""
             resValue "string", "app_name", "IsharaX.ai Pilot"
         }
         prod {
             dimension "env"
+            applicationId "org.isharaar.app"
             buildConfigField "String", "ISHARA_ENV", "\"prod\""
             resValue "string", "app_name", "IsharaX.ai"
         }
