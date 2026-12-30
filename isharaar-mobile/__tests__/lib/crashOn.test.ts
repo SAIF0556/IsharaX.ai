@@ -51,7 +51,7 @@ describe('crash reporting with a Sentry key', () => {
     const options = mockSentry.init.mock.calls[0]?.[0];
     expect(options).toMatchObject({
       dsn: 'https://key@o1.ingest.sentry.io/1',
-      release: 'isharaar@0.2.1',
+      release: 'isharaar@0.2.2',
       environment: 'prod',
       sendDefaultPii: false,
       enableAutoSessionTracking: false,
