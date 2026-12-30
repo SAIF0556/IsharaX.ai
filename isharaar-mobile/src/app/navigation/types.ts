@@ -2,6 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { GameMode } from '@/data/repositories/reviewRepo';
 import type { JournalSource } from '@/data/repositories/journalRepo';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
+import type { GuardedAction } from '@/features/studyTime/grownUpGate';
 import type { Subject } from '@/lineart/lessons/subjects';
 
 /** The step after sign-in, and (for a parent) where to go once their details are in. */
@@ -29,6 +30,8 @@ export type RootStackParamList = {
   ChainCard: { target: ChainTarget; source: JournalSource };
   CategoryWords: { categoryId: string; title: string };
   ParentArea: undefined;
+  /** Study time on a phone without a screen lock: the grown-up's PIN, then `then`. */
+  GrownUpPin: { then: GuardedAction };
   BookReader: { bookId: string };
   /** Sign Back daily session (no mode) or a single game. */
   SignBack: { mode?: GameMode; /** A chapter quest: play exactly these words. */ wordIds?: string[] } | undefined;
