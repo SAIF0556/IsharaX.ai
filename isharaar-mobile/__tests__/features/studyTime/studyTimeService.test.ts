@@ -1,6 +1,6 @@
 import type { StudySession } from '@/data/kv/settings';
 import type { BuzzText } from '@/features/studyTime/buzzBackend';
-import { EXPECTED_LEAVE_MS, GRACE_MS } from '@/features/studyTime/leaveRules';
+import { EXPECTED_LEAVE_MS, GRACE_MS, MAX_BUZZES_PER_SESSION } from '@/features/studyTime/leaveRules';
 import {
   PIN_POLL_MS,
   PIN_WAIT_MS,
@@ -18,8 +18,8 @@ const TEXT: BuzzText = { title: 'Come back', body: 'Your lesson is waiting' };
 const flush = () => new Promise<void>(resolve => setImmediate(resolve));
 
 /** A service on a fake clock, with timers fired by hand, a fake phone, fake notifications and an in-memory store. */
-function setup(initial: StudySession | null = null) {
-  let clock = T0;
+function setup(initial: StudySession | null = null, startAt = T0) {
+  let clock = startAt;
   let saved = initial;
   let nextTimer = 1;
   const timers = new Map<number, { fn: () => void; at: number }>();
@@ -178,7 +178,8 @@ describe('study time service', () => {
     expect(h.buzz.showNow).not.toHaveBeenCalled();
     // The first buzz waits for the expected leave to run out.
     expect(h.buzz.scheduleAt).toHaveBeenNthCalledWith(1, 0, T0 + EXPECTED_LEAVE_MS, TEXT);
-    expect(h.saved()?.buzzCount).toBe(0);
+    // Scheduled buzzes count when scheduled.
+    expect(h.saved()?.buzzCount).toBe(3);
   });
 
   it('leaving buzzes after the grace period and schedules follow-ups', async () => {
@@ -202,7 +203,8 @@ describe('study time service', () => {
       [1, t + 60_000, TEXT],
       [2, t + 180_000, TEXT],
     ]);
-    expect(h.saved()?.buzzCount).toBe(1);
+    // The one shown now and the two follow-ups all count at once.
+    expect(h.saved()?.buzzCount).toBe(3);
   });
 
   it('screen off or a call does not buzz', async () => {
@@ -243,14 +245,16 @@ describe('study time service', () => {
     await start(h);
 
     await leave(h);
+    expect(h.saved()?.buzzCount).toBe(3); // counted when scheduled
     h.advance(60_000); // the first follow-up is due, the second is not
     await comeBack(h);
 
     expect(h.buzz.cancelAll).toHaveBeenCalledTimes(1);
-    expect(h.saved()?.buzzCount).toBe(2);
+    expect(h.saved()?.buzzCount).toBe(2); // the second follow-up is refunded
 
-    // The next leave starts afresh: the earlier follow-ups are not counted again.
+    // The next leave starts afresh: the earlier follow-ups are not refunded again.
     await leave(h);
+    expect(h.saved()?.buzzCount).toBe(5);
     h.advance(10_000);
     await comeBack(h);
 
@@ -312,6 +316,35 @@ describe('study time service', () => {
     expect(active.saved()).toEqual({ ...session, pinned: false });
     expect(active.service.current()).toEqual({ ...session, pinned: false });
     expect(active.events.filter(event => event.type === 'ended')).toEqual([]);
+  });
+
+  it('the session cap survives a restart', async () => {
+    const before = setup(null);
+    await start(before, { minutes: 60 });
+    await leave(before); // one shown now, two follow-ups scheduled
+
+    // The app is killed while the child is away. The follow-ups fire anyway, and the child
+    // reopens the app, which cold-starts on the saved store.
+    const after = setup(before.saved(), before.now() + 200_000);
+    await after.service.resume();
+    expect(after.saved()?.buzzCount).toBe(3);
+
+    // Leave and stay away until every follow-up has fired, until the cap is reached.
+    for (let i = 0; i < 4; i++) {
+      await leave(after);
+      after.advance(180_000);
+      await comeBack(after);
+    }
+
+    const buzzes = (h: Harness) => h.buzz.showNow.mock.calls.length + h.buzz.scheduleAt.mock.calls.length;
+    expect(buzzes(before) + buzzes(after)).toBe(MAX_BUZZES_PER_SESSION);
+    expect(after.saved()?.buzzCount).toBe(MAX_BUZZES_PER_SESSION);
+
+    // At the cap, leaving again makes no buzz.
+    const total = buzzes(after);
+    await leave(after);
+    expect(buzzes(after)).toBe(total);
+    expect(after.service.current()).not.toBeNull();
   });
 
   it('pinning lifted early switches to buzz only', async () => {

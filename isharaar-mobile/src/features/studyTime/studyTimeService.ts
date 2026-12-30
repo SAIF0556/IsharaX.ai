@@ -48,7 +48,10 @@ export function createStudyTimeService(deps: StudyTimeDeps) {
   let inBackground = false;
   /** Until this time a leave the app itself asked for (a system screen) does not buzz. */
   let expectedLeaveUntil = 0;
-  /** Times of the buzzes scheduled since the child last left. */
+  /**
+   * Times of the buzzes scheduled since the child last left. They are already counted in
+   * `buzzCount`; a return refunds the ones not yet due.
+   */
   let scheduled: number[] = [];
   /** Notification calls run one after another, so a cancel never overtakes a schedule still in flight. */
   let notifications: Promise<void> = Promise.resolve();
@@ -128,8 +131,13 @@ export function createStudyTimeService(deps: StudyTimeDeps) {
       expectedLeaveUntil,
       buzzCount: session.buzzCount,
     });
+    // Scheduled buzzes count now, not when they fire: their triggers outlive the app, so if it is
+    // killed before the child returns, the saved count still keeps the session cap.
+    const planned = (plan.showNow ? 1 : 0) + plan.at.length;
+    if (planned > 0) {
+      save({ buzzCount: session.buzzCount + planned });
+    }
     if (plan.showNow) {
-      save({ buzzCount: session.buzzCount + 1 });
       notify('showNow', () => buzz.showNow(text()));
     }
     // Notification ids study-come-back-0..2: the one shown now is 0, so follow-ups start at 1.
@@ -149,15 +157,16 @@ export function createStudyTimeService(deps: StudyTimeDeps) {
 
   async function returned(): Promise<void> {
     disarm();
-    const due = scheduled.filter(at => at <= now()).length;
+    // The buzzes not yet due are about to be cancelled, so they give their count back.
+    const notDue = scheduled.filter(at => at > now()).length;
     scheduled = [];
     expectedLeaveUntil = 0;
     const session = store.getStudySession();
     if (session === null) {
       return;
     }
-    if (due > 0) {
-      save({ buzzCount: session.buzzCount + due });
+    if (notDue > 0) {
+      save({ buzzCount: Math.max(0, session.buzzCount - notDue) });
     }
     await notify('cancelAll', () => buzz.cancelAll());
     if (await checkExpiry()) {
@@ -250,7 +259,8 @@ export function createStudyTimeService(deps: StudyTimeDeps) {
     /**
      * App start. An expired session is removed quietly (no `ended` event). An active one is kept,
      * but not as pinned: pinning does not survive a restart. Buzzes left from before the restart
-     * are cancelled either way, because the child is back in the app.
+     * are cancelled either way, because the child is back in the app. They are not refunded:
+     * which of them fired is unknown, so the count errs toward fewer buzzes.
      */
     async resume(): Promise<void> {
       const session = store.getStudySession();
