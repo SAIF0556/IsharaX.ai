@@ -25,6 +25,7 @@ import { openPrivacyPolicy } from '@/features/legal/privacy';
 import { makeStudySummary } from '@/features/parent/makeStudySummary';
 import { ReminderSection } from '@/features/parent/ReminderSection';
 import { StudySummaryCard } from '@/features/parent/StudySummaryCard';
+import { StudyTimeSection } from '@/features/parent/StudyTimeSection';
 import { useTranslation } from '@/i18n';
 import type { DeviceTier } from '@/lib/deviceTier';
 import { errorField, log } from '@/lib/logger';
@@ -104,6 +105,9 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
     <Screen title={t('parent.title')} back>
       <ScrollView contentContainerStyle={styles.content}>
         <StudySummaryCard profileId={profile.id} lang={language} make={makeStudySummary} />
+        <Section title={t('study.title')}>
+          <StudyTimeSection />
+        </Section>
 
         <Section title={t('parent.language')}>
           <IconButton

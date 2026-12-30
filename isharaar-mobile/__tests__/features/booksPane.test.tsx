@@ -10,6 +10,9 @@ import { initI18n } from '@/i18n';
 const mockStore: Record<string, unknown> = {};
 let mockBooks: Book[] = [];
 let mockCatalogSize = 3;
+let mockStudying = false;
+
+jest.mock('@/features/studyTime/useStudyActive', () => ({ useStudyActive: () => mockStudying }));
 
 jest.mock('@/data/kv/settings', () => ({
   settings: {
@@ -65,6 +68,7 @@ beforeEach(() => {
   }
   mockBooks = [];
   mockCatalogSize = 3;
+  mockStudying = false;
   useNcertPicker.setState({ request: null });
 });
 afterEach(() => jest.restoreAllMocks());
@@ -73,6 +77,19 @@ const open = async () => {
   await render(<BooksPane onOpenBook={jest.fn()} />);
   await act(async () => {});
 };
+
+describe('Add book during study time', () => {
+  it('is hidden while study time runs, because the file picker leaves the app', async () => {
+    mockStudying = true;
+    await open();
+    expect(screen.queryByTestId('books-add')).toBeNull();
+  });
+
+  it('is there otherwise', async () => {
+    await open();
+    expect(screen.getByTestId('books-add')).toBeTruthy();
+  });
+});
 
 describe('class and medium in the Books tab', () => {
   it('asks which class and medium the learner reads, then opens the NCERT book picker', async () => {

@@ -19,6 +19,7 @@ import { TutorDetailScreen } from '@/features/tutors/TutorDetailScreen';
 import { TutorDirectoryScreen } from '@/features/tutors/TutorDirectoryScreen';
 import { TutorProfileScreen } from '@/features/tutors/TutorProfileScreen';
 import { TutorRequestsScreen } from '@/features/tutors/TutorRequestsScreen';
+import { GrownUpPinScreen } from '@/features/studyTime/GrownUpPinScreen';
 import { SignNameScreen } from '@/features/signname/SignNameScreen';
 import { PictureMeaningDemoScreen } from '@/features/sentence/PictureMeaningDemoScreen';
 import { SentenceScreen } from '@/features/sentence/SentenceScreen';
@@ -74,6 +75,7 @@ export function RootNavigator() {
       <Stack.Screen name="ChainCard" component={ChainCardScreen} options={{ animation: 'none' }} />
       <Stack.Screen name="CategoryWords" component={CategoryWordsScreen} />
       <Stack.Screen name="ParentArea" component={ParentAreaScreen} />
+      <Stack.Screen name="GrownUpPin" component={GrownUpPinScreen} />
       <Stack.Screen name="BookReader" component={BookReaderScreen} />
       <Stack.Screen name="SavedScan" component={SavedScanScreen} />
       <Stack.Screen name="SignBack" component={SignBackScreen} />
