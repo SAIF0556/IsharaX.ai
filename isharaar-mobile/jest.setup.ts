@@ -27,6 +27,19 @@ jest.mock('@/native/NativeIsharaSecure', () => {
   };
 });
 
+jest.mock('@/native/NativeIsharaFocus', () => ({
+  __esModule: true,
+  default: {
+    startPinning: jest.fn(),
+    stopPinning: jest.fn(),
+    getPinState: jest.fn(() => 'pinned'),
+    isDeviceSecure: jest.fn(() => true),
+    isScreenOn: jest.fn(() => true),
+    isInCall: jest.fn(() => false),
+    confirmDeviceCredential: jest.fn(async () => true),
+  },
+}));
+
 // Google sign-in is native-only; screens and the auth module import it, so tests get an inert stand-in.
 jest.mock('@react-native-google-signin/google-signin', () => ({
   GoogleSignin: { configure: jest.fn(), signIn: jest.fn(), signInSilently: jest.fn(), signOut: jest.fn() },

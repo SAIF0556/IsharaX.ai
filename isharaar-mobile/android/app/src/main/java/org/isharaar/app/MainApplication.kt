@@ -9,6 +9,7 @@ import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ExpoReactHostFactory
 import org.isharaar.books.IsharaBooksPackage
+import org.isharaar.focus.IsharaFocusPackage
 import org.isharaar.keystore.IsharaSecurePackage
 
 class MainApplication : Application(), ReactApplication {
@@ -22,6 +23,8 @@ class MainApplication : Application(), ReactApplication {
           add(IsharaSecurePackage())
           // App-local TurboModule for the Books reader (document picker, PDF render, page OCR).
           add(IsharaBooksPackage())
+          // App-local TurboModule for study time (app pinning, screen and call state, grown-up check).
+          add(IsharaFocusPackage())
         },
     )
   }
