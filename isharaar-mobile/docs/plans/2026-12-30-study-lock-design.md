@@ -73,7 +73,8 @@ Buzz and banner, with no sound, suit the app's users: they are Deaf and hard-of-
 - **Leaving the app is also normal sometimes.** The app itself opens other screens: the share sheet (sign video, log
   export), links to email or a tutor (`FeedbackScreen`, `TutorDetailScreen`, `LogExportScreen`), system permission
   dialogs (camera, notifications), and Google sign-in. The screen turning off and an incoming phone call also send the
-  app to the background. None of these should buzz.
+  app to the background. A screen off, a call and a permission dialog do not buzz; share buttons are hidden; email, tutor,
+  privacy and sign-in leaves may buzz (known limit, below).
 - **If the app is killed** (swiped away when not pinned, or killed by the system), it cannot buzz. A foreground service
   could keep it alive, but Android 14 needs a declared service type and Play review for it, and it costs battery. Not
   worth it for this feature.
@@ -133,7 +134,7 @@ The lock box is off by default. Thirty minutes is preselected.
 - **Share buttons and "Open settings" buttons are hidden for all of study time**, with or without the lock: sharing a
   sign or the diagnostic log, and "Open settings" after a camera permission was refused (`ScanPane.tsx`,
   `MirrorScreen.tsx`, `ReceiveAssignmentScreen.tsx`). Otherwise a child could go share sheet to WhatsApp, or Settings
-  to any app, without a buzz. **Known limit:** a grown-up who leaves the app from the Parent Area during study time
+  to any app, without a buzz. On `development`, the scan pane's photo picker is also hidden during study time. This is done when this branch merges into `development`; it is not built on `feat/study-lock`. **Known limit:** a grown-up who leaves the app from the Parent Area during study time
   (tutor call or WhatsApp, feedback mail, privacy link, Google sign-in) may get buzzed, so end study time first.
 - **Shared phone.** Study time belongs to the learner who was open when it started. While it runs, the Home avatar
   button ("switch learner", `HomeScreen.tsx` `switchLearner`) and the picker's "+ add learner" ask for the grown-up
@@ -146,8 +147,8 @@ When the app goes to the background during study time:
 
 1. If the leave is a system permission dialog the app itself opened (camera, notifications), do nothing. The
    permission request marks an "expected leave" just before it asks. The mark clears when the app comes back, and it
-   **expires after 30 seconds**: after that the normal rules below apply. (Other ways out are hidden during study time;
-   see above.)
+   **expires after 30 seconds**: after that the normal rules below apply. (Share and "Open settings" buttons are
+   hidden; see above for the known limit.)
 2. If the screen is off (`PowerManager.isInteractive()` is false), do nothing. Turning the phone off is not leaving.
 3. If a call is ringing or active (`AudioManager.getMode()` is `MODE_RINGTONE`, `MODE_IN_CALL` or
    `MODE_IN_COMMUNICATION`; no permission needed), do nothing.
@@ -233,8 +234,8 @@ educator to review, as with other new screens.
 - Where study-time logic lives: a pure service with an injected clock and notification backend, like
   `createReminderService` (`src/features/reminders/reminderService.ts`), so it is unit-tested without native code.
 - Exact grace period, follow-up timings and vibration pattern, within the limits above.
-- How "expected leave" is marked: a small helper wrapped around `Share.open`, `Linking.openURL`, permission requests and
-  sign-in.
+- How "expected leave" is marked. As built, it covers camera permission requests, the grown-up check and the pin
+  dialog, not links or sign-in (known limit, above).
 - Notification icon: reuse `ic_stat_reminder` unless a new one is cheap.
 
 ## Decisions

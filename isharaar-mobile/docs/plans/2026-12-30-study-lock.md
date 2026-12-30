@@ -1,7 +1,5 @@
 # Study time Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-
 _2026-12-30 · branch `feat/study-lock` (from `main` at `efbb675`) · status lines are updated as work lands_
 
 **Goal:** A parent starts a timed study time; leaving the app during it makes the phone buzz with a "come back" banner, and the parent may also pin the phone to IsharaX.ai until the time ends.
@@ -24,7 +22,7 @@ _2026-12-30 · branch `feat/study-lock` (from `main` at `efbb675`) · status lin
 - Every new string in both `en.json` and `hi.json` with identical keys (guardrail test). Hindi is a draft for the Deaf educator to review.
 - Dependencies stay pinned exactly; `npm run check` stays at 0 lint warnings.
 - Keep edits to existing screens small (new components plus a few inserted lines): `development` changed `ParentAreaScreen.tsx` and `HomeScreen.tsx`.
-- Commits only, never push. Trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Commits only; the owner pushes.
 
 ## Values (used across tasks)
 
@@ -564,7 +562,7 @@ git -C .claude/worktrees/eas-build merge --no-ff --no-edit feat/eas-build-and-up
 git -C .claude/worktrees/eas-build merge --no-ff --no-edit feat/study-lock
 ```
 
-Expected: both merges succeed. If `ParentAreaScreen.tsx` or `HomeScreen.tsx` conflict, keep both sides: `development`'s study summary card and this feature's inserted lines.
+Expected: both merges succeed. If `ParentAreaScreen.tsx` or `HomeScreen.tsx` conflict, keep both sides: `development`'s study summary card and this feature's inserted lines. On `development`, the scan pane's photo picker is also hidden during study time. This is done when this branch merges into `development`; it is not built on `feat/study-lock`.
 - [ ] **Step 2: Check the merge.** Run `npm run check` in `.claude/worktrees/eas-build/isharaar-mobile`. Expect green. Fix only merge fallout.
 - [ ] **Step 3: Start the build** (from `.claude/worktrees/eas-build/isharaar-mobile`):
 
@@ -593,6 +591,7 @@ Where these differ from a task above, these apply.
 - **Grown-up check (Tasks 3, 6).** It uses the phone's own confirm screen at every Android version (the keyguard confirm-credential intent), because the platform biometric prompt would need a new permission. An expected-leave mark is set just before it, and before every camera permission request.
 - **Per-session PIN (Tasks 6, 8).** It is held in memory only and cleared whenever study time ends.
 - **Ways out (Task 9).** Share buttons (including the diagnostic log share) and "Open settings" buttons are hidden for all of study time.
+- **Photo picker (Task 9).** On `development`, the scan pane's photo picker is also hidden during study time. This is done when this branch merges into `development`; it is not built on `feat/study-lock`.
 - **Known limit.** A grown-up who leaves the app from the Parent Area during study time (tutor call or WhatsApp, feedback mail, privacy link, Google sign-in) may get buzzed. End study time first.
 
 ## Self-review notes
