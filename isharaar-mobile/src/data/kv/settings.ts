@@ -30,6 +30,7 @@ const KEYS = {
   fsrsParams: 'fsrsParams',
   lastRetentionDay: 'lastRetentionDay',
   reminder: 'reminder',
+  studySession: 'studySession',
   shareEnabled: 'shareEnabled',
   tierOverride: 'tierOverride',
   highContrast: 'highContrast',
@@ -47,6 +48,16 @@ export interface ReminderSetting {
   hour: number;
   minute: number;
 }
+
+/** A running study time. Holds no PIN (see the file header). */
+export type StudySession = {
+  profileId: string;
+  startedAt: number;
+  endsAt: number;
+  lockRequested: boolean;
+  pinned: boolean;
+  buzzCount: number;
+};
 
 const DEFAULT_REMINDER_SETTING: ReminderSetting = { enabled: false, hour: 17, minute: 0 };
 
@@ -115,6 +126,33 @@ export function createSettings(store: MMKV) {
       }
     },
     setReminder: (value: ReminderSetting): void => store.set(KEYS.reminder, JSON.stringify(value)),
+
+    /** The study time a grown-up started, kept so it survives an app restart. Null = none. */
+    getStudySession: (): StudySession | null => {
+      try {
+        const v = JSON.parse(store.getString(KEYS.studySession) ?? 'null') as Partial<StudySession> | null;
+        if (!v || typeof v.profileId !== 'string' || !v.profileId || !Number.isFinite(v.startedAt) || !Number.isFinite(v.endsAt)) {
+          return null;
+        }
+        return {
+          profileId: v.profileId,
+          startedAt: v.startedAt as number,
+          endsAt: v.endsAt as number,
+          lockRequested: v.lockRequested === true,
+          pinned: v.pinned === true,
+          buzzCount: Number.isInteger(v.buzzCount) ? Math.max(0, v.buzzCount as number) : 0,
+        };
+      } catch {
+        return null;
+      }
+    },
+    setStudySession: (value: StudySession | null): void => {
+      if (value === null) {
+        store.remove(KEYS.studySession);
+      } else {
+        store.set(KEYS.studySession, JSON.stringify(value));
+      }
+    },
 
     /** Sharing a sign's MP4 through the share sheet: off by default, parent-only (FE-2.7). */
     getShareEnabled: (): boolean => store.getBoolean(KEYS.shareEnabled) ?? false,
