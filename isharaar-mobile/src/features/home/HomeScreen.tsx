@@ -27,6 +27,7 @@ import { MyWordsPane } from '@/features/journal/MyWordsPane';
 import { PlayPane } from '@/features/play/PlayPane';
 import { ScanPane, type ScannedLibrarySign } from '@/features/scanner/ScanPane';
 import { useStudyScope } from '@/features/study/useStudyScope';
+import { StudyTimeStrip } from '@/features/studyTime/StudyTimeStrip';
 import { useTranslation } from '@/i18n';
 
 type Pane = 'scan' | 'words' | 'browse' | 'books' | 'play';
@@ -108,6 +109,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
       </View>
 
       <View style={styles.body}>
+        <StudyTimeStrip />
         {pane === 'scan' ? (
           <ScanPane
             onOpenWord={target => openWord(target, 'scan')}

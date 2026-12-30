@@ -9,6 +9,8 @@ import { settings } from '@/data/kv/settings';
 import { CalmProvider } from '@/design/components/CalmScreen';
 import { ToastHost } from '@/design/components/Toast';
 import { ThemeProvider, useTheme } from '@/design/theme';
+import { StudyDoneModal } from '@/features/studyTime/StudyDoneModal';
+import { useStudyTimeLifecycle } from '@/features/studyTime/useStudyTimeLifecycle';
 import { initI18n } from '@/i18n';
 
 // Strings must be ready before the first frame; the language comes from MMKV synchronously.
@@ -16,6 +18,7 @@ initI18n(settings.getLanguage());
 
 function ThemedApp() {
   const { colors, highContrast } = useTheme();
+  useStudyTimeLifecycle();
   const navTheme = useMemo<NavTheme>(
     () => ({
       ...DefaultTheme,
@@ -36,6 +39,7 @@ function ThemedApp() {
         </ErrorBoundary>
       </BootGate>
       <ToastHost />
+      <StudyDoneModal />
     </>
   );
 }
