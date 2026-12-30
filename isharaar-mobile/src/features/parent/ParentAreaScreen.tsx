@@ -22,6 +22,7 @@ import { CrashReportingSection } from '@/features/feedback/CrashReportingSection
 import { FamilySection } from '@/features/family/FamilySection';
 import { openPrivacyPolicy } from '@/features/legal/privacy';
 import { ReminderSection } from '@/features/parent/ReminderSection';
+import { StudyTimeSection } from '@/features/parent/StudyTimeSection';
 import { useTranslation } from '@/i18n';
 import type { DeviceTier } from '@/lib/deviceTier';
 import { errorField, log } from '@/lib/logger';
@@ -90,6 +91,10 @@ export function ParentAreaScreen({ navigation }: ScreenProps<'ParentArea'>) {
   return (
     <Screen title={t('parent.title')} back>
       <ScrollView contentContainerStyle={styles.content}>
+        <Section title={t('study.title')}>
+          <StudyTimeSection />
+        </Section>
+
         <Section title={t('parent.language')}>
           <IconButton
             icon="language"
