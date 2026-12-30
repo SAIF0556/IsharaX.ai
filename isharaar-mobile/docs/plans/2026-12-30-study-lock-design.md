@@ -1,6 +1,6 @@
 # Study time: a buzz when the child leaves, and an optional app lock
 
-_2026-12-30 · branch `feat/study-lock` (cut from `main` at `efbb675`) · design approved by the owner on 2026-12-30_
+_2026-12-30 · branch `feat/study-lock` (cut from `main` at `efbb675`) · design approved by the owner on 2026-12-30 · built on `feat/study-lock`; real-phone test pending_
 
 ## Why
 
@@ -130,10 +130,11 @@ The lock box is off by default. Thirty minutes is preselected.
   Deaf learners; see the PRD's visual-attention row).
 - While study time runs, opening the Parent Area first asks for the grown-up check (below). The Parent Area then offers
   **End study time** at the top.
-- **Buttons that would open another app are hidden for all of study time**, with or without the lock: sharing a sign
-  or the log, email and tutor links, "Open settings" after a camera permission was refused (`ScanPane.tsx`,
-  `MirrorScreen.tsx`, `ReceiveAssignmentScreen.tsx`, all `Linking.openSettings()`), Google sign-in, and on `development`
-  the photo picker. Otherwise a child could go share sheet to WhatsApp, or Settings to any app, without a buzz.
+- **Share buttons and "Open settings" buttons are hidden for all of study time**, with or without the lock: sharing a
+  sign or the diagnostic log, and "Open settings" after a camera permission was refused (`ScanPane.tsx`,
+  `MirrorScreen.tsx`, `ReceiveAssignmentScreen.tsx`). Otherwise a child could go share sheet to WhatsApp, or Settings
+  to any app, without a buzz. **Known limit:** a grown-up who leaves the app from the Parent Area during study time
+  (tutor call or WhatsApp, feedback mail, privacy link, Google sign-in) may get buzzed, so end study time first.
 - **Shared phone.** Study time belongs to the learner who was open when it started. While it runs, the Home avatar
   button ("switch learner", `HomeScreen.tsx` `switchLearner`) and the picker's "+ add learner" ask for the grown-up
   check first. On a cold start during study time (`MainActivity` always starts at the picker), the app opens that
@@ -196,6 +197,18 @@ where available, a Samsung and a Xiaomi (the phones FE-2.6's definition of done 
   coming back cancels it; screen off, a call, and a permission dialog do not buzz; the end time lifts the lock.
 - **Acceptable on some phones:** vibration with no banner (some makers hide banners from third-party apps by default),
   and no pin dialog (study time then runs as buzz only). No per-brand settings walkthroughs in this version.
+
+The build adds points these tests must cover:
+
+- **Buzz while in the background.** React Native pauses JavaScript timers then, so the 3-second grace timer and the pin
+  poll run on a native delay (`IsharaFocus.delay`, a `Handler` on the main looper). Start a study time, press Home, and
+  confirm that the phone buzzes within a few seconds.
+- **Cap across restarts.** Buzzes are counted when scheduled and the count is saved, so the limit of 10 per study time
+  survives an app restart. Coming back refunds only the buzzes not yet due.
+- **Grown-up check.** It uses the phone's own confirm screen at every Android version (the keyguard confirm-credential
+  intent), because the platform biometric prompt would need a new permission. An expected-leave mark is set just before
+  it, and before every camera permission request, so neither should buzz.
+- **Per-session PIN.** It is held in memory only and cleared whenever study time ends.
 
 ### Text and languages
 

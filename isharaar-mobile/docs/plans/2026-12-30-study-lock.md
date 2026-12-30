@@ -82,7 +82,7 @@ Green = exits 0.
 
 ### Task 1: Session model, storage and strings
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Create: `src/features/studyTime/studySession.ts`
@@ -170,7 +170,7 @@ it('counts minutes left up and minutes studied to the end time', () => {
 
 ### Task 2: Leave rules (pure)
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Create: `src/features/studyTime/leaveRules.ts`
@@ -211,7 +211,7 @@ it('respects the session cap of 10', () => {
 
 ### Task 3: `IsharaFocus` native module
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Create: `src/native/NativeIsharaFocus.ts` (codegen spec; `codegenConfig.jsSrcsDir` is already `src/native`)
@@ -266,7 +266,7 @@ it('registers the package in MainApplication', () => {
 
 ### Task 4: Buzz notifications
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Create: `src/features/studyTime/buzzBackend.ts`
@@ -316,7 +316,7 @@ it('cancels all three ids', async () => { await notifyKitBuzzBackend.cancelAll()
 
 ### Task 5: Study time service
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Create: `src/features/studyTime/studyTimeService.ts`, `src/features/studyTime/index.ts`
@@ -382,7 +382,7 @@ it('cancels all three ids', async () => { await notifyKitBuzzBackend.cancelAll()
 
 ### Task 6: Grown-up check
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Create: `src/features/studyTime/grownUpGate.ts`, `src/features/studyTime/useGrownUpCheck.ts`, `src/features/studyTime/GrownUpPinScreen.tsx`
@@ -428,7 +428,7 @@ it('cancels all three ids', async () => { await notifyKitBuzzBackend.cancelAll()
 
 ### Task 7: Study time section in the Parent Area
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Create: `src/features/parent/StudyTimeSection.tsx`
@@ -463,7 +463,7 @@ it('cancels all three ids', async () => { await notifyKitBuzzBackend.cancelAll()
 
 ### Task 8: App lifecycle, Home strip and the end message
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Create: `src/features/studyTime/useStudyTimeLifecycle.ts`, `src/features/studyTime/useStudyActive.ts`, `src/features/studyTime/StudyTimeStrip.tsx`, `src/features/studyTime/StudyDoneModal.tsx`
@@ -496,7 +496,7 @@ it('cancels all three ids', async () => { await notifyKitBuzzBackend.cancelAll()
 
 ### Task 9: Gates and hidden ways out
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Modify: `src/features/home/HomeScreen.tsx`
@@ -530,7 +530,7 @@ it('cancels all three ids', async () => { await notifyKitBuzzBackend.cancelAll()
 
 ### Task 10: Tech doc rule and docs
 
-- **Status:** Planned
+- **Status:** Done
 
 **Files:**
 - Modify: `IsharaAR — Frontend and Backend Technical Documents .md` (repository root): add a section `### FE-2.6a Study time come-back buzz` right after FE-2.6. It states the rules from the Global Constraints:
@@ -583,6 +583,17 @@ npx --yes eas-cli@latest build -p android --profile development --non-interactiv
   - The lock dialog appears; while pinned, home and recents are blocked; at the end time the lock lifts and "Study time is over" shows.
   - Ending early asks for the phone's screen lock.
   - Switch learner and "+" ask for it too.
+
+## Decisions made while building
+
+Where these differ from a task above, these apply.
+
+- **Native delay (Tasks 3, 5).** React Native pauses JavaScript timers while the app is in the background, so the 3-second grace timer and the pin poll run on `IsharaFocus.delay`, a `Handler` on the Android main looper. The real-phone test must confirm it: start a study time, press Home, and the phone buzzes within a few seconds.
+- **Buzz count (Task 5).** Buzzes are counted when they are scheduled, and the count is saved, so the cap of 10 per study time survives an app restart. When the child comes back, only the buzzes not yet due are refunded.
+- **Grown-up check (Tasks 3, 6).** It uses the phone's own confirm screen at every Android version (the keyguard confirm-credential intent), because the platform biometric prompt would need a new permission. An expected-leave mark is set just before it, and before every camera permission request.
+- **Per-session PIN (Tasks 6, 8).** It is held in memory only and cleared whenever study time ends.
+- **Ways out (Task 9).** Share buttons (including the diagnostic log share) and "Open settings" buttons are hidden for all of study time.
+- **Known limit.** A grown-up who leaves the app from the Parent Area during study time (tutor call or WhatsApp, feedback mail, privacy link, Google sign-in) may get buzzed. End study time first.
 
 ## Self-review notes
 
