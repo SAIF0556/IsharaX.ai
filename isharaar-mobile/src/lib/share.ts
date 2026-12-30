@@ -1,5 +1,6 @@
 import { Share } from 'react-native';
 import { settings } from '@/data/kv/settings';
+import { isStudyRunning } from '@/data/studyClock';
 import { errorField, log } from '@/lib/logger';
 
 /**
@@ -9,7 +10,7 @@ import { errorField, log } from '@/lib/logger';
  */
 export function canShare(): boolean {
   const session = settings.getStudySession();
-  if (session !== null && Date.now() < session.endsAt) {
+  if (session !== null && isStudyRunning(session, Date.now())) {
     return false;
   }
   return settings.getShareEnabled();

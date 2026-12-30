@@ -200,7 +200,7 @@ export function createStudyTimeService(deps: StudyTimeDeps) {
 
   async function checkExpiry(): Promise<boolean> {
     const session = store.getStudySession();
-    if (session === null || now() < session.endsAt) {
+    if (session === null || isActive(session, now())) {
       return false;
     }
     await end('time');
@@ -212,6 +212,12 @@ export function createStudyTimeService(deps: StudyTimeDeps) {
     current,
 
     async start(o: { profileId: string; minutes: StudyLength; lock: boolean }): Promise<StartResult> {
+      // A saved session, run out or not, is ended properly first: overwriting it would leave its
+      // pinning and buzzes behind, and its `ended` event would be lost.
+      const old = store.getStudySession();
+      if (old !== null) {
+        await end(isActive(old, now()) ? 'grown-up' : 'time');
+      }
       const permitted = await askPermission();
       const startedAt = now();
       store.setStudySession({
@@ -239,7 +245,7 @@ export function createStudyTimeService(deps: StudyTimeDeps) {
 
     end,
 
-    /** Ends study time with reason 'time' when its end time has passed. True when it did. */
+    /** Ends study time with reason 'time' when it is no longer running by the clock. True when it did. */
     checkExpiry,
 
     /** Feed React Native's AppState here. Only 'background' and 'active' matter on Android. */
@@ -267,7 +273,7 @@ export function createStudyTimeService(deps: StudyTimeDeps) {
       if (session === null) {
         return;
       }
-      const expired = now() >= session.endsAt;
+      const expired = !isActive(session, now());
       if (expired) {
         store.setStudySession(null);
       } else if (session.pinned) {

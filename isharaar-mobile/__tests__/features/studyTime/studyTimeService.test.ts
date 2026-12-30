@@ -365,6 +365,40 @@ describe('study time service', () => {
     expect(h.buzz.showNow).toHaveBeenCalledTimes(1);
   });
 
+  it('start() ends a saved expired session first and stops its pinning', async () => {
+    const old = { profileId: 'old', startedAt: T0 - 31 * MIN, endsAt: T0 - MIN, lockRequested: true, pinned: true, buzzCount: 2 };
+    const h = setup(old);
+
+    await start(h);
+
+    expect(h.device.stopPinning).toHaveBeenCalledTimes(1);
+    expect(h.buzz.cancelAll).toHaveBeenCalledTimes(1);
+    expect(h.events).toEqual([{ type: 'ended', reason: 'time', minutes: 30 }, { type: 'changed' }]);
+    expect(h.saved()).toMatchObject({ profileId: 'p1', pinned: false, buzzCount: 0 });
+  });
+
+  it('start() ends a running session first', async () => {
+    const h = setup();
+    await start(h);
+    await leave(h);
+    h.advance(5 * MIN);
+
+    await start(h);
+
+    expect(h.buzz.cancelAll).toHaveBeenCalledTimes(1);
+    expect(h.events).toEqual([{ type: 'changed' }, { type: 'ended', reason: 'grown-up', minutes: 5 }, { type: 'changed' }]);
+    expect(h.saved()).toMatchObject({ startedAt: h.now(), buzzCount: 0 });
+  });
+
+  it('a session the clock jumped away from is ended, not kept', async () => {
+    const h = setup({ profileId: 'p1', startedAt: T0 + MIN, endsAt: T0 + 31 * MIN, lockRequested: true, pinned: true, buzzCount: 0 });
+
+    expect(h.service.current()).toBeNull();
+    await expect(h.service.checkExpiry()).resolves.toBe(true);
+    expect(h.device.stopPinning).toHaveBeenCalledTimes(1);
+    expect(h.events).toEqual([{ type: 'ended', reason: 'time', minutes: 0 }]);
+  });
+
   it('a failing notification call is logged and study time carries on', async () => {
     const h = setup();
     h.buzz.showNow.mockRejectedValue(new Error('show'));

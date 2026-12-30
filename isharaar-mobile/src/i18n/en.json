@@ -214,6 +214,7 @@
     "waitingForPin": "Waiting for the phone's question…",
     "buzzOff": "Study time started. Notifications are off, so the phone will not buzz.",
     "notPinned": "Study time started without the lock.",
+    "buzzOffNotPinned": "Study time started. The buzz is off and the phone is not locked.",
     "timeLeft": "Study time: {{count}} min left",
     "end": "End study time",
     "endsAt": "Study time ends at {{time}}.",

@@ -38,6 +38,21 @@ describe('study session (study time)', () => {
     expect(isActive(null, 0)).toBe(false);
   });
 
+  it('a session whose start is in the future is not active', () => {
+    expect(isActive({ ...s, startedAt: 1_000 }, 999)).toBe(false);
+    expect(isActive({ ...s, startedAt: 1_000 }, 1_000)).toBe(true);
+  });
+
+  it('a session ending more than 60 minutes ahead is not active', () => {
+    const long = { ...s, endsAt: 60 * 60_000 };
+    expect(isActive(long, 0)).toBe(true);
+    expect(isActive({ ...long, endsAt: long.endsAt + 1 }, 0)).toBe(false);
+  });
+
+  it('never counts negative minutes studied', () => {
+    expect(minutesStudied({ ...s, startedAt: 10 * 60_000 }, 0)).toBe(0);
+  });
+
   it('counts minutes left up and minutes studied to the end time', () => {
     expect(minutesLeft(s, 60_001)).toBe(29);
     expect(minutesLeft(s, 31 * 60_000)).toBe(0);

@@ -24,6 +24,23 @@ describe('share', () => {
     expect(share).toHaveBeenCalledWith({ message: 'Learn the sign for "apple"' });
   });
 
+  const study = (startedAt: number, endsAt: number) =>
+    settings.setStudySession({ profileId: 'p1', startedAt, endsAt, lockRequested: false, pinned: false, buzzCount: 0 });
+
+  it('a session whose start is in the future is not active', () => {
+    settings.setShareEnabled(true);
+    study(Date.now() + 60_000, Date.now() + 30 * 60_000);
+    expect(canShare()).toBe(true);
+    settings.setStudySession(null);
+  });
+
+  it('a session ending more than 60 minutes ahead is not active', () => {
+    settings.setShareEnabled(true);
+    study(Date.now() - 1_000, Date.now() + 61 * 60_000);
+    expect(canShare()).toBe(true);
+    settings.setStudySession(null);
+  });
+
   it('reports a dismissed or failed share as not shared', async () => {
     settings.setShareEnabled(true);
     jest.spyOn(Share, 'share').mockResolvedValueOnce({ action: Share.dismissedAction });

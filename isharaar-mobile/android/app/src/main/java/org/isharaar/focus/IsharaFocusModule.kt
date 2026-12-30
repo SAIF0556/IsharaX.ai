@@ -49,10 +49,9 @@ class IsharaFocusModule(reactContext: ReactApplicationContext) : NativeIsharaFoc
       val activity = reactApplicationContext.currentActivity ?: return@runOnUiThread
       try {
         activity.startLockTask()
-      } catch (ignored: IllegalStateException) {
-        // The activity is not in a state that can be pinned (for example it is finishing).
-      } catch (ignored: SecurityException) {
-        // Pinning is not allowed on this phone.
+      } catch (ignored: RuntimeException) {
+        // Pinning is not allowed on this phone, or the activity cannot be pinned right now (for
+        // example it is finishing or not in the foreground).
       }
     }
   }
@@ -62,10 +61,8 @@ class IsharaFocusModule(reactContext: ReactApplicationContext) : NativeIsharaFoc
       val activity = reactApplicationContext.currentActivity ?: return@runOnUiThread
       try {
         activity.stopLockTask()
-      } catch (ignored: IllegalStateException) {
-        // Not pinned, or the activity is going away.
-      } catch (ignored: SecurityException) {
-        // Pinned by a device policy the app cannot lift.
+      } catch (ignored: RuntimeException) {
+        // Not pinned, the activity is going away, or a device policy the app cannot lift pinned it.
       }
     }
   }
@@ -110,9 +107,11 @@ class IsharaFocusModule(reactContext: ReactApplicationContext) : NativeIsharaFoc
 
   /** Runs on the UI thread. Settles [check] itself when the check cannot be shown. */
   private fun startCheck(check: SettleOnce, title: String, description: String) {
+    // A check that never got its answer must not block every later one: it did not pass.
+    pendingCheck?.let { finishCheck(it, false) }
     val activity = reactApplicationContext.currentActivity
     val keyguard = systemService<KeyguardManager>(Context.KEYGUARD_SERVICE)
-    if (activity == null || keyguard == null || !keyguard.isDeviceSecure || pendingCheck != null) {
+    if (activity == null || keyguard == null || !keyguard.isDeviceSecure) {
       check.resolve(false)
       return
     }

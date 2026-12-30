@@ -22,6 +22,8 @@ import { errorField, log } from '@/lib/logger';
 /** How often the time left is redrawn while it is on screen. */
 const REFRESH_MS = 30_000;
 const PIN_LENGTH = 4;
+/** Long enough to read a sentence or two while the screen goes back to Home. */
+const NOTE_MS = 6_000;
 
 /** Where a parent is in choosing the PIN a phone without a screen lock needs. */
 type PinStep = { first: string | null; entry: string; mismatch: boolean };
@@ -59,9 +61,9 @@ export function StudyTimeSection() {
       // Only one toast is shown at a time, so everything that did not work goes into one.
       const buzzOff = result.buzz === 'permission-denied';
       const notPinned = result.lock === 'not-pinned';
-      const notes = [buzzOff && t('study.buzzOff'), notPinned && t('study.notPinned')].filter(Boolean);
-      if (notes.length > 0) {
-        showToast(notPinned ? 'lock' : 'noNetwork', notes.join(' '), 'tryAgain');
+      if (buzzOff || notPinned) {
+        const note = buzzOff && notPinned ? 'study.buzzOffNotPinned' : buzzOff ? 'study.buzzOff' : 'study.notPinned';
+        showToast(notPinned ? 'lock' : 'noNetwork', t(note), 'tryAgain', NOTE_MS);
       }
       navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Home' }] }));
     } catch (error) {
@@ -81,6 +83,26 @@ export function StudyTimeSection() {
     }
   };
 
+  // A study time that has run out but is still saved is ended now, so that its `ended` event
+  // cannot wipe the PIN chosen for the next one.
+  const endExpired = async () => {
+    try {
+      await studyTime().checkExpiry();
+    } catch (error) {
+      log.error('studyTime.expiry_failed', { error: errorField(error) });
+    }
+  };
+
+  // Without a screen lock, a PIN chosen now is the only way to end study time early.
+  const begin = async () => {
+    await endExpired();
+    if (focusDevice.isDeviceSecure()) {
+      await start();
+    } else {
+      setPinStep({ first: null, entry: '', mismatch: false });
+    }
+  };
+
   const submitPin = async ({ first, entry }: PinStep) => {
     if (first === null) {
       setPinStep({ first: entry, entry: '', mismatch: false });
@@ -88,6 +110,7 @@ export function StudyTimeSection() {
       setPinStep({ first: null, entry: '', mismatch: true });
     } else {
       setPinStep(null);
+      await endExpired();
       grownUpGate().setSessionPin(entry);
       await start();
     }
@@ -169,14 +192,7 @@ export function StudyTimeSection() {
           variant="primary"
           label={t('study.start')}
           accessibilityLabel={t('study.start')}
-          onPress={() => {
-            // Without a screen lock, a PIN chosen now is the only way to end study time early.
-            if (focusDevice.isDeviceSecure()) {
-              start();
-            } else {
-              setPinStep({ first: null, entry: '', mismatch: false });
-            }
-          }}
+          onPress={begin}
         />
       </>
     );

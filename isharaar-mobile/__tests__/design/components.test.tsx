@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React, { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { useSession } from '@/app/session';
@@ -91,6 +91,28 @@ describe('AppText', () => {
 });
 
 describe('ToastHost', () => {
+  it('stays for the asked duration, and 2 s when none is asked', async () => {
+    jest.useFakeTimers();
+    useToast.setState({ current: null });
+    await render(<ToastHost />);
+    await act(async () => useToast.getState().show('lock', 'Long note', 'tryAgain', 6_000));
+    await act(async () => {
+      jest.advanceTimersByTime(5_999);
+    });
+    expect(useToast.getState().current?.message).toBe('Long note');
+    await act(async () => {
+      jest.advanceTimersByTime(1);
+    });
+    expect(useToast.getState().current).toBeNull();
+
+    await act(async () => useToast.getState().show('check', 'Saved'));
+    await act(async () => {
+      jest.advanceTimersByTime(2_000);
+    });
+    expect(useToast.getState().current).toBeNull();
+    jest.useRealTimers();
+  });
+
   it('omits entering animation when reducedMotion is enabled in session', async () => {
     useSession.setState({ reducedMotion: true });
     useToast.getState().show('check', 'Saved');

@@ -132,6 +132,13 @@ describe('study time gates', () => {
     expect(mockEnd).not.toHaveBeenCalled();
   });
 
+  it('picker + goes straight to adding a learner with study time off', async () => {
+    await renderPicker();
+    await fireEvent.press(screen.getByTestId('profile-add'));
+    expect(mockCheck).not.toHaveBeenCalled();
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('RoleChoice');
+  });
+
   it('home switch learner and parent area ask for the grown-up check during study time', async () => {
     mockCurrent.mockReturnValue(session('p1'));
     await render(<HomeScreen navigation={mockNavigation as never} route={{ key: 'h', name: 'Home' }} />);

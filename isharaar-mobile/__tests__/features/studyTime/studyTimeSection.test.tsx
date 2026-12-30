@@ -16,11 +16,13 @@ const mockStart = jest.fn();
 const mockEnd = jest.fn();
 const mockSetPin = jest.fn();
 const mockClearPin = jest.fn();
+const mockCheckExpiry = jest.fn();
 
 jest.mock('@/features/studyTime', () => ({
   studyTime: () => ({
     start: mockStart,
     end: mockEnd,
+    checkExpiry: mockCheckExpiry,
     current: () => mockSession,
     subscribe: (listener: () => void) => {
       mockListener = listener;
@@ -62,6 +64,7 @@ beforeEach(() => {
   mockSession = null;
   mockSecure = true;
   mockListener = undefined;
+  mockCheckExpiry.mockResolvedValue(false);
   mockStart.mockResolvedValue({ buzz: 'on', lock: 'off' });
   mockEnd.mockImplementation(async () => {
     mockSession = null;
@@ -115,15 +118,38 @@ describe('StudyTimeSection', () => {
     expect(mockDispatch).toHaveBeenCalledWith(HOME);
   });
 
-  it('keeps the buzz-off note when the lock did not take either', async () => {
+  it('says both things once when neither the buzz nor the lock took', async () => {
     mockStart.mockResolvedValue({ buzz: 'permission-denied', lock: 'not-pinned' });
     await render(<StudyTimeSection />);
     await fireEvent.press(screen.getByTestId('study-lock'));
     await fireEvent.press(screen.getByTestId('study-start'));
 
-    expect(toast()).toBe(
-      'Study time started. Notifications are off, so the phone will not buzz. Study time started without the lock.',
-    );
+    expect(toast()).toBe('Study time started. The buzz is off and the phone is not locked.');
+  });
+
+  it.each([
+    [{ buzz: 'permission-denied', lock: 'off' }],
+    [{ buzz: 'on', lock: 'not-pinned' }],
+    [{ buzz: 'permission-denied', lock: 'not-pinned' }],
+  ])('keeps the note %o on screen long enough to read', async result => {
+    mockStart.mockResolvedValue(result);
+    await render(<StudyTimeSection />);
+    await fireEvent.press(screen.getByTestId('study-start'));
+
+    expect(useToast.getState().current?.durationMs).toBeGreaterThanOrEqual(6_000);
+  });
+
+  it('checks for an expired study time before the PIN step and before saving the PIN', async () => {
+    mockSecure = false;
+    await render(<StudyTimeSection />);
+    await fireEvent.press(screen.getByTestId('study-start'));
+    expect(mockCheckExpiry).toHaveBeenCalledTimes(1);
+
+    await typePin('1234');
+    await typePin('1234');
+
+    expect(mockCheckExpiry).toHaveBeenCalledTimes(2);
+    expect(mockCheckExpiry.mock.invocationCallOrder[1]!).toBeLessThan(mockSetPin.mock.invocationCallOrder[0]!);
   });
 
   it('shows the current learner beside the intro', async () => {

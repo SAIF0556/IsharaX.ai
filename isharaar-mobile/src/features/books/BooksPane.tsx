@@ -29,6 +29,7 @@ import { installBundledBooks } from '@/features/books/bundledBooks';
 import { importBook } from '@/features/books/importBook';
 import { importPercent } from '@/features/books/importProgress';
 import { StudyChoiceForm } from '@/features/library/StudyChoiceForm';
+import { useStudyActive } from '@/features/studyTime/useStudyActive';
 import { BookCard, forgetCover } from '@/features/books/BookCard';
 import { groupByFolder, OPEN_ALL_UP_TO } from '@/features/books/folders';
 import { NcertDownloadCard, useAskNcertDownload } from '@/features/books/NcertDownloadCard';
@@ -72,6 +73,8 @@ export function BooksPane({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
+  // The system file picker leaves the app, so study time has no "Add book".
+  const studying = useStudyActive();
   const [importing, setImporting] = useState(false);
   const [percent, setPercent] = useState<number | null>(null);
   const [error, setError] = useState<ErrorKey | null>(null);
@@ -230,17 +233,19 @@ export function BooksPane({
           {studyOpen ? <NcertDownloadCard klass={klass} medium={medium} /> : null}
         </View>
       )}
-      <IconButton
-        testID="books-add"
-        icon="plus"
-        layout="row"
-        variant="primary"
-        size="lg"
-        label={t('books.add')}
-        accessibilityLabel={t('books.add')}
-        disabled={importing}
-        onPress={add}
-      />
+      {studying ? null : (
+        <IconButton
+          testID="books-add"
+          icon="plus"
+          layout="row"
+          variant="primary"
+          size="lg"
+          label={t('books.add')}
+          accessibilityLabel={t('books.add')}
+          disabled={importing}
+          onPress={add}
+        />
+      )}
 
       {preparing && !importing ? (
         <View style={styles.status} accessibilityLiveRegion="polite">

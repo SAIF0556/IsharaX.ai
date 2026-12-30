@@ -10,8 +10,10 @@ jest.mock('react-native-notify-kit', () => ({
     createTriggerNotification: jest.fn(),
     cancelNotification: jest.fn(),
     requestPermission: jest.fn(),
+    isChannelBlocked: jest.fn(),
+    getChannel: jest.fn(),
   },
-  AndroidImportance: { HIGH: 4 },
+  AndroidImportance: { HIGH: 4, LOW: 2 },
   TriggerType: { TIMESTAMP: 0 },
   AuthorizationStatus: { DENIED: 0, AUTHORIZED: 1 },
 }));
@@ -26,6 +28,10 @@ const android = {
 
 describe('study time come-back notification', () => {
   beforeEach(() => jest.clearAllMocks());
+
+  it('pins the vibration pattern (Android reads index 0 as an off delay)', () => {
+    expect(STUDY_VIBRATION_PATTERN).toEqual([1, 500, 250, 500, 250, 500]);
+  });
 
   it('uses a valid vibration pattern that differs from the reminder', () => {
     expect(isValidVibrationPattern(STUDY_VIBRATION_PATTERN)).toBe(true);
@@ -79,5 +85,26 @@ describe('study time come-back notification', () => {
     await expect(notifyKitBuzzBackend.requestPermission()).resolves.toBe(true);
     mocked.requestPermission.mockResolvedValueOnce({ authorizationStatus: AuthorizationStatus.DENIED } as never);
     await expect(notifyKitBuzzBackend.requestPermission()).resolves.toBe(false);
+  });
+
+  const allow = () =>
+    mocked.requestPermission.mockResolvedValue({ authorizationStatus: AuthorizationStatus.AUTHORIZED } as never);
+
+  it.each([
+    ['blocked', true, { importance: 4 }, false],
+    ['silenced below high importance', false, { importance: 2 }, false],
+    ['high importance', false, { importance: 4 }, true],
+    ['unknown (before Android 8)', false, null, true],
+  ])('a channel %s', async (_name, blocked, channel, granted) => {
+    allow();
+    mocked.isChannelBlocked.mockResolvedValue(blocked);
+    mocked.getChannel.mockResolvedValue(channel as never);
+
+    await expect(notifyKitBuzzBackend.requestPermission()).resolves.toBe(granted);
+
+    expect(mocked.isChannelBlocked).toHaveBeenCalledWith('study-time');
+    expect(mocked.createChannel.mock.invocationCallOrder[0]!).toBeLessThan(
+      mocked.isChannelBlocked.mock.invocationCallOrder[0]!,
+    );
   });
 });

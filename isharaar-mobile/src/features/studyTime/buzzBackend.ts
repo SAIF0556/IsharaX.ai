@@ -14,7 +14,8 @@ export interface BuzzBackend {
   cancelAll(): Promise<void>;
 }
 
-export const STUDY_VIBRATION_PATTERN: number[] = [500, 250, 500, 250, 500, 250];
+/** Android reads index 0 as an off delay, then on and off in turn. */
+export const STUDY_VIBRATION_PATTERN: number[] = [1, 500, 250, 500, 250, 500];
 
 const CHANNEL_ID = 'study-time';
 const notificationId = (index: number) => `study-come-back-${index}`;
@@ -47,7 +48,18 @@ function notification(index: number, text: BuzzText) {
 export const notifyKitBuzzBackend: BuzzBackend = {
   async requestPermission() {
     const result = await notifee.requestPermission();
-    return result.authorizationStatus >= AuthorizationStatus.AUTHORIZED;
+    if (result.authorizationStatus < AuthorizationStatus.AUTHORIZED) {
+      return false;
+    }
+    // A long press on the banner can silence or block this one channel, which the app-level
+    // answer above does not show. The channel has to exist before it can be asked about.
+    await createChannel();
+    if (await notifee.isChannelBlocked(CHANNEL_ID)) {
+      return false;
+    }
+    // Null before Android 8, which has no channels.
+    const channel = await notifee.getChannel(CHANNEL_ID);
+    return (channel?.importance ?? AndroidImportance.HIGH) >= AndroidImportance.HIGH;
   },
 
   async showNow(text) {
