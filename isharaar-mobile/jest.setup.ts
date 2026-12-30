@@ -37,6 +37,7 @@ jest.mock('@/native/NativeIsharaFocus', () => ({
     isScreenOn: jest.fn(() => true),
     isInCall: jest.fn(() => false),
     confirmDeviceCredential: jest.fn(async () => true),
+    delay: jest.fn((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))),
   },
 }));
 

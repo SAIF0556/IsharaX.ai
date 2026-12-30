@@ -6,6 +6,8 @@ import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import com.facebook.fbreact.specs.NativeIsharaFocusSpec
 import com.facebook.react.bridge.ActivityEventListener
@@ -99,6 +101,11 @@ class IsharaFocusModule(reactContext: ReactApplicationContext) : NativeIsharaFoc
         finishCheck(check, false)
       }
     }
+  }
+
+  // JS timers pause while the app is in the background; this one does not.
+  override fun delay(ms: Double, promise: Promise) {
+    Handler(Looper.getMainLooper()).postDelayed({ promise.resolve(null) }, ms.toLong().coerceAtLeast(0L))
   }
 
   /** Runs on the UI thread. Settles [check] itself when the check cannot be shown. */

@@ -26,6 +26,8 @@ export interface Spec extends TurboModule {
    * Resolves true when it is passed, false when it is cancelled, fails or cannot be shown.
    */
   confirmDeviceCredential(title: string, description: string): Promise<boolean>;
+  /** Resolves after `ms` on a native timer, which keeps running while the app is in the background. */
+  delay(ms: number): Promise<void>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('IsharaFocus');

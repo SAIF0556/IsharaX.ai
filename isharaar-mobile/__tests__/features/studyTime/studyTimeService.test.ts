@@ -37,6 +37,7 @@ function setup(initial: StudySession | null = null, startAt = T0) {
     isScreenOn: jest.fn(() => true),
     isInCall: jest.fn(() => false),
     confirmDeviceCredential: jest.fn(async (_title: string, _description: string) => true),
+    delay: jest.fn(async () => undefined),
   };
   const buzz = {
     requestPermission: jest.fn(async () => true),

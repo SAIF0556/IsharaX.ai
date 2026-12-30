@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import fs from 'fs';
-import { focusDevice } from '@/lib/focus';
+import { createBackgroundTimers, focusDevice } from '@/lib/focus';
 
 type NativeFocusMock = Record<
   | 'startPinning'
@@ -9,7 +9,8 @@ type NativeFocusMock = Record<
   | 'isDeviceSecure'
   | 'isScreenOn'
   | 'isInCall'
-  | 'confirmDeviceCredential',
+  | 'confirmDeviceCredential'
+  | 'delay',
   jest.Mock
 >;
 
@@ -75,5 +76,87 @@ describe('focusDevice', () => {
   it('registers the package in MainApplication', () => {
     const src = fs.readFileSync('android/app/src/main/java/org/isharaar/app/MainApplication.kt', 'utf8');
     expect(src).toContain('add(IsharaFocusPackage())');
+  });
+});
+
+/** A device delay the test settles by hand, standing in for the native timer. */
+function manualDelay() {
+  let finish: () => void = () => undefined;
+  const delay = jest.fn(
+    (_ms: number) =>
+      new Promise<void>(resolve => {
+        finish = resolve;
+      }),
+  );
+  const elapse = async () => {
+    finish();
+    await Promise.resolve();
+  };
+  return { delay, elapse };
+}
+
+describe('createBackgroundTimers', () => {
+  it('createBackgroundTimers runs the callback after the device delay', async () => {
+    const { delay, elapse } = manualDelay();
+    const fn = jest.fn();
+    createBackgroundTimers({ delay }).setTimer(fn, 3000);
+    expect(delay).toHaveBeenCalledWith(3000);
+    expect(fn).not.toHaveBeenCalled();
+    await elapse();
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('createBackgroundTimers does not run a cleared callback', async () => {
+    const { delay, elapse } = manualDelay();
+    const fn = jest.fn();
+    const timers = createBackgroundTimers({ delay });
+    timers.clearTimer(timers.setTimer(fn, 3000));
+    await elapse();
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  it('createBackgroundTimers sleep waits on the device delay', async () => {
+    const { delay, elapse } = manualDelay();
+    const done = jest.fn();
+    const sleeping = createBackgroundTimers({ delay }).sleep(250).then(done);
+    expect(delay).toHaveBeenCalledWith(250);
+    await Promise.resolve();
+    expect(done).not.toHaveBeenCalled();
+    await elapse();
+    await sleeping;
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('focusDevice.delay', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('waits on the native delay', async () => {
+    native.delay.mockResolvedValueOnce(undefined);
+    await expect(focusDevice.delay(3000)).resolves.toBeUndefined();
+    expect(native.delay).toHaveBeenLastCalledWith(3000);
+  });
+
+  it('focusDevice.delay falls back to a JS timer when the native call fails', async () => {
+    jest.useFakeTimers();
+    const failures = [
+      () => native.delay.mockRejectedValueOnce(new Error('x')),
+      () =>
+        native.delay.mockImplementationOnce(() => {
+          throw new Error('x');
+        }),
+    ];
+    for (const fail of failures) {
+      fail();
+      const done = jest.fn();
+      const waiting = focusDevice.delay(3000).then(done);
+      await jest.advanceTimersByTimeAsync(2999);
+      expect(done).not.toHaveBeenCalled();
+      await jest.advanceTimersByTimeAsync(1);
+      await waiting;
+      expect(done).toHaveBeenCalledTimes(1);
+    }
   });
 });

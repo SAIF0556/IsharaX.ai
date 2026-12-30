@@ -2,7 +2,7 @@ import { settings } from '@/data/kv/settings';
 import { notifyKitBuzzBackend } from '@/features/studyTime/buzzBackend';
 import { createGrownUpGate, type GrownUpGate } from '@/features/studyTime/grownUpGate';
 import { createStudyTimeService, type StudyTimeService } from '@/features/studyTime/studyTimeService';
-import { focusDevice } from '@/lib/focus';
+import { createBackgroundTimers, focusDevice } from '@/lib/focus';
 import i18next from 'i18next';
 
 let service: StudyTimeService | undefined;
@@ -12,6 +12,7 @@ export function studyTime(): StudyTimeService {
   service ??= createStudyTimeService({
     store: settings,
     device: focusDevice,
+    ...createBackgroundTimers(focusDevice),
     buzz: notifyKitBuzzBackend,
     text: () => ({
       title: i18next.t('study.notifTitle'),
