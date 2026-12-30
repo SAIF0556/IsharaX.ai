@@ -53,10 +53,10 @@ Keep the internal test keystore backed up: a build signed with another key needs
 Play lists more than one app signing key. The current key is **Quantum-ready (beta)**: a classical part (above) and a
 post-quantum part (SHA-1 `CF:B6:1F:53:BC:1D:A8:89:D9:60:01:29:57:0C:DA:BE:9D:8D:40:53`, not registered). The
 previous key (SHA-256 `2F:3D:C9:70:AF:8B:0F:7F:23:77:1A:D8:38:14:47:17:F7:6A:02:35:E5:1E:3E:84:4A:F1:9E:7F:25:8F:55:71`)
-is the one Play's Digital Asset Links snippet names, so phones may see Play builds signed with it. Build 6 sign-up failed
-with only the `0B:1F` client registered; the `99:26` client was added on 30 Dec 2026. Which key a phone sees has not been
-checked on a device yet: with USB debugging on, `adb shell dumpsys package org.isharaar.app | grep -A2 -i signatures`, or
-pull the APK and run `apksigner verify --print-certs`. Register every SHA-1 Play lists under App signing.
+is the one Play's Digital Asset Links snippet names, and phones get Play builds signed with it. Build 6 sign-up failed
+with only the `0B:1F` client registered and worked once the `99:26` client was added (30 Dec 2026). To see which key a
+phone has, with USB debugging on: `adb shell dumpsys package org.isharaar.app | grep -A2 -i signatures`, or pull the APK
+and run `apksigner verify --print-certs`. Register every SHA-1 Play lists under App signing.
 
 ## 3. Turn it on and test
 
