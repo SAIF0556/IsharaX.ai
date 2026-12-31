@@ -220,6 +220,10 @@ The pilot class can start as soon as the Review Board has approved the assets it
   - The Story Sign is cut from the matching NCERT–ISLRTC e-content chapter video, or from an ISLRTC ISL book where one fits.
   - A chapter without suitable footage gets a new Deaf storyteller recording in Phase 5.
   - Example sentences for chapter words also come from the e-content where it has them.
+- **Generated silent, captioned explanations for Classes 2–5 (Science, Social Science, EVS)** — extend `isharaar-explainers` beyond its initial Class 6–10 scope so younger learners also get short, captioned visual explanations alongside Story Signs and line-art lessons:
+  - Widen the allowed class range from `6–10` to include **Classes 2–5** (`EXPLAINER_CLASSES` in `isharaar-content-pipeline/src/authoring/explainers/plan.ts`, `storyboardSchema` in `isharaar-explainers/src/storyboard/schema.ts`, `src/generate/cli.ts`, and `src/generate/prompt.ts`).
+  - Expand `SUBJECTS` / `EXPLAINER_SUBJECTS` to include **`science`**, **`socialScience`**, and **`evs`** (in addition to `maths`, `physics`, `chemistry`, `biology`).
+  - Add vetted primary-grade scene templates alongside `processLoop` (which already covers simple cycles like water cycle or plant growth) — e.g., simple labeled diagrams, timelines, or compare/sort steps — keeping code-verified inputs and **no free-form LLM drawing**. All generated storyboards remain `unreviewed` drafts until approved by the Deaf Content Review Board.
 - **Pack manager**: download over Wi-Fi only (default), pause/resume, storage meter, delete by chapter, and an "auto-free space" limit (default 500 MB, user-adjustable).
 - **Hindi scanning**: Devanagari OCR; Hindi lemmatisation via a curated dictionary (e.g., दौड़ रहा था → दौड़ना).
 - **Sentence Mode**: tap a sentence to see the key content words chained in order, plus the ISL time marker (e.g., PAST) when the tense demands it; clearly labelled "word help," not a translation of the sentence.
