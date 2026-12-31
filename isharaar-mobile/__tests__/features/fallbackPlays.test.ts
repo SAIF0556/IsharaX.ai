@@ -64,4 +64,26 @@ describe('fallbackPlays tracker', () => {
     await expect(tracker.flush()).resolves.toEqual({ sent: 0 });
     expect(tracker.getQueued()).toEqual({ '1HlVKoZDl9S9HqAdOmXKfKAdhLl3jfbhP': 1 });
   });
+
+  it('sends nothing by default, even once the account server has an address', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, status: 200, text: async () => '{}' } as Response);
+    try {
+      await jest.isolateModulesAsync(async () => {
+        const config = jest.requireActual('@/features/online/account/config');
+        jest.doMock('@/features/online/account/config', () => ({
+          ...config,
+          ACCOUNT_API_BASE_URL: 'https://api.example.org',
+          FALLBACK_PLAYS_BASE_URL: config.accountSwitches('https://api.example.org').fallbackPlaysBaseUrl,
+        }));
+        const { createFallbackPlayTracker: create } = require('@/features/library/fallbackPlays') as typeof import('@/features/library/fallbackPlays');
+        const tracker = create({ store: memoryStore(), now: () => 20_000 });
+        tracker.record('1HlVKoZDl9S9HqAdOmXKfKAdhLl3jfbhP');
+        await expect(tracker.flush()).resolves.toEqual({ sent: 0 });
+      });
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      jest.dontMock('@/features/online/account/config');
+      fetchSpy.mockRestore();
+    }
+  });
 });
