@@ -2,9 +2,12 @@
 
 Learner-plane API for IsharaX.ai: accounts, roles, parent / student / teacher details and the consent ledger.
 It is a separate package on purpose. Under [ADR-0001](../isharaar-infra/docs/adr/0001-two-plane-architecture.md)
-it must never share code, a database or credentials with `isharaar-content-pipeline`, and it is deployed to
-India (`ap-south-1`) only. **Nothing here is deployed**, and the `learner-*` infra roots must not be applied
-until BE-OP.1 is approved.
+it must never share code, a database or credentials with `isharaar-content-pipeline`, and it belongs in
+India (`ap-south-1`) only. The `learner-*` infra roots must not be applied until BE-OP.1 is approved.
+
+**What runs today:** a free Render service in Singapore with a Supabase database in Mumbai. No released app sends anything to
+it. [ADR-0002](../isharaar-infra/docs/adr/0002-sign-in-records-on-render.md) (proposed) allows that setup for **adult sign-in
+records only**. Learner data and the full account need hosting in India first.
 
 Node 22.18+, TypeScript (run natively), Fastify, Postgres, `jose`, `zod`.
 
@@ -44,6 +47,10 @@ Never run the e2e server anywhere real.
 5. **Student mode** needs no PIN, and so no role token. It can reach nothing under `/v1/students`, `/v1/parents`,
    `/v1/teachers` or `/v1/consents`.
 
+**Sign-in records are separate from all of this.** `POST /v1/sign-ins` saves an adult who agreed (account, first role, device,
+`terms` consent) and gives back no token, so it opens nothing. `POST /v1/sign-ins/delete` erases the whole account at once,
+with a fresh Google token as proof.
+
 Every protected call re-reads the role from the database, so removing a role takes effect at once. The permission table
 is in `src/rbac.ts` (the mobile copy in `isharaar-mobile/src/features/tutors/rbac.ts` mirrors the tutor rows).
 
@@ -52,6 +59,8 @@ is in `src/rbac.ts` (the mobile copy in `isharaar-mobile/src/features/tutors/rba
 | | Needs | |
 |---|---|---|
 | `POST /v1/auth/google`, `/refresh`, `/logout` | – | Refresh reuse revokes the whole token family |
+| `POST /v1/sign-ins` | – (Google token) | Saves one agreed sign-in. Safe to repeat. Stores no client address |
+| `POST /v1/sign-ins/delete` | – (Google token) | Erases the account now. Always 204, so it never says whether one existed |
 | `PUT /v1/auth/pin` | access | First PIN: access only. Change: current PIN or fresh Google |
 | `POST /v1/auth/role-unlock` | access | → `roleToken` |
 | `GET /v1/me` | access | Account, roles, profiles |
@@ -89,6 +98,9 @@ advertising aimed at children; consent per purpose; withdrawal as easy as giving
 
 To make someone an admin (no API does this): they sign in once, then
 `DATABASE_URL=… npm run grant-admin -- their@email`. They still need a PIN to unlock the role.
+
+To erase an account after an email request: `DATABASE_URL=… npm run delete-account -- their@email`. It stops unless exactly one
+account matches, asks for the address again, and cannot be undone. Only the audit log keeps the account's random id.
 
 Errors are `{ "error": { "code", "message", … } }`.
 

@@ -6,7 +6,7 @@
 import { createMMKV } from 'react-native-mmkv';
 import { isValidDriveId } from '@/features/library/driveUrl';
 import { createFetchApiClient, type ApiClient } from '@/features/online/account/apiClient';
-import { ACCOUNT_API_BASE_URL } from '@/features/online/account/config';
+import { FALLBACK_PLAYS_BASE_URL } from '@/features/online/account/config';
 
 const STORAGE_KEY = 'queuedCounts';
 const MAX_QUEUED_IDS = 1000;
@@ -86,7 +86,7 @@ export function createFallbackPlayTracker(deps: FallbackPlayTrackerDeps = {}) {
     if (deps.client) {
       return deps.client;
     }
-    const baseUrl = deps.baseUrl ?? ACCOUNT_API_BASE_URL;
+    const baseUrl = deps.baseUrl ?? FALLBACK_PLAYS_BASE_URL;
     return baseUrl.length > 0 ? createFetchApiClient(baseUrl, 5_000) : null;
   }
 

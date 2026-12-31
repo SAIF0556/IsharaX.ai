@@ -3,6 +3,9 @@
 For **development and test data**. Free plans sleep or pause, and neither is promised to be in India. Do not put real
 learners' data here without deciding hosting, region and compliance first.
 
+**One exception is proposed:** adult sign-in records, under [ADR-0002](../../isharaar-infra/docs/adr/0002-sign-in-records-on-render.md).
+It must be signed before a released app is pointed here.
+
 The API is a Node server, so it needs a host; Supabase only provides the Postgres database.
 
 ## 1. Supabase (database)
@@ -33,6 +36,10 @@ paused until you restore it.
 
 ## 3. Point the app at it
 
+For a released app, follow W-12 in `isharaar-mobile/docs/plans/2026-12-31-account-sign-in-sync.md`: the privacy policy, the
+Play Data safety form and ADR-0002 come first. The address turns on sign-in records only; the full account has its own switch
+in the same file and must stay off while this server is outside India.
+
 In `isharaar-mobile/src/features/online/account/config.ts` set
 `ACCOUNT_API_BASE_URL = 'https://<name>.onrender.com'` (release builds only allow HTTPS, which Render provides), and rebuild.
 The app's `GOOGLE_WEB_CLIENT_ID` must be the same id as the server's `GOOGLE_CLIENT_IDS`.
@@ -41,7 +48,11 @@ The app's `GOOGLE_WEB_CLIENT_ID` must be the same id as the server's `GOOGLE_CLI
 
 - **Make yourself an admin** (no API does this): sign in once from the app, then, from your computer:
   `DATABASE_URL='<the same string>' npm run grant-admin -- you@example.com`
-- **Throttling** is on: 300 requests a minute per client address, 30 for sign-in, refresh, PIN and role-unlock.
+- **Delete someone who asks by email**: check that the email came from the same address, then run
+  `DATABASE_URL='<the same string>' npm run delete-account -- them@example.com`. It cannot be undone.
+- **A paused database** (a free project unused for a week) makes `/healthz` fail. Restore it in Supabase. Phones keep waiting
+  sign-ins and send them at a later start of the app.
+- **Throttling** is on: 300 requests a minute per client address, 30 for sign-in, sign-in records, refresh, PIN and role-unlock.
   Schools sharing one address could hit it; raise `DEFAULT_RATE_LIMITS` in `src/app.ts` if so.
 - **Backups**: the free plan has none you can rely on. Export what matters.
 - **Moving later**: nothing here is tied to Supabase or Render. Any Postgres 15+ and any Node 22.18+ host will do; set the same

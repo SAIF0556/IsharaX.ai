@@ -4,7 +4,8 @@ import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { space } from '@/design/tokens';
 import { GOOGLE_SIGN_IN_CONFIGURED, googleAuth } from '@/features/auth';
-import { account as accountService, ACCOUNT_API_CONFIGURED } from '@/features/online/account';
+import { account as accountService, ACCOUNT_API_CONFIGURED, SIGN_IN_SYNC_CONFIGURED } from '@/features/online/account';
+import { SignInRecordSection } from '@/features/online/account/SignInRecordSection';
 import { useTranslation } from '@/i18n';
 import { getBuildEnv } from '@/lib/secure';
 
@@ -76,6 +77,7 @@ export function AccountRow() {
             accessibilityLabel={t('auth.signOut')}
             onPress={() => runAuth('signOut')}
           />
+          {SIGN_IN_SYNC_CONFIGURED ? <SignInRecordSection key={account.id} /> : null}
         </>
       ) : (
         <>

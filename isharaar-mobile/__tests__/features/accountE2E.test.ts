@@ -7,8 +7,10 @@
  * Skipped unless ACCOUNT_E2E_URL is set. The server uses a fake Google verifier, so the "ID token" below is
  * `sub|email|verified`. It plays a parent's whole onboarding and then reads the result back as that parent.
  */
+import type { SignInRecord } from '@/data/kv/settings';
 import { createAccountService } from '@/features/online/account/accountService';
 import { createFetchApiClient, type ApiClient } from '@/features/online/account/apiClient';
+import { createSignInSync } from '@/features/online/account/signInSync';
 import { syncAfterConsent } from '@/features/online/account/onboardingSync';
 import { syncTeacherProfile } from '@/features/online/account/teacherSync';
 
@@ -122,6 +124,35 @@ suite('the phone against the real account server', () => {
     const reader = await readBack(client, 'e2e-teacher', 'teacher', '444444');
     expect(await reader.get<TeacherView>('/v1/teachers/me')).toMatchObject({ fullName: 'Ravi Kumar', status: 'pending', phone: '9876543210', whatsappOptIn: true, classes: [6, 7], teachingMode: 'both' });
     await expect(reader.get('/v1/students')).rejects.toMatchObject({ status: 403, code: 'forbidden' });
+  });
+
+  it('saves an agreed sign-in with no PIN, once, and erases it when asked', async () => {
+    const client = createFetchApiClient(URL_ ?? '');
+    const google = { id: 'e2e-signin', email: 'e2e-signin@example.com' };
+    const idToken = `${google.id}|${google.email}|verified`;
+    let record: SignInRecord | undefined;
+    const sync = createSignInSync({
+      client,
+      auth: { current: () => google, idToken: async () => idToken, subscribe: () => () => undefined },
+      store: { getSignInRecord: () => record, setSignInRecord: r => { record = r; }, clearSignInRecord: () => { record = undefined; } },
+      deviceId: () => 'install-e2e',
+      device: () => ({ platform: 'android', appVersion: '0.3.0', osVersion: '36', locale: 'en-IN' }),
+      wait: async () => undefined,
+    });
+    const signIn = () =>
+      client.request<{ user: { id: string; email: string; roles: string[]; hasPin: boolean } }>('POST', '/v1/auth/google', { body: { idToken, deviceId: 'reader' } });
+
+    sync.agree('teacher');
+    await sync.flush();
+    expect(sync.status()).toBe('sent');
+    const saved = (await signIn()).user;
+    expect(saved).toMatchObject({ email: google.email, roles: ['teacher'], hasPin: false });
+
+    expect(await sync.deleteOnline()).toBe(true);
+    expect(sync.status()).toBe('declined');
+    const after = (await signIn()).user;
+    expect(after.id).not.toBe(saved.id);
+    expect(after.roles).toEqual([]);
   });
 
   it('answers “offline” when the server is not there', async () => {

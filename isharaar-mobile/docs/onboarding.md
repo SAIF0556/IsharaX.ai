@@ -81,7 +81,14 @@ The PIN setup and PIN gate screens, and every gate that used them, are gone:
 below). **Switched off in this build**: `ACCOUNT_API_BASE_URL` in `src/features/online/account/config.ts` is empty. While it
 is empty the app never contacts a server, and everything above works exactly as before.
 
-With the URL set, a **parent or teacher** (not a student) goes through two extra steps and their details are saved to their
+There are **two separate switches** in that file:
+
+| Switch | Turns on | State |
+|---|---|---|
+| `ACCOUNT_API_BASE_URL` set | Sign-in records only (section 7) | Empty. Set it only through W-12 in `plans/2026-12-31-account-sign-in-sync.md` |
+| `FULL_ACCOUNT_ENABLED` as well | Everything in this section: PIN, parent details, learner records, teacher profiles | `false`. Needs its own policy, consent and hosting in India first |
+
+With both on, a **parent or teacher** (not a student) goes through two extra steps and their details are saved to their
 account:
 
 ```
@@ -133,6 +140,31 @@ cd isharaar-learner-api && PORT=18090 npm run e2e-server          # scratch data
 cd isharaar-mobile      && ACCOUNT_E2E_URL=http://127.0.0.1:18090 npx jest accountE2E
 ```
 
-To turn it on for real: deploy `isharaar-learner-api` (learner plane, India only, after BE-OP.1), set the real
-`GOOGLE_WEB_CLIENT_ID` in both the app and the server's `GOOGLE_CLIENT_IDS`, and fill in `ACCOUNT_API_BASE_URL`.
+To turn the full account on for real: deploy `isharaar-learner-api` in India (learner plane, after BE-OP.1), set the real
+`GOOGLE_WEB_CLIENT_ID` in both the app and the server's `GOOGLE_CLIENT_IDS`, fill in `ACCOUNT_API_BASE_URL`, and set
+`FULL_ACCOUNT_ENABLED`.
+
+## 7. Saving an adult's sign-in online
+
+**Status:** built and tested, including against the real server code. Switched off (see section 6). Not seen on a phone yet.
+
+After Google sign-in, a parent or teacher is asked once whether the sign-in may be saved online. *Agree and save* and *Not now*
+both go straight on; nothing waits for the server. A student is never asked here.
+
+- **Sent:** a fresh Google token, the role, the notice version, a random install id, platform, app and Android version,
+  language. **Never sent:** anything about a learner.
+- **Kept on the phone:** the answer for this Google account (`signInRecord` in `src/data/kv/settings.ts`): `declined`,
+  `pending` or `sent`. It is removed when the account signs out or changes. The token is never stored or logged.
+- **Sending:** in the background after *Agree*, after Google confirms the login at app start, and when the Parent Area opens.
+  Up to 3 tries each time, 60 seconds per request, because the free server needs about 20 seconds to wake.
+- **Parent Area → Google account** shows the state, asks people who signed in before this existed (they pick parent or teacher),
+  and deletes the online record. Agreeing and deleting there ask for the phone's screen lock when it has one.
+- **Changing the card's text?** Change `SIGN_IN_NOTICE_VERSION` in `signInSync.ts` too. Everyone is then asked again.
+
+| Part | File (`src/features/online/account/`) |
+|---|---|
+| Answer, sending, retries, deletion | `signInSync.ts` |
+| The question | `SignInConsentCard.tsx`, shown by `onboarding/SignInScreen.tsx` |
+| State and deletion in the Parent Area | `SignInRecordSection.tsx`, shown by `auth/AccountRow.tsx` |
+| Server side | `isharaar-learner-api/src/routes/signIns.ts`, `src/db/deleteAccount.ts` |
 

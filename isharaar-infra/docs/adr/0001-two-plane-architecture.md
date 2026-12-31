@@ -4,6 +4,7 @@
 - **Date:** 2026-09-26
 - **Task:** BE-1.1 "Two-plane architecture, IaC and environments" (Backend Technical Document v1.0)
 - **Author:** Platform Lead
+- **Exception:** [ADR-0002](0002-sign-in-records-on-render.md) (proposed) lets adult sign-in records pass through Singapore
 - **Related:** BE-2.7, BE-2.8, BE-OP.1, BE-SEC.2, BE-SEC.3, BE-OPS.1, BE-OPS.2, BE-OPS.4
 
 ## Context

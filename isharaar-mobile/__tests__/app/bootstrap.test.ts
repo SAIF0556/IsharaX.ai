@@ -42,6 +42,16 @@ jest.mock('@/features/auth', () => ({
   googleAuth: () => ({ restore: () => mockGoogleRestore() }),
 }));
 
+const mockSignInFlush = jest.fn(async () => {});
+let mockSignInSyncOn = false;
+jest.mock('@/features/online/account', () => ({
+  ACCOUNT_API_CONFIGURED: false,
+  get SIGN_IN_SYNC_CONFIGURED() {
+    return mockSignInSyncOn;
+  },
+  signInSync: () => ({ flush: () => mockSignInFlush() }),
+}));
+
 jest.mock('@/data/kv/settings', () => ({
   settings: {
     getLanguage: () => 'en',
@@ -64,6 +74,7 @@ beforeEach(() => {
   mockRunRetention.mockResolvedValue(null);
   mockRemindersSync.mockResolvedValue(undefined);
   mockGoogleRestore.mockResolvedValue(undefined);
+  mockSignInSyncOn = false;
 });
 
 describe('boot', () => {
@@ -92,6 +103,28 @@ describe('boot', () => {
 
     await expect(boot()).resolves.toEqual({ kind: 'ready' });
     await Promise.resolve();
+  });
+});
+
+describe('a sign-in waiting to be saved online', () => {
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+
+  it('is sent after Google has confirmed the saved login', async () => {
+    mockSignInSyncOn = true;
+    let confirmed!: () => void;
+    mockGoogleRestore.mockReturnValueOnce(new Promise<void>(resolve => (confirmed = resolve)));
+    await boot();
+    await settle();
+    expect(mockSignInFlush).not.toHaveBeenCalled();
+    confirmed();
+    await settle();
+    expect(mockSignInFlush).toHaveBeenCalledTimes(1);
+  });
+
+  it('is left alone while the account server is off', async () => {
+    await boot();
+    await settle();
+    expect(mockSignInFlush).not.toHaveBeenCalled();
   });
 });
 
