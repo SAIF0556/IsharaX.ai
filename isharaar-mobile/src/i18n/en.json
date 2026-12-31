@@ -1019,7 +1019,7 @@
     "roleQuestion": "You are a…",
     "agree": "Agree and save",
     "notNow": "Not now",
-    "declined": "Your sign-in is kept on this phone only.",
+    "declined": "You chose not to save your sign-in online.",
     "pending": "Waiting to save your sign-in online. It will be sent when the internet works.",
     "sent": "Your sign-in is saved online.",
     "save": "Save my sign-in online",

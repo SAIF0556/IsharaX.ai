@@ -61,12 +61,17 @@ export function createSignInSync(deps: SignInSyncDeps) {
     return record?.state === 'pending' ? record : undefined;
   };
 
-  // Signing out promises to remove the saved Google id, and that includes the copy in this record.
-  auth.subscribe(account => {
+  // Signing out promises to remove the saved Google id, and that includes the copy in this record. Google may also have
+  // ended the login at start-up, before this was created, so check once now.
+  const forgetUnlessFrom = (accountId: string | undefined) => {
     const record = store.getSignInRecord();
-    if (record && record.googleId !== account?.id) {
+    if (record && record.googleId !== accountId) {
       store.clearSignInRecord();
     }
+  };
+  forgetUnlessFrom(auth.current()?.id);
+  auth.subscribe(account => {
+    forgetUnlessFrom(account?.id);
     emit();
   });
 

@@ -196,7 +196,8 @@ describe('the Google account in the Parent Area', () => {
   it('lets someone who said no change their mind', async () => {
     mockStatus = 'declined';
     await render(<AccountRow />);
-    expect(screen.getByText('Your sign-in is kept on this phone only.')).toBeTruthy();
+    // Not "only on this phone": an earlier install, or a deletion that failed, may have left a record online.
+    expect(screen.getByText('You chose not to save your sign-in online.')).toBeTruthy();
     await press('sign-in-record-save');
     expect(screen.getByTestId('sign-in-record-agree')).toBeTruthy();
   });

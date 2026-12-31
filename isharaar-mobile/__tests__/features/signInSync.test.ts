@@ -214,6 +214,12 @@ describe('when the Google account changes', () => {
     expect(s.sync.status()).toBe('signed-out');
   });
 
+  it('forgets an old answer at start-up when that account is no longer signed in', () => {
+    expect(setup({ account: null, saved: saved('sent') }).record()).toBeUndefined();
+    expect(setup({ account: OTHER, saved: saved('sent') }).record()).toBeUndefined();
+    expect(setup({ saved: saved('sent') }).record()).toEqual(saved('sent'));
+  });
+
   it('asks the next account for itself, and ignores a late reply about the last one', async () => {
     const s = setup({ saved: saved('pending') });
     const release = s.holdServer();
