@@ -47,6 +47,14 @@ describe('the consent notice', () => {
     expect(consent.selfPoint2).toMatch(said);
   });
 
+  it.each([
+    ['en', en.consent, 'uninstalling the app removes everything from this phone.'],
+    ['hi', hi.consent, 'ऐप हटाने पर इस फ़ोन से सब कुछ मिट जाता है।'],
+  ])('does not promise in %s that uninstalling also erases a sign-in saved online', (_lang, consent, said) => {
+    expect(consent.parentPoint3).toContain(said);
+    expect(consent.selfPoint3).toContain(said);
+  });
+
   it('has a new version, so a stored consent shows which text was agreed to', () => {
     expect(CONSENT_NOTICE_VERSION).toBe('local-core-v2');
   });
