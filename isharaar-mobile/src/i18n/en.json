@@ -1009,5 +1009,25 @@
     "newWords_other": "Find {{count}} of your new words in your book",
     "mirrorAgain": "Try signing “{{word}}” in the mirror again",
     "chapterGame": "A new game from chapter {{chapter}} is ready"
+  },
+  "signInSync": {
+    "title": "Save your sign-in online?",
+    "what": "We keep your Google email and ID, whether you are a parent or a teacher, and this phone's app version, Android version and language.",
+    "where": "Our server is in Singapore and our database is in India.",
+    "learner": "Nothing about your learner is sent.",
+    "delete": "You can delete it any time in the Parent Area.",
+    "roleQuestion": "You are a…",
+    "agree": "Agree and save",
+    "notNow": "Not now",
+    "declined": "Your sign-in is kept on this phone only.",
+    "pending": "Waiting to save your sign-in online. It will be sent when the internet works.",
+    "sent": "Your sign-in is saved online.",
+    "save": "Save my sign-in online",
+    "remove": "Delete my online record",
+    "removeTitle": "Delete your online record?",
+    "removeBody": "Your email, Google ID and phone details are erased from our database. The learner's words and stars on this phone stay.",
+    "removing": "Deleting… this can take a minute.",
+    "removed": "Your online record is deleted.",
+    "removeFailed": "Your online record was not deleted. Check the internet and try again, or email us from Help and feedback."
   }
 }

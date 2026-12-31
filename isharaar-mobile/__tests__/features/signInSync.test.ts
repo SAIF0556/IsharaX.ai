@@ -1,6 +1,5 @@
-import type { SignInRecord } from '@/data/kv/settings';
-import type { GoogleAccount } from '@/features/auth';
-import { ApiError, createApiClient, NetworkError, type ApiClient, type RequestOptions } from '@/features/online/account/apiClient';
+import type { GoogleAccount, SignInRecord } from '@/data/kv/settings';
+import { ApiError, createApiClient, NetworkError, type ApiClient, type ApiClientDeps, type RequestOptions } from '@/features/online/account/apiClient';
 import { createSignInSync, SIGN_IN_NOTICE_VERSION, SIGN_IN_TIMEOUT_MS } from '@/features/online/account/signInSync';
 import { getLogSnapshot } from '@/lib/logger';
 
@@ -173,12 +172,12 @@ describe('sending', () => {
   it('waits long enough for a server that takes 20 seconds to wake', async () => {
     jest.useFakeTimers();
     try {
-      const slowFetch = ((_url: string, init: RequestInit) =>
+      const slowServer = ((_url: string, init: RequestInit) =>
         new Promise((resolve, reject) => {
           init.signal!.addEventListener('abort', () => reject(new Error('aborted')));
           setTimeout(() => resolve({ ok: true, status: 200, text: async () => '{"recorded":true}' }), 20_000);
-        })) as unknown as typeof fetch;
-      const client = createApiClient({ baseUrl: 'https://api.example.org', fetch: slowFetch, timeoutMs: SIGN_IN_TIMEOUT_MS });
+        })) as unknown as ApiClientDeps['fetch'];
+      const client = createApiClient({ baseUrl: 'https://api.example.org', fetch: slowServer, timeoutMs: SIGN_IN_TIMEOUT_MS });
       const reply = client.request('POST', '/v1/sign-ins', { body: {} });
       await jest.advanceTimersByTimeAsync(20_000);
       await expect(reply).resolves.toEqual({ recorded: true });

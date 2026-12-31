@@ -50,6 +50,23 @@ describe('settings service (MMKV v4)', () => {
     expect(store.getAllKeys().sort()).toEqual(['currentProfileId', 'lang']);
   });
 
+  it('keeps the answer about saving a sign-in online, and treats a damaged one as not answered', () => {
+    const store = createMMKV({ id: `sign-in-${Math.random()}` });
+    const s = createSettings(store);
+    expect(s.getSignInRecord()).toBeUndefined();
+    const sent = { googleId: 'g', role: 'parent', noticeVersion: 'v1', state: 'sent' } as const;
+    s.setSignInRecord(sent);
+    expect(s.getSignInRecord()).toEqual(sent);
+    for (const damaged of ['not json', '{}', JSON.stringify({ ...sent, state: 'odd' }), JSON.stringify({ ...sent, role: null })]) {
+      store.set('signInRecord', damaged);
+      expect(s.getSignInRecord()).toBeUndefined();
+    }
+    s.setSignInRecord({ ...sent, role: null, state: 'declined' });
+    expect(s.getSignInRecord()?.state).toBe('declined');
+    s.clearSignInRecord();
+    expect(store.getAllKeys()).toEqual([]);
+  });
+
   it('clamps the auto-free limit', () => {
     const s = fresh();
     s.setAutoFreeLimitMB(10);
