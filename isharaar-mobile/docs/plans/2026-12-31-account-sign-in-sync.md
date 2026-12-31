@@ -71,7 +71,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-1 · high · server: record a sign-in in one request
 
-- **Status:** Planned
+- **Status:** Done. The account and device writes it shares with `src/routes/auth.ts` are in the new `src/accounts.ts`
 - **Where:** new `isharaar-learner-api/src/routes/signIns.ts`, registered next to `registerAuthRoutes` in `src/app.ts`
   so that it gets the tighter `authPerMinute` limit
 - **Problem:** no route can record a consent without a PIN.
@@ -90,7 +90,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-2 · blocker · server: delete a sign-in record
 
-- **Status:** Planned
+- **Status:** Done
 - **Where:** new `src/db/deleteAccount.ts`; route in `src/routes/signIns.ts`
 - **Problem:** `DELETE /v1/me` (`src/routes/me.ts:88`) needs a PIN and only marks the account `deletion_pending`. A comment
   at `src/routes/students.ts:174` mentions a purge job, but none exists, so nothing is ever erased.
@@ -106,7 +106,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-3 · medium · server: delete on an email request
 
-- **Status:** Planned
+- **Status:** Done
 - **Where:** new `src/db/delete-account-cli.ts`; script `delete-account` in `package.json`; model on
   `src/db/grant-admin-cli.ts`
 - **Problem:** someone who has uninstalled the app can only ask by email.
@@ -117,7 +117,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-4 · blocker · app: separate this from the full account
 
-- **Status:** Planned
+- **Status:** Done
 - **Where:** `src/features/online/account/config.ts:12-13`; `src/features/library/fallbackPlays.ts:89`
 - **Problem:** one constant turns on everything: the PIN, parent details, learner records, teacher profiles and the
   Drive-fallback play counts. `fallbackPlays.ts:89` reads the URL directly, so it would start sending even with the rest off.
@@ -132,7 +132,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-5 · high · app: send it in the background and retry
 
-- **Status:** Planned
+- **Status:** Done. Also checked against the real server code with the opt-in `accountE2E` test
 - **Where:** new `src/features/online/account/signInSync.ts`; new keys in `src/data/kv/settings.ts`; start-up call beside
   `src/app/bootstrap.ts:82`
 - **Problem:** the client gives up after 15 s (`src/features/online/account/apiClient.ts:40`), but the sleeping Render server
@@ -142,8 +142,8 @@ Green means exit 0, except for the three known server failures above. No new fai
   - `agree(role)` stores `pending` and starts a send. It returns at once.
   - `flush()` runs after `agree`, at app start (after `googleAuth().restore()`), and when the Parent Area opens. One at a
     time. It asks Google for a fresh token and allows 60 s for the request.
-  - No token, no network, 429 or 5xx: stay `pending`, and try up to 3 times in one app session with growing waits.
-    Any other 4xx: stay `pending`, log only the error code, and wait for the next app start.
+  - No token, no network, 429 or 5xx: stay `pending`, and try up to 3 times per send (after 5 and then 30 seconds).
+    Any other 4xx: stay `pending`, log only the error code, and wait for the next app start or Parent Area visit.
   - Clear the stored choice when the account signs out or changes, so the "sign out removes the saved ID" promise stays
     true. A reply that arrives after the account changed is ignored.
 - **Test:** success; offline then success at next start; a 20 s reply succeeds; account change during a request; two
@@ -152,7 +152,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-6 · high · app: ask for agreement
 
-- **Status:** Planned
+- **Status:** Done, tested in Jest only. Not seen on a phone or emulator, so the 200% font size check is still open
 - **Where:** new `src/features/online/account/SignInConsentCard.tsx`; `src/features/onboarding/SignInScreen.tsx:35`
 - **Problem:** the policy promises to ask for agreement before any of this is used.
 - **Fix:** after Google succeeds for a parent or teacher, show the card, then continue whichever button is pressed.
@@ -174,7 +174,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-7 · high · app: Parent Area card, status and deletion
 
-- **Status:** Planned
+- **Status:** Done, tested in Jest only. Not seen on a phone or emulator
 - **Where:** `src/features/auth/AccountRow.tsx`, shown at `src/features/parent/ParentAreaScreen.tsx:229`
 - **Problem:** existing sign-ins only pass through onboarding once, so they would never be asked.
 - **Fix:**
@@ -191,7 +191,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-8 · medium · app: correct the consent notice
 
-- **Status:** Planned
+- **Status:** Done. The third point of the notice changed too: uninstalling removes everything "from this phone"
 - **Where:** `consent.parentPoint2` and `consent.selfPoint2` in both language files; `CONSENT_NOTICE_VERSION` in
   `src/features/consent/consentRules.ts:16`
 - **Problem:** the notice says the app goes online "only" for videos, books and Google sign-in.
@@ -202,7 +202,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-9 · blocker · policy: privacy and deletion pages
 
-- **Status:** Planned
+- **Status:** Written in this repository. **Not published**
 - **Where:** `pages-site/isharaAR/privacy/index.html:57-65`, `:71`, `:92` and `:95`;
   `pages-site/isharaAR/delete-account/index.html:41`
 - **Problem:** the pages say no Google details reach a server and that there is no account to delete.
@@ -218,7 +218,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-10 · blocker · policy: Play Data safety answers
 
-- **Status:** Planned
+- **Status:** Drafted. **Not submitted**
 - **Where:** `docs/legal/pages-site-CHECKLIST.md`, section (c)
 - **Fix:** draft: Email address, User IDs, and Device or other IDs (the random install id) are collected, optional, for
   account management, encrypted in transit, and can be deleted. The owner checks each answer against the live form.
@@ -226,7 +226,7 @@ Green means exit 0, except for the three known server failures above. No new fai
 
 ### W-11 · medium · docs: hosting exception and guides
 
-- **Status:** Planned
+- **Status:** Done. ADR-0002 is **not signed**
 - **Where:** new `isharaar-infra/docs/adr/0002-sign-in-records-on-render.md` (status Proposed); `docs/onboarding.md`;
   `isharaar-learner-api/README.md` and `docs/deploy-supabase-render.md`; the PRD
 - **Problem:** ADR-0001 allows learner-plane hosting in Mumbai only, and the deploy guide calls this setup a test setup.
@@ -247,10 +247,18 @@ Green means exit 0, except for the three known server failures above. No new fai
   5. Set `ACCOUNT_API_BASE_URL = 'https://isharax-ai.onrender.com'` and change `accountServerOff.test.ts` in the same
      commit: the URL is set, and the full account and play counts stay off.
   6. Build with the next `versionCode` (8), after installing `library.db` in the worktree.
-  7. On a real phone: agree, see one new row in `public.users`; delete, see it gone; repeat the first save after the server
+  7. On a real phone, also at 200% font size and in Hindi: agree, see one new row in `public.users`; delete, see it gone; repeat the first save after the server
      has slept.
 - **Undo:** set the URL back to `''` and ship a build. Already installed builds keep sending until updated, so to stop
   them at once, suspend the Render service. The app then keeps working and leaves sign-ins `pending`.
+
+## Found while building
+
+- The test server for `accountE2E` throttled its own tests: 30 sign-in calls a minute is fewer than one run makes, so two
+  older tests failed before this work. It now runs without throttling. The real limit is unchanged.
+- Google can end a login at app start before the sender exists. The old answer, which holds a Google id, is now removed then.
+- "Your sign-in is kept on this phone only" could be false after a reinstall or a failed deletion, so the Parent Area says
+  "You chose not to save your sign-in online".
 
 ## Open decisions
 
