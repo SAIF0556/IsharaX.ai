@@ -46,7 +46,7 @@ Run on `9d747ce`, 2026-12-31.
 
 | Project | Lint | Typecheck | Tests | Notes |
 |---|---|---|---|---|
-| isharaar-mobile | exit 0 | exit 0 | still running when first committed; 309 suites passed, 0 failed so far | |
+| isharaar-mobile | exit 0 | exit 0 | 974 suites passed, 3 skipped; 23,635 tests passed, 8 skipped | About 3.5 minutes with 6 workers |
 | isharaar-learner-api | none configured | exit 0 | 138 passed, **3 failed** | Needs local Postgres |
 
 Known server failures before this work. They repeat on every run and are not caused by load:
