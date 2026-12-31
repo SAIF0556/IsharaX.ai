@@ -8,6 +8,7 @@ import { registerConsentRoutes } from './routes/consents.ts';
 import { registerMeRoutes } from './routes/me.ts';
 import { registerMediaRoutes } from './routes/media.ts';
 import { registerParentRoutes } from './routes/parents.ts';
+import { registerSignInRoutes } from './routes/signIns.ts';
 import { registerStudentRoutes } from './routes/students.ts';
 import { createStudyHelp, registerStudyHelpRoutes, type StudyHelp } from './routes/studyHelp.ts';
 import { registerTeacherRoutes } from './routes/teachers.ts';
@@ -76,6 +77,7 @@ export function buildApp(ctx: Ctx, options: AppOptions = {}): FastifyInstance {
   app.register(async scope => {
     await throttled(scope, limits ? limits.authPerMinute : 0);
     registerAuthRoutes(scope, ctx);
+    registerSignInRoutes(scope, ctx);
   });
   app.register(async scope => {
     await throttled(scope, limits ? limits.perMinute : 0);

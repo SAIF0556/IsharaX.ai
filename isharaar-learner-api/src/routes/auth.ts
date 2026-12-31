@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { deviceField, deviceIdField, upsertDevice, upsertGoogleUser } from '../accounts.ts';
 import { hashPin, isValidPin, verifyPin } from '../auth/pin.ts';
 import {
   ACCESS_TTL_SECONDS,
@@ -18,21 +19,8 @@ const MAX_PIN_ATTEMPTS = 5;
 const LOCK_MINUTES = 5;
 
 const pinField = z.string().refine(isValidPin, 'PIN must be exactly 6 digits');
-const deviceId = z.string().min(1).max(128);
 
-const loginBody = z.object({
-  idToken: z.string().min(1),
-  deviceId,
-  // Technical facts about the install, for support and trends. Not behaviour.
-  device: z
-    .object({
-      platform: z.enum(['ios', 'android', 'web']).optional(),
-      appVersion: z.string().max(32).optional(),
-      osVersion: z.string().max(32).optional(),
-      locale: z.string().max(16).optional(),
-    })
-    .optional(),
-});
+const loginBody = z.object({ idToken: z.string().min(1), deviceId: deviceIdField, device: deviceField });
 const refreshBody = z.object({ refreshToken: z.string().min(1) });
 const setPinBody = z.object({ pin: pinField, currentPin: pinField.optional(), idToken: z.string().min(1).optional() });
 const unlockBody = z.union([
@@ -128,21 +116,9 @@ export function registerAuthRoutes(app: FastifyInstance, ctx: Ctx): void {
     if (!identity.emailVerified) {
       throw new HttpError(401, 'email_not_verified', 'Your Google email is not verified');
     }
-    const { rows } = await ctx.pool.query<UserRow>(
-      `insert into users (google_sub, email, email_verified) values ($1, $2, true)
-       on conflict (google_sub) do update set email = excluded.email, updated_at = now()
-       returning id, google_sub, email, pin_hash, pin_locked_until, status`,
-      [identity.sub, identity.email],
-    );
-    const user = rows[0]!;
+    const user = await upsertGoogleUser(ctx.pool, identity);
     const session = await issueSession(ctx, user.id, body.deviceId);
-    await ctx.pool.query(
-      `insert into devices (user_id, device_id, platform, app_version, os_version, locale) values ($1, $2, $3, $4, $5, $6)
-       on conflict (user_id, device_id) do update set platform = coalesce(excluded.platform, devices.platform),
-         app_version = coalesce(excluded.app_version, devices.app_version), os_version = coalesce(excluded.os_version, devices.os_version),
-         locale = coalesce(excluded.locale, devices.locale), last_seen = now()`,
-      [user.id, body.deviceId, body.device?.platform ?? null, body.device?.appVersion ?? null, body.device?.osVersion ?? null, body.device?.locale ?? null],
-    );
+    await upsertDevice(ctx.pool, user.id, body.deviceId, body.device);
     await audit(ctx.pool, { actor: user.id, action: 'auth.login', meta: { deviceId: body.deviceId }, ip: req.ip });
     return reply.send({
       ...session,
