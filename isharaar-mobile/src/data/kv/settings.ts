@@ -36,11 +36,22 @@ const KEYS = {
   highContrast: 'highContrast',
   starterInstalledFor: 'starterInstalledFor',
   googleAccount: 'googleAccount',
+  signInRecord: 'signInRecord',
 } as const;
 
 export interface GoogleAccount {
   id: string;
   email: string;
+}
+
+/** What a signed-in adult answered to "save your sign-in online?", and whether it has reached the server. */
+export interface SignInRecord {
+  /** The account that answered. Cleared with the saved Google account when they sign out. */
+  googleId: string;
+  /** Null when they said no. */
+  role: 'parent' | 'teacher' | null;
+  noticeVersion: string;
+  state: 'declined' | 'pending' | 'sent';
 }
 
 export interface ReminderSetting {
@@ -332,6 +343,27 @@ export function createSettings(store: MMKV) {
     setGoogleAccount: (account: GoogleAccount): void => store.set(KEYS.googleAccount, JSON.stringify(account)),
     clearGoogleAccount: (): void => {
       store.remove(KEYS.googleAccount);
+    },
+
+    getSignInRecord: (): SignInRecord | undefined => {
+      try {
+        const v = JSON.parse(store.getString(KEYS.signInRecord) ?? 'null') as Partial<SignInRecord> | null;
+        if (
+          v &&
+          typeof v.googleId === 'string' &&
+          typeof v.noticeVersion === 'string' &&
+          (v.state === 'declined' || ((v.state === 'pending' || v.state === 'sent') && (v.role === 'parent' || v.role === 'teacher')))
+        ) {
+          return { googleId: v.googleId, role: v.state === 'declined' ? null : (v.role ?? null), noticeVersion: v.noticeVersion, state: v.state };
+        }
+      } catch {
+        // Unreadable: treated as not answered, so the person is asked again.
+      }
+      return undefined;
+    },
+    setSignInRecord: (record: SignInRecord): void => store.set(KEYS.signInRecord, JSON.stringify(record)),
+    clearSignInRecord: (): void => {
+      store.remove(KEYS.signInRecord);
     },
 
     /** A random id for this install, sent at sign-in so the account can list its devices. Not a hardware id. */
