@@ -29,7 +29,8 @@ await migrate(setup);
 await setup.end();
 
 const pool = new pg.Pool({ connectionString: withDb(database), max: 5 });
-const app = buildApp({ pool, google: fakeGoogle, jwtSecret: 'e2e-secret-e2e-secret-e2e-secret-0123456' });
+// No throttling: one run of the phone's tests makes more sign-in calls in a minute than one real person may.
+const app = buildApp({ pool, google: fakeGoogle, jwtSecret: 'e2e-secret-e2e-secret-e2e-secret-0123456' }, { rateLimit: false });
 const url = await app.listen({ port: Number(process.env.PORT ?? 0), host: '127.0.0.1' });
 console.log(`listening ${url}`);
 console.log(`database ${withDb(database)}`);

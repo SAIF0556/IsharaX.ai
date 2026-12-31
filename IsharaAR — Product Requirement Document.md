@@ -478,7 +478,7 @@ The strategy is **existing content first, new recordings last.** A large amount 
 
 ## 11. Privacy and Safety for Minors and Adult Learners
 
-- **Local-first by default.** Unless connected features are switched on, all learner profiles, journals, review states and quiz history live only on the device in an encrypted SQLite database, with no accounts or cloud profiles. The app never includes analytics SDKs that collect identifiers, and never shows ads.
+- **Local-first by default.** Unless connected features are switched on, all learner profiles, journals, review states and quiz history live only on the device in an encrypted SQLite database, with no accounts or cloud profiles. The one exception, once it is switched on, is an adult's own Google sign-in, saved online only if that adult agrees (section 15). The app never includes analytics SDKs that collect identifiers, and never shows ads.
 - **DPDP Act 2023 and DPDP Rules 2025.** The Act treats everyone under 18 as a child. The DPDP Rules were notified on 13 November 2025; Rule 10 requires verifiable parental consent before processing a child's personal data, and the Act prohibits tracking, behavioural monitoring and targeted advertising directed at children. Core obligations apply from May 2027 (a date computed by commentators from the 18-month commencement clause; confirm with counsel). In the offline core, because IsharaSetu processes learner data only on the device and the publisher never receives it, the publisher may not be acting as a Data Fiduciary for that data — but we design as if the Rules apply: an age-band step when each profile is created, a parent-facing consent screen for any learner under 18, clear plain-language notice, one-tap "delete this profile," and no data collection that would need Rule 10 identity verification.
 - **Adult learners (18+).** Some students, like Meera, enrol as adults. An adult consents for herself; a parent or teacher cannot consent on her behalf (consistent with the RPwD Act 2016's recognition of equal legal capacity). When a profile is created, the learner or teacher picks an age band (under 18 / 18 or older); if the age is uncertain, the profile is treated as under 18 until confirmed, and no ID documents are collected. For adults, the consent notice is a short ISL video by a Deaf signer, with the same three points in simple Hindi/English text and pictures: what is saved, that it stays on this phone, and how to delete it. The learner confirms with a large "I agree" button after the video. She may ask a trusted person to help explain, but the decision is hers. Her profile can have its own PIN, a family member's Family Mode profile sees her weekly words only if she allows it, and she can withdraw consent or delete the profile at any time.
 - **Opt-in, aggregate-only telemetry** (crash reports and anonymous feature counts) only after consent from a parent (for learners under 18) or from the learner (for adults), with no learner identifiers; can be switched off at any time.
@@ -532,6 +532,24 @@ The strategy is **existing content first, new recordings last.** A large amount 
 6. What is the sustainable funding model — CSR, government procurement, or school licences — given the no-ads commitment?
 7. How will Deaf tutor hours be funded and scheduled, and who employs and vets the tutors?
 8. Do the DPDP Rules' exemptions for educational institutions cover a publisher-run app used by schools, and which parental identity check is least burdensome for families?
+
+## 15. Implemented
+
+What has been built, newest first. Details are in the linked documents.
+
+- **2026-12-31 — Optional online record of an adult's Google sign-in (built, switched off).** After a parent or teacher signs in with Google, the app asks whether that sign-in may be saved on our server. It saves the Google id and email, the role, the notice agreed to, a random install id, the app and Android version, and the language. It saves nothing about a learner, and learners are never asked. The app sends it in the background and tries again later, so no screen waits. The Parent Area shows the state, asks adults who signed in earlier, and deletes the online record. The server can also delete an account after an email request. Nothing is sent until the owner completes the switch-on steps below. See `isharaar-mobile/docs/plans/2026-12-31-account-sign-in-sync.md` and `isharaar-mobile/docs/onboarding.md`, section 7.
+
+## 16. To-Do and Improvements
+
+- **Switch on sign-in records (owner).** In this order: sign ADR-0002 and get the legal check, deploy the server, publish the privacy and deletion pages, update the Play Data safety form, then set the server address and ship a build (W-12 in the plan above).
+- **Publish the current privacy page in any case.** On 2026-12-31 the live page was dated 9 November 2026 and did not mention Cloudflare, which released builds use for sign videos.
+- **Check the new Hindi text** (`signInSync.*` and the consent notice) with a fluent reader before switching on.
+- **Host the account API in India** before the full account (PIN, parent details, learner records, teacher profiles) is switched on. The present server is in Singapore (ADR-0002).
+- **Limit what the Singapore server accepts.** The app sends only sign-in records, but the server still has the routes for the full account. Consider a server setting that switches them off there.
+- **Adult learners who sign in themselves** are asked in the Parent Area whether they are a parent or a teacher, and neither fits. Decide whether to hide the question from them or to add a third choice.
+- **Purge accounts marked for deletion.** `DELETE /v1/me` only schedules a full account for deletion and no job erases it. Needed before the full account is switched on.
+- **Three server tests fail on `main`:** `auth.test.ts` (`suspended` status), `connection.test.ts` (pool error listener) and `tutors.test.ts` (cancelled deletion).
+- **Database backups.** The free database plan has none to rely on. If backups are added, the privacy policy must say how long a deleted record stays in them.
 
 ## Appendix A — Tools, Repositories and Datasets
 

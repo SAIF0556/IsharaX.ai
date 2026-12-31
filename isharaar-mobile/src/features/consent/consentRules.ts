@@ -13,7 +13,7 @@
 import type { AgeBand, ConsentBy } from '@/data/repositories/profilesRepo';
 
 /** Bump when the consent notice text changes; stored with every consent. */
-export const CONSENT_NOTICE_VERSION = 'local-core-v1';
+export const CONSENT_NOTICE_VERSION = 'local-core-v2';
 
 export type AgeAnswer = 'u18' | '18plus' | 'unsure';
 export type AdultConfirmation = 'confirmed' | 'unsure';

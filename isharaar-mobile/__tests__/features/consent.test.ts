@@ -14,6 +14,8 @@ import {
   type AgeAnswer,
 } from '@/features/consent/consentRules';
 import { createProfileFromDraft } from '@/features/profiles/createProfile';
+import en from '@/i18n/en.json';
+import hi from '@/i18n/hi.json';
 import { openTestDb } from '../../test/sqlite';
 
 describe('age band resolution', () => {
@@ -33,6 +35,28 @@ describe('age band resolution', () => {
     expect(shouldShowAgeHint(false)).toBe(false);
     // A confirmed adult stays an adult even when in school (e.g. Meera, 19, Class 6).
     expect(resolveAgeBand('18plus', 'confirmed')).toBe('18plus');
+  });
+});
+
+describe('the consent notice', () => {
+  it.each([
+    ['en', en.consent, /if a parent or teacher agrees, .*save their sign-in online/],
+    ['hi', hi.consent, /अभिभावक या शिक्षक सहमत हों.*साइन इन ऑनलाइन सहेजने/],
+  ])('says in %s that an adult may agree to save their sign-in online', (_lang, consent, said) => {
+    expect(consent.parentPoint2).toMatch(said);
+    expect(consent.selfPoint2).toMatch(said);
+  });
+
+  it.each([
+    ['en', en.consent, 'uninstalling the app removes everything from this phone.'],
+    ['hi', hi.consent, 'ऐप हटाने पर इस फ़ोन से सब कुछ मिट जाता है।'],
+  ])('does not promise in %s that uninstalling also erases a sign-in saved online', (_lang, consent, said) => {
+    expect(consent.parentPoint3).toContain(said);
+    expect(consent.selfPoint3).toContain(said);
+  });
+
+  it('has a new version, so a stored consent shows which text was agreed to', () => {
+    expect(CONSENT_NOTICE_VERSION).toBe('local-core-v2');
   });
 });
 

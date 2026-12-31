@@ -11,7 +11,7 @@ import { settings } from '@/data/kv/settings';
 import { repos, resetRepos } from '@/data/repositories';
 import { GOOGLE_SIGN_IN_CONFIGURED, googleAuth } from '@/features/auth';
 import { flushFallbackPlays } from '@/features/library/fallbackPlays';
-import { ACCOUNT_API_CONFIGURED } from '@/features/online/account';
+import { ACCOUNT_API_CONFIGURED, SIGN_IN_SYNC_CONFIGURED, signInSync } from '@/features/online/account';
 import { runRetentionIfDue } from '@/features/play/maintenance';
 import { reminders } from '@/features/reminders';
 import { initCrashReporting, recordBoot } from '@/lib/crash';
@@ -77,7 +77,10 @@ function runHousekeeping(): void {
   if (GOOGLE_SIGN_IN_CONFIGURED) {
     googleAuth()
       .restore()
-      .catch(error => log.warn('auth.restore_failed', { error: errorField(error) }));
+      .catch(error => log.warn('auth.restore_failed', { error: errorField(error) }))
+      // Then a sign-in the adult agreed to save online, if it has not reached the server yet.
+      .then(() => (SIGN_IN_SYNC_CONFIGURED ? signInSync().flush() : undefined))
+      .catch(error => log.warn('account.sign_in_sync_failed', { error: errorField(error) }));
   }
   if (ACCOUNT_API_CONFIGURED) {
     flushFallbackPlays().catch(error => log.warn('library.fallback_flush_failed', { error: errorField(error) }));
