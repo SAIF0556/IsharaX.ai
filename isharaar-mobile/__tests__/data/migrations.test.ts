@@ -115,6 +115,11 @@ const SEED_STATEMENTS: ReadonlyArray<{ table: string; sql: string }> = [
     table: 'tutor_requests',
     sql: `INSERT INTO tutor_requests(id, tutor_id, from_profile_id, child_class, created_at) VALUES ('r1', 't1', 'p1', 6, 100)`,
   },
+  {
+    table: 'saved_scans',
+    sql: `INSERT INTO saved_scans(id, profile_id, kind, image_path, width, height, script, words_json, title, created_at, last_opened_at)
+          VALUES ('sc1', 'p1', 'camera', NULL, 360, 480, 'latin', '[]', 'Plants', 100, 100)`,
+  },
 ];
 
   // The DoD matrix: every previous schema version must upgrade to the latest cleanly with existing rows.
@@ -173,6 +178,25 @@ const SEED_STATEMENTS: ReadonlyArray<{ table: string; sql: string }> = [
   it('rejects non-contiguous or empty migration lists', () => {
     expect(() => assertValidMigrations([{ version: 2, name: 'x', up: 'SELECT 1' }])).toThrow(/contiguous/);
     expect(() => assertValidMigrations([{ version: 1, name: 'x', up: '  ' }])).toThrow(/empty/);
+  });
+
+  it('v11 keeps a picture only for a photo scan, never for a camera scan', async () => {
+    const db = openTestDb();
+    await migrate(db, learnerMigrations);
+    await db.execute(
+      `INSERT INTO profiles(id, avatar, created_at, last_used_at, grade, age_band, consent_by, consent_at, consent_notice, pin_hash, pin_salt, pin_iterations)
+       VALUES ('p1', 'sun', 100, 100, 6, 'u18', 'parent', 100, 'local-core-v1', '-', '-', 0)`,
+    );
+    const insert = (kind: string, imagePath: string | null) =>
+      db.execute(
+        `INSERT INTO saved_scans(id, profile_id, kind, image_path, width, height, script, words_json, title, created_at, last_opened_at)
+         VALUES (?, 'p1', ?, ?, 100, 100, 'latin', '[]', 'Scan', 1, 1)`,
+        [`${kind}-${imagePath ?? 'none'}`, kind, imagePath],
+      );
+    await expect(insert('camera', 'scans/x.jpg')).rejects.toThrow(/CHECK/i);
+    await expect(insert('photo', null)).rejects.toThrow(/CHECK/i);
+    await expect(insert('camera', null)).resolves.toBeDefined();
+    await expect(insert('photo', 'scans/x.jpg')).resolves.toBeDefined();
   });
 
   it('never uses DROP TABLE in a released migration', () => {

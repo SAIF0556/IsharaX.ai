@@ -9,7 +9,13 @@ const mockCrash = { setCrashReporting: jest.fn(), on: false };
 
 jest.mock('@/features/feedback/supportConfig.json', () => ({ email: 'help@example.org' }));
 const support = require('@/features/feedback/supportConfig.json') as { email: string };
-jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ goBack: jest.fn() }) }));
+let mockLeaveGuard = false;
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({ goBack: jest.fn() }),
+  usePreventRemove: (active: boolean) => {
+    mockLeaveGuard = active;
+  },
+}));
 jest.mock('@/lib/crash', () => ({
   crashReportingAvailable: () => true,
   setCrashReporting: (on: boolean) => mockCrash.setCrashReporting(on),
@@ -30,6 +36,23 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('FeedbackScreen', () => {
+  it('asks before Back drops a half-written message, but not for an empty or sent one (W-3)', async () => {
+    await open();
+    expect(mockLeaveGuard).toBe(false);
+    await fireEvent.changeText(screen.getByTestId('feedback-message'), 'The camera is too dark');
+    expect(mockLeaveGuard).toBe(true);
+    await fireEvent.changeText(screen.getByTestId('feedback-message'), '   ');
+    expect(mockLeaveGuard).toBe(false);
+    await fireEvent.press(screen.getByTestId('feedback-rating-great'));
+    expect(mockLeaveGuard).toBe(true);
+    await fireEvent.changeText(screen.getByTestId('feedback-message'), 'Loved the pictures');
+    await fireEvent.press(screen.getByTestId('feedback-area-books'));
+    await fireEvent.press(screen.getByTestId('feedback-send'));
+    await act(async () => {});
+    expect(screen.getByTestId('feedback-opened')).toBeTruthy();
+    expect(mockLeaveGuard).toBe(false);
+  });
+
   it('opens the email app with feedback written out, and says nothing was sent by the app', async () => {
     await open();
     await fireEvent.press(screen.getByTestId('feedback-rating-great'));
@@ -41,7 +64,7 @@ describe('FeedbackScreen', () => {
     expect(url.startsWith('mailto:help@example.org?subject=')).toBe(true);
     expect(decodeURIComponent(url)).toContain('[IsharaX.ai feedback] Great - Books');
     expect(decodeURIComponent(url)).toContain('Loved the pictures');
-    expect(decodeURIComponent(url)).toContain('App version: 0.1.0');
+    expect(decodeURIComponent(url)).toContain('App version: 0.2.2');
     expect(screen.getByTestId('feedback-opened')).toBeTruthy();
     expect(screen.getByText(/does not send it or keep it/)).toBeTruthy();
   });
@@ -67,7 +90,7 @@ describe('FeedbackScreen', () => {
 
   it('shows what extra details are added and leaves them out when switched off', async () => {
     await open();
-    expect(screen.getByTestId('feedback-info').props.children).toContain('App version: 0.1.0');
+    expect(screen.getByTestId('feedback-info').props.children).toContain('App version: 0.2.2');
     await fireEvent.press(screen.getByTestId('feedback-include-info'));
     expect(screen.queryByTestId('feedback-info')).toBeNull();
     await fireEvent.press(screen.getByTestId('feedback-rating-ok'));

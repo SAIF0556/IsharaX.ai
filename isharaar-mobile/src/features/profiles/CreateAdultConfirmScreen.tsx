@@ -31,7 +31,9 @@ export function CreateAdultConfirmScreen({ navigation }: ScreenProps<'CreateAdul
           <AppText style={styles.flex}>{t('create.adultBody')}</AppText>
         </View>
 
-        <AppText variant="title">{t('create.inSchoolQuestion')}</AppText>
+        <AppText variant="title" accessibilityRole="header">
+          {t('create.inSchoolQuestion')}
+        </AppText>
         <View style={styles.row}>
           <IconButton
             icon="check"

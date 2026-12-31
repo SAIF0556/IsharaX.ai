@@ -7,6 +7,7 @@ import { RoleChoiceScreen } from '@/features/onboarding/RoleChoiceScreen';
 import { SignInScreen } from '@/features/onboarding/SignInScreen';
 import { CreateAdultConfirmScreen } from '@/features/profiles/CreateAdultConfirmScreen';
 import { CreateAgeScreen } from '@/features/profiles/CreateAgeScreen';
+import { CreateAvatarScreen } from '@/features/profiles/CreateAvatarScreen';
 import { useProfileDraft } from '@/features/profiles/draft';
 import { initI18n } from '@/i18n';
 
@@ -14,9 +15,16 @@ const mockDispatch = jest.fn();
 const mockStore = new Map<string, unknown>();
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: jest.fn(), dispatch: mockDispatch }),
+  useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
   CommonActions: { reset: (state: unknown) => ({ type: 'RESET', state }) },
 }));
+// The avatar step reads which pictures are already used on this phone.
+let mockProfiles: Array<{ avatar: string }> = [];
+jest.mock('@/data/repositories', () => ({ repos: () => ({ profiles: { list: async () => mockProfiles } }) }));
 jest.mock('@/design/components/Logo', () => ({ Logo: () => null }));
+jest.mock('expo-image', () => ({
+  Image: (p: Record<string, unknown>) => require('react').createElement('Image', p),
+}));
 // These tests describe a build with no Google client id, whatever the real config holds.
 jest.mock('@/features/auth/config', () => ({ GOOGLE_WEB_CLIENT_ID: '' }));
 jest.mock('@/data/kv/settings', () => ({
@@ -39,7 +47,18 @@ beforeAll(() => initI18n('en'));
 beforeEach(() => {
   jest.clearAllMocks();
   mockStore.clear();
+  mockProfiles = [];
   useProfileDraft.getState().reset();
+});
+
+describe('CreateAvatarScreen', () => {
+  it('names each picture for TalkBack ("Picture 2", not a bare "2"), and says when one is already used', async () => {
+    mockProfiles = [{ avatar: 'girl1' }];
+    await render(<CreateAvatarScreen {...props<ComponentProps<typeof CreateAvatarScreen>>({ navigate: jest.fn() })} />);
+    await act(async () => {});
+    expect(screen.getByTestId('avatar-boy1').props.accessibilityLabel).toBe('Picture 1');
+    expect(screen.getByTestId('avatar-girl1').props.accessibilityLabel).toBe('Picture already used');
+  });
 });
 
 describe('RoleChoiceScreen', () => {
@@ -151,6 +170,13 @@ describe('ParentDetailsScreen', () => {
     await fireEvent.press(screen.getByTestId('parent-details-next'));
     expect(mockStore.get('guardian')).toEqual({ relationship: 'mother', name: '  Asha  ' });
     expect(navigate).toHaveBeenCalledWith('CreateAvatar');
+  });
+
+  it('marks the question as a heading and gives the only field a name autofill hint and a "done" key', async () => {
+    await render(<ParentDetailsScreen {...props<ComponentProps<typeof ParentDetailsScreen>>({ navigate: jest.fn() }, { next: 'CreateAvatar' })} />);
+    expect(screen.getByRole('header', { name: "You are the learner's…" })).toBeTruthy();
+    const name = screen.getByTestId('parent-name');
+    expect(name.props).toMatchObject({ autoComplete: 'name', textContentType: 'name', autoCapitalize: 'words', returnKeyType: 'done' });
   });
 });
 

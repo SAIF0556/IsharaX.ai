@@ -22,12 +22,14 @@ describe('the NCERT catalog data', () => {
     expect(ncertPath(7, book)).toMatch(/^books\/ncert\/class7\/[a-z0-9-]+\/[A-Za-z0-9_-]+\.pdf$/);
   });
 
-  it('matches picture lessons only to Class 6 Maths chapters, never to another class', () => {
+  it('matches picture lessons only to chapters of their own class (Classes 1 to 6), never to another class', () => {
     for (const k of CLASSES) {
       for (const b of ncertBooks(k)) {
         const found = chapterForBook({ filePath: ncertPath(k, b), fileName: b.title });
-        if (k !== 6) {
+        if (k > 6) {
           expect(found).toBeUndefined();
+        } else if (found) {
+          expect(found.klass ?? 6).toBe(k);
         }
       }
     }

@@ -3,11 +3,11 @@
  * Large labelled icons at the bottom; no drawer, no hamburger, no hidden menus.
  * The parent area is behind a PIN; switching learner returns to the avatar picker.
  */
-import { CommonActions, useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useCurrentProfile, useSession } from '@/app/session';
+import { useCurrentProfile } from '@/app/session';
 import { repos } from '@/data/repositories';
 import type { ScreenProps } from '@/app/navigation/types';
 import { AppText } from '@/design/components/AppText';
@@ -20,13 +20,17 @@ import { Icon } from '@/design/icons/Icon';
 import { haptic } from '@/lib/haptics';
 import { errorField, log } from '@/lib/logger';
 import { BooksPane } from '@/features/books/BooksPane';
-import { SignPopup } from '@/features/books/SignPopup';
+import { ReaderSignPopup, useReaderRoutes, useSaveWord, useSignPopup } from '@/features/books/readerActions';
 import { BrowsePane } from '@/features/browse/BrowsePane';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
 import { MyWordsPane } from '@/features/journal/MyWordsPane';
 import { PlayPane } from '@/features/play/PlayPane';
-import { ScanPane, type ScannedLibrarySign } from '@/features/scanner/ScanPane';
+import { ScanPane } from '@/features/scanner/ScanPane';
+import { useSaveScan } from '@/features/scans/useSaveScan';
+import type { CoachAction } from '@/features/study/studyCoach';
 import { useStudyScope } from '@/features/study/useStudyScope';
+import { StudyTimeStrip } from '@/features/studyTime/StudyTimeStrip';
+import { useGrownUpCheck } from '@/features/studyTime/useGrownUpCheck';
 import { useTranslation } from '@/i18n';
 
 type Pane = 'scan' | 'words' | 'browse' | 'books' | 'play';
@@ -35,9 +39,13 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const profile = useCurrentProfile();
-  const setProfile = useSession(s => s.setProfile);
+  const guard = useGrownUpCheck();
   const [pane, setPane] = useState<Pane>('scan');
-  const [signPopup, setSignPopup] = useState<ScannedLibrarySign | null>(null);
+  // The scanner reads a held picture or a photo like a book page, with the same pop-up and screens.
+  const routes = useReaderRoutes(navigation);
+  const { popup, openSign, closeSign } = useSignPopup();
+  const saveWord = useSaveWord();
+  const saveScan = useSaveScan();
   const study = useStudyScope();
   const classLine = study.scope
     ? t('study.classLine', { class: t('library.classN', { n: study.scope.klass }), medium: t(`library.medium.${study.scope.medium}`) })
@@ -61,12 +69,30 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
     [navigation],
   );
 
-  const switchLearner = () => {
-    setProfile(null);
-    navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'ProfilePicker' }] }));
+  const runCoachAction = (action: CoachAction) => {
+    switch (action.screen) {
+      case 'SignBack':
+        navigation.navigate('SignBack');
+        return;
+      case 'SignBackWords':
+        navigation.navigate('SignBack', { wordIds: action.wordIds });
+        return;
+      case 'Hunt':
+        navigation.navigate('Hunt', { wordIds: action.wordIds });
+        return;
+      case 'Mirror':
+        navigation.navigate('Mirror', { wordId: action.wordId });
+        return;
+      case 'ChapterGamePlay':
+        navigation.navigate('ChapterGamePlay', {
+          klass: action.klass,
+          subject: action.subject,
+          chapter: action.chapter,
+          gameId: action.gameId,
+        });
+        return;
+    }
   };
-
-  const openParentArea = () => navigation.navigate('ParentArea');
 
   const tabs: ReadonlyArray<{ id: Pane; icon: 'scan' | 'words' | 'browse' | 'books' | 'games'; label: string }> = [
     { id: 'scan', icon: 'scan', label: t('home.scan') },
@@ -83,7 +109,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           testID="home-switch-learner"
           accessibilityRole="button"
           accessibilityLabel={t('home.switchLearner')}
-          onPress={switchLearner}
+          onPress={() => guard('SwitchLearner')}
           hitSlop={8}
           style={[styles.avatarButton, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           <Avatar id={profile.avatar} size={44} />
@@ -103,16 +129,21 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           icon="lock"
           variant="ghost"
           accessibilityLabel={t('home.parentArea')}
-          onPress={openParentArea}
+          onPress={() => guard('ParentArea')}
         />
       </View>
 
       <View style={styles.body}>
+        <StudyTimeStrip />
         {pane === 'scan' ? (
           <ScanPane
             onOpenWord={target => openWord(target, 'scan')}
-            onOpenLibrarySign={setSignPopup}
-            paused={signPopup !== null}
+            onOpenLibrarySign={sign => openSign(sign.videos, sign.text, sign.viaEnglish)}
+            onOpenSentence={routes.openSentence}
+            onPlayWords={routes.playWords}
+            onSaveWord={saveWord}
+            onSaveScan={saveScan}
+            paused={popup !== null}
           />
         ) : null}
         {pane === 'words' ? (
@@ -144,12 +175,14 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
             onTeacherWords={() => navigation.navigate('ScanAssignment')}
             onSignName={() => navigation.navigate('SignName')}
             onChapterGames={() => navigation.navigate('ChapterGames')}
+            onCoachAction={runCoachAction}
           />
         ) : null}
         {pane === 'books' ? (
           <BooksPane
             onOpenBook={book => navigation.navigate('BookReader', { bookId: book.id })}
-            onLearnBook={chapter => navigation.navigate('ConceptList', { chapter: chapter.number, subject: chapter.subject })}
+            onLearnBook={chapter => navigation.navigate('ConceptList', { klass: chapter.klass ?? 6, chapter: chapter.number, subject: chapter.subject })}
+            onOpenScan={scan => navigation.navigate('SavedScan', { scanId: scan.id })}
           />
         ) : null}
       </View>
@@ -191,14 +224,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           );
         })}
       </View>
-      {signPopup ? (
-        <SignPopup
-          videos={signPopup.videos}
-          text={signPopup.text}
-          viaEnglish={signPopup.viaEnglish}
-          onClose={() => setSignPopup(null)}
-        />
-      ) : null}
+      {popup ? <ReaderSignPopup popup={popup} onClose={closeSign} onOpenCard={routes.openCard} /> : null}
     </SafeAreaView>
   );
 }

@@ -11,6 +11,7 @@ import { InvalidInputError } from '@/data/repositories/tutorsRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
+import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { Chip } from '@/features/tutors/Chip';
@@ -29,6 +30,7 @@ export function TutorDirectoryScreen({ navigation }: ScreenProps<'TutorDirectory
   const { t } = useTranslation();
   const { colors } = useTheme();
   const actor = useActor('parent');
+  const showToast = useToast(s => s.show);
   const [classNumber, setClassNumber] = useState<number | undefined>(settings.getStudyClass() ?? undefined);
   const [mode, setMode] = useState<TutorMode | undefined>();
   const [maxFeeInr, setMaxFeeInr] = useState<number | undefined>();
@@ -45,11 +47,12 @@ export function TutorDirectoryScreen({ navigation }: ScreenProps<'TutorDirectory
     () => (ready ? repos().tutors.listDirectory(actor, filter) : Promise.resolve([])),
     [ready, actor, classNumber, mode, maxFeeInr, acceptingOnly],
   );
-  const { data: requestRows = [], reload } = useLocalQuery(async () => {
+  const { data: requestData, reload } = useLocalQuery(async () => {
     const list = await repos().tutors.listMyRequests(actor);
     const publicTutors = await Promise.all(list.map(r => repos().tutors.getPublic(actor, r.tutorId)));
     return list.map((request, i) => ({ request, tutorName: publicTutors[i]?.displayName ?? null }));
   }, [actor]);
+  const requestRows = requestData ?? [];
   const hasDemo = tutors.some(x => x.isDemo);
 
   const withdraw = async (id: string) => {
@@ -58,6 +61,7 @@ export function TutorDirectoryScreen({ navigation }: ScreenProps<'TutorDirectory
     } catch (error) {
       if (!(error instanceof InvalidInputError)) {
         log.error('tutors.withdraw_failed', { error: errorField(error) });
+        showToast('close', t('boot.fatal'), 'tryAgain');
       }
     } finally {
       reload();
@@ -78,7 +82,14 @@ export function TutorDirectoryScreen({ navigation }: ScreenProps<'TutorDirectory
         </AppText>
         <View style={styles.chips}>
           {CLASSES.map(c => (
-            <Chip key={c} testID={`filter-class-${c}`} label={String(c)} selected={classNumber === c} onPress={() => setClassNumber(classNumber === c ? undefined : c)} />
+            <Chip
+              key={c}
+              testID={`filter-class-${c}`}
+              label={String(c)}
+              accessibilityLabel={t('onboarding.classN', { n: c })}
+              selected={classNumber === c}
+              onPress={() => setClassNumber(classNumber === c ? undefined : c)}
+            />
           ))}
         </View>
         <AppText variant="label" muted accessibilityRole="header">
@@ -111,7 +122,8 @@ export function TutorDirectoryScreen({ navigation }: ScreenProps<'TutorDirectory
         <AppText variant="title" accessibilityRole="header">
           {t('tutors.myRequests')}
         </AppText>
-        {requestRows.length === 0 ? (
+        {/* "No requests" only once the list has loaded, so it never flashes up before the requests. */}
+        {requestData === undefined ? null : requestRows.length === 0 ? (
           <AppText muted>{t('tutors.noRequests')}</AppText>
         ) : (
           requestRows.map(({ request: r, tutorName }) => (

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
@@ -103,82 +103,86 @@ export function SignInScreen({ navigation, route }: ScreenProps<'SignIn'>) {
 
   return (
     <Screen title={t('onboarding.signInTitle')} back>
-      <View style={styles.body}>
-        <AppText>{t(why)}</AppText>
-        {googleAccount ? <AppText testID="signed-in-as" variant="label">{t('onboarding.signedInAs', { email: googleAccount.email })}</AppText> : null}
-        {busy ? <AppText accessibilityLiveRegion="polite">{t('onboarding.settingUp')}</AppText> : null}
-        {notice ? (
-          <AppText testID="sign-in-notice" accessibilityLiveRegion="polite">
-            {notice}
-          </AppText>
-        ) : null}
-        {errorCode && getBuildEnv() === 'dev' ? (
-          <AppText testID="sign-in-error-code" variant="label" muted>
-            {`code: ${errorCode}`}
-          </AppText>
-        ) : null}
-      </View>
-      <View style={styles.actions}>
-        <IconButton
-          testID="sign-in-google"
-          icon="check"
-          variant="primary"
-          size="lg"
-          layout="row"
-          label={googleAccount ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
-          accessibilityLabel={googleAccount ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
-          disabled={busy}
-          onPress={googleAccount ? afterGoogle : () => runGoogleAuth('signIn')}
-        />
-        {googleAccount ? (
+      {/* Scrolls only when the text and buttons no longer fit (200% font). */}
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.body}>
+          <AppText>{t(why)}</AppText>
+          {googleAccount ? <AppText testID="signed-in-as" variant="label">{t('onboarding.signedInAs', { email: googleAccount.email })}</AppText> : null}
+          {busy ? <AppText accessibilityLiveRegion="polite">{t('onboarding.settingUp')}</AppText> : null}
+          {notice ? (
+            <AppText testID="sign-in-notice" accessibilityLiveRegion="polite">
+              {notice}
+            </AppText>
+          ) : null}
+          {errorCode && getBuildEnv() === 'dev' ? (
+            <AppText testID="sign-in-error-code" variant="label" muted>
+              {`code: ${errorCode}`}
+            </AppText>
+          ) : null}
+        </View>
+        <View style={styles.actions}>
           <IconButton
-            testID="sign-in-switch"
-            icon="loop"
-            variant="ghost"
+            testID="sign-in-google"
+            icon="check"
+            variant="primary"
+            size="lg"
             layout="row"
-            label={t('auth.switchAccount')}
-            accessibilityLabel={t('auth.switchAccount')}
+            label={googleAccount ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
+            accessibilityLabel={googleAccount ? t('onboarding.detailsNext') : t('onboarding.signInButton')}
             disabled={busy}
-            onPress={() => runGoogleAuth('switch')}
+            onPress={googleAccount ? afterGoogle : () => runGoogleAuth('signIn')}
           />
-        ) : null}
-        {serverProblem ? (
+          {googleAccount ? (
+            <IconButton
+              testID="sign-in-switch"
+              icon="loop"
+              variant="ghost"
+              layout="row"
+              label={t('auth.switchAccount')}
+              accessibilityLabel={t('auth.switchAccount')}
+              disabled={busy}
+              onPress={() => runGoogleAuth('switch')}
+            />
+          ) : null}
+          {serverProblem ? (
+            <IconButton
+              testID="sign-in-offline-continue"
+              icon="stepForward"
+              variant="ghost"
+              layout="row"
+              label={t('onboarding.continueOffline')}
+              accessibilityLabel={t('onboarding.continueOffline')}
+              onPress={proceed}
+            />
+          ) : null}
+          {canSkip && !googleAccount ? (
+            <IconButton
+              testID="sign-in-skip"
+              icon="stepForward"
+              variant="ghost"
+              layout="row"
+              label={t('onboarding.signInSkip')}
+              accessibilityLabel={t('onboarding.signInSkip')}
+              onPress={proceed}
+            />
+          ) : null}
           <IconButton
-            testID="sign-in-offline-continue"
-            icon="stepForward"
+            testID="sign-in-privacy"
+            icon="lock"
             variant="ghost"
             layout="row"
-            label={t('onboarding.continueOffline')}
-            accessibilityLabel={t('onboarding.continueOffline')}
-            onPress={proceed}
+            label={t('onboarding.privacyPolicy')}
+            accessibilityLabel={t('onboarding.privacyPolicy')}
+            onPress={openPrivacyPolicy}
           />
-        ) : null}
-        {canSkip && !googleAccount ? (
-          <IconButton
-            testID="sign-in-skip"
-            icon="stepForward"
-            variant="ghost"
-            layout="row"
-            label={t('onboarding.signInSkip')}
-            accessibilityLabel={t('onboarding.signInSkip')}
-            onPress={proceed}
-          />
-        ) : null}
-        <IconButton
-          testID="sign-in-privacy"
-          icon="lock"
-          variant="ghost"
-          layout="row"
-          label={t('onboarding.privacyPolicy')}
-          accessibilityLabel={t('onboarding.privacyPolicy')}
-          onPress={openPrivacyPolicy}
-        />
-      </View>
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { flex: 1, gap: space(2) },
+  scroll: { flexGrow: 1 },
+  body: { flexGrow: 1, gap: space(2) },
   actions: { gap: space(1), paddingBottom: space(2) },
 });

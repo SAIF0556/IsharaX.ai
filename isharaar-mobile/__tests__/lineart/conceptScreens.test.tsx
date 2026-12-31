@@ -36,6 +36,7 @@ jest.mock('@/data/kv/settings', () => ({
 }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: mockBack }),
+  usePreventRemove: () => {},
   useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));
 const defaultByLowerTitles = async (keys: string[]) =>
@@ -253,7 +254,7 @@ describe('PictureLessonsCard', () => {
     expect(screen.queryByTestId('picture-lessons')).toBeNull();
     await rerender(<PictureLessonsCard topicId={CHAPTER_6_TOPIC} onOpen={open} />);
     await fireEvent.press(screen.getByTestId('picture-lessons'));
-    expect(open).toHaveBeenCalledWith(6);
+    expect(open).toHaveBeenCalledWith(6, 6);
   });
 });
 

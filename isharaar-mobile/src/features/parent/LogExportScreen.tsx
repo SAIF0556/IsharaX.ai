@@ -5,7 +5,7 @@
  * gets a plain "adult only" confirmation, which is the same level of protection as the Parent Area itself.
  */
 import React, { useState } from 'react';
-import { ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ScrollView, Share, StyleSheet } from 'react-native';
 import { useCurrentProfile } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
 import { APP_VERSION } from '@/app/version';
@@ -16,6 +16,7 @@ import { Screen } from '@/design/components/Screen';
 import { space } from '@/design/tokens';
 import { phoneInfo } from '@/features/feedback/FeedbackScreen';
 import { pinService } from '@/features/pin';
+import { useStudyActive } from '@/features/studyTime/useStudyActive';
 import { useTranslation } from '@/i18n';
 import { formatLog } from '@/lib/logExport';
 import { clearLog, errorField, getLogSnapshot, log } from '@/lib/logger';
@@ -23,6 +24,7 @@ import { clearLog, errorField, getLogSnapshot, log } from '@/lib/logger';
 export function LogExportScreen({ navigation }: ScreenProps<'LogExport'>) {
   const { t } = useTranslation();
   const profile = useCurrentProfile();
+  const studying = useStudyActive();
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
@@ -53,7 +55,8 @@ export function LogExportScreen({ navigation }: ScreenProps<'LogExport'>) {
   if (!unlocked && profile.hasPin) {
     return (
       <Screen title={t('logExport.title')} back>
-        <View style={styles.content}>
+        {/* Scrolls so the keypad is never cut off at 200% font. */}
+        <ScrollView contentContainerStyle={styles.content}>
           <AppText>{t('logExport.enterPin')}</AppText>
           <PinPad value={pin} onChange={setPin} onSubmit={verify} disabled={busy} />
           {message ? (
@@ -61,7 +64,7 @@ export function LogExportScreen({ navigation }: ScreenProps<'LogExport'>) {
               {message}
             </AppText>
           ) : null}
-        </View>
+        </ScrollView>
       </Screen>
     );
   }
@@ -69,7 +72,8 @@ export function LogExportScreen({ navigation }: ScreenProps<'LogExport'>) {
   if (!unlocked) {
     return (
       <Screen title={t('logExport.title')} back>
-        <View style={styles.content}>
+        {/* The explanation is long: at 200% font it would push the confirm button off the screen without a scroll. */}
+        <ScrollView contentContainerStyle={styles.content}>
           <AppText>{t('logExport.about')}</AppText>
           <AppText muted>{t('logExport.adultOnly')}</AppText>
           <IconButton
@@ -82,7 +86,7 @@ export function LogExportScreen({ navigation }: ScreenProps<'LogExport'>) {
             onPress={() => setUnlocked(true)}
           />
           <IconButton icon="back" variant="ghost" accessibilityLabel={t('common.cancel')} onPress={() => navigation.goBack()} />
-        </View>
+        </ScrollView>
       </Screen>
     );
   }
@@ -105,16 +109,18 @@ export function LogExportScreen({ navigation }: ScreenProps<'LogExport'>) {
         <AppText testID="logexport-count" muted>
           {t('logExport.count', { count })}
         </AppText>
-        <IconButton
-          testID="logexport-share"
-          icon="share"
-          layout="row"
-          variant="primary"
-          disabled={count === 0}
-          label={t('logExport.share')}
-          accessibilityLabel={t('logExport.share')}
-          onPress={share}
-        />
+        {studying ? null : (
+          <IconButton
+            testID="logexport-share"
+            icon="share"
+            layout="row"
+            variant="primary"
+            disabled={count === 0}
+            label={t('logExport.share')}
+            accessibilityLabel={t('logExport.share')}
+            onPress={share}
+          />
+        )}
         <IconButton
           testID="logexport-clear"
           icon="trash"

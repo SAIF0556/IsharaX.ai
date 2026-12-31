@@ -179,6 +179,16 @@ describe('PinScreen', () => {
     expect(navigate).toHaveBeenCalledWith('CreateAvatar');
   });
 
+  it('shows (and announces) that it is checking while the server answers', async () => {
+    useProfileDraft.getState().update({ role: 'parent' });
+    mockAccount.completePin.mockReturnValue(new Promise(() => {}));
+    await render(<PinScreen {...props<ComponentProps<typeof PinScreen>>({ navigate: jest.fn() }, { mode: 'enter', next: NEXT })} />);
+    expect(screen.queryByTestId('pin-busy')).toBeNull();
+    await typePin('654321');
+    expect(screen.getByTestId('pin-busy').props.children).toBe('Checking…');
+    expect(screen.getByTestId('pin-busy').props.accessibilityLiveRegion).toBe('polite');
+  });
+
   it('says so when the PIN is wrong or locked, and stays put', async () => {
     useProfileDraft.getState().update({ role: 'parent' });
     const navigate = jest.fn();
@@ -235,6 +245,16 @@ describe('ParentDetailsScreen with the account server on', () => {
     await fireEvent.changeText(screen.getByTestId('parent-phone'), '98765 43210');
     expect(screen.queryByTestId('parent-phone-invalid')).toBeNull();
     expect(isDisabled()).toBe(false);
+  });
+
+  it('gives each field an autofill hint, and a keyboard key that goes to the next field, then "done"', async () => {
+    await render_();
+    expect(screen.getByTestId('parent-name').props).toMatchObject({ autoComplete: 'name', textContentType: 'name', returnKeyType: 'next' });
+    expect(screen.getByTestId('parent-phone').props).toMatchObject({ autoComplete: 'tel', textContentType: 'telephoneNumber', returnKeyType: 'next' });
+    expect(screen.getByTestId('parent-city').props).toMatchObject({ autoComplete: 'postal-address-locality', returnKeyType: 'next' });
+    expect(screen.getByTestId('parent-state').props).toMatchObject({ autoComplete: 'postal-address-region', returnKeyType: 'done' });
+    await fireEvent.changeText(screen.getByTestId('parent-phone'), '12345');
+    expect(screen.getByTestId('parent-phone-invalid').props.accessibilityLiveRegion).toBe('polite');
   });
 
   it('saves everything to the account, asks for contact consent only if ticked, then goes on', async () => {

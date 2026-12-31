@@ -13,7 +13,10 @@ export interface AvailabilityGridProps {
   onToggle?: (day: number, slot: Slot) => void;
 }
 
-/** The week as days by Morning / Afternoon / Evening. A free time shows a tick, so it never relies on colour. */
+/**
+ * The week as days by Morning / Afternoon / Evening. A free time shows a tick, so it never relies on colour; the tick
+ * and border use the dark green text colour so they stand out at least 3:1 on white.
+ */
 export function AvailabilityGrid({ value, onToggle }: AvailabilityGridProps) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -38,7 +41,7 @@ export function AvailabilityGrid({ value, onToggle }: AvailabilityGridProps) {
           {SLOTS.map(slot => {
             const on = free(day, slot);
             const label = `${t(`tutors.day.${day}`)} ${t(`tutors.slot.${slot}`)}`;
-            const box = [styles.box, { backgroundColor: on ? colors.surfaceAlt : colors.surface, borderColor: on ? colors.primary : colors.border, borderWidth: on ? 3 : 1 }];
+            const box = [styles.box, { backgroundColor: on ? colors.surfaceAlt : colors.surface, borderColor: on ? colors.primaryText : colors.border, borderWidth: on ? 3 : 1 }];
             return (
               <View key={slot} style={styles.cell}>
                 {onToggle ? (
@@ -49,11 +52,11 @@ export function AvailabilityGrid({ value, onToggle }: AvailabilityGridProps) {
                     accessibilityState={{ selected: on }}
                     onPress={() => onToggle(day, slot)}
                     style={box}>
-                    {on ? <Icon name="check" color={colors.primary} size={24} /> : null}
+                    {on ? <Icon name="check" color={colors.primaryText} size={24} /> : null}
                   </Pressable>
                 ) : (
                   <View testID={`slot-${day}-${slot}`} accessible={on} accessibilityLabel={on ? label : undefined} style={box}>
-                    {on ? <Icon name="check" color={colors.primary} size={24} /> : null}
+                    {on ? <Icon name="check" color={colors.primaryText} size={24} /> : null}
                   </View>
                 )}
               </View>

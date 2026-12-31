@@ -5,7 +5,7 @@
  */
 import { FlashList } from '@shopify/flash-list';
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useCurrentProfile, useSession } from '@/app/session';
 import type { ScreenProps } from '@/app/navigation/types';
 import { mediaUri } from '@/data/content/media';
@@ -77,7 +77,8 @@ export function FamilyWeekScreen({ route }: ScreenProps<'FamilyWeek'>) {
     const isLast = practising === data.words.length - 1;
     return (
       <Screen title={t('family.practiceWeek')} back>
-        <View style={styles.practice}>
+        {/* Scrolls only when the sign, words and picture no longer fit (200% font): the buttons must stay reachable. */}
+        <ScrollView contentContainerStyle={styles.practice}>
           <SignVideoFrame playing accessibilityLabel={wordLabel(current, language)}>
             <ClipSequence clips={[signClip(current)]} tier={tier} loop />
           </SignVideoFrame>
@@ -120,7 +121,7 @@ export function FamilyWeekScreen({ route }: ScreenProps<'FamilyWeek'>) {
               onPress={() => setPractising(isLast ? null : (practising ?? 0) + 1)}
             />
           </View>
-        </View>
+        </ScrollView>
       </Screen>
     );
   }
@@ -143,7 +144,10 @@ export function FamilyWeekScreen({ route }: ScreenProps<'FamilyWeek'>) {
             renderItem={({ item, index }) => (
               <Tile
                 label={wordLabel(item, language)}
-                accessibilityLabel={wordLabel(item, language)}
+                // The star is drawn only; TalkBack hears "Learned" too.
+                accessibilityLabel={
+                  data.learned.has(item.id) ? `${wordLabel(item, language)}, ${t('family.learnedDone')}` : wordLabel(item, language)
+                }
                 pictureUri={mediaUri(item.picture)}
                 starred={data.learned.has(item.id)}
                 onPress={() => setPractising(index)}
@@ -168,7 +172,7 @@ export function FamilyWeekScreen({ route }: ScreenProps<'FamilyWeek'>) {
 
 const styles = StyleSheet.create({
   message: { marginTop: space(6) },
-  practice: { flex: 1, gap: space(1.5) },
+  practice: { flexGrow: 1, gap: space(1.5) },
   picture: { height: 120 },
   actions: { flexDirection: 'row', gap: space(2), justifyContent: 'center', marginTop: 'auto' },
   start: { marginVertical: space(1) },

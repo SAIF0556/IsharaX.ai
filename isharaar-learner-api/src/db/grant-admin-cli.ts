@@ -7,8 +7,7 @@ const email = process.argv[2];
 if (!email) {
   throw new Error('Usage: DATABASE_URL=… npm run grant-admin -- <email>');
 }
-const { connectionString, ssl } = poolConfigFromEnv();
-const client = new pg.Client({ connectionString, ssl });
+const client = new pg.Client(poolConfigFromEnv());
 await client.connect();
 try {
   const { rows } = await client.query<{ id: string }>('select id from users where lower(email) = lower($1)', [email]);

@@ -218,6 +218,23 @@ describe('Family consent and privacy UI (M-misc-7, M-misc-6)', () => {
     expect(screen.queryByText('water')).toBeNull();
   });
 
+  it('tells TalkBack which words the parent has learned (the star is drawn only)', async () => {
+    const { parent, family, journal } = await seedWorld();
+    await family.link('child1', 'parent1', 1000, true);
+    const now = Date.now();
+    await journal.recordView('child1', 'w_plant', 'scan', now - 60_000);
+    await journal.recordView('child1', 'w_water', 'scan', now - 30_000);
+    await family.addMark('child1', 'w_plant', 'parent_learned', now);
+
+    setCurrent(parent);
+    const weekProps = {
+      route: { params: { childId: 'child1' } },
+    } as unknown as ComponentProps<typeof FamilyWeekScreen>;
+    await render(<FamilyWeekScreen {...weekProps} />);
+    expect(await screen.findByLabelText('plant, Learned')).toBeTruthy();
+    expect(screen.getByLabelText('water')).toBeTruthy();
+  });
+
   it('catches rejected family writes and surfaces a toast instead of an unhandled rejection', async () => {
     const { adult, family } = await seedWorld();
     await family.link('adult1', 'parent1', 1000, true);

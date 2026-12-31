@@ -11,6 +11,7 @@ import { InvalidInputError } from '@/data/repositories/tutorsRepo';
 import { AppText } from '@/design/components/AppText';
 import { IconButton } from '@/design/components/IconButton';
 import { Screen } from '@/design/components/Screen';
+import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { can } from '@/features/tutors/rbac';
@@ -23,8 +24,10 @@ export function TutorRequestsScreen(_props: ScreenProps<'TutorRequests'>) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const actor = useActor('teacher');
+  const showToast = useToast(s => s.show);
   const allowed = can(actor, 'tutors.respondToRequests');
-  const { data: requests = [], reload } = useLocalQuery(() => (allowed ? repos().tutors.listRequestsForMe(actor) : Promise.resolve([])), [actor, allowed]);
+  const { data, reload } = useLocalQuery(() => (allowed ? repos().tutors.listRequestsForMe(actor) : Promise.resolve([])), [actor, allowed]);
+  const requests = data ?? [];
 
   const answer = async (id: string, to: 'accepted' | 'declined') => {
     try {
@@ -32,6 +35,7 @@ export function TutorRequestsScreen(_props: ScreenProps<'TutorRequests'>) {
     } catch (error) {
       if (!(error instanceof InvalidInputError)) {
         log.error('tutors.respond_failed', { error: errorField(error) });
+        showToast('close', t('boot.fatal'), 'tryAgain');
       }
     } finally {
       reload();
@@ -45,7 +49,7 @@ export function TutorRequestsScreen(_props: ScreenProps<'TutorRequests'>) {
           <AppText muted center>
             {t('tutors.adultOnly')}
           </AppText>
-        ) : requests.length === 0 ? (
+        ) : data === undefined ? null : requests.length === 0 ? (
           <AppText muted center>
             {t('tutors.inboxEmpty')}
           </AppText>

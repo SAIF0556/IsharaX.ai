@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { AppText } from '@/design/components/AppText';
 import { ChoiceCard } from '@/design/components/ChoiceCard';
@@ -15,23 +15,26 @@ export function AskParentScreen({ navigation }: ScreenProps<'AskParent'>) {
 
   return (
     <Screen title={t('onboarding.askParentTitle')} back>
-      <AppText>{t('onboarding.askParentBody')}</AppText>
-      <View style={styles.choices}>
-        <ChoiceCard
-          testID="ask-parent-sign-in"
-          icon="parent"
-          label={t('onboarding.askParentSignIn')}
-          onPress={() => {
-            update({ role: 'parent' });
-            navigation.navigate('SignIn', { next: 'ParentDetails', afterDetails: 'ConsentParent' });
-          }}
-        />
-        <ChoiceCard testID="ask-parent-continue" icon="child" label={t('onboarding.askParentContinue')} onPress={() => navigation.navigate('ConsentParent')} />
-      </View>
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <AppText>{t('onboarding.askParentBody')}</AppText>
+        <View style={styles.choices}>
+          <ChoiceCard
+            testID="ask-parent-sign-in"
+            icon="parent"
+            label={t('onboarding.askParentSignIn')}
+            onPress={() => {
+              update({ role: 'parent' });
+              navigation.navigate('SignIn', { next: 'ParentDetails', afterDetails: 'ConsentParent' });
+            }}
+          />
+          <ChoiceCard testID="ask-parent-continue" icon="child" label={t('onboarding.askParentContinue')} onPress={() => navigation.navigate('ConsentParent')} />
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  choices: { flex: 1, justifyContent: 'flex-end', gap: space(2), paddingBottom: space(4) },
+  scroll: { flexGrow: 1 },
+  choices: { flexGrow: 1, justifyContent: 'flex-end', gap: space(2), paddingBottom: space(4) },
 });

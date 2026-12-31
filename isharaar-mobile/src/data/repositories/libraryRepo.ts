@@ -226,6 +226,34 @@ export function createLibraryRepo(db: SqlDb) {
       return out;
     },
 
+    /**
+     * The topics under `rootTopicId` (e.g. `class7`) that each sign belongs to, keyed by Drive id, best match
+     * first. Used to name a learner's answers by chapter (weekly practice plan). Unknown ids are left out.
+     */
+    async topicsOfDriveIds(driveIds: readonly string[], rootTopicId: string): Promise<Map<string, string[]>> {
+      const out = new Map<string, string[]>();
+      const unique = [...new Set(driveIds)];
+      const under = `${rootTopicId.replace(/[\\%_]/g, m => `\\${m}`)}.%`;
+      for (let i = 0; i < unique.length; i += 400) {
+        const chunk = unique.slice(i, i + 400);
+        const { rows } = await db.execute(
+          `SELECT v.drive_id, vt.topic_id, max(vt.score) AS score
+           FROM lib_videos v JOIN lib_video_topics vt ON vt.video_id = v.id
+           WHERE v.drive_id IN (${chunk.map(() => '?').join(',')}) AND vt.topic_id LIKE ? ESCAPE '\\'
+           GROUP BY v.drive_id, vt.topic_id
+           ORDER BY score DESC, vt.topic_id`,
+          [...chunk, under],
+        );
+        for (const row of rows) {
+          const driveId = String(row.drive_id);
+          const topics = out.get(driveId) ?? [];
+          topics.push(String(row.topic_id));
+          out.set(driveId, topics);
+        }
+      }
+      return out;
+    },
+
     async video(id: number): Promise<LibraryVideo | null> {
       const { rows } = await db.execute(`SELECT ${VIDEO_COLUMNS} FROM lib_videos v WHERE v.id = ?`, [id]);
       return rows[0] ? toVideo(rows[0]) : null;

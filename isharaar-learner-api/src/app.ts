@@ -9,6 +9,7 @@ import { registerMeRoutes } from './routes/me.ts';
 import { registerMediaRoutes } from './routes/media.ts';
 import { registerParentRoutes } from './routes/parents.ts';
 import { registerStudentRoutes } from './routes/students.ts';
+import { createStudyHelp, registerStudyHelpRoutes, type StudyHelp } from './routes/studyHelp.ts';
 import { registerTeacherRoutes } from './routes/teachers.ts';
 import { registerTutorRoutes } from './routes/tutors.ts';
 
@@ -17,9 +18,12 @@ export interface RateLimits {
   perMinute: number;
   /** A tighter limit for the sign-in, refresh, PIN and role-unlock routes. */
   authPerMinute: number;
+  /** The AI study-help routes, which spend model quota (default 15). */
+  studyHelpPerMinute?: number;
 }
 
-export const DEFAULT_RATE_LIMITS: RateLimits = { perMinute: 300, authPerMinute: 30 };
+export const DEFAULT_RATE_LIMITS: RateLimits = { perMinute: 300, authPerMinute: 30, studyHelpPerMinute: 15 };
+const DEFAULT_STUDY_HELP_PER_MINUTE = 15;
 
 export interface AppOptions {
   logger?: boolean;
@@ -30,6 +34,8 @@ export interface AppOptions {
    * that many hops from the connection, so a client cannot choose its own address with a made-up X-Forwarded-For.
    */
   trustProxyHops?: number;
+  /** AI study help (FRD AGENT-01, AGENT-03 Part B). Left out, the routes answer `ai_disabled`. */
+  studyHelp?: StudyHelp;
 }
 
 export function buildApp(ctx: Ctx, options: AppOptions = {}): FastifyInstance {
@@ -37,6 +43,7 @@ export function buildApp(ctx: Ctx, options: AppOptions = {}): FastifyInstance {
   // Hop 0 is the connection itself, hop 1 the proxy behind it, and so on: trust only the first `hops` of them.
   const app = Fastify({ logger: options.logger ?? false, bodyLimit: 64 * 1024, trustProxy: (_address, hop) => hop < hops });
   const limits = options.rateLimit === undefined ? DEFAULT_RATE_LIMITS : options.rateLimit;
+  const studyHelp = options.studyHelp ?? createStudyHelp({ enabled: false, router: null });
 
   app.setErrorHandler((error, req, reply) => {
     if (error instanceof HttpError) {
@@ -80,6 +87,10 @@ export function buildApp(ctx: Ctx, options: AppOptions = {}): FastifyInstance {
     registerConsentRoutes(scope, ctx);
     registerTeacherRoutes(scope, ctx);
     registerTutorRoutes(scope, ctx);
+  });
+  app.register(async scope => {
+    await throttled(scope, limits ? (limits.studyHelpPerMinute ?? DEFAULT_STUDY_HELP_PER_MINUTE) : 0);
+    registerStudyHelpRoutes(scope, ctx, studyHelp);
   });
   return app;
 }

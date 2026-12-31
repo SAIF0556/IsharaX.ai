@@ -13,7 +13,7 @@ import { Row } from '@/features/chapterGames/Row';
 import { useGameStars } from '@/features/chapterGames/useGameStars';
 import { useContentLanguage } from '@/features/study/useContentLanguage';
 import { useTranslation } from '@/i18n';
-import { chapterTitle, SUBJECTS_INFO } from '@/lineart/lessons/subjects';
+import { chapterTitle, subjectName } from '@/lineart/lessons/subjects';
 
 export function ChapterGamesSubjectScreen({ navigation, route }: ScreenProps<'ChapterGamesSubject'>) {
   const { t } = useTranslation();
@@ -24,14 +24,14 @@ export function ChapterGamesSubjectScreen({ navigation, route }: ScreenProps<'Ch
   const chapters = chapterGamesOf(klass, subject);
 
   return (
-    <Screen title={`${SUBJECTS_INFO[subject].name[language]} · ${t('chapterGames.classN', { n: klass })}`} back>
+    <Screen title={`${subjectName(subject)[language]} · ${t('chapterGames.classN', { n: klass })}`} back>
       <ScrollView contentContainerStyle={styles.content}>
         <AppText variant="label" muted accessibilityRole="header">
           {t('chapterGames.chaptersTitle')}
         </AppText>
         {chapters.length === 0 ? <AppText muted>{t('chapterGames.classSoon', { n: klass })}</AppText> : null}
         {chapters.map(c => {
-          const title = chapterTitle(subject, c.chapter);
+          const title = chapterTitle(klass, subject, c.chapter);
           const progress = gamesProgress(chapterGameIds(c, best), best);
           const summary =
             c.games.length > 0

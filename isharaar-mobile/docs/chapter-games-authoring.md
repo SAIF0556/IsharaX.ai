@@ -1,7 +1,8 @@
 # Writing chapter games (the authoring guide)
 
-Chapter games are short games about one textbook chapter, organised **class -> subject -> chapter**. Only Class 6
-has content now; other classes show "coming soon". A learner reaches them from **Play -> Chapter games** (the class
+Chapter games are short games about one textbook chapter, organised **class -> subject -> chapter**. Class 6 has
+content; Classes 1 to 5 have every chapter set up and are being written (section 7); Classes 7 to 10 show "coming
+soon". A learner reaches them from **Play -> Chapter games** (the class
 picker starts on their study class) or from a chapter's picture lessons (**Chapter games** link). This page is for
 whoever writes a chapter's games. Picture lessons have their own guide: `docs/line-art-authoring.md`.
 
@@ -188,3 +189,163 @@ Every chapter has at least 5 authored games, of at least 4 kinds, with at least 
 | vocational | 77 | 228 | 66 | 36 | 209 |
 
 Per-chapter counts are in the table in `docs/line-art-lessons.md` section 8. The sign game (`<subject>-chN-signs`) is added automatically and is not in these counts. Games are shown for chapters with no authored games only as the sign game, or "no games" if the medium has too few signs.
+
+## 7. Classes 1 to 5
+
+Every Class 1 to 5 chapter already has a games file (a stub with `games: []`), registered and shown in the app as
+"coming soon" until it has games. Everything in sections 1 to 5 applies, with the differences below. The full
+contract (also for picture lessons) is at the top of `docs/plans/2026-12-24-class1-5-lessons-and-games.md`.
+
+### 7.1 Where things go
+
+| What | Path |
+|---|---|
+| Games of class K, subject S, chapter N | `src/chapterGames/class<K>/<S>/ch<N>.ts` (stub exists), exports `CHAPTER_<N>_GAMES: ChapterGames` |
+| Test (you create it) | `__tests__/chapterGames/class<K>/<S>/ch<N>.test.ts`, calling `describeChapterGames(CHAPTER_<N>_GAMES)` |
+| Registry (do not edit) | `src/chapterGames/index.ts` already loads every Class 1 to 5 chapter file |
+
+Subjects: Classes 1 and 2 have `maths`, `hindi` and `english`. Classes 3 to 5 have `maths`, `evs` (The World Around
+Us), `hindi`, `english`, `arts` and `physical`. Chapter N is the NCERT file number: `cemm105.pdf` (English medium) and
+`chmm105.pdf` (Hindi medium) are Class 3 Maths chapter 5. Keep the stub's `klass`, `subject`, `chapter` and
+`topicId`; fill `games`. The Signs Library topic is `class<K>.<S>.<N>`, except EVS, which the library files under
+`world` (`class3.world.4`); the stub has it right.
+
+### 7.2 Ids
+
+Game ids start with `c<K>-<S>-ch<N>-` (`c3-maths-ch5-shape-quiz`), so they never clash with Class 6's
+`maths-ch5-...` or another class's. `c<K>-<S>-ch<N>-signs` is the automatic sign game's: do not use it.
+
+### 7.3 Rules for young learners (the test checks the numbers)
+
+The rules of section 3 hold, with the minimums unchanged (5 games of 4 kinds, 5 rounds each) and shorter text:
+
+| | Classes 1 and 2 | Classes 3 to 5 |
+|---|---|---|
+| Title / intro | 40 / 80 | 50 / 120 |
+| Question, statement, sentence | 80 | 120 |
+| Option, match card, sort item | 30 | 40 |
+| Reason (`why`) | 120 | 160 |
+| Prompt / order item / bin | 60 / 30 / 20 | 90 / 45 / 25 |
+| Quiz and fill-blank options | 2 to 3 | 2 to 4 |
+| Match pairs / order cards | 3 to 4 / 3 to 4 | 3 to 5 / 3 to 5 |
+| Sort bins / items | 2 / 3 to 6 | 2 to 3 / 3 to 8 |
+| Smallest text in a quiz picture | 12 | 12 |
+
+- Write for a child of 6 to 10 who is Deaf and may read slowly: one fact per sentence, words from the book, no
+  idioms. Questions about what the learner can see or count work best.
+- **Pictures help most here.** Give quiz rounds a `scene` wherever a drawing says it better than words (shapes,
+  counting, animals, plants, the weather).
+- Keep numbers within what the chapter teaches (a Class 1 chapter on numbers up to 9 asks nothing about 15).
+- Language books (Mridang, Santoor, Sarangi, Veena) are about reading a story or poem: ask about its facts and its
+  words. English games may keep the English sentence in the `hi` text (section 3, rule 2).
+- Arts (Bansuri) and Physical Education (Khel Yoga) are about doing. Games can ask about the ideas and words in
+  the chapter (instruments, colours, body parts, rules of a game), not the doing itself.
+- A stub passes its test as a stub; as soon as the file has any games, all the rules apply.
+
+### 7.4 The books (read only; never commit them or quote more than a line or two)
+
+- Text, one file per chapter: `/Users/saipher256/Personal/Projects/IsharaAR/isharaar-content-pipeline/.local/ncert-text/class<K>/<file>.txt`
+  (`class3/cemm105.txt`, `class3/chmm105.txt`; `…1ps.txt` is the contents). Git-ignored.
+- PDFs, to look at a page: `/Users/saipher256/Personal/Projects/NCERT/Class <K>/<English|Hindi>/<Subject>/<Book>/<file>.pdf`
+  (`pdftoppm -r 70 -f P -l P -png <pdf> <out>`, then open the PNG).
+
+### 7.5 Commands (from `isharaar-mobile/`)
+
+```sh
+npx jest __tests__/chapterGames/class3/maths/ch5.test.ts        # your chapter
+npx jest __tests__/chapterGames/allClasses.test.ts              # ids unique across classes, a test per chapter
+npx tsc --noEmit
+npx eslint src/chapterGames/class3/maths/ch5.ts __tests__/chapterGames/class3/maths/ch5.test.ts --max-warnings 0
+PREVIEW_CLASS=3 PREVIEW_SUBJECT=maths PREVIEW_CHAPTER=5 PREVIEW_GAMES=1 npx jest __tests__/lineart/preview.test.ts   # quiz pictures
+```
+
+### 7.6 Worked example: Class 3 Maths chapter 5 (Fun with Shapes), from stub to filled
+
+The stub, as it comes:
+
+```ts
+export const CHAPTER_5_GAMES: ChapterGames = {
+  klass: 3,
+  subject: 'maths',
+  chapter: 5,
+  topicId: 'class3.maths.5',
+  games: [],
+};
+```
+
+Filled (abridged: two of the five games, two rounds of each; the full file, which passes the checks as Class 3 and
+as Class 1, is `__tests__/chapterGames/_support/fixturePrimary.ts`):
+
+```ts
+import { bi, picture, same } from '@/chapterGames/build';
+import type { ChapterGames } from '@/chapterGames/types';
+
+const circle = bi('Circle', 'वृत्त');
+const square = bi('Square', 'वर्ग');
+const triangle = bi('Triangle', 'त्रिभुज');
+
+export const CHAPTER_5_GAMES: ChapterGames = {
+  klass: 3,
+  subject: 'maths',
+  chapter: 5,
+  topicId: 'class3.maths.5',
+  games: [
+    {
+      id: 'c3-maths-ch5-shape-quiz',
+      kind: 'quiz',
+      title: bi('Shape quiz', 'आकृति प्रश्नोत्तरी'),
+      intro: bi('Look and choose one answer.', 'देखो और एक उत्तर चुनो।'),
+      rounds: [
+        {
+          question: bi('Which shape is this?', 'यह कौन-सी आकृति है?'),
+          options: [circle, square, triangle],
+          answer: 0,
+          why: bi('It is round. It has no corners.', 'यह गोल है। इसका कोई कोना नहीं।'),
+          scene: picture(d => {
+            d.circle([160, 110], 60);
+          }),
+        },
+        {
+          question: bi('How many corners does a triangle have?', 'त्रिभुज के कितने कोने होते हैं?'),
+          options: [same('3'), same('4'), same('2')],
+          answer: 0,
+          why: bi('A triangle has 3 sides and 3 corners.', 'त्रिभुज की 3 भुजाएँ और 3 कोने होते हैं।'),
+        },
+        // ...3 more rounds
+      ],
+    },
+    {
+      id: 'c3-maths-ch5-sort',
+      kind: 'sort',
+      title: bi('Sort the things', 'चीज़ें बाँटो'),
+      rounds: [
+        {
+          prompt: bi('Can it roll?', 'क्या यह लुढ़क सकता है?'),
+          bins: [bi('Rolls', 'लुढ़कता है'), bi('Does not roll', 'नहीं लुढ़कता')],
+          items: [
+            { text: bi('Ball', 'गेंद'), bin: 0 },
+            { text: bi('Book', 'किताब'), bin: 1 },
+            { text: bi('Wheel', 'पहिया'), bin: 0 },
+            { text: bi('Brick', 'ईंट'), bin: 1 },
+          ],
+          why: bi('Round things roll. Flat things do not.', 'गोल चीज़ें लुढ़कती हैं। सपाट चीज़ें नहीं।'),
+        },
+        // ...4 more rounds
+      ],
+    },
+    // ...a true/false, a match and an order game
+  ],
+};
+```
+
+The test, `__tests__/chapterGames/class3/maths/ch5.test.ts`:
+
+```ts
+import { describeChapterGames } from '../../_support/gameChecks';
+import { CHAPTER_5_GAMES } from '@/chapterGames/class3/maths/ch5';
+
+describeChapterGames(CHAPTER_5_GAMES);
+```
+
+Then run the commands in 7.5. In the app: Play -> Chapter games -> Class 3 -> Maths -> chapter 5 shows the five games,
+plus the sign game when the learner's medium has at least 4 signs in `class3.maths.5`.

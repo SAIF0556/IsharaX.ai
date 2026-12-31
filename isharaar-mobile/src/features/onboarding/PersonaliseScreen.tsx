@@ -1,6 +1,6 @@
 import { CommonActions } from '@react-navigation/native';
 import React, { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { useSession } from '@/app/session';
 import { settings } from '@/data/kv/settings';
@@ -71,85 +71,92 @@ export function PersonaliseScreen({ navigation }: ScreenProps<'Personalise'>) {
 
   return (
     <Screen title={t('onboarding.classTitle')}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.row}>
-          {AVAILABLE_CLASSES.map(n => (
-            <IconButton
-              key={n}
-              testID={`personalise-class-${n}`}
-              icon="books"
-              layout="row"
-              label={t('onboarding.classN', { n })}
-              accessibilityLabel={t('onboarding.classN', { n })}
-              selected={klass === n}
-              onPress={() => setKlass(n)}
-            />
-          ))}
-        </View>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View style={styles.row}>
+            {AVAILABLE_CLASSES.map(n => (
+              <IconButton
+                key={n}
+                testID={`personalise-class-${n}`}
+                icon="books"
+                layout="row"
+                label={t('onboarding.classN', { n })}
+                accessibilityLabel={t('onboarding.classN', { n })}
+                selected={klass === n}
+                onPress={() => setKlass(n)}
+              />
+            ))}
+          </View>
 
-        <AppText variant="title" accessibilityRole="header">
-          {t('onboarding.mediumTitle')}
-        </AppText>
-        <View style={styles.row}>
-          {MEDIA.map(m => (
-            <IconButton
-              key={m}
-              testID={`personalise-medium-${m}`}
-              icon="language"
-              layout="row"
-              label={t(m === 'hi' ? 'onboarding.mediumHi' : 'onboarding.mediumEn')}
-              accessibilityLabel={t(m === 'hi' ? 'onboarding.mediumHi' : 'onboarding.mediumEn')}
-              selected={medium === m}
-              onPress={() => setMedium(m)}
-            />
-          ))}
+          <AppText variant="title" accessibilityRole="header">
+            {t('onboarding.mediumTitle')}
+          </AppText>
+          <View style={styles.row}>
+            {MEDIA.map(m => (
+              <IconButton
+                key={m}
+                testID={`personalise-medium-${m}`}
+                icon="language"
+                layout="row"
+                label={t(m === 'hi' ? 'onboarding.mediumHi' : 'onboarding.mediumEn')}
+                accessibilityLabel={t(m === 'hi' ? 'onboarding.mediumHi' : 'onboarding.mediumEn')}
+                selected={medium === m}
+                onPress={() => setMedium(m)}
+              />
+            ))}
+          </View>
+          {serverStudentId ? (
+            <>
+              <AppText variant="label" muted>
+                {t('onboarding.nicknameLabel')}
+              </AppText>
+              <TextInput
+                testID="personalise-nickname"
+                value={nickname}
+                onChangeText={setNickname}
+                maxLength={40}
+                placeholder={t('onboarding.nicknamePlaceholder')}
+                placeholderTextColor={colors.textMuted}
+                accessibilityLabel={t('onboarding.nicknameLabel')}
+                // A child's nickname: never offer the phone owner's saved name or other autofill data.
+                autoComplete="off"
+                importantForAutofill="no"
+                returnKeyType="done"
+                style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}
+              />
+            </>
+          ) : null}
+        </ScrollView>
+        <View style={styles.actions}>
+          <IconButton
+            testID="personalise-start"
+            icon="check"
+            variant="primary"
+            size="lg"
+            layout="row"
+            disabled={busy}
+            label={t('onboarding.start')}
+            accessibilityLabel={t('onboarding.start')}
+            onPress={save}
+          />
+          <IconButton
+            testID="personalise-skip"
+            icon="stepForward"
+            variant="ghost"
+            layout="row"
+            disabled={busy}
+            label={t('onboarding.skip')}
+            accessibilityLabel={t('onboarding.skip')}
+            onPress={skip}
+          />
         </View>
-        {serverStudentId ? (
-          <>
-            <AppText variant="label" muted>
-              {t('onboarding.nicknameLabel')}
-            </AppText>
-            <TextInput
-              testID="personalise-nickname"
-              value={nickname}
-              onChangeText={setNickname}
-              maxLength={40}
-              placeholder={t('onboarding.nicknamePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              accessibilityLabel={t('onboarding.nicknameLabel')}
-              style={[styles.input, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}
-            />
-          </>
-        ) : null}
-      </ScrollView>
-      <View style={styles.actions}>
-        <IconButton
-          testID="personalise-start"
-          icon="check"
-          variant="primary"
-          size="lg"
-          layout="row"
-          disabled={busy}
-          label={t('onboarding.start')}
-          accessibilityLabel={t('onboarding.start')}
-          onPress={save}
-        />
-        <IconButton
-          testID="personalise-skip"
-          icon="stepForward"
-          variant="ghost"
-          layout="row"
-          disabled={busy}
-          label={t('onboarding.skip')}
-          accessibilityLabel={t('onboarding.skip')}
-          onPress={skip}
-        />
-      </View>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   content: { gap: space(2), paddingBottom: space(2) },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: space(1) },
   input: { minHeight: 56, borderWidth: 2, borderRadius: radius.md, paddingHorizontal: space(2), fontSize: 18 },

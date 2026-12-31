@@ -51,5 +51,21 @@
         </intent-filter>
         <!-- Deep links are intentionally disabled in Phase 1 (FE-1.2). -->
       </activity>
+
+      <!--
+        Asks Google Play services to install the backported Android Photo Picker on phones whose
+        system has none, so "scan a photo" (IsharaBooksModule.pickImageForOcr) needs no storage
+        permission there either. Without it AndroidX falls back to the document picker. Inert service.
+      -->
+      <service
+        android:name="com.google.android.gms.metadata.ModuleDependencies"
+        android:enabled="false"
+        android:exported="false"
+        tools:ignore="MissingClass">
+        <intent-filter>
+          <action android:name="com.google.android.gms.metadata.MODULE_DEPENDENCIES" />
+        </intent-filter>
+        <meta-data android:name="photopicker_activity:0:required" android:value="" />
+      </service>
     </application>
 </manifest>

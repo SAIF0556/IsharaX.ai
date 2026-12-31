@@ -8,6 +8,11 @@ const mockSignIn = jest.fn();
 const mockSwitchAccount = jest.fn();
 let mockAccount: { id: string; email: string } | null = null;
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ goBack: jest.fn() }) }));
+jest.mock('@/features/online/account', () => ({
+  ACCOUNT_API_CONFIGURED: false,
+  account: jest.fn(),
+  AccountError: class extends Error {},
+}));
 jest.mock('@/features/auth', () => ({
   GOOGLE_SIGN_IN_CONFIGURED: true,
   googleAuth: () => ({ current: () => mockAccount, signIn: mockSignIn, switchAccount: mockSwitchAccount }),

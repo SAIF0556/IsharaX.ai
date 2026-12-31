@@ -2,8 +2,7 @@ import pg from 'pg';
 import { poolConfigFromEnv } from './connection.ts';
 import { migrate } from './migrate.ts';
 
-const { connectionString, ssl } = poolConfigFromEnv();
-const client = new pg.Client({ connectionString, ssl });
+const client = new pg.Client(poolConfigFromEnv());
 await client.connect();
 try {
   const applied = await migrate(client);

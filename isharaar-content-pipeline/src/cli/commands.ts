@@ -24,6 +24,7 @@ import { measureHitRate } from '../lemma/hit-rate.ts';
 import { syncEnglishLemmaMap, syncHindiLemmaMap } from '../lemma/sync.ts';
 import { createLogger } from '../log/logger.ts';
 import { framingChecker } from '../media/framing.ts';
+import { AUTHORING_COMMANDS } from '../authoring/commands.ts';
 import { PICTURE_COMMANDS } from '../picturemeaning/commands.ts';
 import { exportAppDb } from '../packbuilder/app-db.ts';
 import { buildPack } from '../packbuilder/build.ts';
@@ -127,6 +128,7 @@ function transcodeDeps(env: Env, db: Db): TranscodeDeps {
 
 export const COMMANDS: Record<string, Command> = {
   ...PICTURE_COMMANDS,
+  ...AUTHORING_COMMANDS,
   'db:migrate': {
     summary: 'Apply pending content DB migrations',
     options: { 'supabase-shim': { type: 'boolean', default: false } },

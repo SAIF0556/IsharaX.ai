@@ -29,7 +29,7 @@ export function CreateAvatarScreen({ navigation }: ScreenProps<'CreateAvatar'>) 
           <Tile
             columns={2}
             testID={`avatar-${id}`}
-            accessibilityLabel={taken.has(id) ? t('create.avatarTaken') : `${index + 1}`}
+            accessibilityLabel={taken.has(id) ? t('create.avatarTaken') : t('create.avatarN', { number: index + 1 })}
             art={<Avatar id={id} size={72} />}
             disabled={taken.has(id)}
             onPress={() => {

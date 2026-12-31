@@ -8,6 +8,8 @@ import { setLogKvForTests } from '@/lib/logStore';
 
 const mockProfile = { id: 'p1', hasPin: false };
 const mockVerify = jest.fn();
+let mockStudyActive = false;
+jest.mock('@/features/studyTime/useStudyActive', () => ({ useStudyActive: () => mockStudyActive }));
 jest.mock('@/app/session', () => ({ useCurrentProfile: () => mockProfile }));
 jest.mock('@/features/pin', () => ({ pinService: () => ({ verify: (...a: unknown[]) => mockVerify(...a) }) }));
 jest.mock('@react-navigation/native', () => ({ useNavigation: () => ({ goBack: jest.fn() }) }));
@@ -27,6 +29,7 @@ beforeEach(() => {
   resetLogForTests();
   mockProfile.hasPin = false;
   mockVerify.mockReset();
+  mockStudyActive = false;
   jest.spyOn(Share, 'share').mockResolvedValue({ action: Share.sharedAction });
 });
 afterEach(() => jest.restoreAllMocks());
@@ -77,6 +80,15 @@ describe('LogExportScreen', () => {
     }
     await fireEvent.press(screen.getByLabelText('Done'));
     expect(await screen.findByTestId('logexport-share')).toBeTruthy();
+  });
+
+  it('hides the share button during study time', async () => {
+    mockStudyActive = true;
+    log.info('x');
+    await open();
+    await fireEvent.press(screen.getByTestId('logexport-adult'));
+    expect(screen.getByTestId('logexport-count')).toBeTruthy();
+    expect(screen.queryByTestId('logexport-share')).toBeNull();
   });
 
   it('clears the saved log', async () => {

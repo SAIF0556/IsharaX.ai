@@ -30,6 +30,7 @@ jest.mock('@/data/kv/settings', () => ({
 }));
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ goBack: () => {} }),
+  usePreventRemove: () => {},
   useFocusEffect: (callback: () => void) => require('react').useEffect(callback, [callback]),
 }));
 jest.mock('@/data/repositories', () => ({
@@ -84,6 +85,15 @@ describe('Play tab entry', () => {
     );
     await press('play-chapter-games');
     expect(onChapterGames).toHaveBeenCalled();
+  });
+
+  it('reads the star and flower counts with their meaning, not as bare numbers (audit W-9)', async () => {
+    const noop = () => {};
+    await render(
+      <PlayPane onSignBack={noop} onGame={noop} onGarden={noop} onHunt={noop} onTeachMummy={noop} onTeacherWords={noop} onSignName={noop} />,
+    );
+    expect(screen.getByTestId('play-stars').props).toMatchObject({ accessible: true, accessibilityLabel: '0 stars' });
+    expect(screen.getByTestId('play-flowers').props).toMatchObject({ accessible: true, accessibilityLabel: '0 flowers' });
   });
 });
 
@@ -153,7 +163,7 @@ describe('ChapterGameListScreen', () => {
     await render(<ChapterGameListScreen {...props<ComponentProps<typeof ChapterGameListScreen>>({ klass: 6, subject: 'maths', chapter: 6 }, navigation)} />);
     await act(async () => {});
     await press('games-open-lessons');
-    expect(navigation.navigate).toHaveBeenCalledWith('ConceptList', { chapter: 6, subject: 'maths' });
+    expect(navigation.navigate).toHaveBeenCalledWith('ConceptList', { klass: 6, chapter: 6, subject: 'maths' });
   });
 });
 

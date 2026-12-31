@@ -1,33 +1,51 @@
 /**
- * The Class 6 subjects that have (or will have) picture lessons and chapter games, with what the app needs
- * to find a chapter: the Signs Library topic (`class6.<subject>.<n>`), the NCERT file code of the book
- * (`f` + `e|h` + code + `1` + chapter, e.g. `fhcu104.pdf`), the book's names as the NCERT download and
- * the bundled books title it, and every chapter's title in English and Hindi (Hindi from the Hindi-medium
- * book's first page; English from the Signs Library topic or the English-medium book where it has one,
- * otherwise a faithful translation). Pure data: no React, no imports beyond types.
+ * The subjects and books that have (or will have) picture lessons and chapter games, class by class, with what
+ * the app needs to find a chapter: the Signs Library topic (`class<K>.<subject>.<n>`), the NCERT file code of
+ * the book (class letter a..f for Classes 1..6 + `e|h` + code + `1` + chapter, e.g. `fhcu104.pdf`,
+ * `chmm104.pdf`), the book's names as the NCERT download and the bundled books title it, and every chapter's
+ * title in English and Hindi (Hindi from the Hindi-medium book; English from the English-medium book where it
+ * has one, otherwise a faithful translation).
+ *
+ * Class 6 is `SUBJECTS_INFO` below; Classes 1 to 5 are `PRIMARY_BOOKS` (lessons/primaryBooks.ts). The lookups at
+ * the end of this file take a class (`topicIdOf(3, 'maths', 4)`); their older forms without one mean Class 6.
+ * Pure data and pure functions: no React.
  */
+import { PRIMARY_BOOKS } from '@/lineart/lessons/primaryBooks';
 import type { Bi } from '@/lineart/scene';
 
-export const SUBJECT_IDS = ['maths', 'science', 'social', 'hindi', 'english', 'arts', 'physical', 'vocational'] as const;
-export type Subject = (typeof SUBJECT_IDS)[number];
+/**
+ * Every subject the app knows, in the order lists show them. `evs` (The World Around Us) is a Class 3 to 5
+ * subject; Classes 1 and 2 have only maths, english and hindi.
+ */
+export const ALL_SUBJECT_IDS = ['maths', 'evs', 'science', 'social', 'hindi', 'english', 'arts', 'physical', 'vocational'] as const;
+export type Subject = (typeof ALL_SUBJECT_IDS)[number];
 
-export interface SubjectInfo {
-  id: Subject;
-  /** The subject as the Signs Library names it. */
-  name: Bi;
-  /** The NCERT book (Hindi medium name in `hi`). */
+/** The Class 6 subjects, in the usual order (every one has a Class 6 book). */
+export const SUBJECT_IDS = ['maths', 'science', 'social', 'hindi', 'english', 'arts', 'physical', 'vocational'] as const;
+export type Class6Subject = (typeof SUBJECT_IDS)[number];
+
+/** One NCERT book of a class: what the app needs to find a chapter and title it. */
+export interface ClassBook {
+  /** The NCERT book (Hindi-medium name in `hi`). */
   book: Bi;
-  /** The two-letter NCERT book code: `gp` in fhgp106.pdf. */
+  /** The two-letter NCERT book code: `gp` in fhgp106.pdf, `mm` in chmm104.pdf. */
   code: string;
-  /** How the bundled books title it ("Science – Chapter 4"), see features/books/bundledBooks.ts. */
-  bundledLabel: string;
-  /** Class 6 book names the NCERT download writes into titles ("Jigyasa – Chapter 4"). */
+  /** Book names the NCERT download writes into titles ("Jigyasa – Chapter 4", "Maths Mela – Chapter 4"). */
   downloadNames: readonly string[];
-  /** Chapter titles in book order (index 0 is chapter 1). */
+  /** Chapter titles in book order (index 0 is chapter 1). Chapter N is the book's file number N. */
   chapters: readonly Bi[];
 }
 
-export const SUBJECTS_INFO: Readonly<Record<Subject, SubjectInfo>> = {
+export interface SubjectInfo extends ClassBook {
+  id: Subject;
+  /** The subject as the Signs Library names it. */
+  name: Bi;
+  /** How the bundled books title it ("Science – Chapter 4"), see features/books/bundledBooks.ts. */
+  bundledLabel: string;
+}
+
+/** Class 6: every subject's book. */
+export const SUBJECTS_INFO: Readonly<Record<Class6Subject, SubjectInfo>> = {
   maths: {
     id: 'maths',
     name: { en: 'Mathematics', hi: 'गणित' },
@@ -197,27 +215,100 @@ export const SUBJECTS_INFO: Readonly<Record<Subject, SubjectInfo>> = {
   },
 };
 
-export const isSubject = (value: unknown): value is Subject => typeof value === 'string' && (SUBJECT_IDS as readonly string[]).includes(value);
+/** Any subject the app knows (`evs` included). */
+export const isSubject = (value: unknown): value is Subject => typeof value === 'string' && (ALL_SUBJECT_IDS as readonly string[]).includes(value);
 
-/** How many chapters a subject's Class 6 book has. */
-export const chapterCount = (subject: Subject): number => SUBJECTS_INFO[subject].chapters.length;
+const isClass6Subject = (subject: Subject): subject is Class6Subject => (SUBJECT_IDS as readonly string[]).includes(subject);
 
-/** A chapter's title, or "Chapter N" when the number is out of range. */
-export const chapterTitle = (subject: Subject, n: number): Bi =>
-  SUBJECTS_INFO[subject].chapters[n - 1] ?? { en: `Chapter ${n}`, hi: `अध्याय ${n}` };
+/** What every subject is called (the Signs Library's names), for any class. */
+export const SUBJECT_NAMES = {
+  maths: SUBJECTS_INFO.maths.name,
+  evs: { en: 'The World Around Us', hi: 'हमारे आसपास की दुनिया' },
+  science: SUBJECTS_INFO.science.name,
+  social: SUBJECTS_INFO.social.name,
+  hindi: SUBJECTS_INFO.hindi.name,
+  english: SUBJECTS_INFO.english.name,
+  arts: SUBJECTS_INFO.arts.name,
+  physical: SUBJECTS_INFO.physical.name,
+  vocational: SUBJECTS_INFO.vocational.name,
+} as const satisfies Record<Subject, Bi>;
 
-/** The Signs Library topic of a Class 6 chapter: `class6.science.4`. */
-export const topicIdOf = (subject: Subject, n: number): string => `class6.${subject}.${n}`;
+export const subjectName = (subject: Subject): Bi => SUBJECT_NAMES[subject];
 
-/** Reads `class6.science.4` back into subject and chapter; undefined for anything else. */
-export function parseTopicId(topicId: string): { klass: number; subject: Subject; chapter: number } | undefined {
-  const m = /^class(\d{1,2})\.([a-z]+)\.(\d{1,2})$/.exec(topicId);
-  if (!m || !isSubject(m[2])) {
-    return undefined;
+/** The classes whose books the app knows chapter by chapter, in order. */
+export const CURRICULUM_CLASSES: readonly number[] = [1, 2, 3, 4, 5, 6];
+
+/** A class's book for a subject; undefined when the class has no such book (Class 1 EVS, Class 6 EVS). */
+export function bookOf(klass: number, subject: Subject): ClassBook | undefined {
+  if (klass === 6) {
+    return isClass6Subject(subject) ? SUBJECTS_INFO[subject] : undefined;
   }
-  return { klass: Number(m[1]), subject: m[2], chapter: Number(m[3]) };
+  return PRIMARY_BOOKS[klass]?.[subject];
 }
 
-/** The subject whose NCERT book code is `code` (`cu` -> science). */
-export const subjectForCode = (code: string): Subject | undefined =>
-  SUBJECT_IDS.find(s => SUBJECTS_INFO[s].code === code.toLowerCase());
+/** The subjects of a class that have a book, in the usual order (Class 6: `SUBJECT_IDS`). */
+export const subjectsOfClass = (klass: number): Subject[] => ALL_SUBJECT_IDS.filter(s => bookOf(klass, s) !== undefined);
+
+/** How many chapters a subject's book has: `chapterCount(3, 'maths')`; `chapterCount('maths')` is Class 6. */
+export function chapterCount(subject: Subject): number;
+export function chapterCount(klass: number, subject: Subject): number;
+export function chapterCount(a: Subject | number, b?: Subject): number {
+  const klass = typeof a === 'number' ? a : 6;
+  const subject = typeof a === 'number' ? b : a;
+  return subject ? (bookOf(klass, subject)?.chapters.length ?? 0) : 0;
+}
+
+/**
+ * A chapter's title, or "Chapter N" when the class has no such chapter: `chapterTitle(3, 'maths', 4)`;
+ * `chapterTitle('maths', 4)` is Class 6.
+ */
+export function chapterTitle(subject: Subject, n: number): Bi;
+export function chapterTitle(klass: number, subject: Subject, n: number): Bi;
+export function chapterTitle(a: Subject | number, b: Subject | number, c?: number): Bi {
+  const [klass, subject, n] = typeof a === 'number' ? [a, b as Subject, c ?? 0] : [6, a, b as number];
+  return bookOf(klass, subject)?.chapters[n - 1] ?? { en: `Chapter ${n}`, hi: `अध्याय ${n}` };
+}
+
+/**
+ * The subject's key in Signs Library topic ids where it differs from the app's id. The library files The World
+ * Around Us under `world` (`class3.world.4`); every other subject uses its own id.
+ */
+const TOPIC_KEYS: Readonly<Partial<Record<Subject, string>>> = { evs: 'world' };
+
+export const topicKeyOf = (subject: Subject): string => TOPIC_KEYS[subject] ?? subject;
+
+const subjectOfTopicKey = (key: string): Subject | undefined =>
+  isSubject(key) && TOPIC_KEYS[key] === undefined ? key : ALL_SUBJECT_IDS.find(s => TOPIC_KEYS[s] === key);
+
+/** The Signs Library topic of a chapter: `topicIdOf(3, 'maths', 4)` is `class3.maths.4`; `topicIdOf('science', 4)` is Class 6. */
+export function topicIdOf(subject: Subject, n: number): string;
+export function topicIdOf(klass: number, subject: Subject, n: number): string;
+export function topicIdOf(a: Subject | number, b: Subject | number, c?: number): string {
+  const [klass, subject, n] = typeof a === 'number' ? [a, b as Subject, c ?? 0] : [6, a, b as number];
+  return `class${klass}.${topicKeyOf(subject)}.${n}`;
+}
+
+/** Reads `class6.science.4` (or `class3.world.4`, EVS) back into class, subject and chapter; undefined for anything else. */
+export function parseTopicId(topicId: string): { klass: number; subject: Subject; chapter: number } | undefined {
+  const m = /^class(\d{1,2})\.([a-z]+)\.(\d{1,2})$/.exec(topicId);
+  const subject = m ? subjectOfTopicKey(m[2] ?? '') : undefined;
+  if (!m || !subject) {
+    return undefined;
+  }
+  return { klass: Number(m[1]), subject, chapter: Number(m[3]) };
+}
+
+/** The subject whose NCERT book code is `code` in a class (`cu` -> science in Class 6, `mm` -> maths in Class 3). */
+export function subjectForCode(code: string, klass = 6): Subject | undefined {
+  const lower = code.toLowerCase();
+  return subjectsOfClass(klass).find(s => bookOf(klass, s)?.code === lower);
+}
+
+/**
+ * The id prefix of a chapter's games and picture lessons, unique across the app (saved stars and lesson progress
+ * are keyed by these ids). Class 6 keeps its original `<subject>-ch<N>-` (`science-ch4-`); Classes 1 to 5 add the
+ * class: `c<K>-<subject>-ch<N>-` (`c3-maths-ch4-`). Class 6 Maths lessons are older still (`ch<N>-`); see
+ * `__tests__/lineart/_support/chapterChecks.ts`.
+ */
+export const chapterIdPrefix = (klass: number, subject: Subject, n: number): string =>
+  klass === 6 ? `${subject}-ch${n}-` : `c${klass}-${subject}-ch${n}-`;

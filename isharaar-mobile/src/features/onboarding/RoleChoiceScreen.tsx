@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { ChoiceCard } from '@/design/components/ChoiceCard';
 import { Logo } from '@/design/components/Logo';
@@ -26,19 +26,23 @@ export function RoleChoiceScreen({ navigation }: ScreenProps<'RoleChoice'>) {
 
   return (
     <Screen title={t('onboarding.roleTitle')} back={navigation.canGoBack()}>
-      <View style={styles.logo}>
-        <Logo size={96} />
-      </View>
-      <View style={styles.choices}>
-        <ChoiceCard testID="role-student" icon="child" label={t('onboarding.student')} subtitle={t('onboarding.studentBody')} onPress={() => choose('student')} />
-        <ChoiceCard testID="role-parent" icon="parent" label={t('onboarding.parent')} subtitle={t('onboarding.parentBody')} onPress={() => choose('parent')} />
-        <ChoiceCard testID="role-teacher" icon="askTeacher" label={t('onboarding.teacher')} subtitle={t('onboarding.teacherBody')} onPress={() => choose('teacher')} />
-      </View>
+      {/* Scrolls only when the cards no longer fit (200% font); otherwise the layout is unchanged. */}
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.logo}>
+          <Logo size={96} />
+        </View>
+        <View style={styles.choices}>
+          <ChoiceCard testID="role-student" icon="child" label={t('onboarding.student')} subtitle={t('onboarding.studentBody')} onPress={() => choose('student')} />
+          <ChoiceCard testID="role-parent" icon="parent" label={t('onboarding.parent')} subtitle={t('onboarding.parentBody')} onPress={() => choose('parent')} />
+          <ChoiceCard testID="role-teacher" icon="askTeacher" label={t('onboarding.teacher')} subtitle={t('onboarding.teacherBody')} onPress={() => choose('teacher')} />
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: { flexGrow: 1 },
   logo: { alignItems: 'center', paddingBottom: space(2) },
-  choices: { flex: 1, justifyContent: 'flex-end', gap: space(2), paddingBottom: space(4) },
+  choices: { flexGrow: 1, justifyContent: 'flex-end', gap: space(2), paddingBottom: space(4) },
 });

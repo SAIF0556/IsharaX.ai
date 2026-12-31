@@ -2,6 +2,8 @@
  * Mirror Mode (PRD Phase 4): the model signer on top, the learner's mirrored front camera
  * below. No AI and no recording: the learner compares herself with the signer and judges her
  * own try. Nothing from the camera is stored or leaves the phone; only the outcome is saved.
+ * An opt-in, on-device fingerspelling coach (handCoach/, AGENT-02) appears only once a hand
+ * detector is registered and reviewed templates exist; until then this screen is unchanged.
  */
 import React, { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
@@ -19,6 +21,12 @@ import { Screen } from '@/design/components/Screen';
 import { useToast } from '@/design/components/Toast';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
+import { bundledTemplates } from '@/features/mirror/handCoach/bundledTemplates';
+import { canCoachWord } from '@/features/mirror/handCoach/classifier';
+import { HandCoachPanel } from '@/features/mirror/handCoach/HandCoachPanel';
+import { getHandLandmarkSource } from '@/features/mirror/handCoach/sourceRegistry';
+import { studyTime } from '@/features/studyTime';
+import { useStudyActive } from '@/features/studyTime/useStudyActive';
 import { useTranslation } from '@/i18n';
 import { errorField, log } from '@/lib/logger';
 import { useLocalQuery } from '@/lib/useLocalQuery';
@@ -34,6 +42,7 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
   const language = useSession(s => s.language);
   const showToast = useToast(s => s.show);
   const focused = useIsFocused();
+  const studying = useStudyActive();
   const { hasPermission, requestPermission, status } = useCameraPermission();
   const [rate, setRate] = useState<VideoSpeed>(0.75);
   const [paused, setPaused] = useState(false);
@@ -42,6 +51,14 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
   const { data: word } = useLocalQuery(() => repos().words.get(wordId), [wordId]);
   const uri = mediaUri(word?.signVideo);
   const label = word ? (language === 'hi' ? word.lemmaHi ?? word.lemmaEn : word.lemmaEn) : '';
+
+  // Fingerspelling coach (AGENT-02): shown only with a hand detector AND reviewed templates for
+  // every letter of the word. Today there is neither, so Mirror looks and works exactly as before.
+  const [coachOn, setCoachOn] = useState(false);
+  const coachSource = getHandLandmarkSource();
+  const coachTemplates = bundledTemplates();
+  const coachWord = word?.lemmaEn ?? '';
+  const coachReady = coachTemplates.length > 0 && canCoachWord(coachWord, coachTemplates);
 
   const judge = async (result: 'self_good' | 'self_retry') => {
     try {
@@ -93,15 +110,17 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
             <View style={styles.permission}>
               <AppText center>{t('mirror.cameraWhy')}</AppText>
               {status === 'denied' || status === 'restricted' ? (
-                <IconButton
-                  testID="mirror-settings"
-                  icon="settings"
-                  layout="row"
-                  variant="primary"
-                  label={t('scanner.permissionSettings')}
-                  accessibilityLabel={t('scanner.permissionSettings')}
-                  onPress={() => Linking.openSettings()}
-                />
+                studying ? null : (
+                  <IconButton
+                    testID="mirror-settings"
+                    icon="settings"
+                    layout="row"
+                    variant="primary"
+                    label={t('scanner.permissionSettings')}
+                    accessibilityLabel={t('scanner.permissionSettings')}
+                    onPress={() => Linking.openSettings()}
+                  />
+                )
               ) : (
                 <IconButton
                   testID="mirror-allow"
@@ -110,12 +129,33 @@ export function MirrorScreen({ route }: ScreenProps<'Mirror'>) {
                   variant="primary"
                   label={t('scanner.permissionAllow')}
                   accessibilityLabel={t('scanner.permissionAllow')}
-                  onPress={() => requestPermission()}
+                  onPress={() => {
+                    // The camera dialog is a system screen; that leave must not buzz.
+                    studyTime().expectLeave();
+                    requestPermission();
+                  }}
                 />
               )}
             </View>
           )}
         </View>
+
+        {coachSource && coachReady ? (
+          <>
+            <View style={styles.row}>
+              <IconButton
+                testID="mirror-coach-toggle"
+                icon="hand"
+                selected={coachOn}
+                accessibilityLabel={t('mirror.coachToggle')}
+                onPress={() => setCoachOn(on => !on)}
+              />
+            </View>
+            {coachOn ? (
+              <HandCoachPanel source={coachSource} word={coachWord} templates={coachTemplates} active={focused && hasPermission} />
+            ) : null}
+          </>
+        ) : null}
 
         <View style={styles.row}>
           <IconButton

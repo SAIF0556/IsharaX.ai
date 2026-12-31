@@ -91,6 +91,9 @@ export function SignNameScreen(_props: ScreenProps<'SignName'>) {
             accessibilityLabel={t('signName.prompt')}
             autoCapitalize="words"
             autoCorrect={false}
+            // The name is never saved: do not offer (or keep) autofill data for it either.
+            autoComplete="off"
+            importantForAutofill="no"
             returnKeyType="done"
             onSubmitEditing={show}
             style={[styles.input, { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border }]}

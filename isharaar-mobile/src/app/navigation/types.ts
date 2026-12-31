@@ -2,6 +2,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { GameMode } from '@/data/repositories/reviewRepo';
 import type { JournalSource } from '@/data/repositories/journalRepo';
 import type { ChainTarget } from '@/features/chaincard/loadChainCard';
+import type { GuardedAction } from '@/features/studyTime/grownUpGate';
 import type { Subject } from '@/lineart/lessons/subjects';
 
 /** The step after sign-in, and (for a parent) where to go once their details are in. */
@@ -29,7 +30,11 @@ export type RootStackParamList = {
   ChainCard: { target: ChainTarget; source: JournalSource };
   CategoryWords: { categoryId: string; title: string };
   ParentArea: undefined;
+  /** Study time on a phone without a screen lock: the grown-up's PIN, then `then`. */
+  GrownUpPin: { then: GuardedAction };
   BookReader: { bookId: string };
+  /** A page saved from the scanner (My scans in Books), read like a book page. */
+  SavedScan: { scanId: string };
   /** Sign Back daily session (no mode) or a single game. */
   SignBack: { mode?: GameMode; /** A chapter quest: play exactly these words. */ wordIds?: string[] } | undefined;
   Garden: undefined;
@@ -53,7 +58,8 @@ export type RootStackParamList = {
   /** Sign Your Name: a typed name fingerspelled with the letter clips (never saved). */
   SignName: undefined;
   /** The picture lessons of one Class 6 chapter (Maths chapter 6 when none is named; Maths when no subject is). */
-  ConceptList: { chapter?: number; subject?: Subject } | undefined;
+  /** A chapter's picture lessons; `klass` defaults to 6 (Classes 1 to 5 pass it), `subject` to maths, `chapter` to 6. */
+  ConceptList: { klass?: number; chapter?: number; subject?: Subject } | undefined;
   ConceptLesson: { lessonId: string };
   /** Chapter games: pick a class (the learner's study class first) and a subject. */
   ChapterGames: { klass?: number } | undefined;

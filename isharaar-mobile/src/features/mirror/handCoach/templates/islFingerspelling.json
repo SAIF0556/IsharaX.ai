@@ -1,0 +1,5 @@
+{
+  "_comment": "ISL fingerspelling templates for the Mirror coach (FRD AGENT-02). Intentionally EMPTY: there are no recorded ISL samples yet. Deaf ISL signers must record these with the real detector (several signers, both hands, good and dim light) and Deaf reviewers must approve every letter before it ships. Never type in or invent landmark values. While this list is empty the coach stays hidden and Mirror works as before. Format: see TemplateSampleJson in ../classifier.ts.",
+  "version": 1,
+  "templates": []
+}

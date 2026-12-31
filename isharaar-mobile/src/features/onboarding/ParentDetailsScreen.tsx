@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import type { ScreenProps } from '@/app/navigation/types';
 import { settings } from '@/data/kv/settings';
 import { AppText } from '@/design/components/AppText';
@@ -41,6 +41,10 @@ export function ParentDetailsScreen({ navigation, route }: ScreenProps<'ParentDe
   const [contactOk, setContactOk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  // The keyboard's "next" key walks name → phone → city → state (online only); the last field says "done".
+  const phoneRef = useRef<TextInput>(null);
+  const cityRef = useRef<TextInput>(null);
+  const stateRef = useRef<TextInput>(null);
 
   const phoneInvalid = online && phone.trim() !== '' && !PHONE.test(cleanPhone(phone));
   const ready = relationship !== null && (!online || (name.trim() !== '' && !phoneInvalid));
@@ -81,120 +85,171 @@ export function ParentDetailsScreen({ navigation, route }: ScreenProps<'ParentDe
 
   return (
     <Screen title={t('onboarding.detailsTitle')} back>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <AppText variant="title">{t('onboarding.relationQuestion')}</AppText>
-        <View style={styles.row}>
-          {RELATIONS.map(r => (
-            <IconButton
-              key={r}
-              testID={`relation-${r}`}
-              icon="parent"
-              label={t(`onboarding.${r}`)}
-              accessibilityLabel={t(`onboarding.${r}`)}
-              selected={relationship === r}
-              onPress={() => setRelationship(r)}
-              style={styles.flex}
-            />
-          ))}
-        </View>
-        <AppText variant="label" muted style={styles.label}>
-          {online ? t('onboarding.nameRequiredLabel') : t('onboarding.nameLabel')}
-        </AppText>
-        <TextInput
-          testID="parent-name"
-          value={name}
-          onChangeText={setName}
-          maxLength={online ? 100 : 60}
-          placeholder={t('onboarding.namePlaceholder')}
-          placeholderTextColor={colors.textMuted}
-          accessibilityLabel={online ? t('onboarding.nameRequiredLabel') : t('onboarding.nameLabel')}
-          style={input}
-        />
-
-        {online ? (
-          <>
-            <AppText variant="label" muted style={styles.label}>
-              {t('onboarding.phoneLabel')}
-            </AppText>
-            <TextInput
-              testID="parent-phone"
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              maxLength={20}
-              placeholderTextColor={colors.textMuted}
-              accessibilityLabel={t('onboarding.phoneLabel')}
-              style={input}
-            />
-            {phoneInvalid ? <AppText testID="parent-phone-invalid">{t('onboarding.phoneInvalid')}</AppText> : null}
-            <AppText variant="label" muted style={styles.label}>
-              {t('onboarding.cityLabel')}
-            </AppText>
-            <TextInput testID="parent-city" value={city} onChangeText={setCity} maxLength={80} placeholderTextColor={colors.textMuted} accessibilityLabel={t('onboarding.cityLabel')} style={input} />
-            <AppText variant="label" muted style={styles.label}>
-              {t('onboarding.stateLabel')}
-            </AppText>
-            <TextInput testID="parent-state" value={state} onChangeText={setState} maxLength={80} placeholderTextColor={colors.textMuted} accessibilityLabel={t('onboarding.stateLabel')} style={input} />
-
-            <AppText variant="label" muted style={styles.label}>
-              {t('onboarding.sourceTitle')}
-            </AppText>
-            <View style={styles.wrap}>
-              {SOURCES.map(s => (
-                <IconButton
-                  key={s}
-                  testID={`source-${s}`}
-                  icon="question"
-                  layout="row"
-                  label={t(`onboarding.source.${s}`)}
-                  accessibilityLabel={t(`onboarding.source.${s}`)}
-                  selected={source === s}
-                  onPress={() => setSource(source === s ? null : s)}
-                />
-              ))}
-            </View>
-            <IconButton
-              testID="parent-contact-ok"
-              icon="check"
-              layout="row"
-              label={t('onboarding.contactOk')}
-              accessibilityLabel={t('onboarding.contactOk')}
-              selected={contactOk}
-              onPress={() => setContactOk(v => !v)}
-              style={styles.label}
-            />
-          </>
-        ) : null}
-        {problem ? (
-          <AppText testID="parent-details-problem" accessibilityLiveRegion="polite" style={styles.label}>
-            {problem}
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <AppText variant="title" accessibilityRole="header">
+            {t('onboarding.relationQuestion')}
           </AppText>
-        ) : null}
-      </ScrollView>
-      <View style={styles.actions}>
-        <IconButton
-          testID="parent-details-next"
-          icon="stepForward"
-          variant="primary"
-          size="lg"
-          layout="row"
-          label={t('onboarding.detailsNext')}
-          accessibilityLabel={t('onboarding.detailsNext')}
-          disabled={!ready || busy}
-          onPress={next}
-        />
-        {problem ? (
-          <IconButton
-            testID="parent-details-offline-continue"
-            icon="stepForward"
-            variant="ghost"
-            layout="row"
-            label={t('onboarding.continueOffline')}
-            accessibilityLabel={t('onboarding.continueOffline')}
-            onPress={goOn}
+          <View style={styles.row}>
+            {RELATIONS.map(r => (
+              <IconButton
+                key={r}
+                testID={`relation-${r}`}
+                icon="parent"
+                label={t(`onboarding.${r}`)}
+                accessibilityLabel={t(`onboarding.${r}`)}
+                selected={relationship === r}
+                onPress={() => setRelationship(r)}
+                style={styles.flex}
+              />
+            ))}
+          </View>
+          <AppText variant="label" muted style={styles.label}>
+            {online ? t('onboarding.nameRequiredLabel') : t('onboarding.nameLabel')}
+          </AppText>
+          <TextInput
+            testID="parent-name"
+            value={name}
+            onChangeText={setName}
+            maxLength={online ? 100 : 60}
+            placeholder={t('onboarding.namePlaceholder')}
+            placeholderTextColor={colors.textMuted}
+            accessibilityLabel={online ? t('onboarding.nameRequiredLabel') : t('onboarding.nameLabel')}
+            autoComplete="name"
+            textContentType="name"
+            autoCapitalize="words"
+            returnKeyType={online ? 'next' : 'done'}
+            submitBehavior={online ? 'submit' : 'blurAndSubmit'}
+            onSubmitEditing={online ? () => phoneRef.current?.focus() : undefined}
+            style={input}
           />
-        ) : null}
-      </View>
+
+          {online ? (
+            <>
+              <AppText variant="label" muted style={styles.label}>
+                {t('onboarding.phoneLabel')}
+              </AppText>
+              <TextInput
+                ref={phoneRef}
+                testID="parent-phone"
+                value={phone}
+                onChangeText={setPhone}
+                keyboardType="phone-pad"
+                maxLength={20}
+                placeholderTextColor={colors.textMuted}
+                accessibilityLabel={t('onboarding.phoneLabel')}
+                autoComplete="tel"
+                textContentType="telephoneNumber"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => cityRef.current?.focus()}
+                style={input}
+              />
+              {phoneInvalid ? (
+                <AppText testID="parent-phone-invalid" accessibilityLiveRegion="polite">
+                  {t('onboarding.phoneInvalid')}
+                </AppText>
+              ) : null}
+              <AppText variant="label" muted style={styles.label}>
+                {t('onboarding.cityLabel')}
+              </AppText>
+              <TextInput
+                ref={cityRef}
+                testID="parent-city"
+                value={city}
+                onChangeText={setCity}
+                maxLength={80}
+                placeholderTextColor={colors.textMuted}
+                accessibilityLabel={t('onboarding.cityLabel')}
+                autoComplete="postal-address-locality"
+                textContentType="addressCity"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => stateRef.current?.focus()}
+                style={input}
+              />
+              <AppText variant="label" muted style={styles.label}>
+                {t('onboarding.stateLabel')}
+              </AppText>
+              <TextInput
+                ref={stateRef}
+                testID="parent-state"
+                value={state}
+                onChangeText={setState}
+                maxLength={80}
+                placeholderTextColor={colors.textMuted}
+                accessibilityLabel={t('onboarding.stateLabel')}
+                autoComplete="postal-address-region"
+                textContentType="addressState"
+                returnKeyType="done"
+                style={input}
+              />
+
+              <AppText variant="label" muted style={styles.label}>
+                {t('onboarding.sourceTitle')}
+              </AppText>
+              <View style={styles.wrap}>
+                {SOURCES.map(s => (
+                  <IconButton
+                    key={s}
+                    testID={`source-${s}`}
+                    icon="question"
+                    layout="row"
+                    label={t(`onboarding.source.${s}`)}
+                    accessibilityLabel={t(`onboarding.source.${s}`)}
+                    selected={source === s}
+                    onPress={() => setSource(source === s ? null : s)}
+                  />
+                ))}
+              </View>
+              <IconButton
+                testID="parent-contact-ok"
+                icon="check"
+                layout="row"
+                label={t('onboarding.contactOk')}
+                accessibilityLabel={t('onboarding.contactOk')}
+                selected={contactOk}
+                onPress={() => setContactOk(v => !v)}
+                style={styles.label}
+              />
+            </>
+          ) : null}
+          {busy ? (
+            <AppText testID="parent-details-busy" accessibilityLiveRegion="polite" style={styles.label}>
+              {t('onboarding.settingUp')}
+            </AppText>
+          ) : null}
+          {problem ? (
+            <AppText testID="parent-details-problem" accessibilityLiveRegion="polite" style={styles.label}>
+              {problem}
+            </AppText>
+          ) : null}
+        </ScrollView>
+        <View style={styles.actions}>
+          <IconButton
+            testID="parent-details-next"
+            icon="stepForward"
+            variant="primary"
+            size="lg"
+            layout="row"
+            label={t('onboarding.detailsNext')}
+            accessibilityLabel={t('onboarding.detailsNext')}
+            disabled={!ready || busy}
+            onPress={next}
+          />
+          {problem ? (
+            <IconButton
+              testID="parent-details-offline-continue"
+              icon="stepForward"
+              variant="ghost"
+              layout="row"
+              label={t('onboarding.continueOffline')}
+              accessibilityLabel={t('onboarding.continueOffline')}
+              onPress={goOn}
+            />
+          ) : null}
+        </View>
+      </KeyboardAvoidingView>
     </Screen>
   );
 }

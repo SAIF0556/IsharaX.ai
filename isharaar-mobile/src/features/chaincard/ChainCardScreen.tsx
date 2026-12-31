@@ -208,10 +208,10 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
           <IconButton
             testID="chain-mirror"
             icon="mirror"
-            layout="row"
-            label={t('mirror.open')}
+            size="lg"
             accessibilityLabel={t('mirror.open')}
             onPress={() => navigation.navigate('Mirror', { wordId })}
+            style={styles.mirror}
           />
         ) : null}
 
@@ -248,6 +248,7 @@ function ChainCardBody({ data, source, openedAt }: { data: ChainCardData; source
 const styles = StyleSheet.create({
   content: { gap: space(1.5), paddingBottom: space(2) },
   headerButtons: { flexDirection: 'row', alignItems: 'center' },
+  mirror: { alignSelf: 'center' },
   controls: { paddingBottom: space(2) },
   unavailable: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space(2) },
 });

@@ -14,6 +14,7 @@ import { createRewardsRepo, type RewardsRepo } from '@/data/repositories/rewards
 import { createPracticeRepo, type PracticeRepo } from '@/data/repositories/practiceRepo';
 import { createPacksRepo, type PacksRepo } from '@/data/repositories/packsRepo';
 import { createProfilesRepo, type ProfilesRepo } from '@/data/repositories/profilesRepo';
+import { createSavedScansRepo, type SavedScansRepo } from '@/data/repositories/savedScansRepo';
 import { createTutorsRepo, type TutorsRepo } from '@/data/repositories/tutorsRepo';
 import { newId } from '@/lib/id';
 import { createTeacherRepo, type TeacherRepo } from '@/data/repositories/teacherRepo';
@@ -26,6 +27,7 @@ let cache:
       flags: FlagsRepo;
       words: WordsRepo;
       books: BooksRepo;
+      savedScans: SavedScansRepo;
       review: ReviewRepo;
       rewards: RewardsRepo;
       family: FamilyRepo;
@@ -46,6 +48,7 @@ export function repos() {
     journal: createJournalRepo(learnerDb()),
     flags: createFlagsRepo(learnerDb()),
     books: createBooksRepo(learnerDb()),
+    savedScans: createSavedScansRepo(learnerDb()),
     review: createReviewRepo(learnerDb()),
     rewards: createRewardsRepo(learnerDb()),
     family: createFamilyRepo(learnerDb()),

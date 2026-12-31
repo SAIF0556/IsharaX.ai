@@ -7,27 +7,32 @@ import { radius, space } from '@/design/tokens';
 
 export interface ChipProps {
   label: string;
+  /** Spoken label when the visible one is too short to make sense alone (a bare "6" is read as "Class 6"). */
+  accessibilityLabel?: string;
   selected: boolean;
   onPress: () => void;
   testID?: string;
 }
 
-/** A choice. Selected is a tick and a thick border as well as a fill, never colour alone. */
-export function Chip({ label, selected, onPress, testID }: ChipProps) {
+/**
+ * A choice. Selected is a tick and a thick border as well as a fill, never colour alone. The tick and border use
+ * the dark green text colour (at least 3:1 on white), not the light button green (about 2:1).
+ */
+export function Chip({ label, accessibilityLabel, selected, onPress, testID }: ChipProps) {
   const { colors } = useTheme();
   return (
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[
         styles.chip,
         selected ? styles.thick : styles.thin,
-        { backgroundColor: selected ? colors.surfaceAlt : colors.surface, borderColor: selected ? colors.primary : colors.border },
+        { backgroundColor: selected ? colors.surfaceAlt : colors.surface, borderColor: selected ? colors.primaryText : colors.border },
       ]}>
-      {selected ? <Icon name="check" color={colors.primary} size={20} /> : null}
+      {selected ? <Icon name="check" color={colors.primaryText} size={20} /> : null}
       <AppText variant="label">{label}</AppText>
     </Pressable>
   );
