@@ -1,0 +1,942 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>IsharaAR Project Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@500&display=swap">
+<style>
+/* Layout concept: one long visual map, each section a labelled diagram with a colour per part of the system. */
+:root{
+  --bg:#f6f8fc; --surface:#ffffff; --fg:#14213d; --muted:#5b6785; --line:#dbe2f0;
+  --blue:#2f6bff; --blue-s:#e3ecff;
+  --green:#18a957; --green-s:#dcf6e7;
+  --orange:#f28c18; --orange-s:#ffeed8;
+  --purple:#7b4dff; --purple-s:#ece5ff;
+  --pink:#e5457f; --pink-s:#ffe3ee;
+  --teal:#0e9aa7; --teal-s:#d9f3f5;
+  --red:#d93b3b; --red-s:#ffe2e2;
+  --display:'Bricolage Grotesque','Trebuchet MS',sans-serif;
+  --body:'DM Sans',system-ui,sans-serif;
+  --mono:'DM Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1324; --surface:#161e36; --fg:#e9eefc; --muted:#9aa7c7; --line:#2a3558;
+  --blue:#6e9bff; --blue-s:#1b2b57; --green:#3ccf84; --green-s:#12372a; --orange:#ffa94d; --orange-s:#43300f;
+  --purple:#a58bff; --purple-s:#2b2058; --pink:#ff7aa8; --pink-s:#4a1b2f; --teal:#3cc8d4; --teal-s:#11393d;
+  --red:#ff7b7b; --red-s:#4a1c1c; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0d1324; --surface:#161e36; --fg:#e9eefc; --muted:#9aa7c7; --line:#2a3558;
+  --blue:#6e9bff; --blue-s:#1b2b57; --green:#3ccf84; --green-s:#12372a; --orange:#ffa94d; --orange-s:#43300f;
+  --purple:#a58bff; --purple-s:#2b2058; --pink:#ff7aa8; --pink-s:#4a1b2f; --teal:#3cc8d4; --teal-s:#11393d;
+  --red:#ff7b7b; --red-s:#4a1c1c; color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);margin:0;
+  padding-block:0 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4.4vw,38px);font-weight:800;letter-spacing:-.02em}
+h3{font-size:19px;font-weight:600}
+p{margin:0}
+.lede{color:var(--muted);max-width:64ch;margin-top:10px}
+section{margin-top:68px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+code,.mono{font-family:var(--mono);font-size:.88em}
+
+/* hero */
+.hero{padding-top:44px}
+.hero h1{font-size:clamp(40px,9vw,84px);font-weight:800;letter-spacing:-.035em}
+.hero h1 span{background:linear-gradient(90deg,var(--blue),var(--purple) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.pill{font:700 13px/1 var(--body);padding:8px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}
+.pill b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+
+/* generic diagram atoms */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.scroll{overflow-x:auto;border-radius:18px}
+.tag{display:inline-block;font:700 11px/1 var(--mono);letter-spacing:.06em;padding:5px 8px;border-radius:7px;text-transform:uppercase}
+.t-blue{background:var(--blue-s);color:var(--blue)} .t-green{background:var(--green-s);color:var(--green)}
+.t-orange{background:var(--orange-s);color:var(--orange)} .t-purple{background:var(--purple-s);color:var(--purple)}
+.t-pink{background:var(--pink-s);color:var(--pink)} .t-teal{background:var(--teal-s);color:var(--teal)}
+.t-red{background:var(--red-s);color:var(--red)}
+
+/* repo tiles */
+.repo{border-top:6px solid var(--c);}
+.repo h3{margin:10px 0 6px}
+.repo ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.repo li{margin:3px 0}
+
+/* step rails */
+.rail{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.step{flex:1 1 140px;border-radius:16px;padding:14px;background:var(--s);border:2px solid var(--c);position:relative}
+.step .n{font:800 12px var(--mono);color:var(--c)}
+.step h3{font-size:16px;margin:6px 0 4px;color:var(--fg)}
+.step p{font-size:13.5px;color:var(--muted)}
+.arrow{align-self:center;font:800 22px var(--display);color:var(--muted);flex:0 0 auto}
+@media(max-width:560px){.arrow{display:none}}
+
+/* phone mock screens */
+.phones{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px}
+.phone{flex:0 0 150px;border:3px solid var(--fg);border-radius:24px;padding:14px 10px;background:var(--surface);min-height:230px;display:flex;flex-direction:column;gap:8px}
+.phone .ttl{font:700 14px/1.2 var(--display)}
+.phone .btn{border-radius:11px;padding:8px;font:700 11.5px/1.2 var(--body);text-align:center;background:var(--green);color:#fff}
+.phone .btn.o{background:var(--surface);color:var(--fg);border:1.5px solid var(--line)}
+.phone .cap{font-size:10.5px;color:var(--muted);margin-top:auto}
+.dotrow{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%}
+.tabbar{display:flex;justify-content:space-between;gap:2px;margin-top:auto;border-top:1px solid var(--line);padding-top:6px;font-size:9px;color:var(--muted);text-align:center}
+.tabbar b{color:var(--blue)}
+
+/* db cards */
+.db{border-radius:18px;padding:18px;background:var(--s);border:2px solid var(--c)}
+.db h3{display:flex;align-items:center;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font:500 12px/1 var(--mono);padding:6px 8px;border-radius:7px;background:var(--surface);border:1px solid var(--line)}
+
+/* timeline */
+.tl{display:grid;gap:12px}
+.tl .row{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:stretch}
+.tl .v{border-radius:14px;display:grid;place-items:center;font:800 15px var(--display);color:#fff;background:var(--c);padding:10px 4px;text-align:center}
+.tl .b{border-radius:14px;padding:12px 14px;background:var(--s);border:1px solid var(--c)}
+.tl .b p{font-size:14.5px}
+
+/* table */
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tw{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+
+/* bars */
+.bar{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:8px}
+.stat{display:grid;grid-template-columns:130px 1fr 62px;gap:10px;align-items:center;font-size:14px;margin:9px 0}
+.stat span:last-child{font:700 13px var(--mono);text-align:right}
+
+svg text{font-family:var(--body)}
+.svgbox{background:var(--surface);border:1px solid var(--line)}
+.foot{margin-top:70px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px}
+.toggle{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5}
+.toggle button{font:700 12px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:9px 12px;border-radius:99px;cursor:pointer}
+.toggle button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* tabs */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:34px;align-items:start;margin-top:26px}
+.content{min-width:0}
+.tabs{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 32px - env(safe-area-inset-top,0px));overflow-y:auto;padding:4px 0 16px;scrollbar-width:thin;z-index:6}
+.tabs .grp{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:18px 10px 6px}
+.tabs button{text-align:left;border:0;border-left:3px solid var(--line);background:transparent;color:var(--muted);font:600 14.5px var(--body);padding:8px 12px;border-radius:0 10px 10px 0;cursor:pointer}
+.tabs button:hover{background:var(--surface);color:var(--fg)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--fg);border-left-color:var(--c,var(--blue));font-weight:700;box-shadow:0 1px 0 var(--line)}
+@media(max-width:760px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:0}
+ .tabs{top:env(safe-area-inset-top,0px);flex-direction:row;align-items:center;gap:6px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+ .tabs .grp{flex:0 0 auto;padding:0 4px 0 10px}
+ .tabs button{flex:0 0 auto;white-space:nowrap;border:1.5px solid var(--line);border-radius:99px;padding:9px 13px;background:var(--surface);color:var(--fg)}
+ .tabs button[aria-selected="true"]{background:var(--c,var(--blue));border-color:var(--c,var(--blue));color:#fff}
+}
+.tabs button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.panel[hidden]{display:none!important}
+.sp-head{border-radius:20px;padding:22px;background:var(--s);border:2px solid var(--c);margin-top:24px}
+.sp-head h2{font-size:clamp(26px,5vw,40px)}
+.sp-head .lede{color:var(--fg);opacity:.82}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.meta span{font:500 12px/1.2 var(--mono);padding:6px 9px;border-radius:8px;background:var(--surface);border:1px solid var(--line);overflow-wrap:anywhere}
+.meta b{color:var(--c);font-weight:500}
+.sp-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
+@media(max-width:700px){.sp-body{grid-template-columns:minmax(0,1fr)}}
+.sp-body .phone{flex:none;width:200px;max-width:100%;margin:0 auto;border-color:var(--c)}
+.sp-body .phone .ttl{font-size:15px}
+.mini{font-size:11.5px;color:var(--muted)}
+.pick{border:1.5px solid var(--line);border-radius:10px;padding:8px;font:700 11.5px var(--body);text-align:center;background:var(--surface)}
+.pick.on{border-color:var(--c);background:var(--s);color:var(--fg)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.node{padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);font:700 13px var(--body)}
+.node.me{background:var(--c);border-color:var(--c);color:#fff}
+.node.alt{border-style:dashed;color:var(--muted)}
+.flow .sep{color:var(--muted);font-weight:800}
+.h4{font:700 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+.impl{list-style:none;counter-reset:i;margin:0;padding:0;display:grid;gap:10px}
+.impl li{counter-increment:i;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14.8px}
+.impl li::before{content:counter(i);width:28px;height:28px;border-radius:50%;background:var(--s);color:var(--c);display:grid;place-items:center;font:800 13px var(--mono);border:1.5px solid var(--c)}
+.impl b{font-weight:700}
+.kv{display:grid;gap:8px}
+.kv div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14.3px}
+@media(max-width:560px){.kv div{grid-template-columns:1fr;gap:2px}}
+.kv dt{font:700 12px var(--mono);color:var(--c);margin:0}
+.kv dd{margin:0;color:var(--fg)}
+.ver{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:13px 15px;font-size:14.5px}
+.ver.ok{background:var(--green-s);border:1px solid var(--green)}
+.ver.no{background:var(--orange-s);border:1px solid var(--orange)}
+.ver .tag{flex:0 0 auto}
+.rm{display:grid;gap:10px}
+.rm-i{border-radius:14px;padding:12px 14px;background:var(--surface);border:2px dashed var(--c);display:grid;gap:8px}
+.rm-i.part{border:1.5px solid var(--line);border-left:5px solid var(--c)}
+.rm-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rm-t{font-weight:700;font-size:15px}
+.rm-pct{font:800 13px var(--mono);color:var(--c);white-space:nowrap}
+.rm-bar{height:12px;border-radius:7px;display:flex;overflow:hidden;border:1.5px dashed var(--c)}
+.rm-bar i{display:block;background:var(--c)}
+.rm-bar b{flex:1;background:repeating-linear-gradient(135deg,transparent 0 5px,var(--s) 5px 10px)}
+.rm-n{font-size:13.8px;color:var(--muted)}
+.rm-src{font:500 11.5px var(--mono);color:var(--muted)}
+.rm-empty{font-size:14px;color:var(--muted);border:2px dashed var(--line);border-radius:14px;padding:12px 14px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:13.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.lg{display:inline-block;width:34px;height:16px;border-radius:6px}
+.lg.f{border:2px dashed var(--purple)}
+.lg.p{border:1.5px solid var(--line);border-left:5px solid var(--orange)}
+.lg.d{background:var(--green);border:0}
+.phs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.phc{border-radius:18px;padding:16px;display:grid;gap:8px;align-content:start}
+.phc h3{font-size:18px}
+.phc.b{background:var(--green-s);border:2px solid var(--green)}
+.phc.pt{background:var(--orange-s);border:2px solid var(--orange)}
+.phc.f2{border:2px dashed var(--blue)}
+.phc.f3{border:2px dashed var(--purple)}
+.phc ul{margin:0;padding-left:18px;font-size:14.3px}
+.phc li{margin:4px 0}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:p 2.2s ease-in-out infinite}@keyframes p{50%{opacity:.45}}}
+</style>
+
+<div class="wrap">
+
+<!-- HERO -->
+<header class="hero">
+  <div class="eyebrow">Project map · as of 4 Nov 2026</div>
+  <h1>Isha<span>raAR</span></h1>
+  <p class="lede">An Android, offline-first learning app for deaf students. Point the camera at a word in a textbook, and the app shows the sign, the fingerspelling, the print and a picture. This page maps every part of the project, what runs today and what is still placeholder.</p>
+  <div class="pills">
+    <span class="pill"><b style="background:var(--blue)"></b>React Native app</span>
+    <span class="pill"><b style="background:var(--green)"></b>Works offline</span>
+    <span class="pill"><b style="background:var(--purple)"></b>Class 6 NCERT first</span>
+    <span class="pill"><b style="background:var(--orange)"></b>Hindi + English</span>
+    <span class="pill"><b style="background:var(--pink)"></b>Package <code>org.isharaar.app</code></span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="tabs" id="tabs" role="tablist" aria-label="Screens" aria-orientation="vertical"></nav>
+<main class="content">
+<div id="panel-overview" class="panel" role="tabpanel">
+
+<!-- 1. SYSTEM MAP -->
+<section>
+  <div class="eyebrow">1 · The whole system</div>
+  <h2>Five folders, three planes</h2>
+  <p class="lede">The app is the only part learners touch. Everything else exists to build the content it shows, or to host optional online features later.</p>
+
+  <div class="scroll" style="margin-top:20px">
+  <svg class="svgbox" viewBox="0 0 980 430" width="100%" style="min-width:760px;border-radius:18px" role="img" aria-label="System map: content pipeline builds a signed starter pack that ships inside the Android app; the learner API and infra are separate and not deployed">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+    </defs>
+    <!-- content plane -->
+    <rect x="16" y="16" width="300" height="398" rx="20" fill="var(--orange-s)" stroke="var(--orange)" stroke-width="2"/>
+    <text x="34" y="46" font-size="13" font-weight="700" fill="var(--orange)">CONTENT PLANE · isharaar-content-pipeline</text>
+    <rect x="36" y="64" width="260" height="56" rx="12" fill="var(--surface)" stroke="var(--orange)"/>
+    <text x="52" y="88" font-size="14" font-weight="700" fill="var(--fg)">Deaf signers record signs</text>
+    <text x="52" y="107" font-size="12" fill="var(--muted)">480p H.264, QC checked</text>
+    <rect x="36" y="140" width="260" height="56" rx="12" fill="var(--surface)" stroke="var(--orange)"/>
+    <text x="52" y="164" font-size="14" font-weight="700" fill="var(--fg)">Review Board approves</text>
+    <text x="52" y="183" font-size="12" fill="var(--muted)">3 Deaf + 1 teacher, enforced in Postgres</text>
+    <rect x="36" y="216" width="260" height="56" rx="12" fill="var(--surface)" stroke="var(--orange)"/>
+    <text x="52" y="240" font-size="14" font-weight="700" fill="var(--fg)">pack:build + pack:verify</text>
+    <text x="52" y="259" font-size="12" fill="var(--muted)">hashes, Ed25519 signature</text>
+    <rect x="36" y="292" width="260" height="56" rx="12" fill="var(--surface)" stroke="var(--orange)"/>
+    <text x="52" y="316" font-size="14" font-weight="700" fill="var(--fg)">pack:export-app-db</text>
+    <text x="52" y="335" font-size="12" fill="var(--muted)">writes starter.db + media</text>
+    <path d="M166 120V138M166 196V214M166 272V290" stroke="var(--muted)" stroke-width="2" marker-end="url(#ah)"/>
+    <text x="34" y="392" font-size="12" fill="var(--muted)">Needs real signs: not delivered yet</text>
+
+    <!-- app -->
+    <rect x="372" y="16" width="330" height="398" rx="20" fill="var(--blue-s)" stroke="var(--blue)" stroke-width="2"/>
+    <text x="390" y="46" font-size="13" font-weight="700" fill="var(--blue)">ANDROID APP · isharaar-mobile</text>
+    <rect x="392" y="64" width="290" height="50" rx="12" fill="var(--surface)" stroke="var(--blue)"/>
+    <text x="408" y="86" font-size="14" font-weight="700" fill="var(--fg)">Camera + on-device OCR</text>
+    <text x="408" y="104" font-size="12" fill="var(--muted)">ML Kit reads the textbook word</text>
+    <rect x="392" y="130" width="290" height="50" rx="12" fill="var(--surface)" stroke="var(--blue)"/>
+    <text x="408" y="152" font-size="14" font-weight="700" fill="var(--fg)">Chain Card + games</text>
+    <text x="408" y="170" font-size="12" fill="var(--muted)">sign → spell → print → picture</text>
+    <rect x="392" y="206" width="136" height="64" rx="12" fill="var(--green-s)" stroke="var(--green)"/>
+    <text x="406" y="232" font-size="14" font-weight="700" fill="var(--fg)">starter.db</text>
+    <text x="406" y="252" font-size="11.5" fill="var(--muted)">read-only words</text>
+    <rect x="546" y="206" width="136" height="64" rx="12" fill="var(--purple-s)" stroke="var(--purple)"/>
+    <text x="560" y="232" font-size="14" font-weight="700" fill="var(--fg)">learner.db</text>
+    <text x="560" y="252" font-size="11.5" fill="var(--muted)">encrypted progress</text>
+    <rect x="392" y="286" width="290" height="50" rx="12" fill="var(--surface)" stroke="var(--blue)"/>
+    <text x="408" y="308" font-size="14" font-weight="700" fill="var(--fg)">Profiles, consent, PIN, parent area</text>
+    <text x="408" y="326" font-size="12" fill="var(--muted)">student · parent · teacher roles</text>
+    <rect x="392" y="352" width="290" height="46" rx="12" fill="var(--surface)" stroke="var(--blue)"/>
+    <text x="408" y="372" font-size="13" font-weight="700" fill="var(--fg)">Signs Library + NCERT books</text>
+    <text x="408" y="389" font-size="12" fill="var(--muted)">library.db, PDFs in the APK</text>
+    <path d="M537 114V128M537 180V204" stroke="var(--muted)" stroke-width="2" marker-end="url(#ah)"/>
+
+    <!-- online plane -->
+    <rect x="758" y="16" width="206" height="398" rx="20" fill="var(--purple-s)" stroke="var(--purple)" stroke-width="2" stroke-dasharray="7 6"/>
+    <text x="776" y="46" font-size="13" font-weight="700" fill="var(--purple)">LEARNER PLANE</text>
+    <text x="776" y="64" font-size="12" fill="var(--muted)">isharaar-learner-api</text>
+    <rect x="776" y="82" width="170" height="64" rx="12" fill="var(--surface)" stroke="var(--purple)"/>
+    <text x="790" y="108" font-size="13" font-weight="700" fill="var(--fg)">Accounts + roles</text>
+    <text x="790" y="127" font-size="11.5" fill="var(--muted)">Fastify + Postgres</text>
+    <rect x="776" y="160" width="170" height="64" rx="12" fill="var(--surface)" stroke="var(--purple)"/>
+    <text x="790" y="186" font-size="13" font-weight="700" fill="var(--fg)">Consent ledger</text>
+    <text x="790" y="205" font-size="11.5" fill="var(--muted)">India region only</text>
+    <rect x="776" y="238" width="170" height="64" rx="12" fill="var(--surface)" stroke="var(--teal)"/>
+    <text x="790" y="264" font-size="13" font-weight="700" fill="var(--fg)">isharaar-infra</text>
+    <text x="790" y="283" font-size="11.5" fill="var(--muted)">OpenTofu: R2, Supabase</text>
+    <rect x="776" y="316" width="170" height="64" rx="12" fill="var(--surface)" stroke="var(--pink)"/>
+    <text x="790" y="342" font-size="13" font-weight="700" fill="var(--fg)">isharaar-explainers</text>
+    <text x="790" y="361" font-size="11.5" fill="var(--muted)">picture-meaning docs</text>
+    <text x="776" y="401" font-size="12" font-weight="700" fill="var(--red)">Nothing here is deployed</text>
+
+    <!-- cross arrows -->
+    <path d="M316 320H388" stroke="var(--green)" stroke-width="3" marker-end="url(#ah)"/>
+    <text x="320" y="312" font-size="11.5" font-weight="700" fill="var(--green)">starter.db</text>
+    <path d="M702 190H756" stroke="var(--purple)" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ah)"/>
+    <text x="704" y="182" font-size="11.5" font-weight="700" fill="var(--purple)">later</text>
+  </svg>
+  </div>
+
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card repo" style="--c:var(--blue)"><span class="tag t-blue">App</span><h3>isharaar-mobile</h3><ul><li>React Native, 3 flavours</li><li>25+ feature folders</li><li>SQLCipher via op-sqlite</li></ul></div>
+    <div class="card repo" style="--c:var(--orange)"><span class="tag t-orange">Content</span><h3>isharaar-content-pipeline</h3><ul><li>Node 22 + Postgres + FFmpeg</li><li>Review rules in DB triggers</li><li>Builds the starter pack</li></ul></div>
+    <div class="card repo" style="--c:var(--purple)"><span class="tag t-purple">Online</span><h3>isharaar-learner-api</h3><ul><li>Fastify, deploys to Render</li><li>Google sign-in, consent</li><li>Kept apart from content data</li></ul></div>
+    <div class="card repo" style="--c:var(--teal)"><span class="tag t-teal">Infra</span><h3>isharaar-infra</h3><ul><li>OpenTofu, two planes</li><li>Content: Cloudflare + Supabase</li><li>Learner plane: India only</li></ul></div>
+    <div class="card repo" style="--c:var(--pink)"><span class="tag t-pink">Docs</span><h3>isharaar-explainers</h3><ul><li>Picture Meaning documents</li><li>Technical docs at repo root</li><li>Brand sources in brand-source</li></ul></div>
+  </div>
+</section>
+
+<!-- 2. LEARNER JOURNEY -->
+<section>
+  <div class="eyebrow">2 · What a learner sees</div>
+  <h2>From install to the home screen</h2>
+  <p class="lede">These are the screens I stepped through on the emulator with the production build. Every step worked.</p>
+  <div class="phones" style="margin-top:18px">
+    <div class="phone"><div class="ttl">Choose your language</div><div class="btn">English</div><div class="btn">हिन्दी</div><div class="cap">Language</div></div>
+    <div class="phone"><div class="ttl">Who is using IsharaAR?</div><div class="btn o">Student</div><div class="btn o">Parent</div><div class="btn o">Teacher</div><div class="cap">Role</div></div>
+    <div class="phone"><div class="ttl">Choose your picture</div><div class="dotrow"><i class="dot" style="background:#b8530a"></i><i class="dot" style="background:#3a2fa3"></i><i class="dot" style="background:#a06208"></i><i class="dot" style="background:#17623a"></i><i class="dot" style="background:#0f7790"></i><i class="dot" style="background:#c0123f"></i></div><div class="cap">Avatar</div></div>
+    <div class="phone"><div class="ttl">How old are you?</div><div class="btn o">Under 18</div><div class="btn o">18 or older</div><div class="btn o">Not sure</div><div class="cap">Age</div></div>
+    <div class="phone"><div class="ttl">Sign in</div><div class="cap" style="margin-top:0">Optional</div><div class="btn" style="margin-top:auto">Continue with Google</div><div class="btn o">Continue for now</div></div>
+    <div class="phone"><div class="ttl">Your choice</div><div class="cap" style="margin-top:0">Saved on this phone, delete anytime</div><div class="btn" style="margin-top:auto">I agree</div><div class="cap">Consent</div></div>
+    <div class="phone"><div class="ttl">Which class?</div><div class="btn o">Class 6</div><div class="btn o">Hindi / English</div><div class="btn" style="margin-top:auto">Start learning</div></div>
+    <div class="phone" style="border-color:var(--green)"><div class="ttl">Home</div><div class="btn o" style="margin-top:auto">Camera reads words in your book</div><div class="tabbar"><b>Scan</b><span>Words</span><span>Browse</span><span>Books</span><span>Play</span></div></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>The five tabs</h3>
+    <div class="rail" style="margin-top:12px">
+      <div class="step" style="--c:var(--blue);--s:var(--blue-s)"><div class="n">TAB</div><h3>Scan</h3><p>Camera and OCR on a textbook word.</p></div>
+      <div class="step" style="--c:var(--green);--s:var(--green-s)"><div class="n">TAB</div><h3>My Words</h3><p>Journal of saved words and stars.</p></div>
+      <div class="step" style="--c:var(--orange);--s:var(--orange-s)"><div class="n">TAB</div><h3>Browse</h3><p>Categories, words, Signs Library.</p></div>
+      <div class="step" style="--c:var(--purple);--s:var(--purple-s)"><div class="n">TAB</div><h3>Books</h3><p>NCERT chapters, line-art lessons.</p></div>
+      <div class="step" style="--c:var(--pink);--s:var(--pink-s)"><div class="n">TAB</div><h3>Play</h3><p>Sign Back, five games, daily review.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. CHAIN CARD -->
+<section>
+  <div class="eyebrow">3 · The core lesson</div>
+  <h2>The Chain Card</h2>
+  <p class="lede">One word becomes five linked clips. Fingerspelling is built from letter clips at run time, so the app ships 26 letters and 10 digits instead of a spelling video for every word.</p>
+  <div class="rail" style="margin-top:20px">
+    <div class="step" style="--c:var(--blue);--s:var(--blue-s)"><div class="n">1</div><h3>Sign</h3><p>Sign video for the whole word.</p></div><div class="arrow">→</div>
+    <div class="step" style="--c:var(--green);--s:var(--green-s)"><div class="n">2</div><h3>Fingerspell</h3><p>d → o → g, one letter clip at a time.</p></div><div class="arrow">→</div>
+    <div class="step" style="--c:var(--orange);--s:var(--orange-s)"><div class="n">3</div><h3>Print</h3><p>Word shown, current letter highlighted.</p></div><div class="arrow">→</div>
+    <div class="step" style="--c:var(--purple);--s:var(--purple-s)"><div class="n">4</div><h3>Picture</h3><p>An image of the thing.</p></div><div class="arrow">→</div>
+    <div class="step" style="--c:var(--pink);--s:var(--pink-s)"><div class="n">5</div><h3>Sign again</h3><p>Repeat to lock it in.</p></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Letters for "dog", as the app composes them</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <div class="step" style="flex:0 0 96px;text-align:center;--c:var(--green);--s:var(--green-s)"><div class="n">fs/d</div><h3 style="font-size:34px">d</h3><p>letter clip</p></div>
+      <div class="step" style="flex:0 0 96px;text-align:center;--c:var(--green);--s:var(--green-s)"><div class="n">fs/o</div><h3 style="font-size:34px">o</h3><p>letter clip</p></div>
+      <div class="step" style="flex:0 0 96px;text-align:center;--c:var(--green);--s:var(--green-s)"><div class="n">fs/g</div><h3 style="font-size:34px">g</h3><p>letter clip</p></div>
+      <div style="flex:1 1 220px;align-self:center;color:var(--muted);font-size:14.5px">Verified on the emulator: the line-art hand shapes play and the matching letter highlights in the printed word.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. DATA -->
+<section>
+  <div class="eyebrow">4 · Data on the phone</div>
+  <h2>Three databases, three jobs</h2>
+  <p class="lede">The app never mixes lesson content with learner data. Content is read-only and replaceable; progress is encrypted and stays.</p>
+  <div class="grid g3" style="margin-top:20px">
+    <div class="db" style="--c:var(--green);--s:var(--green-s)">
+      <span class="tag t-green">read-only</span><h3 style="margin-top:10px">starter.db</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin-top:6px">Words, categories, sign clips. Copied from the app's assets on first run and on update.</p>
+      <div class="chips"><span class="chip">words</span><span class="chip">categories</span><span class="chip">fs_clips</span><span class="chip">lemma_map</span><span class="chip">credits</span><span class="chip">word_reviews</span><span class="chip">meta</span></div>
+    </div>
+    <div class="db" style="--c:var(--purple);--s:var(--purple-s)">
+      <span class="tag t-purple">encrypted</span><h3 style="margin-top:10px">learner.db</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin-top:6px">Profiles, saved words, stars, review schedule. SQLCipher, key kept in the Android Keystore.</p>
+      <div class="chips"><span class="chip">profiles</span><span class="chip">journal</span><span class="chip">reviews (FSRS)</span><span class="chip">settings</span></div>
+    </div>
+    <div class="db" style="--c:var(--teal);--s:var(--teal-s)">
+      <span class="tag t-teal">replaced each start</span><h3 style="margin-top:10px">library.db</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin-top:6px">Signs Library index: titles and Drive ids only. About 3.4 MB. Optional; hidden if absent.</p>
+      <div class="chips"><span class="chip">titles</span><span class="chip">drive ids</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. THE BUG -->
+<section>
+  <div class="eyebrow">5 · What went wrong, and the fix</div>
+  <h2>Why production showed "Something went wrong"</h2>
+  <p class="lede">The same startup code behaves differently per flavour. Production used to refuse to start without a real starter pack, and the pack did not exist.</p>
+
+  <div class="scroll" style="margin-top:20px">
+  <svg class="svgbox" viewBox="0 0 960 330" width="100%" style="min-width:720px;border-radius:18px" role="img" aria-label="Startup decision flow before and after the fix">
+    <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+    <rect x="20" y="130" width="130" height="64" rx="14" fill="var(--blue-s)" stroke="var(--blue)" stroke-width="2"/>
+    <text x="85" y="158" text-anchor="middle" font-size="14" font-weight="700" fill="var(--fg)">App starts</text>
+    <text x="85" y="177" text-anchor="middle" font-size="12" fill="var(--muted)">boot()</text>
+    <path d="M150 162H196" stroke="var(--muted)" stroke-width="2" marker-end="url(#a2)"/>
+    <path d="M270 112L340 162L270 212L200 162Z" fill="var(--orange-s)" stroke="var(--orange)" stroke-width="2"/>
+    <text x="270" y="158" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">starter.db</text>
+    <text x="270" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">in assets?</text>
+
+    <!-- yes -->
+    <path d="M270 112V62H430" fill="none" stroke="var(--green)" stroke-width="2.5" marker-end="url(#a2)"/>
+    <text x="278" y="92" font-size="12" font-weight="700" fill="var(--green)">yes</text>
+    <rect x="432" y="36" width="190" height="52" rx="12" fill="var(--green-s)" stroke="var(--green)" stroke-width="2"/>
+    <text x="527" y="60" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--fg)">Open real content</text>
+    <text x="527" y="77" text-anchor="middle" font-size="12" fill="var(--muted)">clips, words, pictures</text>
+
+    <!-- no -->
+    <path d="M270 212V262H430" fill="none" stroke="var(--red)" stroke-width="2.5" marker-end="url(#a2)"/>
+    <text x="278" y="244" font-size="12" font-weight="700" fill="var(--red)">no</text>
+    <path d="M530 262L590 232L650 262L590 292Z" fill="var(--orange-s)" stroke="var(--orange)" stroke-width="2"/>
+    <text x="590" y="266" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fg)">flavour?</text>
+    <rect x="432" y="236" width="94" height="52" rx="12" fill="var(--surface)" stroke="var(--line)"/>
+    <text x="479" y="258" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">copy fails</text>
+    <text x="479" y="275" text-anchor="middle" font-size="11" fill="var(--muted)">error thrown</text>
+    <path d="M650 262H700" stroke="var(--muted)" stroke-width="2"/>
+    <path d="M700 262V232H730" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#a2)"/>
+    <path d="M700 262V292H730" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#a2)"/>
+    <rect x="732" y="206" width="208" height="52" rx="12" fill="var(--blue-s)" stroke="var(--blue)" stroke-width="2"/>
+    <text x="836" y="229" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">dev: placeholder seed</text>
+    <text x="836" y="246" text-anchor="middle" font-size="11.5" fill="var(--muted)">12 words, app runs</text>
+    <rect x="732" y="266" width="208" height="52" rx="12" fill="var(--red-s)" stroke="var(--red)" stroke-width="2"/>
+    <text x="836" y="289" text-anchor="middle" font-size="13" font-weight="700" fill="var(--fg)">prod (before fix)</text>
+    <text x="836" y="306" text-anchor="middle" font-size="11.5" fill="var(--muted)">fatal, "Try again" loops</text>
+    <text x="732" y="196" font-size="11.5" font-weight="700" fill="var(--green)">After the fix, prod also takes the top path</text>
+  </svg>
+  </div>
+
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card"><span class="tag t-red">Cause</span><p style="margin-top:10px;font-size:14.5px">Prod build had no <code>starter.db</code> and the code refused to continue without it.</p></div>
+    <div class="card"><span class="tag t-orange">Fix 1</span><p style="margin-top:10px;font-size:14.5px">Removed the flavour gate in <code>connection.ts</code>. Every flavour can fall back to placeholder content.</p></div>
+    <div class="card"><span class="tag t-green">Fix 2</span><p style="margin-top:10px;font-size:14.5px">Copied the test pack to <code>src/prod/assets/starter</code> so prod ships real file paths and letter clips.</p></div>
+  </div>
+</section>
+
+<!-- 6. RELEASES -->
+<section>
+  <div class="eyebrow">6 · Release history</div>
+  <h2>Three Play builds</h2>
+  <p class="lede">The version you have installed explains what you see.</p>
+  <div class="tl" style="margin-top:18px">
+    <div class="row"><div class="v" style="--c:var(--red)">code 1</div><div class="b" style="--c:var(--red);--s:var(--red-s)"><h3>Crashes at start</h3><p>No <code>starter.db</code>, prod refuses to run. Shows "Something went wrong".</p></div></div>
+    <div class="row"><div class="v" style="--c:var(--orange)">code 2</div><div class="b" style="--c:var(--orange);--s:var(--orange-s)"><h3>Starts, no fingerspelling</h3><p>Falls back to the seed, which points at <code>fs/</code> files that prod did not bundle.</p></div></div>
+    <div class="row"><div class="v" style="--c:var(--green)">code 3</div><div class="b" style="--c:var(--green);--s:var(--green-s)"><h3>Works on the emulator</h3><p>Includes <code>starter.db</code>, letter clips and library. Fingerspelling plays for "dog". Pictures are blank placeholders.</p></div></div>
+  </div>
+</section>
+
+<!-- 7. FLAVOURS -->
+<section>
+  <div class="eyebrow">7 · Builds</div>
+  <h2>Flavours and how to ship</h2>
+  <div class="tw scroll" style="margin-top:18px">
+  <table>
+    <thead><tr><th>Flavour</th><th>Package</th><th>Name on phone</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag t-blue">dev</span></td><td><code>org.isharaar.app.dev</code></td><td>IsharaAR Dev</td><td>Daily development, test APKs</td></tr>
+      <tr><td><span class="tag t-orange">pilot</span></td><td><code>org.isharaar.app.pilot</code></td><td>IsharaAR Pilot</td><td>Small group trials</td></tr>
+      <tr><td><span class="tag t-green">prod</span></td><td><code>org.isharaar.app</code></td><td>IsharaAR</td><td>Play Store. Enter this package name in Play Console.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Build and upload steps</h3>
+    <div class="rail" style="margin-top:12px">
+      <div class="step" style="--c:var(--blue);--s:var(--blue-s)"><div class="n">1</div><h3>Bump version</h3><p><code>versionCode</code> up by one each upload.</p></div><div class="arrow">→</div>
+      <div class="step" style="--c:var(--orange);--s:var(--orange-s)"><div class="n">2</div><h3>Load signing</h3><p>Set the <code>ISHARA_UPLOAD_*</code> variables.</p></div><div class="arrow">→</div>
+      <div class="step" style="--c:var(--purple);--s:var(--purple-s)"><div class="n">3</div><h3>Build</h3><p><code>./gradlew bundleProdRelease</code> on a JDK that allows native access.</p></div><div class="arrow">→</div>
+      <div class="step" style="--c:var(--green);--s:var(--green-s)"><div class="n">4</div><h3>Upload</h3><p>Release name like <code>3 (0.1.0)</code>, then test on the track.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. ROADMAP -->
+<section>
+  <div class="eyebrow">8 · The complete map</div>
+  <h2>Built, partly built, and planned</h2>
+  <p class="lede">Every screen tab now ends with its own roadmap. This is the whole project in four groups. Percentages are my estimates from the README status table, the docs and the code. They are not measured.</p>
+  <div class="legend">
+    <span><i class="lg d"></i>Built</span>
+    <span><i class="lg p"></i>Partly built, with % remaining</span>
+    <span><i class="lg f"></i>Planned, not started (dotted)</span>
+  </div>
+  <div class="phs">
+    <div class="phc b"><span class="tag t-green">Built</span><h3>Phase 1 offline core</h3><ul><li>Scan, Chain Card, My Words, Browse</li><li>Profiles, consent, encrypted database</li><li>Books reader and sign popup</li><li>Picture lessons for all ten Class 6 Maths chapters</li><li>Play: Sign Back, games, garden, family mode</li></ul></div>
+    <div class="phc pt"><span class="tag t-orange">Partly built</span><h3>Needs content or a server</h3><ul><li>Real starter pack and signs: about 95% remaining</li><li>Account server and PIN: about 50% remaining</li><li>Google sign-in setup: about 35% remaining</li><li>Chapter packs: about 50% remaining</li><li>Tutor directory: about 70% remaining</li></ul></div>
+    <div class="phc f2"><span class="tag t-blue">Planned · Phase 2</span><h3>Remember and connect</h3><ul><li>Cloud sync across phones</li><li>Video homework with human feedback</li><li>Full streaming library</li></ul></div>
+    <div class="phc f3"><span class="tag t-purple">Planned · Phase 3</span><h3>Community and curriculum</h3><ul><li>Ask a Deaf Tutor (live video)</li><li>Live Story Hour and quiz shows</li><li>Family ISL classes</li><li>Class Sign Wall</li><li>Teacher dashboard</li></ul></div>
+  </div>
+</section>
+
+<!-- 9. STATUS -->
+<section>
+  <div class="eyebrow">9 · Where things stand</div>
+  <h2>Done, placeholder, not started</h2>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <h3>Readiness</h3>
+      <div class="stat"><span>App startup</span><span class="bar" style="--c:var(--green)"><i style="width:100%"></i></span><span>works</span></div>
+      <div class="stat"><span>Onboarding</span><span class="bar" style="--c:var(--green)"><i style="width:100%"></i></span><span>works</span></div>
+      <div class="stat"><span>Fingerspelling</span><span class="bar" style="--c:var(--green)"><i style="width:100%"></i></span><span>works</span></div>
+      <div class="stat"><span>Word content</span><span class="bar" style="--c:var(--orange)"><i style="width:15%"></i></span><span>10 words</span></div>
+      <div class="stat"><span>Sign videos</span><span class="bar" style="--c:var(--red)"><i style="width:5%"></i></span><span>stubs</span></div>
+      <div class="stat"><span>Pictures</span><span class="bar" style="--c:var(--red)"><i style="width:5%"></i></span><span>blank</span></div>
+      <div class="stat"><span>Online features</span><span class="bar" style="--c:var(--purple)"><i style="width:30%"></i></span><span>not live</span></div>
+    </div>
+    <div class="card">
+      <h3>Open items</h3>
+      <div style="display:grid;gap:10px;margin-top:12px;font-size:14.5px">
+        <div><span class="tag t-red">key</span> Bundle is signed with the internal-test key, not a Play upload key.</div>
+        <div><span class="tag t-orange">content</span> Real reviewed <code>starter.db</code> and media have not been delivered.</div>
+        <div><span class="tag t-orange">version</span> <code>versionName</code> stays 0.1.0, so changed starter content will not refresh on phones.</div>
+        <div><span class="tag t-purple">backend</span> Learner API and infra are written but not deployed.</div>
+        <div><span class="tag t-teal">tooling</span> JDK 25 needs <code>--enable-native-access=ALL-UNNAMED</code> to build.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<div id="screens"></div>
+</main>
+</div>
+
+<p class="foot">Built from the repository and from running the production build on an Android emulator. Counts such as 10 words, 36 clips and 117 MB come from the files in the project on 4 Nov 2026.</p>
+</div>
+
+<div class="toggle"><button id="themeBtn" type="button">Toggle theme</button></div>
+<script>
+(function(){
+  var TONE={blue:'--blue',green:'--green',orange:'--orange',purple:'--purple',pink:'--pink',teal:'--teal',red:'--red'};
+  function ph(title,body,cap){return '<div class="phone"><div class="ttl">'+title+'</div>'+body+(cap?'<div class="cap">'+cap+'</div>':'')+'</div>';}
+  function pk(t,on){return '<div class="pick'+(on?' on':'')+'">'+t+'</div>';}
+  function bt(t,o){return '<div class="btn'+(o?' o':'')+'">'+t+'</div>';}
+  var OK='Stepped through on an Android emulator with the prod build (version code 3).';
+  var S=[
+  {id:'boot',grp:'Start up',tab:'Startup',tone:'blue',title:'Startup and splash',route:'BootGate',file:'src/app/BootGate.tsx · src/app/bootstrap.ts · src/data/db/connection.ts',
+   lede:'The gate in front of everything. It opens the databases, plays the opening clip and explains any failure with a picture.',
+   mock:ph('IsharaAR','<div class="pick on" style="padding:26px 8px">Logo clip</div><div class="mini">Skip</div>','Splash'),
+   prev:[],next:['Language choice'],
+   steps:[
+    '<b>BootGate mounts</b> and calls <code>boot()</code> once. While the state is <code>booting</code> it shows the logo and a spinner.',
+    '<b>boot()</b> classifies the device tier from the device profile, then starts crash reporting only if a parent opted in and a key is set. Then it opens the databases and resets the repositories.',
+    '<b>openDatabases</b> opens three files: <code>starter.db</code> is copied from <code>assets/starter</code> and opened read-only; <code>library.db</code> is replaced on every start and is optional; <code>learner.db</code> is opened with a SQLCipher key from the Android Keystore, checked with one read, then migrated.',
+    '<b>Starter copy rule:</b> the file is re-copied only when the stored app version differs from the running one (<code>starterInstalledFor</code>). This is why changed starter content needs a new <code>versionName</code>.',
+    '<b>Housekeeping never blocks boot:</b> quiz retention, reminder sync and a silent Google sign-in check run in the background and only log failures.',
+    '<b>Four results:</b> <code>ready</code>, <code>keyLost</code> (offer a fresh start that deletes <code>learner.db</code> and its key), <code>schemaTooNew</code>, and <code>fatal</code> (the "Something went wrong" screen with Try again).',
+    '<b>Opening clip:</b> the first launch plays the whole clip; later launches cut it at 2.5 s. A Skip button is always shown. A boot problem is shown straight away, never behind the clip.'],
+   kv:[['Cold-start budget','under 3 s on a 2 GB phone; an empty shell under 1.2 s'],['This week’s change','the flavour gate was removed, so a missing starter pack falls back to the seed in every flavour'],['Network','none at boot']],
+   ok:true,ver:OK+' The log showed the JavaScript bundle running and no crash.'},
+
+  {id:'language',grp:'Set-up',tab:'Language',tone:'orange',title:'Choose your language',route:'LanguageChoice (inside BootGate)',file:'src/app/BootGate.tsx · src/i18n/en.json · src/i18n/hi.json',
+   lede:'Asked once, before anything else, until a language is picked.',
+   mock:ph('Choose your language<br>अपनी भाषा चुनें',bt('English')+bt('हिन्दी'),'Language'),
+   prev:['Startup'],next:['Role choice'],
+   steps:[
+    '<b>Shown only if needed:</b> <code>settings.getLanguageChosen()</code> is read when the gate mounts. After a choice the app renders its normal navigation.',
+    '<b>Two buttons, both languages on screen,</b> so a reader of either can choose without understanding the other.',
+    '<b>All text lives in two files,</b> <code>en.json</code> and <code>hi.json</code>, loaded through i18next. Strings such as <code>boot.fatal</code> and <code>boot.tryAgain</code> are keys, never literals.',
+    '<b>Change later</b> from the Parent area, which lists language as its first setting.'],
+   kv:[['Stored in','the on-phone settings store (key-value)'],['Back button','none: this is the first question']],
+   ok:true,ver:OK},
+
+  {id:'role',grp:'Set-up',tab:'Role',tone:'green',title:'Who is using IsharaAR?',route:'RoleChoice',file:'src/features/onboarding/RoleChoiceScreen.tsx · src/features/profiles/draft.ts',
+   lede:'The first question. It decides which steps follow. It is not a login.',
+   mock:ph('Who is using IsharaAR?',pk('Student')+pk('Parent')+pk('Teacher'),'Role'),
+   prev:['Language'],next:['Avatar (student)','Sign in (parent, teacher)'],
+   steps:[
+    '<b>Three ChoiceCards</b> with test ids <code>role-student</code>, <code>role-parent</code>, <code>role-teacher</code>.',
+    '<b>The choice is saved into an in-memory draft</b> (<code>useProfileDraft</code>, a zustand store). The draft is thrown away if the flow is abandoned.',
+    '<b>Student</b> goes straight to Avatar.',
+    '<b>Parent</b> goes to Sign in with <code>next: ParentDetails</code> and <code>afterDetails: CreateAvatar</code>, so the parent enters their details and then picks the learner’s picture.',
+    '<b>Teacher</b> goes to Sign in with <code>next: CreateAvatar</code>.',
+    '<b>Layout:</b> the choices sit in the lower half for one-handed use, with the logo above.'],
+   kv:[['Draft fields','role, avatar, ageAnswer, adultConfirmation'],['Types','OnboardingRole = student | parent | teacher']],
+   ok:true,ver:OK},
+
+  {id:'avatar',grp:'Set-up',tab:'Avatar',tone:'pink',title:'Choose your picture',route:'CreateAvatar',file:'src/features/profiles/CreateAvatarScreen.tsx',
+   lede:'Step 1 of 4. A learner is shown as a picture, never a name or a photo.',
+   mock:ph('Choose your picture','<div class="dotrow"><i class="dot" style="background:#b8530a"></i><i class="dot" style="background:#3a2fa3"></i><i class="dot" style="background:#a06208"></i><i class="dot" style="background:#17623a"></i><i class="dot" style="background:#0f7790"></i><i class="dot" style="background:#c0123f"></i></div>','12 avatars'),
+   prev:['Role / Sign in'],next:['Age','Adult confirm (teacher)'],
+   steps:[
+    '<b>Grid of 12 avatars</b> from <code>AVATAR_IDS</code>, three columns, drawn by an <code>Avatar</code> component.',
+    '<b>Taken avatars are disabled.</b> The screen loads the saved profiles with <code>repos().profiles.list()</code> and greys out any avatar already used on this phone.',
+    '<b>Title changes by role:</b> a parent sees a "learner’s picture" title, everyone else sees "Choose your picture".',
+    '<b>Student or parent:</b> the choice is saved to the draft and the app goes to Age.',
+    '<b>Teacher:</b> a teacher is an adult, so the screen also sets <code>ageAnswer = 18plus</code> and skips Age, going to the adult confirmation.'],
+   kv:[['Accessibility','taken tiles say so in their label; others read their position number'],['Stored in','the draft, then the profiles table when consent is given']],
+   ok:true,ver:OK},
+
+  {id:'age',grp:'Set-up',tab:'Age',tone:'purple',title:'How old are you?',route:'CreateAge',file:'src/features/profiles/CreateAgeScreen.tsx · src/features/consent/consentRules.ts',
+   lede:'Step 2. One question that decides who gives consent.',
+   mock:ph('How old are you?',pk('Under 18')+pk('18 or older')+pk('Not sure'),'Age band'),
+   prev:['Avatar'],next:['Adult confirm (18+)','Ask parent (student under 18)','Parent consent'],
+   steps:[
+    '<b>Three answers:</b> <code>u18</code>, <code>18plus</code>, <code>unsure</code>. Test ids <code>age-u18</code>, <code>age-18plus</code>, <code>age-unsure</code>.',
+    '<b>"Not sure" counts as under 18.</b> Any doubt resolves to the safer band.',
+    '<b>18 or older</b> goes to the adult confirmation. Choosing it clears any earlier confirmation.',
+    '<b>Under 18 or not sure:</b> a student setting up alone goes to Ask parent; a parent setting up for a learner goes straight to the parent consent.',
+    '<b>Never assumes:</b> being a student does not imply being a child. The rules file notes that learners can be 19 and in Class 6.'],
+   kv:[['Rule source','PRD section 11 and Frontend Tech Doc FE-1.5'],['Type','AgeAnswer = u18 | 18plus | unsure']],
+   ok:true,ver:OK},
+
+  {id:'adult',grp:'Set-up',tab:'Adult check',tone:'teal',title:'You chose 18 or older',route:'CreateAdultConfirm',file:'src/features/profiles/CreateAdultConfirmScreen.tsx · src/features/consent/consentRules.ts',
+   lede:'A picture-based confirmation. No ID is ever asked for.',
+   mock:ph('You chose 18 or older','<div class="mini">You decide for yourself.</div><div class="mini" style="color:var(--fg);font-weight:700">In school with a class teacher?</div><div style="display:flex;gap:6px"><div class="pick" style="flex:1">Yes</div><div class="pick on" style="flex:1">No</div></div>'+pk('Yes, I am 18 or older')+pk('I am not sure'),'Confirm'),
+   prev:['Age'],next:['Sign in (then self consent)','Self consent','Parent consent (not sure)'],
+   steps:[
+    '<b>Plain explanation first:</b> "This means you decide for yourself. A parent does not decide for you."',
+    '<b>Optional hint:</b> answering Yes to "Are you in school with a class teacher?" shows an "ask your teacher if you are not sure of your age" line (<code>shouldShowAgeHint</code>). It is a nudge only, never a decision.',
+    '<b>Two final answers:</b> "Yes, I am 18 or older" saves <code>adultConfirmation = confirmed</code>; "I am not sure" saves <code>unsure</code>.',
+    '<b>resolveAgeBand</b> returns <code>18plus</code> only for the pair <code>18plus</code> + <code>confirmed</code>. Everything else becomes <code>u18</code>.',
+    '<b>Confirmed adults are never overridden.</b> A parent cannot consent for them, because the RPwD Act 2016 gives equal legal capacity.',
+    '<b>Next step:</b> a confirmed adult continues to Sign in with <code>next: ConsentSelf</code>, or straight to self consent; "not sure" goes to the parent consent.'],
+   kv:[['Legal basis','RPwD Act 2016, equal legal capacity'],['Age data kept','only the resulting band, u18 or 18plus']],
+   ok:true,ver:OK},
+
+  {id:'askparent',grp:'Set-up',tab:'Ask parent',tone:'orange',title:'A parent should help',route:'AskParent',file:'src/features/onboarding/AskParentScreen.tsx',
+   lede:'Shown to a student under 18 who is setting up alone.',
+   mock:ph('Ask a parent',pk('A parent signs in')+pk('Continue without'),'Under 18'),
+   prev:['Age'],next:['Sign in then Parent details','Parent consent'],
+   steps:[
+    '<b>Two choices.</b> The parent can sign in, or the learner continues without an account.',
+    '<b>Parent signs in:</b> goes to Sign in with <code>next: ParentDetails</code> and <code>afterDetails: ConsentParent</code>.',
+    '<b>Continue:</b> goes directly to the parent consent screen. The learner never needs an account.',
+    '<b>Parent details</b> (<code>ParentDetailsScreen</code>, 210 lines) collect the adult’s details, then continue to Avatar or the parent consent depending on the route that led here.'],
+   kv:[['Why it exists','under-18 consent must come from a parent'],['Account needed','no']],
+   ok:false,ver:'Not reached in the emulator run, because I chose "18 or older". Described from the source.'},
+
+  {id:'signin',grp:'Set-up',tab:'Sign in',tone:'blue',title:'Sign in',route:'SignIn',file:'src/features/onboarding/SignInScreen.tsx · src/features/auth/googleAuth.ts · src/features/onboarding/PinScreen.tsx',
+   lede:'Google sign-in for the adult who looks after the app. Optional for a student.',
+   mock:ph('Sign in','<div class="mini">Signing in is optional.</div>'+bt('Continue with Google')+bt('Continue for now',1),'Google or skip'),
+   prev:['Role / Adult check / Ask parent'],next:['Parent details','Avatar','Self consent','PIN (when server is on)'],
+   steps:[
+    '<b>Why-text depends on role</b> (<code>signInWhyStudent</code>, <code>signInWhyParent</code>, <code>signInWhyTeacher</code>).',
+    '<b>Google not configured?</b> <code>GOOGLE_SIGN_IN_CONFIGURED</code> is false in this build, so tapping the button shows "sign in not ready" and everyone may use "Continue for now". Test builds therefore work.',
+    '<b>Skip rule:</b> <code>canSkip = !configured || role === student</code>. Once Google is set up, parents and teachers must sign in.',
+    '<b>googleAuth().signIn()</b> returns <code>signed-in</code>, <code>cancelled</code> or <code>failed</code>. Only the account id and email are stored; Google’s SDK keeps the tokens.',
+    '<b>Restore at launch:</b> a silent sign-in confirms the saved login. Only a definite "no grant" signs out; no network keeps the learner signed in.',
+    '<b>With the account server on,</b> a parent or teacher calls <code>account().begin(role)</code> and goes to the PIN screen (create or enter). If the server cannot be reached, "Continue offline" is offered.',
+    '<b>Provider is injected,</b> so the logic runs unchanged in tests. The real provider needs the Google OAuth web client id, which is not set yet.'],
+   kv:[['Stored','account id and email only'],['Needs','Google OAuth web client id (missing)'],['Offline core','never waits for sign-in']],
+   ok:true,ver:OK+' The "Continue for now" path worked.'},
+
+  {id:'consent',grp:'Set-up',tab:'Consent',tone:'green',title:'Your choice',route:'ConsentSelf · ConsentParent',file:'src/features/consent/ConsentSelfScreen.tsx · ConsentParentScreen.tsx · ConsentPoints.tsx · src/features/profiles/useFinishProfile.ts · createProfile.ts',
+   lede:'Three plain points, then one button. Agreeing creates the profile.',
+   mock:ph('Your choice','<div class="mini">We save the words you look at, and your stars.</div><div class="mini">It stays on this phone.</div><div class="mini">You can delete it all with one tap.</div>'+bt('I agree'),'Notice local-core-v1'),
+   prev:['Sign in / Adult check'],next:['Personalise','Tutor profile (teacher)'],
+   steps:[
+    '<b>Three points</b> shown with icons and text by <code>ConsentPoints</code>: what is saved, that it stays on the phone, and that it can be deleted in one tap.',
+    '<b>Two versions:</b> <code>ConsentSelf</code> for adults who consent for themselves, <code>ConsentParent</code> for a parent consenting for a learner under 18.',
+    '<b>"I agree" runs useFinishProfile.</b> A busy flag blocks double taps.',
+    '<b>createProfileFromDraft</b> needs an avatar and an age answer, resolves the age band, builds a consent record (<code>consentBy</code> self or parent, time, notice version <code>local-core-v1</code>) and stores the profile through the profiles repository.',
+    '<b>No PIN step.</b> An under-18 profile stores the inert <code>NO_PIN</code> marker because the database needs a value there.',
+    '<b>Server sync is best effort.</b> If the account server is on, <code>syncAfterConsent</code> sends the learner and consent; failure is logged and never fatal.',
+    '<b>Finish:</b> the draft is cleared, the profile becomes the current one, and navigation is reset. A teacher lands on Home with the Tutor profile on top; everyone else goes to Personalise.',
+    '<b>Errors:</b> a <code>ProfileLimitError</code> shows the "limit reached" message; anything else shows the generic "something went wrong" line.'],
+   kv:[['Notice version','local-core-v1, saved with every consent'],['Data location','on the phone only'],['Delete','one-tap delete in the Parent area']],
+   ok:true,ver:OK},
+
+  {id:'personalise',grp:'Set-up',tab:'Personalise',tone:'purple',title:'Make it yours',route:'Personalise',file:'src/features/onboarding/PersonaliseScreen.tsx · src/data/kv/settings.ts',
+   lede:'Class and reading medium. Both can be skipped and changed later.',
+   mock:ph('Which class?',pk('Class 6',1)+'<div class="mini">Reading medium</div><div style="display:flex;gap:6px"><div class="pick" style="flex:1">Hindi</div><div class="pick on" style="flex:1">English</div></div>'+bt('Start learning')+bt('Skip for now',1),'Optional'),
+   prev:['Consent'],next:['Home'],
+   steps:[
+    '<b>Class buttons</b> come from <code>AVAILABLE_CLASSES</code>. Only Class 6 exists, with a "more classes are coming soon" line.',
+    '<b>Medium:</b> Hindi or English, shown as selectable buttons.',
+    '<b>Save</b> writes <code>setStudyClass</code> and <code>setStudyMedium</code> to settings. These decide which textbooks the library shows first.',
+    '<b>Skip</b> still goes home and leaves both values empty.',
+    '<b>Nickname field</b> appears only when the account server is on and this learner was registered with it.',
+    '<b>On finish,</b> the class, medium and nickname are sent to the account (best effort), the PIN is forgotten, and navigation resets to Home.'],
+   kv:[['Stored in','settings (study class, study medium)'],['Editable later','My Books']],
+   ok:true,ver:OK},
+
+  {id:'home',grp:'Inside the app',tab:'Home',tone:'blue',title:'Home shell',route:'Home',file:'src/features/home/HomeScreen.tsx',
+   lede:'Five tabs, Scan first. No drawer, no hamburger, no hidden menus.',
+   mock:ph('Scan','<div class="pick on" style="padding:30px 8px">Camera area</div><div class="tabbar"><b>Scan</b><span>Words</span><span>Browse</span><span>Books</span><span>Play</span></div>','Bottom tabs'),
+   prev:['Personalise'],next:['Any tab','Parent area (lock icon)'],
+   steps:[
+    '<b>Tabs in order:</b> Scan, My Words, Browse, Books, Play. Scan is the default.',
+    '<b>Large labelled icons</b> sit at the bottom. Nothing is hidden behind a menu.',
+    '<b>Avatar, top left,</b> returns to the learner picker to switch learner.',
+    '<b>Lock icon, top right,</b> opens the Parent area behind a PIN.',
+    '<b>Other routes</b> from here include Chain Card, Category words, Book reader, Sign Back, Garden, Hunt, Mirror, Library, Sign Name, Concept lessons, Feedback, Tutor directory and Teacher screens.'],
+   kv:[['Navigator','native stack of 40+ routes in src/app/navigation/types.ts'],['Switching learners','back to the avatar picker']],
+   ok:true,ver:OK},
+
+  {id:'scan',grp:'Inside the app',tab:'Scan',tone:'orange',title:'Scan',route:'Home tab: Scan',file:'src/features/scanner/ScanPane.tsx · useOcrFrameOutput.ts · boxTracker.ts · ocrRate.ts · resolveWord.ts',
+   lede:'The camera reads the words on a textbook page and boxes them live.',
+   mock:ph('Scan','<div class="mini" style="margin-top:20px;text-align:center">The camera reads words in your book</div>'+bt('Allow camera'),'Permission state'),
+   prev:['Home'],next:['Chain Card'],
+   steps:[
+    '<b>Camera permission first.</b> Until it is granted the tab shows an "Allow camera" button.',
+    '<b>Frames never reach JavaScript.</b> A worklet on the frame thread throttles by timestamp, runs the ML Kit recogniser on the YUV frame and always disposes the frame. Only compact results (up to 120 words) cross over, about 5 times a second. Frames are never stored.',
+    '<b>Boxes stay steady.</b> An IoU tracker matches each new box to the previous box with the same text, smooths it, and keeps a vanished box briefly to avoid flicker. The target is jitter under 8 px.',
+    '<b>Adaptive rate:</b> about 5 reads a second; 3 if the p95 latency passes 150 ms; 2 under severe heat.',
+    '<b>Tap a box:</b> press-in resolves the lemma and prefetches the Chain Card; letting go opens it. Tap elsewhere to focus.',
+    '<b>Torch and Freeze</b> are large buttons. Freeze keeps an in-memory snapshot and the last boxes so a worn page can be steadied. It is never written to disk.',
+    '<b>Auto-pause</b> after 60 s without a tap. Android back pauses the camera. It also stops when the app is backgrounded.',
+    '<b>Misses stay on the phone.</b> A word that cannot be found is never sent anywhere.'],
+   kv:[['Libraries','VisionCamera + a Nitro module for ML Kit'],['Fallback','Browse when OCR cannot read a page']],
+   ok:false,ver:'Opened on the emulator and it shows the permission state. Live OCR was not tested because the emulator has no real textbook in front of it.'},
+
+  {id:'chain',grp:'Inside the app',tab:'Chain Card',tone:'green',title:'Chain Card',route:'ChainCard { target, source }',file:'src/features/chaincard/ChainCardScreen.tsx · chainMachine.ts · ChainPlayer.tsx · playerSlots.ts · loadChainCard.ts · prefetch.ts · fingerspelling.ts',
+   lede:'One word, played as a chain of clips: sign, spelling, print, picture, sign again.',
+   mock:ph('dog','<div class="pick on" style="padding:28px 8px">hand shape</div><div class="mini">Fingerspelling</div><div style="font:800 24px var(--display)"><span style="background:#fff0a8;color:#222;padding:0 3px">d</span>og</div><div class="mini">कुत्ता</div>','Seen on emulator'),
+   prev:['Scan / Browse / My Words / Books'],next:['Mirror mode','Back'],
+   steps:[
+    '<b>chainMachine</b> is a pure reducer over a flat list of steps. Found word: SIGN, then FINGERSPELL (one step per letter), PRINT, PICTURE, SIGN_REPLAY, then done or loop. Not found: FINGERSPELL, PRINT.',
+    '<b>Players only report</b> that a step ended. They never choose the next one, so a Deaf reviewer’s pacing notes become data changes, not code changes.',
+    '<b>Fingerspelling is composed at run time</b> from 26 letter clips and 10 digit clips. <code>spellableSymbols</code> keeps a to z and 0 to 9 and skips spaces, hyphens and apostrophes. Each clip keeps its character index so the printed letter highlights exactly.',
+    '<b>Two warm video players</b> alternate slots, so the next clip is already buffered when the current one ends. Only two hardware decoders are ever held, which matters on 2 GB phones. TextureView is required so mirroring and opacity swaps work.',
+    '<b>Tier C devices</b> use animated WebP through expo-image, advanced by clip duration. Print and picture steps are timed stills, scaled by playback speed.',
+    '<b>Fast open:</b> pressing a word starts the lemma lookup and card query. By the time the finger lifts, media URIs are usually resolved. The target is under 150 ms to first frame.',
+    '<b>Controls sit below the frame:</b> previous, play and pause, next, replay, 0.5x, 0.75x, 1x, loop and mirror. Nothing is drawn over the video.',
+    '<b>Media paths</b> resolve to <code>file:///android_asset/starter/</code> plus the relative path stored in the database.'],
+   kv:[['Letter clips','fs_clips table: symbol, kind, video, webp, duration'],['Today','placeholder line-art hand shapes from the test pack'],['Speeds','0.5x, 0.75x, 1x']],
+   ok:true,ver:OK+' The word "dog" played its fingerspelling with the letter d highlighted.'},
+
+  {id:'words',grp:'Inside the app',tab:'My Words',tone:'pink',title:'My Words',route:'Home tab: My Words',file:'src/features/journal/MyWordsPane.tsx · src/data/repositories/journalRepo.ts',
+   lede:'The learner’s journal of saved words.',
+   mock:ph('My Words','<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div class="pick on" style="padding:18px 4px">dog</div><div class="pick" style="padding:18px 4px">leaf</div></div><div class="mini">star = difficult</div>','Picture tiles'),
+   prev:['Home'],next:['Chain Card'],
+   steps:[
+    '<b>Picture tiles</b> for every saved word, with a star for "difficult" and icon filters.',
+    '<b>No counts anywhere,</b> so a slow week cannot shame a learner.',
+    '<b>Words arrive from</b> scanning, browsing, books and the library. Each entry records its source (<code>JournalSource</code>).',
+    '<b>Stored in learner.db,</b> encrypted. This list is also the pool the games and Sign Back draw from.',
+    '<b>Tap a tile</b> to open its Chain Card.'],
+   kv:[['Database','learner.db (SQLCipher)'],['Feeds','Sign Back and all games']],
+   ok:false,ver:'Not opened in this session. Described from the source comments and routes.'},
+
+  {id:'browse',grp:'Inside the app',tab:'Browse',tone:'orange',title:'Browse',route:'Home tab: Browse → CategoryWords',file:'src/features/browse/BrowsePane.tsx · CategoryWordsScreen.tsx',
+   lede:'Words by picture category. Also the fallback when OCR cannot read a page.',
+   mock:ph('Browse',bt('Signs Library')+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div class="pick">Animals</div><div class="pick">Body</div><div class="pick">School</div><div class="pick">Science</div></div>','4 categories today'),
+   prev:['Home'],next:['Category words → Chain Card','Signs Library'],
+   steps:[
+    '<b>Category, then word, then Chain Card.</b> Every starter word is within three taps of Home.',
+    '<b>Reads categories</b> from <code>starter.db</code> (labels in English and Hindi, a picture, a sort order).',
+    '<b>Signs Library</b> is a large button at the top and opens the library.',
+    '<b>Category screen</b> lists the words as tiles; Animals shows dog and mouse.',
+    '<b>Blank pictures today:</b> the test pack’s images are tiny stubs, so tiles show grey placeholders until real artwork is supplied.'],
+   kv:[['Categories','Animals, Body, School, Science (test pack)'],['Words','10 in the test pack']],
+   ok:true,ver:OK+' Animals showed dog and mouse; dog opened its Chain Card.'},
+
+  {id:'books',grp:'Inside the app',tab:'Books',tone:'purple',title:'Books and reader',route:'Home tab: Books → BookReader · ConceptList · ConceptLesson',file:'src/features/books/ (BooksPane, BookReaderScreen, BookPageView, SignPopup, importBook, ncertDownload, signHighlights) · src/features/concepts/ConceptLessonScreen.tsx',
+   lede:'Read a textbook on the phone, tap any word, and see its sign without leaving the page.',
+   mock:ph('Books',bt('Add a PDF')+pk('Class 6 Maths')+pk('Class 6 Science'),'Books stay on the phone'),
+   prev:['Home'],next:['Book reader → Sign popup','Picture lessons'],
+   steps:[
+    '<b>Add a PDF</b> from the phone: <code>importBook</code> keeps a private copy, records it, and detects English or Hindi by running OCR on a few early pages. If detection fails the book is added as <code>other</code>: readable, without word taps. Recognised pages are cached.',
+    '<b>NCERT download</b> fetches a class’s textbooks one PDF at a time into <code>books/ncert-&lt;id&gt;.pdf.part</code>, checks it is a PDF, renames it, measures it with the native books module and records it. A stopped run continues next time.',
+    '<b>The APK also bundles 11 Class 6 PDFs</b> (<code>fhgp101</code> to <code>fhgp110</code> and <code>fhgp1ps</code>) in <code>assets/books</code>.',
+    '<b>Reader:</b> pages top to bottom, fit to width, last page remembered per book.',
+    '<b>Tap a word:</b> <code>BookPageView</code> finds the nearest recognised word and outlines it with a box and underline, never colour alone. Nothing moves while reading.',
+    '<b>Sign popup:</b> the sign loops over the page, with slow and mirror, other signs for the same word, and a way to keep it in My Words.',
+    '<b>Which words get highlighted</b> (<code>signHighlights</code>): runs of one to three words, longest first. English also tries singular and plural; Hindi tries the exact spelling, then dictionary forms.',
+    '<b>Picture lessons ("Learn using visuals"):</b> tapping a book offers Show the PDF or Learn using visuals. The lessons are animated line drawings with a sentence, Previous and Next, linked signs for key words and quick checks. They cover all ten Class 6 Maths chapters: 210 lessons, 638 steps and 242 quick checks. A book with no lessons shows "coming soon".'],
+   kv:[['Privacy','books never leave the phone; no account or network needed to read'],['Native module','org.isharaar books module checks paths stay inside books/']],
+   ok:false,ver:'Not opened in this session. Described from the source comments.'},
+
+  {id:'play',grp:'Inside the app',tab:'Play',tone:'pink',title:'Play and Sign Back',route:'Home tab: Play → SignBack · Garden · Hunt · TeachMummy · FamilyWeek',file:'src/features/play/ (PlayPane, SignBackScreen, sessionBuilder, gameEngine, playSession, MemoryBoardView, ChoiceQuestionView, BuildWordView, HuntScreen) · src/features/rewards · src/features/reminders',
+   lede:'A daily five-minute review, five games, a sign garden and family practice.',
+   mock:ph('Play',bt('Sign Back')+pk('Memory pairs')+pk('Build a word')+pk('Scan hunt'),'No timers'),
+   prev:['Home'],next:['Sign Back','Games','Garden','Teach Mummy'],
+   steps:[
+    '<b>Sign Back</b> is the daily session. <code>sessionBuilder</code> takes due words first, then a few new ones, capped to about five minutes, in chunks of four.',
+    '<b>One chunk becomes a Memory Pairs board;</b> every other word gets a recognition question, rotating modes so a task never repeats back to back. It never asks learners to recall an ordered list.',
+    '<b>gameEngine</b> is pure and deterministic given a random source. It never touches the database or the UI.',
+    '<b>Distractors</b> come from the same category when possible but must look different: never the same picture or printed form.',
+    '<b>Media check:</b> a mode is offered for a word only if its media exist; otherwise another mode is used. No blank tiles.',
+    '<b>No pressure:</b> no timers, no scores that fall, no red wrong state, no overdue counts or streak-loss wording. The pane shows stars and flowers, never what is owed.',
+    '<b>Scheduling</b> uses FSRS through <code>playSession</code>, which takes repositories as arguments so it runs against real in-memory SQLite in tests.',
+    '<b>Extras:</b> the sign garden, Teach Mummy, a family week view for a parent, and local reminders.'],
+   kv:[['Session length','about 5 minutes'],['Data','words come from the journal; progress in learner.db'],['Network','none']],
+   ok:false,ver:'Not opened in this session. Described from the source comments.'},
+
+  {id:'library',grp:'Inside the app',tab:'Signs Library',tone:'teal',title:'Signs Library',route:'Library · LibraryVideo',file:'src/features/library/ (LibraryScreen, LibraryVideoScreen, libraryCache, SignPlayer) · starter/library.db',
+   lede:'A browsable index of signs, played from Google Drive or from a saved copy.',
+   mock:ph('Library',pk('Subject')+pk('Topic')+pk('A to Z')+'<div class="mini">Search every sign</div>','library.db'),
+   prev:['Browse / Books popup'],next:['Library video'],
+   steps:[
+    '<b>Three ways in:</b> subject, then topic, then sub-topic; search across every sign; or A to Z.',
+    '<b>library.db</b> is a roughly 3.4 MB index of titles and Drive ids. It is replaced from the APK on every start so it never points at changed videos.',
+    '<b>Optional:</b> a build without it still runs and the Library entry is hidden.',
+    '<b>Playback streams from Google Drive.</b> A small disposable cache makes repeat plays instant.',
+    '<b>Offline copies</b> are saved for good only when the learner asks, in the app’s private files.',
+    '<b>Caution from the code:</b> the offline-copy code is marked "not yet exercised on a device". Test download, list and delete on a phone before relying on it.'],
+   kv:[['Index size','about 3.4 MB'],['Streaming','Google Drive'],['Status flag','offline copies unverified on a device']],
+   ok:false,ver:'Not opened in this session. Described from the source comments.'},
+
+  {id:'parent',grp:'Inside the app',tab:'Parent area',tone:'red',title:'Parent area',route:'ParentArea · TutorDirectory · Teacher',file:'src/features/parent/ParentAreaScreen.tsx · src/features/tutors/ · src/features/teacher/',
+   lede:'Settings and safety controls for the adult, behind the lock icon.',
+   mock:ph('Parent area',pk('Language')+pk('High contrast')+pk('Sign speed')+pk('Video mode')+'<div class="btn" style="background:var(--red)">Delete this learner</div>','PIN gated'),
+   prev:['Home (lock icon)'],next:['Tutor directory','Teacher screens'],
+   steps:[
+    '<b>Settings:</b> language, high contrast, default sign speed and a video mode override (the device tier, FE-1.11).',
+    '<b>One-tap delete</b> of a learner and all their data (FE-1.5 step 5).',
+    '<b>Roles and access:</b> <code>tutors/rbac.ts</code> decides who may browse. Parents see a directory of reviewed sign language teachers; teachers aged 18 or over manage their own profile and answer requests.',
+    '<b>Feedback and inquiry forms</b> are sent through the person’s own email app.',
+    '<b>Not live yet:</b> the tutor and account features depend on the learner API, which is not deployed.'],
+   kv:[['Access','PIN, when the account server is on'],['Related routes','TutorDirectory, TutorDetail, TutorProfile, TutorRequests, ScanAssignment']],
+   ok:false,ver:'Not opened in this session. Described from the source comments and routes.'}
+  ];
+
+  var PLAN={
+   boot:[
+    {k:'p',t:'Real starter pack: words, clips and pictures',rem:95,n:'The test pack has 10 words. The teacher-selected list is about 200 words with approved media.',s:'BE-2.6 · README'},
+    {k:'f',t:'Play Asset Delivery pack for the starter media',n:'Not configured. Media currently ships inside the app file.',s:'FE-1.8'},
+    {k:'f',t:'Database backup before a migration',n:'Only schema version 1 exists, so it has not been needed yet.',s:'FE-1.6'},
+    {k:'p',t:'Saved local log with a PIN-gated export',rem:60,n:'An in-memory log works. Saving it to a file and exporting it are still to build.',s:'FE-Q.1'}],
+   language:[
+    {k:'p',t:'Hindi text review and Devanagari font',rem:30,n:'Every Hindi string exists and a parity test passes. A Hindi-literate Deaf educator has not reviewed them, and the font subset is not bundled.',s:'FE-1.4'}],
+   role:[
+    {k:'f',t:'Admin role',n:'The role list includes admin, but no screen or server uses it yet.',s:'docs/tutors-and-roles.md'},
+    {k:'f',t:'Teacher dashboard: class mastery and assigned homework',n:'Teachers would see progress and assign work without QR codes.',s:'PRD · Phase 3'}],
+   avatar:[
+    {k:'p',t:'Final illustrated avatars',rem:90,n:'The 12 avatar ids are fixed. The illustrator has not delivered the artwork, so simple icon avatars are used.',s:'README · needed from other teams'}],
+   age:[],adult:[],askparent:[],
+   signin:[
+    {k:'p',t:'Google sign-in set-up',rem:35,n:'Code and tests are done. The OAuth web client id and the matching signing key in Google Cloud are not set.',s:'googleAuth.ts'},
+    {k:'p',t:'Account server and PIN screen',rem:50,n:'The learner API is written but not deployed. It waits for approval BE-OP.1.',s:'isharaar-learner-api'},
+    {k:'f',t:'Cloud sync across phones',n:'Progress would survive a broken or shared phone. A parent or adult learner turns it on.',s:'PRD · Phase 2'}],
+   consent:[
+    {k:'f',t:'Consent video in Indian Sign Language',n:'The Review Board has not delivered consent/isl_consent_v1.mp4. It is needed to finish the profile task.',s:'FE-1.5'},
+    {k:'p',t:'Privacy policy and pre-launch approvals',rem:60,n:'Policy drafts exist in English and Hindi. The list of approvals needed before launch is still open.',s:'docs/legal'}],
+   personalise:[
+    {k:'f',t:'Classes other than Class 6',n:'Only Class 6 content exists. The screen already says more classes are coming.',s:'AVAILABLE_CLASSES'},
+    {k:'f',t:'Chapter packs by class',n:'Downloadable curriculum packs with story signs and sentences.',s:'PRD · Phase 3'}],
+   home:[
+    {k:'f',t:'Class Sign Wall',n:'A closed, teacher-moderated space for short sign videos.',s:'PRD · Phase 3'},
+    {k:'f',t:'Live Story Hour and quiz shows',n:'A weekly signed story or quiz by Deaf presenters.',s:'PRD · Phase 3'},
+    {k:'f',t:'Online Plus entry points with a "needs internet" icon',n:'Connected features sit beside the offline core and say clearly when they need a network.',s:'PRD section 8'}],
+   scan:[
+    {k:'p',t:'Real-phone test matrix',rem:60,n:'Verified on the emulator with a printed page. Frame rate, latency, battery and the 50-page worn-textbook set are not run on real phones.',s:'FE-1.9'},
+    {k:'p',t:'500-word NCERT test set for lookup',rem:100,n:'Content Ops has not supplied it, so lookup accuracy is not measured.',s:'FE-1.12'},
+    {k:'f',t:'Handshape and location hints',n:'Opt-in, on-device hand tracking that gently shows if the hand is in the right place. Never a score.',s:'PRD'}],
+   chain:[
+    {k:'p',t:'Real sign clips and pictures',rem:95,n:'Today the clips are line-art test files and the pictures are stubs.',s:'BE-2.6'},
+    {k:'p',t:'Speed and frame-step on tier C phones',rem:15,n:'Animated WebP phones get playback but no speed control or frame-step.',s:'FE-1.11'},
+    {k:'f',t:'Regional sign variant toggle',n:'Switch between regional versions of a sign.',s:'PRD'}],
+   words:[
+    {k:'f',t:'Carry-over to a school tablet',n:'Cloud sync would move the journal between phones.',s:'PRD · Phase 2'}],
+   browse:[
+    {k:'p',t:'Full category set and artwork',rem:95,n:'Four test categories with blank pictures today.',s:'BE-2.6'},
+    {k:'p',t:'Chapter pack downloads',rem:50,n:'The installer, signature checks and tests exist. Publishing from the pipeline and delta updates are not built.',s:'BE-2.8 · Phase 3'}],
+   books:[
+    {k:'p',t:'NCERT download switch-on',rem:40,n:'The downloader works. The shared Drive folder and the file list still have to be set up.',s:'docs/ncert-download.md'},
+    {k:'p',t:'Picture lessons review',rem:50,n:'All ten chapters exist. Hindi text, teaching order, reading level and low-end phone checks are unreviewed.',s:'docs/line-art-lessons.md'},
+    {k:'p',t:'Hindi sign fallback',rem:50,n:'Meanings reach 98.8% of titles, but every pair is unreviewed and the Wiktionary credit line is missing.',s:'docs/hindi-sign-fallback.md'},
+    {k:'f',t:'Visuals for other books and classes',n:'Any book that is not Class 6 Maths shows "coming soon".',s:'docs'},
+    {k:'f',t:'Show lesson pictures inside the reader',n:'Tapping a chapter page would open its picture lesson.',s:'docs next steps'}],
+   play:[
+    {k:'f',t:'Video homework with human feedback',n:'The learner records a sign and a teacher or Deaf mentor replies with a short video.',s:'PRD · Phase 2'}],
+   library:[
+    {k:'p',t:'Offline copies tested on a phone',rem:50,n:'The save, list and delete code is written but marked as not yet run on a device.',s:'libraryCache.ts'},
+    {k:'p',t:'Full streaming library',rem:70,n:'Drive streaming and a browsable index exist. The whole ISLRTC dictionary needs a written licence for offline use.',s:'PRD · Phase 2'}],
+   parent:[
+    {k:'p',t:'Tutor directory',rem:70,n:'Screens and roles exist with sample teachers. There is no server behind them.',s:'docs/tutors-and-roles.md'},
+    {k:'f',t:'Ask a Deaf Tutor by live video',n:'Homework help from a vetted Deaf tutor.',s:'PRD · Phase 3'},
+    {k:'f',t:'Family ISL classes',n:'Live group classes for hearing parents, built around the words in the child’s journal.',s:'PRD · Phase 3'},
+    {k:'f',t:'Data saver and daily data limit',n:'Large downloads default to Wi-Fi and a parent can cap daily data.',s:'PRD'},
+    {k:'f',t:'Cloud sync switch',n:'A parent or adult learner turns sync on. Off by default.',s:'PRD · Phase 2'}]
+  };
+  function roadmap(s){
+    var items=PLAN[s.id]||[];
+    var h='<div class="h4">Roadmap and what remains</div>';
+    if(!items.length){return h+'<div class="rm-empty">Nothing further is planned for this screen in the project documents.</div>';}
+    h+='<div class="rm">'+items.map(function(i){
+      if(i.k==='p'){
+        return '<div class="rm-i part"><div class="rm-h"><span class="rm-t">'+i.t+'</span><span class="rm-pct">'+i.rem+'% remaining</span></div>'+
+        '<div class="rm-bar" role="img" aria-label="'+(100-i.rem)+'% built, '+i.rem+'% remaining"><i style="width:'+(100-i.rem)+'%"></i><b></b></div>'+
+        '<div class="rm-n">'+i.n+'</div><div class="rm-src">Partly built · '+i.s+'</div></div>';
+      }
+      return '<div class="rm-i"><div class="rm-h"><span class="rm-t">'+i.t+'</span><span class="rm-pct">planned</span></div><div class="rm-n">'+i.n+'</div><div class="rm-src">Not started · '+i.s+'</div></div>';
+    }).join('')+'</div><div class="mini" style="margin-top:8px">Percentages are estimates from the README, the docs and the code.</div>';
+    return h;
+  }
+  function esc(s){return s;}
+  function flow(s){
+    var h='<div class="flow">';
+    if(s.prev.length){h+=s.prev.map(function(p){return '<span class="node alt">'+p+'</span>';}).join('<span class="sep">or</span>')+'<span class="sep">→</span>';}
+    h+='<span class="node me">'+s.tab+'</span>';
+    if(s.next.length){h+='<span class="sep">→</span>'+s.next.map(function(p){return '<span class="node alt">'+p+'</span>';}).join('<span class="sep">or</span>');}
+    return h+'</div>';
+  }
+  function panel(s){
+    var v='var('+TONE[s.tone]+')',sv='var('+TONE[s.tone]+'-s)';
+    return '<div class="panel" role="tabpanel" id="panel-'+s.id+'" aria-labelledby="tab-'+s.id+'" hidden style="--c:'+v+';--s:'+sv+'">'+
+    '<div class="sp-head"><span class="tag t-'+s.tone+'">'+s.grp+'</span><h2 style="margin-top:12px">'+s.title+'</h2><p class="lede">'+s.lede+'</p>'+
+    '<div class="meta"><span><b>route</b> '+s.route+'</span><span><b>files</b> '+s.file+'</span></div></div>'+
+    '<div class="sp-body"><div>'+s.mock+'</div><div>'+
+    '<div class="h4" style="margin-top:0">Navigation</div>'+flow(s)+
+    '<div class="h4">How it is built</div><ol class="impl">'+s.steps.map(function(x){return '<li><div>'+x+'</div></li>';}).join('')+'</ol>'+
+    roadmap(s)+'<div class="h4">Key facts</div><dl class="kv" style="margin:0">'+s.kv.map(function(k){return '<div><dt>'+k[0]+'</dt><dd>'+k[1]+'</dd></div>';}).join('')+'</dl>'+
+    '<div class="h4">Checked</div><div class="ver '+(s.ok?'ok':'no')+'"><span class="tag t-'+(s.ok?'green':'orange')+'">'+(s.ok?'Run':'Source only')+'</span><div>'+s.ver+'</div></div>'+
+    '</div></div></div>';
+  }
+  var tabs=document.getElementById('tabs'),host=document.getElementById('screens');
+  var ids=['overview'].concat(S.map(function(s){return s.id;}));
+  var html='<button role="tab" type="button" id="tab-overview" data-id="overview" aria-controls="panel-overview" aria-selected="true">Overview</button>';
+  var last='';
+  S.forEach(function(s){
+    if(s.grp!==last){html+='<span class="grp">'+s.grp+'</span>';last=s.grp;}
+    html+='<button role="tab" type="button" id="tab-'+s.id+'" data-id="'+s.id+'" aria-controls="panel-'+s.id+'" aria-selected="false" style="--c:var('+TONE[s.tone]+')">'+s.tab+'</button>';
+  });
+  tabs.innerHTML=html;
+  host.innerHTML=S.map(panel).join('');
+  function show(id,push){
+    if(ids.indexOf(id)<0){id='overview';}
+    ids.forEach(function(i){
+      var p=document.getElementById('panel-'+i),b=document.getElementById('tab-'+i);
+      if(p){p.hidden=(i!==id);}
+      if(b){b.setAttribute('aria-selected',i===id?'true':'false');}
+    });
+    var cur=document.getElementById('tab-'+id);
+    if(cur&&cur.scrollIntoView&&window.innerWidth<=760){try{cur.scrollIntoView({block:'nearest',inline:'center'});}catch(e){}}
+    if(push){try{location.hash=id;}catch(e){}}
+  }
+  tabs.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-id]');
+    if(b){show(b.getAttribute('data-id'),true);var top=document.querySelector('.layout').getBoundingClientRect().top+window.pageYOffset-8;if(window.pageYOffset>top){window.scrollTo(0,top);}}
+  });
+  tabs.addEventListener('keydown',function(e){
+    if(['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].indexOf(e.key)<0){return;}e.preventDefault();
+    var cur=ids.indexOf((location.hash||'#overview').slice(1));if(cur<0){cur=0;}
+    var n=(cur+((e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1)+ids.length)%ids.length;
+    show(ids[n],true);var nb=document.getElementById('tab-'+ids[n]);if(nb){nb.focus();}
+  });
+  window.addEventListener('hashchange',function(){show((location.hash||'#overview').slice(1),false);});
+  show((location.hash||'#overview').slice(1),false);
+
+  var b=document.getElementById('themeBtn');
+  b.addEventListener('click',function(){
+    var r=document.documentElement,cur=r.getAttribute('data-theme');
+    if(!cur){cur=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
+    r.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  });
+})();
+</script>
+
+</body></html>
